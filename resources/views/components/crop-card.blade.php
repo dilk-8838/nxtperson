@@ -32,7 +32,7 @@
                 </span>
             </div>
             <div class="absolute bottom-2.5 left-3 right-3 flex items-baseline justify-between text-white">
-                <span class="text-xs font-semibold text-emerald-200">📍 {{ $crop->mandi_yard }}</span>
+                <span class="text-xs font-semibold text-emerald-200 inline-flex items-center gap-1"><x-icon name="map-pin" class="w-3.5 h-3.5 text-emerald-300" /> {{ $crop->mandi_yard }}</span>
                 <span class="text-xs font-bold text-white bg-emerald-950/70 px-2 py-0.5 rounded-md backdrop-blur-xs border border-emerald-500/30">{{ $crop->mandi_price }}</span>
             </div>
         </div>
@@ -47,11 +47,11 @@
 
             <div class="mt-2.5 space-y-1.5 text-xs text-stone-600">
                 <div class="flex items-center justify-between">
-                    <span class="text-stone-400">📅 Season:</span>
+                    <span class="text-stone-400 inline-flex items-center gap-1"><x-icon name="calendar" class="w-3.5 h-3.5 text-stone-400" /> Season:</span>
                     <span class="font-semibold text-stone-800">{{ $crop->season }}</span>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-stone-400">🌡️ Optimal Temp:</span>
+                    <span class="text-stone-400 inline-flex items-center gap-1"><x-icon name="cloud-sun" class="w-3.5 h-3.5 text-stone-400" /> Optimal Temp:</span>
                     <span class="font-semibold text-stone-800">{{ $crop->optimal_temp }}</span>
                 </div>
             </div>

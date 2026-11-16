@@ -8,7 +8,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-[#0c365b]">
-                    📄 Commercial Tendering
+                    <x-icon name="file-text" class="w-4 h-4 inline-block" /> Commercial Tendering
                 </span>
                 <h1 class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight mt-1">
                     Request for Quotations (RFQs)
@@ -29,8 +29,8 @@
 
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between">
-                <span>✓ {{ session('success') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700">✕</button>
+                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /> {{ session('success') }}</span>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
@@ -54,7 +54,7 @@
         <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
             @if($rfqs->isEmpty())
                 <div class="py-16 text-center">
-                    <span class="text-4xl block mb-2">📄</span>
+                    <span class="text-4xl block mb-2"><x-icon name="file-text" class="w-10 h-10 inline-block" /></span>
                     <h3 class="text-sm font-bold text-stone-800">No Request for Quotations issued</h3>
                     <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
                         Issue RFQs to invite certified farmers, input suppliers, and FPOs to bid competitive rates.

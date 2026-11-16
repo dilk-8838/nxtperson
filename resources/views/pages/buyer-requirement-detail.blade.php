@@ -18,7 +18,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $requirement->type === 'produce' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800' }}">
-                            {{ $requirement->type === 'produce' ? '🌾 Farm Produce' : '🏢 Agricultural Input' }}
+                            {{ $requirement->type === 'produce' ? '<x-icon name="crop" class="w-4 h-4 inline-block" /> Farm Produce' : '<x-icon name="building" class="w-4 h-4 inline-block" /> Agricultural Input' }}
                         </span>
                         <span class="text-xs font-mono text-stone-500">Ref: {{ $requirement->requirement_number }}</span>
                     </div>

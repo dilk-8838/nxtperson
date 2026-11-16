@@ -45,11 +45,11 @@
 
                     <div class="pt-2 flex flex-wrap gap-3">
                         <a href="{{ route('weather.index') }}" class="px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm shadow-sm transition-all flex items-center gap-2">
-                            <span>🌦️</span>
+                            <span><x-icon name="cloud-sun" class="w-4 h-4 inline-block" /></span>
                             <span>Explore Live Weather Demo</span>
                         </a>
                         <a href="{{ route('satellite.index') }}" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition-all flex items-center gap-2">
-                            <span>🛰️</span>
+                            <span><x-icon name="satellite" class="w-4 h-4 inline-block" /></span>
                             <span>Explore Satellite NDVI Demo</span>
                         </a>
                     </div>
@@ -121,7 +121,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs">
                     <div class="h-12 w-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center text-2xl mb-4">
-                        🛰️
+                        <x-icon name="satellite" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="font-bold text-stone-900 text-base mb-2">Satellite Field Vigour</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -131,7 +131,7 @@
 
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs">
                     <div class="h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl mb-4">
-                        💧
+                        <x-icon name="cloud-sun" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="font-bold text-stone-900 text-base mb-2">Smart Water Management</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -141,7 +141,7 @@
 
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs">
                     <div class="h-12 w-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl mb-4">
-                        🌦️
+                        <x-icon name="cloud-sun" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="font-bold text-stone-900 text-base mb-2">Micro-Climate Forecasting</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -151,7 +151,7 @@
 
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs">
                     <div class="h-12 w-12 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center text-2xl mb-4">
-                        🧪
+                        <x-icon name="flask" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="font-bold text-stone-900 text-base mb-2">Soil Health & NPK</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">

@@ -43,6 +43,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Demonstration Mode
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, simulated OTP authentication and instant role switching
+    | are permitted for demonstration and testing purposes. Defaults to false.
+    |
+    */
+
+    'demo_mode' => (bool) env('APP_DEMO_MODE', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
     |

@@ -16,7 +16,7 @@
 
         <!-- Demonstration Notice Banner -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0">⚠️</span>
+            <span class="text-2xl shrink-0"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
                 Diagnostic analyses, biological remedy recommendations, and agronomist triage escalations are simulated demonstration outputs for Gujarat agro-ecological zones. No outbound carrier SMS is dispatched.
@@ -26,7 +26,7 @@
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center justify-between">
                 <span>{{ session('success') }}</span>
-                <span class="text-emerald-700 font-bold">✓ Ticket Active</span>
+                <span class="text-emerald-700 font-bold"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Ticket Active</span>
             </div>
         @endif
 
@@ -34,7 +34,7 @@
             <!-- Left 2 Cols: Main Interactive Diagnostic Form -->
             <div class="lg:col-span-2 bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 shadow-xs">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-3">
-                    <span>🔬</span> Neural Agronomic Diagnostic Engine
+                    <span><x-icon name="microscope" class="w-4 h-4 inline-block" /></span> Neural Agronomic Diagnostic Engine
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight mb-2">
                     Submit Crop Symptoms for AI Diagnosis
@@ -73,15 +73,15 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <label class="flex items-center gap-2 p-2 rounded-xl border border-stone-200 text-xs cursor-pointer hover:bg-stone-50 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
                                 <input type="radio" name="symptom_key" value="bollworm" class="text-emerald-600">
-                                <span>🐛 Bollworm / Larval holes</span>
+                                <span><x-icon name="info" class="w-4 h-4 inline-block" /> Bollworm / Larval holes</span>
                             </label>
                             <label class="flex items-center gap-2 p-2 rounded-xl border border-stone-200 text-xs cursor-pointer hover:bg-stone-50 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
                                 <input type="radio" name="symptom_key" value="curl" class="text-emerald-600">
-                                <span>🍂 Leaf curling / Yellow veins</span>
+                                <span><x-icon name="leaf" class="w-4 h-4 inline-block" /> Leaf curling / Yellow veins</span>
                             </label>
                             <label class="flex items-center gap-2 p-2 rounded-xl border border-stone-200 text-xs cursor-pointer hover:bg-stone-50 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
                                 <input type="radio" name="symptom_key" value="blight" class="text-emerald-600">
-                                <span>🌧️ Water-soaked blight spots</span>
+                                <span><x-icon name="cloud-sun" class="w-4 h-4 inline-block" /> Water-soaked blight spots</span>
                             </label>
                         </div>
                     </div>
@@ -104,7 +104,7 @@
                         </label>
                         <div class="border-2 border-dashed border-stone-300 hover:border-emerald-500 rounded-2xl p-4 sm:p-6 text-center bg-stone-50/50 hover:bg-emerald-50/30 transition-all cursor-pointer" onclick="document.getElementById('leaf-file-input').click()">
                             <input type="file" name="image" id="leaf-file-input" class="hidden" accept="image/*" onchange="previewUpload(this)">
-                            <div class="text-2xl mb-1">📸</div>
+                            <div class="text-2xl mb-1"><x-icon name="camera" class="w-4 h-4 inline-block" /></div>
                             <div class="text-xs font-bold text-stone-800" id="upload-label">
                                 Tap here to attach field photo from your phone or device
                             </div>
@@ -142,10 +142,10 @@
                     <!-- Submit Button -->
                     <div class="pt-3 flex items-center justify-between">
                         <span class="text-xs text-stone-500">
-                            🔒 Simulated AI Inference Engine • SLA: &lt; 5s
+                            <x-icon name="shield-check" class="w-4 h-4 inline-block" /> Simulated AI Inference Engine • SLA: &lt; 5s
                         </span>
                         <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2">
-                            <span>🌱 Generate AI Diagnosis →</span>
+                            <span><x-icon name="leaf" class="w-4 h-4 inline-block" /> Generate AI Diagnosis →</span>
                         </button>
                     </div>
                 </form>
@@ -156,22 +156,22 @@
                 <!-- Fast Demonstration Presets -->
                 <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
                     <h2 class="text-base font-bold text-stone-900 mb-3 flex items-center gap-2">
-                        <span>⚡</span> Fast Demo Test Cases
+                        <span><x-icon name="bolt" class="w-4 h-4 inline-block" /></span> Fast Demo Test Cases
                     </h2>
                     <p class="text-xs text-stone-500 mb-4">
                         Click any sample scenario below to automatically fill the advisory form for testing:
                     </p>
                     <div class="space-y-2.5">
                         <button type="button" onclick="setPreset('cotton', 'bollworm', 'Observed green bolls dropping with tiny entry holes and pinkish larvae inside flowers in Gondal taluka.')" class="w-full text-left p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 transition-colors text-xs">
-                            <strong class="font-bold text-stone-900 block">☁️ Cotton Pink Bollworm</strong>
+                            <strong class="font-bold text-stone-900 block"><x-icon name="cloud-sun" class="w-4 h-4 inline-block" /> Cotton Pink Bollworm</strong>
                             <span class="text-[11px] text-stone-500">Saurashtra cotton belt case</span>
                         </button>
                         <button type="button" onclick="setPreset('potato', 'blight', 'Water-soaked brown necrotic patches spreading on lower potato foliage after heavy morning fog in Deesa.')" class="w-full text-left p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 transition-colors text-xs">
-                            <strong class="font-bold text-stone-900 block">🥔 Potato Late Blight</strong>
+                            <strong class="font-bold text-stone-900 block"><x-icon name="leaf" class="w-4 h-4 inline-block" /> Potato Late Blight</strong>
                             <span class="text-[11px] text-stone-500">Banaskantha cold-fog case</span>
                         </button>
                         <button type="button" onclick="setPreset('banana', 'blight', 'Sigatoka leaf streaks with yellow halo turning necrotic across Grand Naine banana lower fronds.')" class="w-full text-left p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 transition-colors text-xs">
-                            <strong class="font-bold text-stone-900 block">🍌 Banana Black Sigatoka</strong>
+                            <strong class="font-bold text-stone-900 block"><x-icon name="leaf" class="w-4 h-4 inline-block" /> Banana Black Sigatoka</strong>
                             <span class="text-[11px] text-stone-500">Anand Charotar basin case</span>
                         </button>
                     </div>
@@ -185,7 +185,7 @@
                         Every AI ticket can be escalated to our panel of demonstration agronomists and crop protection specialists for verification.
                     </p>
                     <a href="{{ route('advisory.expert') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-emerald-900 text-xs font-bold hover:bg-emerald-50 transition-colors">
-                        👨‍🌾 View Agronomist Panel →
+                        <x-icon name="user" class="w-4 h-4 inline-block" /> View Agronomist Panel →
                     </a>
                 </div>
 
@@ -207,7 +207,7 @@
 <script>
     function previewUpload(input) {
         if (input.files && input.files[0]) {
-            document.getElementById('upload-label').innerText = '✓ Photo attached: ' + input.files[0].name;
+            document.getElementById('upload-label').innerText = ' Photo attached: ' + input.files[0].name;
         }
     }
 

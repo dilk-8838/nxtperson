@@ -105,7 +105,7 @@
         @if($listings->isEmpty())
             <div class="bg-slate-800/40 rounded-2xl border border-slate-700 p-12 text-center">
                 <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-400 text-2xl font-bold">
-                    🌾
+                    <x-icon name="crop" class="w-4 h-4 inline-block" />
                 </div>
                 <h3 class="text-lg font-bold text-white mb-1">No Collective Listings Created Yet</h3>
                 <p class="text-sm text-slate-400 max-w-md mx-auto mb-6">

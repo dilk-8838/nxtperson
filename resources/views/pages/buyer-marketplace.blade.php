@@ -22,16 +22,16 @@
 
                 <div class="flex flex-wrap items-center gap-3 mt-6 text-xs text-slate-200">
                     <span class="flex items-center gap-1.5 bg-white/10 backdrop-blur-xs px-3.5 py-1.5 rounded-full border border-white/15 font-semibold">
-                        ✓ <strong>{{ $stats['available_lots_count'] }}</strong> Farm Lots
+                        <x-icon name="check-circle" class="w-4 h-4 inline-block" /> <strong>{{ $stats['available_lots_count'] }}</strong> Farm Lots
                     </span>
                     <span class="flex items-center gap-1.5 bg-white/10 backdrop-blur-xs px-3.5 py-1.5 rounded-full border border-white/15 font-semibold">
-                        ✓ <strong>{{ $stats['supplier_products_count'] }}</strong> Input Products
+                        <x-icon name="check-circle" class="w-4 h-4 inline-block" /> <strong>{{ $stats['supplier_products_count'] }}</strong> Input Products
                     </span>
                     <span class="flex items-center gap-1.5 bg-white/10 backdrop-blur-xs px-3.5 py-1.5 rounded-full border border-white/15 font-semibold">
-                        ✓ <strong>{{ $stats['fpo_bulk_lots_count'] }}</strong> FPO Collective Pools
+                        <x-icon name="check-circle" class="w-4 h-4 inline-block" /> <strong>{{ $stats['fpo_bulk_lots_count'] }}</strong> FPO Collective Pools
                     </span>
                     <span class="flex items-center gap-1.5 bg-white/10 backdrop-blur-xs px-3.5 py-1.5 rounded-full border border-white/15 font-semibold">
-                        ✓ Protected Concurrency &amp; Quality
+                        <x-icon name="check-circle" class="w-4 h-4 inline-block" /> Protected Concurrency &amp; Quality
                     </span>
                 </div>
 
@@ -58,21 +58,21 @@
         {{-- Marketplace Navigation Tabs --}}
         <div class="flex items-center gap-2 border-b border-stone-200 pb-3 overflow-x-auto">
             <a href="{{ route('buyer.marketplace', ['tab' => 'produce']) }}" class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition {{ $currentTab === 'produce' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200' }}">
-                <span>🌾 Farm Produce Lots</span>
+                <span><x-icon name="crop" class="w-4 h-4 inline-block" /> Farm Produce Lots</span>
                 <span class="px-2 py-0.5 rounded-full text-xs {{ $currentTab === 'produce' ? 'bg-emerald-800 text-emerald-100' : 'bg-stone-100 text-stone-600' }}">
                     {{ $stats['available_lots_count'] }}
                 </span>
             </a>
 
             <a href="{{ route('buyer.marketplace', ['tab' => 'inputs']) }}" class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition {{ $currentTab === 'inputs' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200' }}">
-                <span>🧪 Agricultural Inputs &amp; Supplies</span>
+                <span><x-icon name="flask" class="w-4 h-4 inline-block" /> Agricultural Inputs &amp; Supplies</span>
                 <span class="px-2 py-0.5 rounded-full text-xs {{ $currentTab === 'inputs' ? 'bg-emerald-800 text-emerald-100' : 'bg-stone-100 text-stone-600' }}">
                     {{ $stats['supplier_products_count'] }}
                 </span>
             </a>
 
             <a href="{{ route('buyer.marketplace', ['tab' => 'fpo']) }}" class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition {{ $currentTab === 'fpo' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200' }}">
-                <span>🏢 FPO Collective Bulk Pools</span>
+                <span><x-icon name="building" class="w-4 h-4 inline-block" /> FPO Collective Bulk Pools</span>
                 <span class="px-2 py-0.5 rounded-full text-xs {{ $currentTab === 'fpo' ? 'bg-emerald-800 text-emerald-100' : 'bg-stone-100 text-stone-600' }}">
                     {{ $stats['fpo_bulk_lots_count'] }}
                 </span>
@@ -88,7 +88,7 @@
 
                     <div class="flex items-center justify-between pb-3 border-b border-stone-100">
                         <h3 class="text-sm font-bold text-stone-900 uppercase tracking-wider flex items-center gap-1.5">
-                            <span>🔍</span> Search &amp; Filter
+                            <span><x-icon name="search" class="w-4 h-4 inline-block" /></span> Search &amp; Filter
                         </h3>
                         <a href="{{ route('buyer.marketplace', ['tab' => $currentTab]) }}" class="text-xs text-stone-400 hover:text-emerald-800">Reset</a>
                     </div>
@@ -107,7 +107,7 @@
                                 <option value="">All Crops</option>
                                 @foreach($crops as $c)
                                     <option value="{{ $c->slug }}" {{ request('crop') === $c->slug ? 'selected' : '' }}>
-                                        {{ $c->icon }} {{ $c->en_name }}
+                                        {{ $c->en_name }}
                                     </option>
                                 @endforeach
                             </select>
@@ -135,6 +135,48 @@
                                 @endforeach
                             </select>
                         </div>
+
+                        {{-- Price Range Filter --}}
+                        <div>
+                            <label class="block text-xs font-bold text-stone-700 mb-1">Price Range (₹/kg)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" name="price_min" value="{{ request('price_min') }}" placeholder="Min ₹" min="0" step="0.5" class="w-full bg-stone-50 border border-stone-300 rounded-xl py-1.5 px-2.5 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                                <input type="number" name="price_max" value="{{ request('price_max') }}" placeholder="Max ₹" min="0" step="0.5" class="w-full bg-stone-50 border border-stone-300 rounded-xl py-1.5 px-2.5 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                            </div>
+                        </div>
+
+                        {{-- Min Quantity Filter --}}
+                        <div>
+                            <label for="min_quantity" class="block text-xs font-bold text-stone-700 mb-1">Min Available Quantity (kg)</label>
+                            <input type="number" name="min_quantity" id="min_quantity" value="{{ request('min_quantity') }}" placeholder="e.g. 500" min="0" step="50" class="w-full bg-stone-50 border border-stone-300 rounded-xl py-1.5 px-2.5 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                        </div>
+
+                        @if($currentTab === 'produce')
+                            {{-- Harvest Date Range --}}
+                            <div>
+                                <label class="block text-xs font-bold text-stone-700 mb-1">Harvest Window</label>
+                                <div class="space-y-1.5">
+                                    <div>
+                                        <span class="text-[10px] text-stone-500">From:</span>
+                                        <input type="date" name="harvest_after" value="{{ request('harvest_after') }}" class="w-full bg-stone-50 border border-stone-300 rounded-xl py-1 px-2 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] text-stone-500">To:</span>
+                                        <input type="date" name="harvest_before" value="{{ request('harvest_before') }}" class="w-full bg-stone-50 border border-stone-300 rounded-xl py-1 px-2 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- Seller Type Filter --}}
+                            <div>
+                                <label for="seller_type" class="block text-xs font-bold text-stone-700 mb-1">Seller Channel</label>
+                                <select name="seller_type" id="seller_type" class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white cursor-pointer">
+                                    <option value="">All Verified Channels</option>
+                                    <option value="farmer" {{ request('seller_type') === 'farmer' ? 'selected' : '' }}>Direct Farmers Only</option>
+                                    <option value="fpo" {{ request('seller_type') === 'fpo' ? 'selected' : '' }}>FPO Collectives</option>
+                                </select>
+                            </div>
+                        @endif
                     @elseif($currentTab === 'inputs')
                         {{-- Product Category Filter --}}
                         <div>
@@ -148,6 +190,28 @@
                                 @endforeach
                             </select>
                         </div>
+
+                        {{-- Manufacturer Filter --}}
+                        <div>
+                            <label for="manufacturer_id" class="block text-xs font-bold text-stone-700 mb-1">Manufacturer</label>
+                            <select name="manufacturer_id" id="manufacturer_id" class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white cursor-pointer">
+                                <option value="">All Verified Brands</option>
+                                @foreach($manufacturers as $mfg)
+                                    <option value="{{ $mfg->id }}" {{ (string)request('manufacturer_id') === (string)$mfg->id ? 'selected' : '' }}>
+                                        {{ $mfg->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        {{-- Price Range Filter --}}
+                        <div>
+                            <label class="block text-xs font-bold text-stone-700 mb-1">Price Range (₹)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" name="price_min" value="{{ request('price_min') }}" placeholder="Min ₹" min="0" class="w-full bg-stone-50 border border-stone-300 rounded-xl py-1.5 px-2.5 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                                <input type="number" name="price_max" value="{{ request('price_max') }}" placeholder="Max ₹" min="0" class="w-full bg-stone-50 border border-stone-300 rounded-xl py-1.5 px-2.5 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                            </div>
+                        </div>
                     @endif
 
                     <button type="submit" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs transition-colors shadow-xs">
@@ -157,7 +221,7 @@
 
                 {{-- Procurement Quick Links --}}
                 <div class="bg-blue-50/70 border border-blue-200/80 rounded-3xl p-5 text-xs text-blue-900 space-y-2">
-                    <span class="font-bold block">📋 Bulk Requirements</span>
+                    <span class="font-bold block"><x-icon name="file-text" class="w-4 h-4 inline-block" /> Bulk Requirements</span>
                     <p class="text-blue-800 text-[11px] leading-relaxed">
                         Need large volumes or customized commercial specifications? Post your requirement once and solicit competing quotations.
                     </p>
@@ -179,8 +243,8 @@
                                     @if($lot->primaryImage)
                                         <img src="{{ asset($lot->primaryImage->image_path) }}" alt="{{ $lot->variety }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     @else
-                                        <div class="w-full h-full flex items-center justify-center text-4xl">
-                                            {{ $lot->crop->icon ?? '🌾' }}
+                                        <div class="w-full h-full flex items-center justify-center text-emerald-600">
+                                            <x-icon :name="$lot->crop->icon ?? 'crop'" class="w-12 h-12" />
                                         </div>
                                     @endif
 
@@ -191,7 +255,7 @@
                                     </div>
 
                                     <div class="absolute top-3 right-3 bg-stone-900/80 backdrop-blur-md text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                                        📍 {{ $lot->district }}
+                                        <x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $lot->district }}
                                     </div>
 
                                     <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-stone-950/90 to-transparent p-3 pt-6 text-white text-xs flex justify-between items-end">
@@ -233,6 +297,9 @@
                                             <span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 font-medium">
                                                 Pin: {{ $lot->pincode }}
                                             </span>
+                                            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200 flex items-center gap-1">
+                                                <span><x-icon name="shield-check" class="w-4 h-4 inline-block" /></span> Verified Producer
+                                            </span>
                                         </div>
                                     </div>
 
@@ -252,7 +319,7 @@
                             </div>
                         @empty
                             <div class="col-span-full bg-white rounded-3xl p-12 text-center text-stone-500 border border-stone-200">
-                                <span class="text-4xl mb-3 block">🛒</span>
+                                <span class="text-4xl mb-3 block"><x-icon name="shopping-cart" class="w-10 h-10 inline-block" /></span>
                                 <h4 class="text-base font-bold text-stone-800">No Produce Lots Found</h4>
                                 <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
                                     No available produce matches these criteria. Try adjusting your filters.
@@ -277,7 +344,7 @@
                                         <img src="{{ asset($product->image_url) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-4xl">
-                                            🧪
+                                            <x-icon name="flask" class="w-4 h-4 inline-block" />
                                         </div>
                                     @endif
 
@@ -336,7 +403,7 @@
                             </div>
                         @empty
                             <div class="col-span-full bg-white rounded-3xl p-12 text-center text-stone-500 border border-stone-200">
-                                <span class="text-4xl mb-3 block">🧪</span>
+                                <span class="text-4xl mb-3 block"><x-icon name="flask" class="w-10 h-10 inline-block" /></span>
                                 <h4 class="text-base font-bold text-stone-800">No Supplier Products Found</h4>
                                 <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
                                     No available agricultural inputs matching your criteria.
@@ -362,7 +429,7 @@
                                             FPO Collective Pool
                                         </span>
                                         <span class="text-[10px] bg-stone-900/80 px-2 py-0.5 rounded-full font-semibold">
-                                            📍 {{ $cl->district }}
+                                            <x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $cl->district }}
                                         </span>
                                     </div>
 
@@ -410,7 +477,7 @@
                             </div>
                         @empty
                             <div class="col-span-full bg-white rounded-3xl p-12 text-center text-stone-500 border border-stone-200">
-                                <span class="text-4xl mb-3 block">🏢</span>
+                                <span class="text-4xl mb-3 block"><x-icon name="building" class="w-10 h-10 inline-block" /></span>
                                 <h4 class="text-base font-bold text-stone-800">No FPO Collective Lots Found</h4>
                                 <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
                                     No collective bulk pools match your criteria.

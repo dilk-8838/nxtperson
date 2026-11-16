@@ -317,7 +317,7 @@ class DatabaseSeeder extends Seeder
                 'botanical_name' => 'Gossypium hirsutum',
                 'category' => 'Cash Crop',
                 'season' => 'Kharif (June - Nov)',
-                'icon' => '☁️',
+                'icon' => 'crop',
                 'badge' => 'Major Cash Crop',
                 'optimal_temp' => '21°C - 35°C',
                 'pests' => ['Pink Bollworm', 'Whitefly', 'Leaf Curl'],
@@ -334,7 +334,7 @@ class DatabaseSeeder extends Seeder
                 'botanical_name' => 'Musa acuminata (Grand Naine)',
                 'category' => 'Horticulture',
                 'season' => 'Perennial (Year Round)',
-                'icon' => '🍌',
+                'icon' => 'leaf',
                 'badge' => 'High Value',
                 'optimal_temp' => '20°C - 38°C',
                 'pests' => ['Sigatoka Leaf Spot', 'Panama Wilt', 'Rhizome Weevil'],
@@ -351,7 +351,7 @@ class DatabaseSeeder extends Seeder
                 'botanical_name' => 'Solanum tuberosum',
                 'category' => 'Tuber',
                 'season' => 'Rabi (Oct - Feb)',
-                'icon' => '🥔',
+                'icon' => 'leaf',
                 'badge' => 'Deesa Belt Focus',
                 'optimal_temp' => '15°C - 24°C',
                 'pests' => ['Late Blight', 'Early Blight', 'Aphids'],
@@ -368,7 +368,7 @@ class DatabaseSeeder extends Seeder
                 'botanical_name' => 'Oryza sativa (Gurjari/Jaya)',
                 'category' => 'Cereal Staple',
                 'season' => 'Kharif (June - Oct)',
-                'icon' => '🌾',
+                'icon' => 'crop',
                 'badge' => 'Kheda-Anand Basin',
                 'optimal_temp' => '24°C - 34°C',
                 'pests' => ['Stem Borer', 'Bacterial Leaf Blight', 'Brown Planthopper'],
@@ -385,7 +385,7 @@ class DatabaseSeeder extends Seeder
                 'botanical_name' => 'Triticum aestivum (Bhalia Special)',
                 'category' => 'Cereal Grain',
                 'season' => 'Rabi (Nov - March)',
-                'icon' => '🥖',
+                'icon' => 'crop',
                 'badge' => 'Bhalia Wheat GI Tag',
                 'optimal_temp' => '12°C - 25°C',
                 'pests' => ['Rust Disease', 'Termites', 'Karnal Bunt'],
@@ -402,7 +402,7 @@ class DatabaseSeeder extends Seeder
                 'botanical_name' => 'Solanum lycopersicum',
                 'category' => 'Vegetable',
                 'season' => 'Year Round / Kharif-Rabi',
-                'icon' => '🍅',
+                'icon' => 'leaf',
                 'badge' => 'Intensive Protected',
                 'optimal_temp' => '18°C - 30°C',
                 'pests' => ['Leaf Curl Virus', 'Fruit Borer', 'Early Blight'],
@@ -419,7 +419,7 @@ class DatabaseSeeder extends Seeder
                 'botanical_name' => 'Brassica oleracea var. botrytis',
                 'category' => 'Cruciferous Veg',
                 'season' => 'Winter / Rabi',
-                'icon' => '🥦',
+                'icon' => 'leaf',
                 'badge' => 'Cool Season',
                 'optimal_temp' => '15°C - 22°C',
                 'pests' => ['Diamondback Moth', 'Damping Off', 'Downy Mildew'],
@@ -436,7 +436,7 @@ class DatabaseSeeder extends Seeder
                 'botanical_name' => 'Capsicum annuum (Resham Patti)',
                 'category' => 'Spices & Veg',
                 'season' => 'Kharif & Summer',
-                'icon' => '🌶️',
+                'icon' => 'leaf',
                 'badge' => 'High Value Spice',
                 'optimal_temp' => '20°C - 35°C',
                 'pests' => ['Thrips & Mites', 'Anthracnose Dieback', 'Leaf Curl'],
@@ -574,10 +574,10 @@ class DatabaseSeeder extends Seeder
                 'heat_index' => '30°C',
                 'is_sample' => true,
                 'forecast_json' => [
-                    ['day' => 'Today', 'temp' => '31° / 21°', 'icon' => '⛅', 'spray' => 'Good'],
-                    ['day' => 'Tomorrow', 'temp' => '32° / 20°', 'icon' => '☀️', 'spray' => 'Optimal'],
-                    ['day' => 'Saturday', 'temp' => '33° / 22°', 'icon' => '🌤️', 'spray' => 'Optimal'],
-                    ['day' => 'Sunday', 'temp' => '30° / 21°', 'icon' => '🌦️', 'spray' => 'Moderate'],
+                    ['day' => 'Today', 'temp' => '31° / 21°', 'icon' => 'cloud-sun', 'spray' => 'Good'],
+                    ['day' => 'Tomorrow', 'temp' => '32° / 20°', 'icon' => 'sun', 'spray' => 'Optimal'],
+                    ['day' => 'Saturday', 'temp' => '33° / 22°', 'icon' => 'cloud-sun', 'spray' => 'Optimal'],
+                    ['day' => 'Sunday', 'temp' => '30° / 21°', 'icon' => 'cloud-sun', 'spray' => 'Moderate'],
                 ],
             ]
         );
@@ -628,5 +628,8 @@ class DatabaseSeeder extends Seeder
 
         // 7. Seed Produce Lots, Quality Assessments & Buyer Demo Inventory
         $this->call(ProduceTradingSeeder::class);
+
+        // 8. Seed Platform Upgrade Features: Land Parcels, Soil Testing & Buyer Meetings
+        $this->call(PlatformUpgradeSeeder::class);
     }
 }

@@ -17,11 +17,11 @@ class ProductsAndDistributorsSeeder extends Seeder
     {
         // 1. Seed Categories
         $categories = [
-            ['name' => 'High-Yield Seeds', 'slug' => 'seeds', 'icon' => '🌱', 'description' => 'Certified hybrids and university bred indigenous seeds for Gujarat Kharif and Rabi cycles.'],
-            ['name' => 'Organic & Bio-Fertilizers', 'slug' => 'fertilizers', 'icon' => '🌿', 'description' => 'Soil conditioners, NPK consortia, urea, and compost tailored for regional soil nutrition.'],
-            ['name' => 'Crop Protection', 'slug' => 'crop-protection', 'icon' => '🛡️', 'description' => 'Bio-pesticides, pheromone lures, trichoderma, and botanical pest management solutions.'],
-            ['name' => 'Micronutrients', 'slug' => 'micronutrients', 'icon' => '🧪', 'description' => 'Chelated foliar Zinc, Boron, Ferrous, and specialized multivitamin crop sprays.'],
-            ['name' => 'Irrigation & Tools', 'slug' => 'irrigation-tools', 'icon' => '💧', 'description' => 'Pressure-compensating drip lateral lines, knapsack sprayers, and solar insect traps.'],
+            ['name' => 'High-Yield Seeds', 'slug' => 'seeds', 'icon' => 'leaf', 'description' => 'Certified hybrids and university bred indigenous seeds for Gujarat Kharif and Rabi cycles.'],
+            ['name' => 'Organic & Bio-Fertilizers', 'slug' => 'fertilizers', 'icon' => 'leaf', 'description' => 'Soil conditioners, NPK consortia, urea, and compost tailored for regional soil nutrition.'],
+            ['name' => 'Crop Protection', 'slug' => 'crop-protection', 'icon' => 'shield-check', 'description' => 'Bio-pesticides, pheromone lures, trichoderma, and botanical pest management solutions.'],
+            ['name' => 'Micronutrients', 'slug' => 'micronutrients', 'icon' => 'flask', 'description' => 'Chelated foliar Zinc, Boron, Ferrous, and specialized multivitamin crop sprays.'],
+            ['name' => 'Irrigation & Tools', 'slug' => 'irrigation-tools', 'icon' => 'cloud-sun', 'description' => 'Pressure-compensating drip lateral lines, knapsack sprayers, and solar insect traps.'],
         ];
 
         foreach ($categories as $cat) {

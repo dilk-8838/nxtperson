@@ -19,7 +19,7 @@
                         Demonstration Platform Transparency Note:
                     </p>
                     <p>
-                        This system is an architectural demonstration aligned with the corporate business document: Integrated Open Marketplace. Live features (crop advisory, weather, mandi, input directory) and forward-looking roadmap capabilities (AI grading, physical sensors, produce trading) are transparently labeled.
+                        This system is an architectural demonstration aligned with the corporate business document: Integrated Open Marketplace. Live features (crop advisory, weather, mandi, input directory) and forward-looking architectural capabilities (AI grading, physical sensors, produce trading) are transparently labeled.
                     </p>
                 </div>
             </div>
@@ -27,7 +27,8 @@
             <!-- 8 Target Crops Links -->
             <div>
                 <h4 class="text-sm font-semibold uppercase tracking-wider text-stone-100 mb-4 flex items-center gap-2">
-                    <span class="text-emerald-400">🌾</span> Target Crops
+                    <x-icon name="leaf" class="w-4 h-4 text-emerald-400" />
+                    <span>Target Crops</span>
                 </h4>
                 <ul class="space-y-2 text-sm text-stone-400">
                     <li><a href="{{ route('crops.show', 'cotton') }}" class="hover:text-emerald-400 transition-colors">Cotton (કપાસ / कपास)</a></li>
@@ -44,7 +45,8 @@
             <!-- Agritech Services / 4 Solutions -->
             <div>
                 <h4 class="text-sm font-semibold uppercase tracking-wider text-stone-100 mb-4 flex items-center gap-2">
-                    <span class="text-emerald-400">⚡</span> Four Core Pillars
+                    <x-icon name="shield-check" class="w-4 h-4 text-emerald-400" />
+                    <span>Strategic Solutions</span>
                 </h4>
                 <ul class="space-y-2 text-sm text-stone-400">
                     <li><a href="{{ route('solutions.quality-grading') }}" class="hover:text-emerald-400 transition-colors">AI Quality Assurance</a></li>
@@ -52,14 +54,22 @@
                     <li><a href="{{ route('solutions.digital-farmer') }}" class="hover:text-emerald-400 transition-colors">Digital Farmer Platform</a></li>
                     <li><a href="{{ route('solutions.marketplace') }}" class="hover:text-emerald-400 transition-colors">Integrated Marketplace</a></li>
                     <li><a href="{{ route('ecosystem.index') }}" class="hover:text-emerald-400 transition-colors">Stakeholder Ecosystem</a></li>
-                    <li><a href="{{ route('roadmap.index') }}" class="hover:text-emerald-400 transition-colors">Planned Roadmap (2026–31)</a></li>
+                    <li><a href="{{ route('about') }}" class="hover:text-emerald-400 transition-colors">About Us</a></li>
+                    <li class="pt-4">
+                        <a href="{{ route('download-app') }}" id="footer-download-btn" class="inline-flex items-center justify-center gap-3 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#ff7a00] to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-sm sm:text-base shadow-lg hover:shadow-orange-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all group w-full">
+                            <x-icon name="smartphone" class="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
+                            <span>Download Mobile App</span>
+                            <span class="group-hover:translate-x-1 transition-transform">→</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
 
             <!-- Gujarat Coverage & Support -->
             <div>
                 <h4 class="text-sm font-semibold uppercase tracking-wider text-stone-100 mb-4 flex items-center gap-2">
-                    <span class="text-emerald-400">📍</span> Gujarat Agro Zones
+                    <x-icon name="map-pin" class="w-4 h-4 text-emerald-400" />
+                    <span>Gujarat Agro Zones</span>
                 </h4>
                 <ul class="space-y-2 text-xs text-stone-400 leading-relaxed">
                     <li class="pb-1 border-b border-stone-800">
@@ -81,7 +91,13 @@
         <!-- Bottom Bar -->
         <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
             <p>© 2026 Nxtperson Private Limited. {{ __('messages.common.rights_reserved') }}</p>
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3 sm:gap-4 flex-wrap justify-center">
+                <a href="{{ route('download-app') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ff7a00] hover:bg-orange-600 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all group">
+                    <x-icon name="smartphone" class="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
+                    <span>Download App</span>
+                    <span class="group-hover:translate-x-0.5 transition-transform text-xs">→</span>
+                </a>
+                <span>•</span>
                 <span class="text-stone-400">Integrated Open Marketplace Prototype</span>
                 <span>•</span>
                 <span class="text-stone-400">Laravel 11 & Tailwind CSS</span>

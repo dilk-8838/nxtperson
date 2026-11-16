@@ -16,7 +16,7 @@
 
         <!-- Prominent Sample / Simulated Notice -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0">🛰️</span>
+            <span class="text-2xl shrink-0"><x-icon name="satellite" class="w-6 h-6 inline-block" /></span>
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
                 Sentinel-2 multispectral imagery, false-color vegetative indices (NDVI/NDWI), and pixel-level zone distributions are simulated demonstration outputs for agricultural evaluation in Gujarat.
@@ -27,7 +27,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold mb-2">
-                    <span>🛰️</span> Sentinel-2 10-Meter Multi-Spectral Radiometry
+                    <span><x-icon name="satellite" class="w-4 h-4 inline-block" /></span> Sentinel-2 10-Meter Multi-Spectral Radiometry
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
                     Satellite Field Health & Biomass Mapping
@@ -41,9 +41,9 @@
             <div class="flex items-center gap-2 bg-white p-2 rounded-2xl border border-stone-200 shadow-xs">
                 <span class="text-xs font-bold text-stone-500 ml-1">Select Enrolled Plot:</span>
                 <select id="plot-select" class="text-xs font-bold rounded-xl border border-stone-300 py-1.5 px-3 focus:ring-2 focus:ring-purple-600 bg-stone-50 text-stone-800">
-                    <option value="plot1" selected>📍 Plot 1: Bt-Cotton (Rajkot, 4.2 Acres)</option>
-                    <option value="plot2">📍 Plot 2: Grand Naine Banana (Anand, 2.5 Acres)</option>
-                    <option value="plot3">📍 Plot 3: Kufri Jyoti Potato (Deesa, 3.0 Acres)</option>
+<option value="plot1" selected> Plot 1: Bt-Cotton (Rajkot, 4.2 Acres)</option>
+<option value="plot2"> Plot 2: Grand Naine Banana (Anand, 2.5 Acres)</option>
+<option value="plot3"> Plot 3: Kufri Jyoti Potato (Deesa, 3.0 Acres)</option>
                 </select>
             </div>
         </div>
@@ -55,7 +55,7 @@
                 <!-- Spectral Layer Selection Card -->
                 <div class="bg-white rounded-3xl border border-stone-200/80 p-5 shadow-xs">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-stone-700 mb-3 flex items-center gap-1.5">
-                        <span>🧪</span> Spectral Band Radiometry
+                        <span><x-icon name="flask" class="w-4 h-4 inline-block" /></span> Spectral Band Radiometry
                     </h2>
                     <div class="space-y-2" id="layer-selector">
                         <button type="button" data-layer="ndvi" class="w-full text-left p-3 rounded-2xl border border-emerald-600 bg-emerald-50/80 text-emerald-950 font-bold text-xs transition-all flex items-center justify-between">
@@ -66,7 +66,7 @@
                                 </div>
                                 <div class="text-[10px] text-emerald-700 font-normal mt-0.5">NIR vs Red chlorophyll absorption</div>
                             </div>
-                            <span class="text-xs">✓</span>
+                            <span class="text-xs"><x-icon name="check-circle" class="w-3.5 h-3.5 inline-block" /></span>
                         </button>
 
                         <button type="button" data-layer="ndwi" class="w-full text-left p-3 rounded-2xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 font-bold text-xs transition-all flex items-center justify-between">
@@ -108,7 +108,7 @@
                 <!-- Satellite Pass Timeline -->
                 <div class="bg-white rounded-3xl border border-stone-200/80 p-5 shadow-xs">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-stone-700 mb-3 flex items-center gap-1.5">
-                        <span>🛰️</span> Overpass Archive (Sentinel-2)
+                        <span><x-icon name="satellite" class="w-4 h-4 inline-block" /></span> Overpass Archive (Sentinel-2)
                     </h2>
                     <div class="space-y-2 text-xs">
                         <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-between">
@@ -293,13 +293,13 @@ document.addEventListener('DOMContentLoaded', function() {
             layerButtons.forEach(b => {
                 b.className = 'w-full text-left p-3 rounded-2xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 font-bold text-xs transition-all flex items-center justify-between';
                 const check = b.querySelector('span:last-child');
-                if (check && check.textContent === '✓') check.remove();
+                if (check && check.textContent === '') check.remove();
             });
 
             this.className = 'w-full text-left p-3 rounded-2xl border border-purple-600 bg-purple-50/80 text-purple-950 font-bold text-xs transition-all flex items-center justify-between';
             const check = document.createElement('span');
             check.className = 'text-xs text-purple-700';
-            check.textContent = '✓';
+            check.textContent = '';
             this.appendChild(check);
 
             const layer = this.getAttribute('data-layer');

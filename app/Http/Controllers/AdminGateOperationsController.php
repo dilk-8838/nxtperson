@@ -5,12 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\FpoGateEntry;
 use App\Models\FpoGateExit;
 use App\Models\FpoInventoryPosting;
-use App\Models\FpoOperationAuditLog;
 use App\Models\FpoOperationalException;
+use App\Models\FpoOperationAuditLog;
 use App\Models\FpoOrganization;
-use App\Models\FpoQualityApproval;
-use App\Models\FpoSample;
-use App\Models\FpoWeightment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 

@@ -21,18 +21,11 @@ class BuyerRequirementController extends Controller
             return $user;
         }
 
-        return User::firstOrCreate(
-            ['email' => 'buyer.procurement@demo.nxtperson.farm'],
-            [
-                'name' => 'Adani Agri Fresh / Saurashtra Agro (Demo Buyer)',
-                'phone' => '9876543240',
-                'role' => 'buyer',
-                'district' => 'Ahmedabad',
-                'state' => 'Gujarat',
-                'pincode' => '380001',
-                'password' => bcrypt('demo1234'),
-            ]
-        );
+        if (! $user) {
+            abort(401, 'Unauthenticated.');
+        }
+
+        abort(403, 'Access restricted to buyer accounts.');
     }
 
     /**

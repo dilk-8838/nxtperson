@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\FpoGateEntry;
-use App\Models\FpoGateEntryItem;
 use App\Models\FpoOperationAuditLog;
 use App\Models\FpoQualityTest;
 use App\Models\FpoSample;
@@ -11,7 +10,6 @@ use App\Notifications\QualityApprovalRequestedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class FpoQualityTestingController extends Controller

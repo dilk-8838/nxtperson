@@ -137,7 +137,7 @@ class FarmerDashboardController extends Controller
                 'stage' => 'Boll Formation Stage',
                 'health' => 'NDVI 0.76 (Good)',
                 'health_badge' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
-                'icon' => '☁️',
+                'icon' => 'crop',
             ],
             [
                 'name' => 'Plot 2 (Canal Basin)',
@@ -149,7 +149,7 @@ class FarmerDashboardController extends Controller
                 'stage' => 'Pegging Phase',
                 'health' => 'NDVI 0.69 (Moderate)',
                 'health_badge' => 'bg-amber-100 text-amber-800 border-amber-300',
-                'icon' => '🥜',
+                'icon' => 'leaf',
             ],
             [
                 'name' => 'Plot 3 (Borewell Belt)',
@@ -161,7 +161,7 @@ class FarmerDashboardController extends Controller
                 'stage' => 'Vegetative Canopy',
                 'health' => 'NDVI 0.81 (Vibrant)',
                 'health_badge' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
-                'icon' => '🌾',
+                'icon' => 'crop',
             ],
         ];
 

@@ -211,4 +211,9 @@ class FpoOrganization extends Model
     {
         return $this->hasMany(RfqInvitation::class, 'fpo_organization_id');
     }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class, 'fpo_organization_id');
+    }
 }

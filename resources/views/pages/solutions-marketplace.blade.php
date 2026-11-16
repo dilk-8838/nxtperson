@@ -45,15 +45,15 @@
 
                     <div class="pt-2 flex flex-wrap gap-3">
                         <a href="{{ route('marketplace.index') }}" class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow-sm transition-all flex items-center gap-2">
-                            <span>🛒</span>
+                            <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>
                             <span>Explore Marketplace Overview</span>
                         </a>
                         <a href="{{ route('products.index') }}" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition-all flex items-center gap-2">
-                            <span>📦</span>
+                            <span><x-icon name="box" class="w-4 h-4 inline-block" /></span>
                             <span>Browse Input Products (Demo)</span>
                         </a>
                         <a href="{{ route('distributors.index') }}" class="px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-sm transition-colors flex items-center gap-2">
-                            <span>📍</span>
+                            <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /></span>
                             <span>Find Distributors by Pincode</span>
                         </a>
                     </div>
@@ -77,7 +77,7 @@
                             <div class="p-3 rounded-xl bg-white border border-stone-200">
                                 <div class="flex items-center justify-between">
                                     <span class="font-bold text-stone-900">Side B: Produce Offtake & FPOs</span>
-                                    <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-bold text-[10px]">Planned Roadmap</span>
+                                    <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-bold text-[10px]">Future Phase</span>
                                 </div>
                                 <p class="text-[11px] text-stone-500 mt-1">Direct aggregation of harvest batches from FPOs and cooperatives matched to food processors, retail chains, and exporters.</p>
                             </div>
@@ -85,7 +85,7 @@
                             <div class="p-3 rounded-xl bg-white border border-stone-200">
                                 <div class="flex items-center justify-between">
                                     <span class="font-bold text-stone-900">Side C: Value Chain Services</span>
-                                    <span class="px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-bold text-[10px]">Planned Roadmap</span>
+                                    <span class="px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-bold text-[10px]">Future Phase</span>
                                 </div>
                                 <p class="text-[11px] text-stone-500 mt-1">Cold storage booking, freight transport dispatch, warehouse receipts, and trade credit facilitation.</p>
                             </div>
@@ -107,7 +107,7 @@
                     Available Demonstration vs Planned Marketplace
                 </h2>
                 <p class="text-sm sm:text-base text-stone-600">
-                    Nxtperson clearly demarcates operational demonstration modules from roadmap commercial integrations.
+                    Nxtperson clearly demarcates operational demonstration modules from future commercial integrations.
                 </p>
             </div>
 
@@ -120,21 +120,21 @@
                     </div>
                     <ul class="space-y-3 text-xs sm:text-sm text-stone-700">
                         <li class="flex items-start gap-2.5">
-                            <span class="text-emerald-700 font-bold text-base">✓</span>
+                            <span class="text-emerald-700 font-bold text-base"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span>
                             <div>
                                 <strong class="text-stone-900">Agricultural Input Product Catalog:</strong>
                                 <span class="text-stone-600 block">Search seeds, bio-fertilizers, micronutrients, and crop protection by category.</span>
                             </div>
                         </li>
                         <li class="flex items-start gap-2.5">
-                            <span class="text-emerald-700 font-bold text-base">✓</span>
+                            <span class="text-emerald-700 font-bold text-base"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span>
                             <div>
                                 <strong class="text-stone-900">Manufacturer Brand Directory:</strong>
                                 <span class="text-stone-600 block">Explore participating brand partners across Gujarat.</span>
                             </div>
                         </li>
                         <li class="flex items-start gap-2.5">
-                            <span class="text-emerald-700 font-bold text-base">✓</span>
+                            <span class="text-emerald-700 font-bold text-base"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span>
                             <div>
                                 <strong class="text-stone-900">6-Digit Pincode Distributor Search:</strong>
                                 <span class="text-stone-600 block">Locate local taluka dealers and authorized stockists.</span>
@@ -153,25 +153,25 @@
                 <div class="bg-white p-7 rounded-3xl border border-amber-200 shadow-sm">
                     <div class="flex items-center gap-2 mb-4">
                         <span class="h-3 w-3 rounded-full bg-amber-500"></span>
-                        <h3 class="text-lg font-bold text-stone-900">Planned Roadmap Capabilities (2027–2030)</h3>
+                        <h3 class="text-lg font-bold text-stone-900">Planned Future Capabilities (2027–2030)</h3>
                     </div>
                     <ul class="space-y-3 text-xs sm:text-sm text-stone-700">
                         <li class="flex items-start gap-2.5">
-                            <span class="text-amber-700 font-bold text-base">⏳</span>
+                            <span class="text-amber-700 font-bold text-base"><x-icon name="clock" class="w-5 h-5 inline-block" /></span>
                             <div>
                                 <strong class="text-stone-900">Agricultural Produce Marketplace:</strong>
                                 <span class="text-stone-600 block">Direct crop listing, quality-tested harvest lots, and dynamic price bidding.</span>
                             </div>
                         </li>
                         <li class="flex items-start gap-2.5">
-                            <span class="text-amber-700 font-bold text-base">⏳</span>
+                            <span class="text-amber-700 font-bold text-base"><x-icon name="clock" class="w-5 h-5 inline-block" /></span>
                             <div>
                                 <strong class="text-stone-900">FPO Supply Aggregation:</strong>
                                 <span class="text-stone-600 block">Bulk quantity pooling for institutional procurement contracts.</span>
                             </div>
                         </li>
                         <li class="flex items-start gap-2.5">
-                            <span class="text-amber-700 font-bold text-base">⏳</span>
+                            <span class="text-amber-700 font-bold text-base"><x-icon name="clock" class="w-5 h-5 inline-block" /></span>
                             <div>
                                 <strong class="text-stone-900">Logistics, Storage & Trade Finance:</strong>
                                 <span class="text-stone-600 block">Cold chain booking, warehouse receipt financing, and secure digital escrow.</span>
@@ -179,8 +179,8 @@
                         </li>
                     </ul>
                     <div class="mt-6 pt-4 border-t border-stone-100">
-                        <a href="{{ route('roadmap.index') }}" class="text-xs font-bold text-amber-800 hover:text-amber-950 flex items-center gap-1">
-                            <span>View Planned Roadmap Timeline</span>
+                        <a href="{{ route('marketplace.index') }}" class="text-xs font-bold text-amber-800 hover:text-amber-950 flex items-center gap-1">
+                            <span>Explore Live Marketplace</span>
                             <span>→</span>
                         </a>
                     </div>

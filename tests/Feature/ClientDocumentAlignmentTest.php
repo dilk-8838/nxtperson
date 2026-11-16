@@ -25,7 +25,7 @@ class ClientDocumentAlignmentTest extends TestCase
         $response->assertOk();
         $response->assertSee('AI-Powered Quality Assurance & Farm-Gate Grading');
         $response->assertSee('90,000');
-        $response->assertSee('Planned Roadmap Capability');
+        $response->assertSee('AI Architecture Blueprint');
 
         // Pillar 2: Precision Agriculture & Smart Irrigation
         $response = $this->get(route('solutions.precision-agri'));
@@ -49,8 +49,8 @@ class ClientDocumentAlignmentTest extends TestCase
         // Solutions Overview
         $response = $this->get(route('solutions.index'));
         $response->assertOk();
-        $response->assertSee('Four Pillars of the Integrated Agri-Ecosystem');
-        $response->assertSee('How Nxtperson Works: The 8-Stage Agricultural Journey');
+        $response->assertSee('Three Functional Layers of the Integrated Agri-Ecosystem');
+        $response->assertSee('Integrated Farmer Services & Agronomic Tools');
     }
 
     /**
@@ -84,22 +84,6 @@ class ClientDocumentAlignmentTest extends TestCase
         $response->assertSee('Logistics & Transport', false);
         $response->assertSee('Financial Institutions', false);
         $response->assertSee('Exporters & Global Corridors', false);
-    }
-
-    /**
-     * Test planned company roadmap page (2026-2031).
-     */
-    public function test_roadmap_page_displays_phased_timeline(): void
-    {
-        $response = $this->get(route('roadmap.index'));
-        $response->assertOk();
-        $response->assertSee('Planned Company Roadmap (2026–2031)', false);
-        $response->assertSee('Phase 1: Foundation & MVP', false);
-        $response->assertSee('Phase 2: Commercial Launch', false);
-        $response->assertSee('Phase 3: Regional Expansion', false);
-        $response->assertSee('Phase 4: Pan-India Scale', false);
-        $response->assertSee('Phase 5: Global Expansion', false);
-        $response->assertSee('Ahmedabad and North Gujarat', false);
     }
 
     /**

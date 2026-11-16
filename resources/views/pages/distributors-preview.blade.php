@@ -7,7 +7,7 @@
     <div class="agri-container">
         <div class="mb-8">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-semibold mb-3">
-                <span>📍</span> Pincode Distributor Directory
+                <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /></span> Pincode Distributor Directory
             </div>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
                 {{ __('messages.modules.distributors_title') }}

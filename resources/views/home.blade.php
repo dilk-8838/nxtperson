@@ -88,7 +88,9 @@
                     <!-- Farmer Badge Overlay -->
                     <div class="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur-md px-3.5 py-2.5 rounded-2xl border border-slate-200/80 shadow-md flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                            <span class="h-8 w-8 rounded-full bg-[#00875a]/15 text-[#00875a] flex items-center justify-center text-sm font-bold">🌾</span>
+                            <span class="h-8 w-8 rounded-full bg-[#00875a]/15 text-[#00875a] flex items-center justify-center">
+                                <x-icon name="crop" class="w-4 h-4" />
+                            </span>
                             <div>
                                 <p class="text-xs font-bold text-[#0c365b]">Empowering Indian Farmers</p>
                                 <p class="text-[10px] text-slate-500">Real-time market & crop advisory</p>
@@ -137,66 +139,162 @@
                         <!-- 8 Surrounding Stakeholder Nodes matching reference -->
                         <!-- 1. Farmers (Top) -->
                         <div class="absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center text-sm font-bold hover:scale-110 transition-transform cursor-pointer" title="Farmers">
-                                🌱
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Farmers">
+                                <x-icon name="leaf" class="w-4 h-4" />
                             </div>
                             <span class="text-[9px] font-bold text-slate-800 mt-0.5">Farmers</span>
                         </div>
 
                         <!-- 2. FPOs / Cooperatives (Top Right) -->
                         <div class="absolute top-6 right-8 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center text-sm font-bold hover:scale-110 transition-transform cursor-pointer" title="FPOs / Cooperatives">
-                                👥
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="FPOs / Cooperatives">
+                                <x-icon name="users" class="w-4 h-4" />
                             </div>
                             <span class="text-[8px] font-bold text-slate-800 mt-0.5">FPOs/Coops</span>
                         </div>
 
                         <!-- 3. Buyers / Industries (Right) -->
                         <div class="absolute top-1/2 right-2 -translate-y-1/2 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#0c365b] text-[#0c365b] shadow-md flex items-center justify-center text-sm font-bold hover:scale-110 transition-transform cursor-pointer" title="Buyers & Industries">
-                                🏭
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#0c365b] text-[#0c365b] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Buyers & Industries">
+                                <x-icon name="building" class="w-4 h-4" />
                             </div>
                             <span class="text-[8px] font-bold text-slate-800 mt-0.5">Buyers</span>
                         </div>
 
                         <!-- 4. Logistics Providers (Bottom Right) -->
                         <div class="absolute bottom-6 right-8 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center text-sm font-bold hover:scale-110 transition-transform cursor-pointer" title="Logistics Providers">
-                                🚚
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Logistics Providers">
+                                <x-icon name="truck" class="w-4 h-4" />
                             </div>
                             <span class="text-[8px] font-bold text-slate-800 mt-0.5">Logistics</span>
                         </div>
 
                         <!-- 5. Financial Institutions (Bottom) -->
                         <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#0c365b] text-[#0c365b] shadow-md flex items-center justify-center text-sm font-bold hover:scale-110 transition-transform cursor-pointer" title="Financial Institutions">
-                                🏛️
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#0c365b] text-[#0c365b] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Financial Institutions">
+                                <x-icon name="landmark" class="w-4 h-4" />
                             </div>
                             <span class="text-[9px] font-bold text-slate-800 mt-0.5">Finance</span>
                         </div>
 
                         <!-- 6. Warehousing & Storage (Bottom Left) -->
                         <div class="absolute bottom-6 left-8 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center text-sm font-bold hover:scale-110 transition-transform cursor-pointer" title="Warehousing & Storage">
-                                🏬
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Warehousing & Storage">
+                                <x-icon name="box" class="w-4 h-4" />
                             </div>
                             <span class="text-[8px] font-bold text-slate-800 mt-0.5">Storage</span>
                         </div>
 
                         <!-- 7. Input Suppliers (Left) -->
                         <div class="absolute top-1/2 left-2 -translate-y-1/2 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#0c365b] text-[#0c365b] shadow-md flex items-center justify-center text-sm font-bold hover:scale-110 transition-transform cursor-pointer" title="Input Suppliers">
-                                🏪
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#0c365b] text-[#0c365b] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Input Suppliers">
+                                <x-icon name="store" class="w-4 h-4" />
                             </div>
                             <span class="text-[8px] font-bold text-slate-800 mt-0.5">Suppliers</span>
                         </div>
 
                         <!-- 8. Government & Regulators (Top Left) -->
                         <div class="absolute top-6 left-8 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center text-sm font-bold hover:scale-110 transition-transform cursor-pointer" title="Government & Regulators">
-                                🏛️
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Government & Regulators">
+                                <x-icon name="landmark" class="w-4 h-4" />
                             </div>
                             <span class="text-[8px] font-bold text-slate-800 mt-0.5">Regulators</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ==============================================================================================
+     SECTION: ABOUT US (Corporate Identity, Mission, Statistics & Visual Story)
+     Positioned immediately after Home / Hero section
+============================================================================================== -->
+<section id="about-us" class="py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-stone-50/40 via-white to-white border-b border-slate-200">
+    <div class="agri-container">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            
+            <!-- Left: Editorial Story & Introduction -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/70 text-emerald-900 text-xs font-semibold tracking-wide uppercase">
+                    <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span> {{ __('messages.about.eyebrow_story') }}
+                </div>
+
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0c365b] tracking-tight leading-[1.15]">
+                    {{ __('messages.about.hero_title') }}
+                </h2>
+                <p class="text-lg sm:text-xl font-bold text-[#00875a] tracking-tight">
+                    {{ __('messages.about.hero_subtitle') }}
+                </p>
+
+                <p class="text-base sm:text-lg text-slate-700 font-normal leading-relaxed">
+                    {{ __('messages.about.hero_lead') }}
+                </p>
+
+                <div class="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+                    <p>
+                        {{ __('messages.about.hero_p1') }}
+                    </p>
+                    <p>
+                        {{ __('messages.about.hero_p2') }}
+                    </p>
+                </div>
+
+                <!-- Trust Highlights Strip -->
+                <div class="pt-4 grid grid-cols-3 gap-4 border-t border-slate-200">
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight">{{ __('messages.about.stat_crops_num') }}</div>
+                        <div class="text-xs text-slate-500 font-medium mt-0.5">{{ __('messages.about.stat_crops_label') }}</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight">{{ __('messages.about.stat_languages_num') }}</div>
+                        <div class="text-xs text-slate-500 font-medium mt-0.5">{{ __('messages.about.stat_languages_label') }}</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight">{{ __('messages.about.stat_distributor_num') }}</div>
+                        <div class="text-xs text-slate-500 font-medium mt-0.5">{{ __('messages.about.stat_distributor_label') }}</div>
+                    </div>
+                </div>
+
+                <!-- Action Links -->
+                <div class="pt-2 flex flex-wrap items-center gap-3">
+                    <a href="{{ route('about') }}" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#0c365b] hover:bg-[#071f37] text-white font-semibold text-sm shadow-sm transition-all duration-200 hover:shadow">
+                        <span>Learn More About Us</span>
+                        <x-icon name="arrow-right" class="w-4 h-4" />
+                    </a>
+                    <a href="{{ route('solutions.index') }}" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm shadow-sm transition-all duration-200 hover:shadow">
+                        <span>{{ __('messages.about.hero_cta_advisory') }}</span>
+                        <x-icon name="arrow-right" class="w-4 h-4" />
+                    </a>
+                    <a href="{{ route('ecosystem.index') }}" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-sm transition-colors">
+                        <span>{{ __('messages.nav.ecosystem') }}</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: Warm, Human Farmer Story Photograph -->
+            <div class="lg:col-span-5">
+                <div class="relative group">
+                    <div class="absolute -inset-2 bg-gradient-to-tr from-emerald-100 via-amber-50 to-emerald-50 rounded-[2.2rem] filter blur-xl opacity-70 group-hover:opacity-90 transition-opacity"></div>
+                    
+                    <div class="relative rounded-3xl overflow-hidden border border-stone-200/90 bg-white shadow-xl">
+                        <picture>
+                            <source srcset="{{ asset('images/about/farmer_story.webp') }}" type="image/webp">
+                            <img src="{{ asset('images/about/farmer_story.jpg') }}" 
+                                 alt="{{ __('messages.about.hero_img_alt') }}" 
+                                 class="w-full h-80 sm:h-96 lg:h-[460px] object-cover object-top group-hover:scale-[1.02] transition-transform duration-500 ease-out">
+                        </picture>
+
+                        <div class="p-5 bg-gradient-to-t from-stone-900/90 via-stone-900/60 to-transparent absolute inset-x-0 bottom-0 text-white">
+                            <div class="inline-flex items-center gap-1.5 text-xs text-emerald-300 font-semibold mb-1">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                                <span>{{ __('messages.about.hero_img_tag') }}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-stone-200 leading-snug">
+                                {{ __('messages.about.hero_img_caption') }}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -215,8 +313,8 @@
             
             <!-- 1. Better Market Access -->
             <div class="flex items-center gap-3">
-                <div class="h-11 w-11 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center text-lg font-bold shrink-0">
-                    🌱
+                <div class="h-11 w-11 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center shrink-0">
+                    <x-icon name="leaf" class="w-5 h-5" />
                 </div>
                 <div>
                     <h4 class="text-xs sm:text-sm font-bold text-[#0c365b] leading-tight">Better Market Access</h4>
@@ -226,8 +324,8 @@
 
             <!-- 2. Transparent Trade -->
             <div class="flex items-center gap-3">
-                <div class="h-11 w-11 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center text-lg font-bold shrink-0">
-                    🛡️
+                <div class="h-11 w-11 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center shrink-0">
+                    <x-icon name="shield-check" class="w-5 h-5" />
                 </div>
                 <div>
                     <h4 class="text-xs sm:text-sm font-bold text-[#0c365b] leading-tight">Transparent Trade</h4>
@@ -237,8 +335,8 @@
 
             <!-- 3. Higher Productivity -->
             <div class="flex items-center gap-3">
-                <div class="h-11 w-11 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center text-lg font-bold shrink-0">
-                    📈
+                <div class="h-11 w-11 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center shrink-0">
+                    <x-icon name="trending-up" class="w-5 h-5" />
                 </div>
                 <div>
                     <h4 class="text-xs sm:text-sm font-bold text-[#0c365b] leading-tight">Higher Productivity</h4>
@@ -248,8 +346,8 @@
 
             <!-- 4. Climate Resilience -->
             <div class="flex items-center gap-3">
-                <div class="h-11 w-11 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center text-lg font-bold shrink-0">
-                    🍃
+                <div class="h-11 w-11 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center shrink-0">
+                    <x-icon name="sprout" class="w-5 h-5" />
                 </div>
                 <div>
                     <h4 class="text-xs sm:text-sm font-bold text-[#0c365b] leading-tight">Climate Resilience</h4>
@@ -259,8 +357,8 @@
 
             <!-- 5. Stronger Value Chain -->
             <div class="flex items-center gap-3 col-span-2 md:col-span-1">
-                <div class="h-11 w-11 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center text-lg font-bold shrink-0">
-                    🤝
+                <div class="h-11 w-11 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center shrink-0">
+                    <x-icon name="handshake" class="w-5 h-5" />
                 </div>
                 <div>
                     <h4 class="text-xs sm:text-sm font-bold text-[#0c365b] leading-tight">Stronger Value Chain</h4>
@@ -304,8 +402,8 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3 pt-2">
                     <!-- 1. Agri-Input Marketplace -->
                     <div class="p-3.5 rounded-2xl bg-white border border-slate-200/70 shadow-xs hover:shadow-md hover:border-emerald-300 transition-all group">
-                        <div class="h-9 w-9 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-base mb-2 group-hover:scale-105 transition-transform">
-                            🌱
+                        <div class="h-9 w-9 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                            <x-icon name="leaf" class="w-4 h-4" />
                         </div>
                         <h3 class="text-xs font-bold text-[#0c365b]">Agri-Input Marketplace</h3>
                         <p class="text-[10px] text-slate-500 leading-tight mt-1">Seeds, fertilizers, pesticides, bio-inputs & more</p>
@@ -313,8 +411,8 @@
 
                     <!-- 2. Agri-Produce Marketplace -->
                     <div class="p-3.5 rounded-2xl bg-white border border-slate-200/70 shadow-xs hover:shadow-md hover:border-amber-300 transition-all group">
-                        <div class="h-9 w-9 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center text-base mb-2 group-hover:scale-105 transition-transform">
-                            🌾
+                        <div class="h-9 w-9 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                            <x-icon name="crop" class="w-4 h-4" />
                         </div>
                         <h3 class="text-xs font-bold text-[#0c365b]">Agri-Produce Marketplace</h3>
                         <p class="text-[10px] text-slate-500 leading-tight mt-1">Crops, commodities, bulk trading & purchase orders</p>
@@ -322,8 +420,8 @@
 
                     <!-- 3. FPO / Cooperative Support -->
                     <div class="p-3.5 rounded-2xl bg-white border border-slate-200/70 shadow-xs hover:shadow-md hover:border-blue-300 transition-all group">
-                        <div class="h-9 w-9 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center text-base mb-2 group-hover:scale-105 transition-transform">
-                            👥
+                        <div class="h-9 w-9 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                            <x-icon name="users" class="w-4 h-4" />
                         </div>
                         <h3 class="text-xs font-bold text-[#0c365b]">FPO / Cooperative Support</h3>
                         <p class="text-[10px] text-slate-500 leading-tight mt-1">Aggregate produce, manage listings, connect buyers</p>
@@ -331,8 +429,8 @@
 
                     <!-- 4. Supplier & Buyer Management -->
                     <div class="p-3.5 rounded-2xl bg-white border border-slate-200/70 shadow-xs hover:shadow-md hover:border-purple-300 transition-all group">
-                        <div class="h-9 w-9 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center text-base mb-2 group-hover:scale-105 transition-transform">
-                            🤝
+                        <div class="h-9 w-9 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                            <x-icon name="handshake" class="w-4 h-4" />
                         </div>
                         <h3 class="text-xs font-bold text-[#0c365b]">Supplier & Buyer Management</h3>
                         <p class="text-[10px] text-slate-500 leading-tight mt-1">Verified profiles, quotations & deals</p>
@@ -340,8 +438,8 @@
 
                     <!-- 5. Logistics & Warehousing -->
                     <div class="p-3.5 rounded-2xl bg-white border border-slate-200/70 shadow-xs hover:shadow-md hover:border-teal-300 transition-all group">
-                        <div class="h-9 w-9 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-base mb-2 group-hover:scale-105 transition-transform">
-                            🚚
+                        <div class="h-9 w-9 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                            <x-icon name="truck" class="w-4 h-4" />
                         </div>
                         <h3 class="text-xs font-bold text-[#0c365b]">Logistics & Warehousing</h3>
                         <p class="text-[10px] text-slate-500 leading-tight mt-1">Transport, storage, shipment tracking</p>
@@ -349,8 +447,8 @@
 
                     <!-- 6. Financial Services -->
                     <div class="p-3.5 rounded-2xl bg-white border border-slate-200/70 shadow-xs hover:shadow-md hover:border-rose-300 transition-all group">
-                        <div class="h-9 w-9 rounded-full bg-rose-100 text-rose-800 flex items-center justify-center text-base mb-2 group-hover:scale-105 transition-transform">
-                            🏛️
+                        <div class="h-9 w-9 rounded-full bg-rose-100 text-rose-800 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                            <x-icon name="landmark" class="w-4 h-4" />
                         </div>
                         <h3 class="text-xs font-bold text-[#0c365b]">Financial Services</h3>
                         <p class="text-[10px] text-slate-500 leading-tight mt-1">Payments, credit, insurance & more</p>
@@ -446,10 +544,10 @@
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-[7px] font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-                                    <span>📍</span> Gujarat
+                                    <x-icon name="map-pin" class="w-2.5 h-2.5 inline-block text-slate-500" /> Gujarat
                                 </span>
-                                <span class="relative text-[10px] text-slate-700 p-0.5">
-                                    🛒
+                                <span class="relative text-[10px] text-slate-700 p-0.5 flex items-center">
+                                    <x-icon name="shopping-cart" class="w-3 h-3 inline-block" />
                                     <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-600 text-white rounded-full text-[6px] font-bold flex items-center justify-center">2</span>
                                 </span>
                             </div>
@@ -459,9 +557,9 @@
                         <div class="px-2.5 py-1.5 bg-white shrink-0">
                             <div class="bg-slate-100 rounded-lg px-2 py-1 flex items-center justify-between text-[8px] text-slate-400">
                                 <span class="flex items-center gap-1">
-                                    <span>🔍</span> Search seeds, fertilizer...
+                                    <x-icon name="search" class="w-2.5 h-2.5 inline-block" /> Search seeds, fertilizer...
                                 </span>
-                                <span>🎙️</span>
+                                <x-icon name="mic" class="w-2.5 h-2.5 inline-block" />
                             </div>
                         </div>
 
@@ -472,30 +570,30 @@
                                     <span class="text-[7px] font-bold uppercase tracking-wider text-emerald-300">Quality Inputs</span>
                                     <span class="text-[6px] bg-emerald-500/30 text-emerald-200 px-1.5 py-0.2 rounded-full font-semibold">Direct FPO</span>
                                 </div>
-                                <h5 class="text-[10px] font-extrabold leading-tight mt-0.5">Better Harvests 🌾</h5>
+                                <h5 class="text-[10px] font-extrabold leading-tight mt-0.5">Better Harvests</h5>
                                 <p class="text-[7px] text-emerald-100/90 leading-tight">Certified Agri-Inputs at Farm-Gate</p>
                             </div>
                         </div>
 
                         <!-- Mobile Category Pills (matches tablet categories) -->
                         <div class="px-2.5 pb-1.5 flex items-center gap-1 text-[7px] font-bold text-slate-700 shrink-0">
-                            <span class="px-2 py-0.5 rounded-full bg-[#00875a] text-white shadow-2xs">🌱 Seeds</span>
-                            <span class="px-1.5 py-0.5 rounded-full bg-white border border-slate-200">🧪 Fertilizer</span>
-                            <span class="px-1.5 py-0.5 rounded-full bg-white border border-slate-200">🛡️ Care</span>
-                            <span class="px-1.5 py-0.5 rounded-full bg-white border border-slate-200">🚜 Equip</span>
+                            <span class="px-2 py-0.5 rounded-full bg-[#00875a] text-white shadow-2xs inline-flex items-center gap-0.5"><x-icon name="leaf" class="w-2 h-2" /> Seeds</span>
+                            <span class="px-1.5 py-0.5 rounded-full bg-white border border-slate-200 inline-flex items-center gap-0.5"><x-icon name="flask" class="w-2 h-2" /> Fertilizer</span>
+                            <span class="px-1.5 py-0.5 rounded-full bg-white border border-slate-200 inline-flex items-center gap-0.5"><x-icon name="shield-check" class="w-2 h-2" /> Care</span>
+                            <span class="px-1.5 py-0.5 rounded-full bg-white border border-slate-200 inline-flex items-center gap-0.5"><x-icon name="tractor" class="w-2 h-2" /> Equip</span>
                         </div>
 
                         <!-- Mobile Products List (Adapted from tablet items with mobile layout) -->
                         <div class="px-2.5 space-y-1.5 flex-1 pb-1">
                             <!-- Product 1: Hybrid Maize Seeds -->
                             <div class="bg-white p-1.5 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-between gap-1.5">
-                                <div class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs shrink-0 font-bold">
-                                    🌱
+                                <div class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                                    <x-icon name="leaf" class="w-3.5 h-3.5" />
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center justify-between">
                                         <h6 class="text-[8px] font-bold text-slate-900 truncate">Hybrid Maize Seeds</h6>
-                                        <span class="text-[6px] text-amber-600 font-bold">★ 4.9</span>
+                                        <span class="text-[6px] text-amber-600 font-bold inline-flex items-center gap-0.5"><x-icon name="star" class="w-1.5 h-1.5" /> 4.9</span>
                                     </div>
                                     <div class="flex items-center justify-between text-[7px] mt-0.5">
                                         <span class="text-slate-400 truncate">AgriSeeds Ltd</span>
@@ -509,8 +607,8 @@
 
                             <!-- Product 2: DAP Fertilizer 50kg -->
                             <div class="bg-white p-1.5 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-between gap-1.5">
-                                <div class="w-6 h-6 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center text-xs shrink-0 font-bold">
-                                    🧪
+                                <div class="w-6 h-6 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+                                    <x-icon name="flask" class="w-3.5 h-3.5" />
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center justify-between">
@@ -529,8 +627,8 @@
 
                             <!-- Product 3: Bio-Pesticide 1L -->
                             <div class="bg-white p-1.5 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-between gap-1.5">
-                                <div class="w-6 h-6 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center text-xs shrink-0 font-bold">
-                                    🛡️
+                                <div class="w-6 h-6 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                                    <x-icon name="shield-check" class="w-3.5 h-3.5" />
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center justify-between">
@@ -551,19 +649,19 @@
                         <!-- Mobile App Bottom Navigation Bar -->
                         <div class="bg-white border-t border-slate-100 py-1 px-3 flex justify-around items-center text-[7px] font-bold text-slate-500 shrink-0">
                             <span class="text-[#00875a] flex flex-col items-center gap-0.5">
-                                <span class="text-[8px]">🏠</span>
+                                <x-icon name="home" class="w-2.5 h-2.5" />
                                 <span>Home</span>
                             </span>
                             <span class="flex flex-col items-center gap-0.5 hover:text-slate-700">
-                                <span class="text-[8px]">🛒</span>
+                                <x-icon name="shopping-cart" class="w-2.5 h-2.5" />
                                 <span>Market</span>
                             </span>
                             <span class="flex flex-col items-center gap-0.5 hover:text-slate-700">
-                                <span class="text-[8px]">🔬</span>
+                                <x-icon name="microscope" class="w-2.5 h-2.5" />
                                 <span>Advisory</span>
                             </span>
                             <span class="flex flex-col items-center gap-0.5 hover:text-slate-700">
-                                <span class="text-[8px]">👤</span>
+                                <x-icon name="user" class="w-2.5 h-2.5" />
                                 <span>Profile</span>
                             </span>
                         </div>
@@ -597,8 +695,8 @@
                 <div class="space-y-3 pt-2">
                     <!-- 1. AI Quality Grading & Traceability -->
                     <div class="flex items-start gap-3 p-3 rounded-2xl bg-white border border-slate-200/70 shadow-xs hover:shadow-md hover:border-teal-300 transition-all">
-                        <div class="h-9 w-9 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center text-base shrink-0 mt-0.5">
-                            ⚙️
+                        <div class="h-9 w-9 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center shrink-0 mt-0.5">
+                            <x-icon name="gear" class="w-4 h-4" />
                         </div>
                         <div>
                             <h3 class="text-xs sm:text-sm font-bold text-[#0c365b] leading-tight">AI Quality Grading & Traceability</h3>
@@ -608,8 +706,8 @@
 
                     <!-- 2. Climate & Weather Intelligence -->
                     <div class="flex items-start gap-3 p-3 rounded-2xl bg-white border border-slate-200/70 shadow-xs hover:shadow-md hover:border-teal-300 transition-all">
-                        <div class="h-9 w-9 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center text-base shrink-0 mt-0.5">
-                            🌤️
+                        <div class="h-9 w-9 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center shrink-0 mt-0.5">
+                            <x-icon name="cloud-sun" class="w-4 h-4" />
                         </div>
                         <div>
                             <h3 class="text-xs sm:text-sm font-bold text-[#0c365b] leading-tight">Climate & Weather Intelligence</h3>
@@ -619,8 +717,8 @@
 
                     <!-- 3. Demand Forecasting & Price Intelligence -->
                     <div class="flex items-start gap-3 p-3 rounded-2xl bg-white border border-slate-200/70 shadow-xs hover:shadow-md hover:border-teal-300 transition-all">
-                        <div class="h-9 w-9 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center text-base shrink-0 mt-0.5">
-                            📈
+                        <div class="h-9 w-9 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center shrink-0 mt-0.5">
+                            <x-icon name="trending-up" class="w-4 h-4" />
                         </div>
                         <div>
                             <h3 class="text-xs sm:text-sm font-bold text-[#0c365b] leading-tight">Demand Forecasting & Price Intelligence</h3>
@@ -630,8 +728,8 @@
 
                     <!-- 4. Precision Farming & Digital Advisory -->
                     <div class="flex items-start gap-3 p-3 rounded-2xl bg-white border border-slate-200/70 shadow-xs hover:shadow-md hover:border-teal-300 transition-all">
-                        <div class="h-9 w-9 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center text-base shrink-0 mt-0.5">
-                            🌾
+                        <div class="h-9 w-9 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center shrink-0 mt-0.5">
+                            <x-icon name="crop" class="w-4 h-4" />
                         </div>
                         <div>
                             <h3 class="text-xs sm:text-sm font-bold text-[#0c365b] leading-tight">Precision Farming & Digital Advisory</h3>
@@ -641,8 +739,8 @@
 
                     <!-- 5. Integrated Services -->
                     <div class="flex items-start gap-3 p-3 rounded-2xl bg-white border border-slate-200/70 shadow-xs hover:shadow-md hover:border-teal-300 transition-all">
-                        <div class="h-9 w-9 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center text-base shrink-0 mt-0.5">
-                            🤝
+                        <div class="h-9 w-9 rounded-full bg-[#e6f4ea] text-[#00875a] flex items-center justify-center shrink-0 mt-0.5">
+                            <x-icon name="handshake" class="w-4 h-4" />
                         </div>
                         <div>
                             <h3 class="text-xs sm:text-sm font-bold text-[#0c365b] leading-tight">Integrated Services</h3>
@@ -670,9 +768,9 @@
 ============================================================================================== -->
 <section class="bg-[#071f37] text-white py-4 border-t border-[#0c365b]">
     <div class="agri-container flex items-center justify-center gap-3 text-center text-xs sm:text-sm md:text-base font-bold tracking-wide">
-        <span class="text-[#34d399]">🍃</span>
+        <x-icon name="leaf" class="w-4 h-4 text-[#34d399] inline-block" />
         <span>One Platform. Every Stakeholder. A Stronger Agricultural Ecosystem.</span>
-        <span class="text-[#34d399]">🍃</span>
+        <x-icon name="leaf" class="w-4 h-4 text-[#34d399] inline-block" />
     </div>
 </section>
 
@@ -683,7 +781,7 @@
     <div class="agri-container">
         <div class="max-w-3xl mb-12">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-50 text-[#00875a] border border-emerald-200 text-xs font-bold mb-2">
-                🏛️ Core Value Proposition
+                <x-icon name="landmark" class="w-3.5 h-3.5 inline-block" /> Core Value Proposition
             </span>
             <h2 class="text-2xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
                 Our Four Solution Pillars
@@ -699,8 +797,8 @@
             <div class="agri-card p-7 flex flex-col justify-between group hover:border-[#0c365b]">
                 <div>
                     <div class="flex items-center justify-between gap-3 mb-4">
-                        <div class="h-12 w-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-                            🔬
+                        <div class="h-12 w-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <x-icon name="microscope" class="w-6 h-6" />
                         </div>
                         <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
                             Planned Roadmap Capability
@@ -727,8 +825,8 @@
             <div class="agri-card p-7 flex flex-col justify-between group hover:border-[#0c365b]">
                 <div>
                     <div class="flex items-center justify-between gap-3 mb-4">
-                        <div class="h-12 w-12 rounded-2xl bg-sky-100 text-sky-800 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-                            📡
+                        <div class="h-12 w-12 rounded-2xl bg-sky-100 text-sky-800 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <x-icon name="satellite" class="w-6 h-6" />
                         </div>
                         <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-[#00875a] border border-emerald-200">
                             Interactive Demo Live
@@ -755,8 +853,8 @@
             <div class="agri-card p-7 flex flex-col justify-between group hover:border-[#0c365b]">
                 <div>
                     <div class="flex items-center justify-between gap-3 mb-4">
-                        <div class="h-12 w-12 rounded-2xl bg-emerald-100 text-[#00875a] flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-                            🌱
+                        <div class="h-12 w-12 rounded-2xl bg-emerald-100 text-[#00875a] flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <x-icon name="leaf" class="w-6 h-6" />
                         </div>
                         <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-[#00875a] border border-emerald-200">
                             Interactive Demo Live
@@ -783,8 +881,8 @@
             <div class="agri-card p-7 flex flex-col justify-between group hover:border-[#0c365b]">
                 <div>
                     <div class="flex items-center justify-between gap-3 mb-4">
-                        <div class="h-12 w-12 rounded-2xl bg-purple-100 text-purple-800 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-                            🛒
+                        <div class="h-12 w-12 rounded-2xl bg-purple-100 text-purple-800 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <x-icon name="shopping-cart" class="w-6 h-6" />
                         </div>
                         <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
                             Inputs Live • Produce Planned
@@ -817,7 +915,7 @@
     <div class="agri-container">
         <div class="max-w-3xl mb-12">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-                🛤️ Operational Journey
+                <x-icon name="trending-up" class="w-3.5 h-3.5 inline-block" /> Operational Journey
             </span>
             <h2 class="text-2xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
                 How Nxtperson Works
@@ -945,7 +1043,7 @@
     <div class="agri-container">
         <div class="max-w-3xl mb-12">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-                🌐 Connected Value Chain
+                <x-icon name="globe" class="w-3.5 h-3.5 inline-block" /> Connected Value Chain
             </span>
             <h2 class="text-2xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
                 The Agricultural Value Chain Ecosystem
@@ -958,61 +1056,61 @@
         <!-- Visual Grid of 10 Stakeholders around Nxtperson Central Hub -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center hover:border-emerald-400 hover:shadow-xs transition-all">
-                <span class="text-2xl block mb-1">🌾</span>
+                <span class="flex justify-center mb-1 text-emerald-700"><x-icon name="crop" class="w-7 h-7" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">Farmers</strong>
                 <span class="text-[10px] text-slate-500">Producers & Growers</span>
             </div>
 
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center hover:border-emerald-400 hover:shadow-xs transition-all">
-                <span class="text-2xl block mb-1">🤝</span>
+                <span class="flex justify-center mb-1 text-emerald-700"><x-icon name="handshake" class="w-7 h-7" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">FPOs & Cooperatives</strong>
                 <span class="text-[10px] text-slate-500">Yield Aggregators</span>
             </div>
 
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center hover:border-emerald-400 hover:shadow-xs transition-all">
-                <span class="text-2xl block mb-1">🏭</span>
+                <span class="flex justify-center mb-1 text-emerald-700"><x-icon name="building" class="w-7 h-7" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">Input Manufacturers</strong>
                 <span class="text-[10px] text-slate-500">Seeds & Fertilizers</span>
             </div>
 
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center hover:border-emerald-400 hover:shadow-xs transition-all">
-                <span class="text-2xl block mb-1">🏢</span>
+                <span class="flex justify-center mb-1 text-emerald-700"><x-icon name="store" class="w-7 h-7" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">Produce Buyers</strong>
                 <span class="text-[10px] text-slate-500">Processors & Retail</span>
             </div>
 
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center hover:border-emerald-400 hover:shadow-xs transition-all">
-                <span class="text-2xl block mb-1">👨‍🌾</span>
+                <span class="flex justify-center mb-1 text-emerald-700"><x-icon name="user" class="w-7 h-7" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">Agri Advisors</strong>
                 <span class="text-[10px] text-slate-500">Agronomists & Labs</span>
             </div>
 
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center hover:border-emerald-400 hover:shadow-xs transition-all">
-                <span class="text-2xl block mb-1">⚙️</span>
+                <span class="flex justify-center mb-1 text-emerald-700"><x-icon name="gear" class="w-7 h-7" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">Equipment Providers</strong>
                 <span class="text-[10px] text-slate-500">Irrigation & Hardware</span>
             </div>
 
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center hover:border-emerald-400 hover:shadow-xs transition-all">
-                <span class="text-2xl block mb-1">🏬</span>
+                <span class="flex justify-center mb-1 text-emerald-700"><x-icon name="box" class="w-7 h-7" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">Cold Storage</strong>
                 <span class="text-[10px] text-slate-500">Post-Harvest Hubs</span>
             </div>
 
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center hover:border-emerald-400 hover:shadow-xs transition-all">
-                <span class="text-2xl block mb-1">🚚</span>
+                <span class="flex justify-center mb-1 text-emerald-700"><x-icon name="truck" class="w-7 h-7" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">Logistics Partners</strong>
                 <span class="text-[10px] text-slate-500">Rural Freight & Fleet</span>
             </div>
 
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center hover:border-emerald-400 hover:shadow-xs transition-all">
-                <span class="text-2xl block mb-1">💳</span>
+                <span class="flex justify-center mb-1 text-emerald-700"><x-icon name="credit-card" class="w-7 h-7" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">Financial Institutions</strong>
                 <span class="text-[10px] text-slate-500">Credit & Insurance</span>
             </div>
 
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center hover:border-emerald-400 hover:shadow-xs transition-all">
-                <span class="text-2xl block mb-1">🏛️</span>
+                <span class="flex justify-center mb-1 text-emerald-700"><x-icon name="landmark" class="w-7 h-7" /></span>
                 <strong class="text-xs text-slate-900 block font-bold">APMCs & Regulators</strong>
                 <span class="text-[10px] text-slate-500">Mandi Benchmarks</span>
             </div>
@@ -1042,8 +1140,8 @@
                     <!-- Left: Current Conditions (5 cols) -->
                     <div class="lg:col-span-5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 border-b lg:border-b-0 lg:border-r border-slate-200 pb-4 lg:pb-0 lg:pr-6">
                         <div class="flex items-center gap-3">
-                            <div class="h-12 w-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-2xl shrink-0">
-                                🌦️
+                            <div class="h-12 w-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0 text-emerald-700">
+                                <x-icon name="cloud-sun" class="w-6 h-6" />
                             </div>
                             <div>
                                 <div class="flex items-center gap-2">
@@ -1088,7 +1186,7 @@
                             @foreach($weatherSummary['next_forecast'] as $fc)
                                 <div class="p-1.5 rounded-lg bg-slate-50 border border-slate-200/80">
                                     <span class="text-[9px] text-slate-500 block leading-tight">{{ $fc['day'] }}</span>
-                                    <span class="text-xs block my-0.5">{{ $fc['icon'] }}</span>
+                                    <x-icon :name="$fc['icon'] ?? 'cloud-sun'" class="w-4 h-4 mx-auto my-0.5 text-amber-500" />
                                     <span class="text-[10px] font-bold text-slate-800 block">{{ $fc['temp'] }}</span>
                                 </div>
                             @endforeach
@@ -1107,7 +1205,7 @@
         <div class="agri-container">
             <div class="max-w-3xl mx-auto text-center mb-10">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold mb-3">
-                    <span>🔬</span> Part of Digital Farmer Platform • Interactive Demonstration
+                    <x-icon name="microscope" class="w-3.5 h-3.5 inline-block" /> Part of Digital Farmer Platform • Interactive Demonstration
                 </span>
                 <h2 class="text-2xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
                     {{ __('messages.modules.advisory_title') }}
@@ -1162,7 +1260,7 @@
                         </div>
 
                         <button type="button" id="run-ai-scan-btn" class="w-full py-3 px-4 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
-                            <span>⚡</span>
+                            <x-icon name="bolt" class="w-4 h-4 inline-block" />
                             <span>Run Demonstration AI Scan</span>
                         </button>
                         <p class="text-[11px] text-slate-500 leading-tight">
@@ -1220,7 +1318,7 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
                 <div>
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold mb-2">
-                        🌾 Tailored Agronomy
+                        <x-icon name="crop" class="w-3.5 h-3.5 inline-block" /> Tailored Agronomy
                     </span>
                     <h2 class="text-2xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
                         8 Essential Gujarat Crops
@@ -1253,7 +1351,7 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
                 <div>
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold mb-2">
-                        📈 Market Discovery
+                        <x-icon name="trending-up" class="w-3.5 h-3.5 inline-block" /> Market Discovery
                     </span>
                     <h2 class="text-2xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
                         {{ __('messages.modules.mandi_title') }}
@@ -1332,7 +1430,7 @@
                 <!-- Left Info (6 cols) -->
                 <div class="lg:col-span-6 space-y-5">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
-                        <span>🛰️</span> {{ __('messages.simulated_tag') }} • Demonstration Telemetry
+                        <x-icon name="satellite" class="w-4 h-4 inline-block text-emerald-800" /> {{ __('messages.simulated_tag') }} • Demonstration Telemetry
                     </div>
                     <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0c365b]">
                         {{ __('messages.modules.satellite_title') }}
@@ -1454,6 +1552,231 @@
         </div>
     </section>
 
+    <!-- ==============================================================================================
+         SECTION: KNOW YOUR SOIL & APPOINTMENT BOOKING (On-Site Cadastral Sampling)
+         Positioned directly under "Understand Your Farm's Health" section
+    ============================================================================================== -->
+    <section id="know-your-soil-section" class="py-14 sm:py-16 bg-[#f8fafc] border-b border-slate-200">
+        <div class="agri-container">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-md overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                    
+                    <!-- Left: Aerial GPS Farm Cadastral Parcel Image -->
+                    <div class="lg:col-span-6">
+                        <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-lg aspect-[16/10] bg-slate-100 group">
+                            <img src="{{ asset('images/services/soil_sampling_cadastral.jpg') }}" 
+                                 alt="Aerial view of agricultural farm parcel with soil moisture and soil classification zones" 
+                                 width="800" 
+                                 height="500" 
+                                 loading="lazy" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                            
+                            <!-- Overlay Badge -->
+                            <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-xl border border-slate-200 shadow-md flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2.5 w-2.5 rounded-full bg-[#00875a] animate-pulse"></span>
+                                    <span class="text-xs font-bold text-[#0c365b]">Soil Classification & Moisture Telemetry</span>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                    Expert Field Visit
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Content & "Know Your Soil" Appointment Booking Button -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+                            <x-icon name="microscope" class="w-4 h-4 inline-block text-emerald-800" />
+                            <span>Diagnostic Soil Health Testing</span>
+                        </div>
+
+                        <h3 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0c365b] tracking-tight leading-tight">
+                            Know Your Soil — Expert On-Site Sampling
+                        </h3>
+
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            Book an appointment for certified agricultural experts to visit your exact farm location, collect GPS-tagged core soil samples across your parcel boundaries, and deliver an accredited laboratory report tailored to your crops.
+                        </p>
+
+                        <!-- Key Benefits List -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div class="flex items-start gap-2.5">
+                                <div class="h-6 w-6 rounded-full bg-emerald-100 text-[#00875a] flex items-center justify-center shrink-0 mt-0.5">
+                                    <x-icon name="check" class="w-3.5 h-3.5" />
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-[#0c365b]">On-Location Expert Visit</h4>
+                                    <p class="text-[11px] text-slate-500">Agronomists visit your farm parcel directly</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-2.5">
+                                <div class="h-6 w-6 rounded-full bg-emerald-100 text-[#00875a] flex items-center justify-center shrink-0 mt-0.5">
+                                    <x-icon name="check" class="w-3.5 h-3.5" />
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-[#0c365b]">Multi-Point Core Sampling</h4>
+                                    <p class="text-[11px] text-slate-500">Representative depth-calibrated samples</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-2.5">
+                                <div class="h-6 w-6 rounded-full bg-emerald-100 text-[#00875a] flex items-center justify-center shrink-0 mt-0.5">
+                                    <x-icon name="check" class="w-3.5 h-3.5" />
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-[#0c365b]">14+ Parameter Lab Analysis</h4>
+                                    <p class="text-[11px] text-slate-500">NPK, pH, EC, Organic Carbon & Zinc</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-2.5">
+                                <div class="h-6 w-6 rounded-full bg-emerald-100 text-[#00875a] flex items-center justify-center shrink-0 mt-0.5">
+                                    <x-icon name="check" class="w-3.5 h-3.5" />
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-[#0c365b]">Fertilizer Optimization</h4>
+                                    <p class="text-[11px] text-slate-500">Reduce input costs by up to 25%</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CTA Button: Know Your Soil (Book Appointment) -->
+                        <div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <a href="{{ route('soil.index', ['book' => 'true']) }}" 
+                               id="home-know-your-soil-btn"
+                               class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full bg-[#ff7a00] hover:bg-[#e06c00] text-white font-extrabold text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all group">
+                                <x-icon name="microscope" class="w-5 h-5 text-white" />
+                                <span>Know Your Soil</span>
+                                <span class="group-hover:translate-x-1 transition-transform">→</span>
+                            </a>
+                            <a href="{{ route('soil.index') }}" 
+                               class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-white hover:bg-slate-50 text-[#0c365b] font-bold text-sm border-2 border-slate-200 hover:border-[#0c365b] transition-all">
+                                <span>View Testing Packages & Reports</span>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==============================================================================================
+         SECTION: SATELLITE LAND MAPPING (Orbital Multi-Spectral Parcel Analysis)
+         Positioned directly below "Know Your Soil" section
+    ============================================================================================== -->
+    <section id="satellite-land-mapping-section" class="py-14 sm:py-16 bg-white border-b border-slate-200">
+        <div class="agri-container">
+            <div class="bg-[#f8fafc] rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-md overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                    
+                    <!-- Left: Content & "Satellite Land Mapping" Action Button (6 cols) -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold">
+                            <x-icon name="satellite" class="w-4 h-4 inline-block text-blue-700" />
+                            <span>Orbital Geospatial Intelligence • Sentinel-2</span>
+                        </div>
+
+                        <h3 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0c365b] tracking-tight leading-tight">
+                            Satellite Land Mapping
+                        </h3>
+                        <p class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#00875a]">
+                            High-Resolution Cadastral Parcel Demarcation &amp; Vegetative Analysis
+                        </p>
+
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            Map and monitor your agricultural land parcels from space. Our satellite land mapping system combines Copernicus Sentinel-2 10-meter multispectral radiometry and high-resolution orbital imagery to visualize parcel boundaries, track vegetative health, and pinpoint crop stress zones in real time.
+                        </p>
+
+                        <!-- Key Feature Highlights -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div class="flex items-start gap-2.5">
+                                <div class="h-6 w-6 rounded-full bg-blue-100 text-[#0c365b] flex items-center justify-center shrink-0 mt-0.5">
+                                    <x-icon name="check" class="w-3.5 h-3.5" />
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-[#0c365b]">Cadastral Parcel Demarcation</h4>
+                                    <p class="text-[11px] text-slate-500">Accurate boundary plotting with GPS geofencing</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-2.5">
+                                <div class="h-6 w-6 rounded-full bg-blue-100 text-[#0c365b] flex items-center justify-center shrink-0 mt-0.5">
+                                    <x-icon name="check" class="w-3.5 h-3.5" />
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-[#0c365b]">10-Meter Multi-Spectral Radiometry</h4>
+                                    <p class="text-[11px] text-slate-500">Sentinel-2 orbital bands (Red, Green, Blue, NIR)</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-2.5">
+                                <div class="h-6 w-6 rounded-full bg-blue-100 text-[#0c365b] flex items-center justify-center shrink-0 mt-0.5">
+                                    <x-icon name="check" class="w-3.5 h-3.5" />
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-[#0c365b]">NDVI &amp; NDWI Spectral Layers</h4>
+                                    <p class="text-[11px] text-slate-500">Canopy index &amp; crop moisture diagnostics</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-2.5">
+                                <div class="h-6 w-6 rounded-full bg-blue-100 text-[#0c365b] flex items-center justify-center shrink-0 mt-0.5">
+                                    <x-icon name="check" class="w-3.5 h-3.5" />
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-[#0c365b]">Interactive GIS Navigation</h4>
+                                    <p class="text-[11px] text-slate-500">Pan, zoom, switch layers and inspect parcels</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CTA Button: Satellite Land Mapping -->
+                        <div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <a href="{{ route('satellite.index') }}" 
+                               id="home-satellite-land-mapping-btn"
+                               class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white font-extrabold text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all group">
+                                <x-icon name="satellite" class="w-5 h-5 text-white" />
+                                <span>Explore Satellite Land Mapping</span>
+                                <span class="group-hover:translate-x-1 transition-transform">→</span>
+                            </a>
+                            <a href="{{ route('solutions.index') }}#platform-layers" 
+                               class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-white hover:bg-slate-50 text-[#0c365b] font-bold text-sm border-2 border-slate-200 hover:border-[#0c365b] transition-all">
+                                <span>View Spatial Specs</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right: Cadastral GPS Satellite Boundary Image (6 cols) -->
+                    <div class="lg:col-span-6">
+                        <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-lg aspect-[16/10] bg-slate-100 group">
+                            <img src="{{ asset('images/services/satellite_land_mapping.jpg') }}" 
+                                 alt="Aerial satellite view of agricultural farm parcel with white GPS location pins and demarcated boundaries" 
+                                 width="800" 
+                                 height="500" 
+                                 loading="lazy" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                            
+                            <!-- Overlay Badge -->
+                            <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-xl border border-slate-200 shadow-md flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2.5 w-2.5 rounded-full bg-blue-600 animate-pulse"></span>
+                                    <span class="text-xs font-bold text-[#0c365b]">Cadastral GPS Boundary Mapping</span>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                                    Sentinel-2 10m
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Inputs & Local Distributor Directory Banner -->
     <section class="py-16 bg-slate-50 border-b border-slate-200">
         <div class="agri-container">
@@ -1462,7 +1785,7 @@
                     <!-- Left: Content & CTAs (7 cols) -->
                     <div class="lg:col-span-7 space-y-4">
                         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
-                            <span>📍</span> Demonstration Dealer Directory • Gujarat Talukas
+                            <x-icon name="map-pin" class="w-3.5 h-3.5 inline-block text-emerald-800" /> Demonstration Dealer Directory • Gujarat Talukas
                         </div>
                         <h3 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0c365b]">
                             {{ __('messages.modules.distributors_title') }}
@@ -1473,11 +1796,11 @@
 
                         <div class="pt-2 flex flex-col sm:flex-row gap-3">
                             <a href="{{ route('distributors.index') }}" class="py-3.5 px-6 rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm text-center shadow-sm hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2">
-                                <span>📍</span>
+                                <x-icon name="map-pin" class="w-4 h-4 inline-block" />
                                 <span>Find Distributors by Pincode</span>
                             </a>
                             <a href="{{ route('products.index') }}" class="py-3.5 px-6 rounded-full bg-white hover:bg-slate-50 text-[#0c365b] font-bold text-sm text-center border-2 border-[#0c365b] transition-colors flex items-center justify-center gap-2">
-                                <span>📦</span>
+                                <x-icon name="box" class="w-4 h-4 inline-block" />
                                 <span>Browse Agricultural Products</span>
                             </a>
                         </div>
@@ -1500,7 +1823,7 @@
                                      class="w-full h-full object-cover">
                             </picture>
                             <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-xs px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 shadow-xs flex items-center gap-2">
-                                <span class="text-[#00875a]">🏪</span>
+                                <x-icon name="store" class="w-4 h-4 text-[#00875a] inline-block" />
                                 <span>Connect with Agricultural Input Stockists</span>
                             </div>
                         </div>
@@ -1528,7 +1851,7 @@
         if (scanBtn) {
             scanBtn.addEventListener('click', function () {
                 scanBtn.disabled = true;
-                scanBtn.innerHTML = '<span>⏳</span> Analyzing leaf symptoms...';
+                scanBtn.innerHTML = '<svg class="w-4 h-4 inline-block animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg> <span>Analyzing leaf symptoms...</span>';
 
                 setTimeout(function () {
                     const crop = cropSelect.value;
@@ -1550,7 +1873,7 @@
                     badge.textContent = data.confidence;
 
                     scanBtn.disabled = false;
-                    scanBtn.innerHTML = '<span>⚡</span> Run Demonstration AI Scan';
+                    scanBtn.innerHTML = '<svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> <span>Run Demonstration AI Scan</span>';
                 }, 600);
             });
         }

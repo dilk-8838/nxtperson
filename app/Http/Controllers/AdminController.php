@@ -3,19 +3,24 @@
 namespace App\Http\Controllers;
 
 use App\Models\Advisory;
+use App\Models\BuyerProfile;
 use App\Models\Crop;
 use App\Models\Distributor;
+use App\Models\FarmerProfile;
 use App\Models\FpoOrganization;
 use App\Models\Manufacturer;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\SupplierOrganization;
 use App\Models\User;
+use App\Notifications\BuyerVerificationStatusNotification;
 use App\Notifications\FpoVerificationStatusNotification;
 use App\Notifications\SupplierVerificationStatusNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminController extends Controller
 {
@@ -31,6 +36,7 @@ class AdminController extends Controller
             'fpos_count' => FpoOrganization::count(),
             'pending_fpos_count' => FpoOrganization::where('verification_status', FpoOrganization::STATUS_PENDING)->count(),
             'buyers_count' => User::where('role', 'buyer')->count(),
+            'pending_buyers_count' => BuyerProfile::where('verification_status', BuyerProfile::STATUS_PENDING)->count(),
             'advisories_count' => Advisory::count(),
             'escalated_advisories_count' => Advisory::where('status', 'escalated')->count(),
             'resolved_advisories_count' => Advisory::where('status', 'resolved')->count(),
@@ -48,11 +54,17 @@ class AdminController extends Controller
             ->take(5)
             ->get();
 
+        $pendingBuyers = BuyerProfile::with('user')
+            ->where('verification_status', BuyerProfile::STATUS_PENDING)
+            ->orderBy('id', 'desc')
+            ->take(5)
+            ->get();
+
         $recentAdvisories = Advisory::with('crop')
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
-        return view('pages.admin-dashboard', compact('stats', 'pendingSuppliers', 'pendingFpos', 'recentAdvisories'));
+        return view('pages.admin-dashboard', compact('stats', 'pendingSuppliers', 'pendingFpos', 'pendingBuyers', 'recentAdvisories'));
     }
 
     /**
@@ -521,5 +533,139 @@ class AdminController extends Controller
         $actionLabel = ucfirst($action).'d';
 
         return redirect()->back()->with('success', "FPO '{$fpo->name}' {$actionLabel} successfully.");
+    }
+
+    /**
+     * Buyer Procurement Organizations & Verification Queue.
+     */
+    public function buyers(Request $request)
+    {
+        $query = BuyerProfile::with(['user', 'verifiedBy'])
+            ->orderBy('id', 'desc');
+
+        if ($request->filled('status')) {
+            $query->where('verification_status', $request->input('status'));
+        }
+
+        if ($request->filled('type')) {
+            $query->where('buyer_type', $request->input('type'));
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('company_name', 'like', "%{$search}%")
+                    ->orWhere('gst_number', 'like', "%{$search}%")
+                    ->orWhere('district', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%")
+                            ->orWhere('phone', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $buyers = $query->paginate(15)->withQueryString();
+
+        $statusCounts = [
+            'all' => BuyerProfile::count(),
+            'pending' => BuyerProfile::where('verification_status', BuyerProfile::STATUS_PENDING)->count(),
+            'verified' => BuyerProfile::where('verification_status', BuyerProfile::STATUS_APPROVED)->count(),
+            'rejected' => BuyerProfile::where('verification_status', BuyerProfile::STATUS_REJECTED)->count(),
+            'suspended' => BuyerProfile::where('verification_status', BuyerProfile::STATUS_SUSPENDED)->count(),
+        ];
+
+        return view('pages.admin-buyers', compact('buyers', 'statusCounts'));
+    }
+
+    /**
+     * Review, approve, reject, or suspend Buyer profile.
+     */
+    public function reviewBuyer(Request $request, BuyerProfile $buyerProfile)
+    {
+        $validated = $request->validate([
+            'action' => 'required|in:approve,reject,suspend',
+            'rejection_reason' => 'nullable|string|max:1000',
+        ]);
+
+        $admin = Auth::user();
+        $action = $validated['action'];
+        $newStatus = match ($action) {
+            'approve' => BuyerProfile::STATUS_APPROVED,
+            'reject' => BuyerProfile::STATUS_REJECTED,
+            'suspend' => BuyerProfile::STATUS_SUSPENDED,
+        };
+
+        $buyerProfile->update([
+            'verification_status' => $newStatus,
+            'verified_at' => now(),
+            'verified_by' => $admin?->id,
+            'rejection_reason' => $validated['rejection_reason'] ?? null,
+        ]);
+
+        if ($buyerProfile->user) {
+            $buyerProfile->user->notify(new BuyerVerificationStatusNotification(
+                $buyerProfile,
+                $newStatus,
+                $validated['rejection_reason'] ?? null
+            ));
+        }
+
+        $actionLabel = $action === 'approve' ? 'Approved' : ucfirst($action).'d';
+
+        return redirect()->back()->with('success', "Buyer '{$buyerProfile->company_name}' {$actionLabel} successfully.");
+    }
+
+    /**
+     * Securely stream verification documents without public exposure.
+     * Accessible only by authorized administrators or the respective profile owner.
+     */
+    public function streamVerificationDocument(Request $request, string $type, int $id): BinaryFileResponse
+    {
+        $user = Auth::user();
+        if (! $user) {
+            abort(401, 'Authentication required to access verification records.');
+        }
+
+        $target = match ($type) {
+            'supplier' => SupplierOrganization::findOrFail($id),
+            'fpo' => FpoOrganization::findOrFail($id),
+            'buyer' => BuyerProfile::findOrFail($id),
+            'farmer' => FarmerProfile::findOrFail($id),
+            default => abort(404, 'Invalid verification document type.'),
+        };
+
+        // Strict Authorization: Admin or Entity Owner
+        $isAuthorized = false;
+        if ($user->isAdmin()) {
+            $isAuthorized = true;
+        } elseif ($type === 'supplier') {
+            $isAuthorized = $target->supplierMembers()->where('user_id', $user->id)->exists();
+        } elseif ($type === 'fpo') {
+            $isAuthorized = $target->fpoMembers()->where('user_id', $user->id)->exists();
+        } elseif ($type === 'buyer' || $type === 'farmer') {
+            $isAuthorized = ($target->user_id === $user->id);
+        }
+
+        if (! $isAuthorized) {
+            abort(403, 'Unauthorized access to confidential verification credentials.');
+        }
+
+        if (empty($target->document_path)) {
+            abort(404, 'No verification document on file.');
+        }
+
+        $disk = Storage::disk('local');
+        if (! $disk->exists($target->document_path)) {
+            abort(404, 'Verification document file could not be located in secure storage.');
+        }
+
+        $fullPath = $disk->path($target->document_path);
+        $mime = $disk->mimeType($target->document_path) ?? 'application/octet-stream';
+
+        return response()->file($fullPath, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="'.basename($fullPath).'"',
+        ]);
     }
 }

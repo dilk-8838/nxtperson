@@ -14,7 +14,7 @@
 
         <!-- Demonstration Notice Banner -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0">⚠️</span>
+            <span class="text-2xl shrink-0"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
                 You are viewing the interactive <strong>Farmer Persona Portal</strong>. Farm plot telemetry, NDVI vegetative scores, and advisory tickets reflect simulated evaluation data for Gujarat agro-ecological zones.
@@ -24,7 +24,7 @@
         @if(session('role_message'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center justify-between">
                 <span>{{ session('role_message') }}</span>
-                <span class="text-emerald-700 font-bold">✓ Active Session</span>
+                <span class="text-emerald-700 font-bold"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Active Session</span>
             </div>
         @endif
 
@@ -33,7 +33,7 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div class="flex items-start gap-4 sm:gap-5">
                     <div class="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-gradient-to-br from-[#0c365b] to-[#00875a] text-white flex items-center justify-center text-3xl sm:text-4xl shadow-md shrink-0">
-                        👨‍🌾
+                        <x-icon name="user" class="w-4 h-4 inline-block" />
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2 mb-1.5">
@@ -41,7 +41,7 @@
                                 Verified Gujarat Farmer
                             </span>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
-                                📍 {{ $profile->village ?? 'Gondal' }}, {{ $district }} Hub
+                                <x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $profile->village ?? 'Gondal' }}, {{ $district }} Hub
                             </span>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900">
                                 KYC Verified
@@ -53,11 +53,11 @@
                         <p class="text-xs sm:text-sm text-slate-500 mt-0.5 flex flex-wrap items-center gap-3">
                             <span>Holding: <strong>{{ $profile->farm_name ?? 'Patel Agro Farms' }}</strong></span>
                             <span>•</span>
-                            <span>🌾 Total Land: <strong>{{ $profile->total_acreage ?? 18.5 }} Acres</strong> ({{ $profile->cultivated_acreage ?? 17.0 }} Cultivated)</span>
+                            <span><x-icon name="crop" class="w-4 h-4 inline-block" /> Total Land: <strong>{{ $profile->total_acreage ?? 18.5 }} Acres</strong> ({{ $profile->cultivated_acreage ?? 17.0 }} Cultivated)</span>
                             <span>•</span>
-                            <span>💧 Irrigation: <strong>{{ ucfirst($profile->irrigation_type ?? 'drip') }}</strong></span>
+                            <span><x-icon name="cloud-sun" class="w-4 h-4 inline-block" /> Irrigation: <strong>{{ ucfirst($profile->irrigation_type ?? 'drip') }}</strong></span>
                             <span>•</span>
-                            <span>🌱 Soil: <strong>{{ $profile->soil_type ?? 'Medium Black Cotton Soil' }}</strong></span>
+                            <span><x-icon name="leaf" class="w-4 h-4 inline-block" /> Soil: <strong>{{ $profile->soil_type ?? 'Medium Black Cotton Soil' }}</strong></span>
                         </p>
 
                         <!-- Profile Completion Progress Bar -->
@@ -75,13 +75,13 @@
                     <button type="button" 
                             onclick="document.getElementById('edit-farmer-modal').classList.remove('hidden')"
                             class="px-4 py-2.5 rounded-full bg-white hover:bg-slate-50 text-[#0c365b] border border-slate-300 font-bold text-xs sm:text-sm transition-colors shadow-xs cursor-pointer flex items-center gap-1.5">
-                        <span>✏️ Edit Farm Profile</span>
+                        <span><x-icon name="file-text" class="w-4 h-4 inline-block" /> Edit Farm Profile</span>
                     </button>
                     <a href="{{ route('farmer.sell.create') }}" class="px-5 py-2.5 rounded-full bg-[#0c365b] text-white font-bold text-xs sm:text-sm hover:bg-[#071f37] shadow-xs transition-colors flex items-center gap-2">
-                        <span>📸 Sell Produce</span>
+                        <span><x-icon name="camera" class="w-4 h-4 inline-block" /> Sell Produce</span>
                     </a>
                     <a href="{{ route('advisory.index') }}" class="px-5 py-2.5 rounded-full bg-[#00875a] text-white font-bold text-xs sm:text-sm hover:bg-[#00704a] shadow-xs transition-colors flex items-center gap-2">
-                        <span>🌱 Crop Advisory</span>
+                        <span><x-icon name="leaf" class="w-4 h-4 inline-block" /> Crop Advisory</span>
                     </a>
                 </div>
             </div>
@@ -89,32 +89,32 @@
             <!-- Quick Service Shortcuts Bar -->
             <div class="mt-6 pt-6 border-t border-stone-100 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
                 <a href="{{ route('farmer.lots.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all text-left group">
-                    <span class="text-xl block mb-1">📋</span>
+                    <span class="text-xl block mb-1"><x-icon name="file-text" class="w-5 h-5 inline-block" /></span>
                     <span class="text-xs font-bold text-stone-900 group-hover:text-emerald-800 block">My Produce Lots</span>
                     <span class="text-[10px] text-stone-500">Edit &amp; withdraw stock</span>
                 </a>
                 <a href="{{ route('rfqs.seller') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all text-left group">
-                    <span class="text-xl block mb-1">⚖️</span>
+                    <span class="text-xl block mb-1"><x-icon name="scale" class="w-5 h-5 inline-block" /></span>
                     <span class="text-xs font-bold text-stone-900 group-hover:text-emerald-800 block">RFQ Quotes</span>
                     <span class="text-[10px] text-stone-500">Buyer quote requests</span>
                 </a>
                 <a href="{{ route('orders.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all text-left group">
-                    <span class="text-xl block mb-1">📦</span>
+                    <span class="text-xl block mb-1"><x-icon name="box" class="w-5 h-5 inline-block" /></span>
                     <span class="text-xs font-bold text-stone-900 group-hover:text-emerald-800 block">Purchase Orders</span>
                     <span class="text-[10px] text-stone-500">Dispatches &amp; payments</span>
                 </a>
                 <a href="{{ route('advisory.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all text-left group">
-                    <span class="text-xl block mb-1">🌱</span>
+                    <span class="text-xl block mb-1"><x-icon name="leaf" class="w-5 h-5 inline-block" /></span>
                     <span class="text-xs font-bold text-stone-900 group-hover:text-emerald-800 block">AI Diagnostics</span>
                     <span class="text-[10px] text-stone-500">Scan leaf symptoms</span>
                 </a>
                 <a href="{{ route('weather.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all text-left group">
-                    <span class="text-xl block mb-1">🌦️</span>
+                    <span class="text-xl block mb-1"><x-icon name="cloud-sun" class="w-5 h-5 inline-block" /></span>
                     <span class="text-xs font-bold text-stone-900 group-hover:text-emerald-800 block">Spray Forecast</span>
                     <span class="text-[10px] text-stone-500">Hyperlocal window</span>
                 </a>
                 <a href="{{ route('mandi.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all text-left group">
-                    <span class="text-xl block mb-1">📈</span>
+                    <span class="text-xl block mb-1"><x-icon name="trending-up" class="w-5 h-5 inline-block" /></span>
                     <span class="text-xs font-bold text-stone-900 group-hover:text-emerald-800 block">APMC Prices</span>
                     <span class="text-[10px] text-stone-500">Benchmark rates</span>
                 </a>
@@ -128,7 +128,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2">
-                            <span class="text-xl">🚜</span>
+                            <span class="text-xl"><x-icon name="tractor" class="w-5 h-5 inline-block" /></span>
                             <h2 class="text-lg font-bold text-stone-900">Enrolled Farm Plots (3 Active Plots)</h2>
                         </div>
                         <span class="text-xs text-stone-500">Telemetry Sync: Just now</span>
@@ -166,7 +166,7 @@
                 <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2">
-                            <span class="text-xl">📋</span>
+                            <span class="text-xl"><x-icon name="file-text" class="w-5 h-5 inline-block" /></span>
                             <div>
                                 <h2 class="text-base sm:text-lg font-bold text-stone-900">Crop Advisory & Diagnosis Records</h2>
                                 <p class="text-xs text-stone-500">Live SQLite demonstration records with simulated AI output and escalation state</p>
@@ -179,7 +179,7 @@
 
                     @if($advisories->isEmpty())
                         <div class="p-8 text-center bg-stone-50 rounded-2xl border border-dashed border-stone-200">
-                            <span class="text-3xl block mb-2">🌱</span>
+                            <span class="text-3xl block mb-2"><x-icon name="leaf" class="w-8 h-8 inline-block" /></span>
                             <div class="text-sm font-bold text-stone-800 mb-1">No advisory tickets filed yet</div>
                             <p class="text-xs text-stone-500 mb-4 max-w-sm mx-auto">Upload a photo or submit symptoms of your crop to receive instant AI recommendations.</p>
                             <a href="{{ route('advisory.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">
@@ -217,15 +217,15 @@
                                             <td class="py-3">
                                                 @if($adv->status === 'escalated')
                                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                                                        👨‍🌾 Escalated
+                                                        <x-icon name="user" class="w-4 h-4 inline-block" /> Escalated
                                                     </span>
                                                 @elseif($adv->status === 'resolved')
                                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">
-                                                        ✓ Resolved
+                                                        <x-icon name="check-circle" class="w-4 h-4 inline-block" /> Resolved
                                                     </span>
                                                 @else
                                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-900 border border-blue-200">
-                                                        ⚡ AI Analyzed
+                                                        <x-icon name="bolt" class="w-4 h-4 inline-block" /> AI Analyzed
                                                     </span>
                                                 @endif
                                             </td>
@@ -249,7 +249,7 @@
                 <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
-                            <span class="text-xl">🌦️</span>
+                            <span class="text-xl"><x-icon name="cloud-sun" class="w-5 h-5 inline-block" /></span>
                             <h2 class="text-base font-bold text-stone-900">Rajkot Agro-Climate</h2>
                         </div>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
@@ -290,7 +290,7 @@
                 <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
-                            <span class="text-xl">🤝</span>
+                            <span class="text-xl"><x-icon name="handshake" class="w-5 h-5 inline-block" /></span>
                             <h2 class="text-base font-bold text-stone-900">FPO Affiliation</h2>
                         </div>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800">
@@ -324,7 +324,7 @@
                 <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2">
-                            <span class="text-xl">📊</span>
+                            <span class="text-xl"><x-icon name="bar-chart" class="w-5 h-5 inline-block" /></span>
                             <h2 class="text-base font-bold text-stone-900">APMC Mandi Benchmarks</h2>
                         </div>
                         <a href="{{ route('mandi.index') }}" class="text-xs font-bold text-emerald-700">All Yards</a>

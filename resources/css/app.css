@@ -229,3 +229,17 @@ img, svg, video, canvas, iframe {
     border-radius: 1.85rem;
     overflow: hidden;
 }
+
+/* Autohiding Header (Smooth, slow, graceful slide) */
+#main-header {
+    transform: translateY(0);
+    will-change: transform;
+    /* When revealing (scrolling up): responsive, smooth glide back in */
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#main-header.-translate-y-full {
+    transform: translateY(-100%) !important;
+    /* When hiding (scrolling down): slow, gentle, graceful glide out */
+    transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}

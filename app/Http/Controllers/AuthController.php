@@ -9,6 +9,7 @@ use App\Models\FpoOrganization;
 use App\Models\SupplierMember;
 use App\Models\SupplierOrganization;
 use App\Models\User;
+use App\Notifications\BuyerVerificationStatusNotification;
 use App\Notifications\FpoRegistrationSubmittedNotification;
 use App\Notifications\SupplierRegistrationSubmittedNotification;
 use Illuminate\Http\Request;
@@ -49,6 +50,7 @@ class AuthController extends Controller
             'district' => ['required', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
             'pincode' => ['nullable', 'string', 'max:10'],
+            'verification_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
 
             // Role-specific optional fields
             // Farmer fields
@@ -58,6 +60,9 @@ class AuthController extends Controller
             'soil_type' => ['nullable', 'string', 'max:100'],
             'irrigation_type' => ['nullable', 'string', 'max:50'],
             'crops_cultivated' => ['nullable', 'array'],
+            'expected_harvest_date' => ['nullable', 'date'],
+            'estimated_harvest_quantity' => ['nullable', 'numeric', 'min:0'],
+            'estimated_harvest_unit' => ['nullable', 'string', 'max:20'],
 
             // Supplier fields
             'business_name' => ['required_if:role,supplier', 'nullable', 'string', 'max:255'],
@@ -70,6 +75,9 @@ class AuthController extends Controller
             // Buyer fields
             'company_name' => ['nullable', 'string', 'max:255'],
             'buyer_type' => ['nullable', 'string', 'max:50'],
+            'pan_number' => ['nullable', 'string', 'max:20'],
+            'trade_license' => ['nullable', 'string', 'max:50'],
+            'procurement_interests' => ['nullable', 'array'],
 
             // FPO fields
             'fpo_name' => ['required_if:role,fpo', 'nullable', 'string', 'max:255'],
@@ -78,9 +86,15 @@ class AuthController extends Controller
             'incorporation_year' => ['nullable', 'integer', 'min:1950', 'max:'.date('Y')],
         ]);
 
-        return DB::transaction(function () use ($validated) {
+        return DB::transaction(function () use ($request, $validated) {
             $userRole = $validated['role'];
             $userStatus = 'active';
+
+            // Store verification document securely on private disk if uploaded
+            $docPath = null;
+            if ($request->hasFile('verification_document')) {
+                $docPath = $request->file('verification_document')->store('verification_documents', 'local');
+            }
 
             // Create base User record
             $user = User::create([
@@ -109,8 +123,12 @@ class AuthController extends Controller
                     'soil_type' => $validated['soil_type'] ?? 'Medium Black Cotton Soil',
                     'irrigation_type' => $validated['irrigation_type'] ?? 'borewell',
                     'crops_cultivated' => $validated['crops_cultivated'] ?? ['cotton'],
-                    'verification_status' => 'verified',
-                    'verified_at' => now(),
+                    'expected_harvest_date' => $validated['expected_harvest_date'] ?? null,
+                    'estimated_harvest_quantity' => $validated['estimated_harvest_quantity'] ?? null,
+                    'estimated_harvest_unit' => $validated['estimated_harvest_unit'] ?? 'Quintal',
+                    'document_path' => $docPath,
+                    'verification_status' => $docPath ? 'pending' : 'verified',
+                    'verified_at' => $docPath ? null : now(),
                 ]);
 
                 Auth::login($user);
@@ -134,6 +152,7 @@ class AuthController extends Controller
                     'district' => $user->district,
                     'state' => $user->state,
                     'pincode' => $user->pincode,
+                    'document_path' => $docPath,
                     'verification_status' => SupplierOrganization::STATUS_PENDING,
                 ]);
 
@@ -157,23 +176,41 @@ class AuthController extends Controller
             }
 
             if ($userRole === 'buyer') {
-                BuyerProfile::create([
+                $buyerStatus = $docPath ? BuyerProfile::STATUS_PENDING : BuyerProfile::STATUS_APPROVED;
+
+                $buyerProfile = BuyerProfile::create([
                     'user_id' => $user->id,
                     'company_name' => $validated['company_name'] ?? ($user->name.' Procurement'),
                     'buyer_type' => $validated['buyer_type'] ?? 'processor',
                     'gst_number' => $validated['gst_number'] ?? null,
+                    'pan_number' => $validated['pan_number'] ?? null,
+                    'trade_license' => $validated['trade_license'] ?? null,
                     'operating_address' => $validated['operating_address'] ?? ($user->district.', Gujarat'),
+                    'procurement_interests' => $validated['procurement_interests'] ?? ['cotton', 'groundnut'],
                     'district' => $user->district,
                     'state' => $user->state,
                     'pincode' => $user->pincode,
-                    'verification_status' => 'verified',
-                    'verified_at' => now(),
+                    'document_path' => $docPath,
+                    'verification_status' => $buyerStatus,
+                    'verified_at' => $docPath ? null : now(),
                 ]);
+
+                // Notify admin of new buyer submission if pending verification
+                if ($docPath) {
+                    $admins = User::where('role', 'admin')->get();
+                    foreach ($admins as $admin) {
+                        $admin->notify(new BuyerVerificationStatusNotification($buyerProfile, BuyerProfile::STATUS_PENDING));
+                    }
+                }
 
                 Auth::login($user);
                 session(['demo_role' => 'buyer']);
 
-                return redirect()->route('buyer.dashboard')->with('role_message', 'Welcome to NxtPerson Agritech! Your buyer procurement account is ready.');
+                $msg = $docPath
+                    ? "Welcome to NxtPerson! Buyer registration submitted for '{$buyerProfile->company_name}'. Credentials are under administrative verification."
+                    : 'Welcome to NxtPerson Agritech! Your buyer procurement account is ready.';
+
+                return redirect()->route('buyer.dashboard')->with('role_message', $msg);
             }
 
             if ($userRole === 'fpo') {
@@ -192,6 +229,7 @@ class AuthController extends Controller
                     'authorized_representative_name' => $user->name,
                     'contact_email' => $user->email,
                     'contact_phone' => $user->phone,
+                    'document_path' => $docPath,
                     'verification_status' => FpoOrganization::STATUS_PENDING,
                 ]);
 

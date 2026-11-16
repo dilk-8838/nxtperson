@@ -31,11 +31,11 @@
 
             <div class="flex flex-wrap items-center gap-2.5">
                 <a href="{{ route('admin.produce.reservations') }}" class="px-5 py-2.5 bg-white border border-slate-300 hover:border-[#0c365b] text-[#0c365b] font-bold rounded-full text-xs transition-colors shadow-2xs flex items-center gap-1.5">
-                    <span>🛒</span>
+                    <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>
                     <span>Buyer Reservations</span>
                 </a>
                 <a href="{{ route('admin.produce.notifications') }}" class="px-5 py-2.5 bg-white border border-slate-300 hover:border-[#0c365b] text-[#0c365b] font-bold rounded-full text-xs transition-colors shadow-2xs flex items-center gap-1.5">
-                    <span>🔔</span>
+                    <span><x-icon name="bell" class="w-4 h-4 inline-block" /></span>
                     <span>Notification Audit Log</span>
                 </a>
             </div>
@@ -44,18 +44,18 @@
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
                 <div class="flex items-center gap-2 font-medium">
-                    <span>✓</span> {{ session('success') }}
+                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> {{ session('success') }}
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold">✕</button>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
         @if(session('warning'))
             <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex items-center justify-between">
                 <div class="flex items-center gap-2 font-medium">
-                    <span>⚠️</span> {{ session('warning') }}
+                    <span><x-icon name="info" class="w-4 h-4 inline-block" /></span> {{ session('warning') }}
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-amber-700 hover:text-amber-900 font-bold">✕</button>
+                <button type="button" onclick="this.parentElement.remove()" class="text-amber-700 hover:text-amber-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
@@ -148,7 +148,7 @@
                                             @if($lot->primaryImage)
                                                 <img src="{{ asset($lot->primaryImage->image_path) }}" alt="{{ $lot->variety }}" class="w-full h-full object-cover">
                                             @else
-                                                <div class="w-full h-full flex items-center justify-center text-lg">🌾</div>
+                                                <div class="w-full h-full flex items-center justify-center text-lg"><x-icon name="crop" class="w-4 h-4 inline-block" /></div>
                                             @endif
                                         </div>
                                         <div>

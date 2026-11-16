@@ -17,9 +17,9 @@
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
                 <div class="flex items-center gap-2 font-medium">
-                    <span>✓</span> {{ session('success') }}
+                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> {{ session('success') }}
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold">✕</button>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
@@ -27,8 +27,8 @@
         <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/80 mb-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-100">
                 <div class="flex items-start gap-3.5">
-                    <span class="text-4xl p-2 rounded-2xl bg-stone-100 border border-stone-200 shrink-0">
-                        {{ $lot->crop->icon ?? '🌾' }}
+                    <span class="p-2 rounded-2xl bg-stone-100 border border-stone-200 shrink-0 flex items-center justify-center text-emerald-700">
+                        <x-icon :name="$lot->crop->icon ?? 'crop'" class="w-10 h-10" />
                     </span>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -48,7 +48,7 @@
                 <div class="flex flex-wrap items-center gap-2 sm:self-start">
                     @if(!in_array($lot->status, ['sold_out', 'cancelled']))
                         <a href="{{ route('farmer.lots.edit', $lot->id) }}" class="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold rounded-xl text-xs transition-colors flex items-center gap-1">
-                            <span>✏️</span> Edit Listing
+                            <span><x-icon name="file-text" class="w-4 h-4 inline-block" /></span> Edit Listing
                         </a>
                         <form action="{{ route('farmer.lots.withdraw', $lot->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to withdraw this produce listing from the marketplace?');">
                             @csrf
@@ -61,7 +61,7 @@
                         <form action="{{ route('farmer.lots.submit', $lot->id) }}" method="POST">
                             @csrf
                             <button type="submit" class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow-xs transition-colors flex items-center gap-1.5">
-                                <span>📤</span>
+                                <span><x-icon name="box" class="w-4 h-4 inline-block" /></span>
                                 <span>Submit for Admin Review</span>
                             </button>
                         </form>
@@ -118,7 +118,7 @@
                 <div>
                     <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
                         <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
-                            <span>🔬</span> AI Quality Grading Assessment
+                            <span><x-icon name="microscope" class="w-4 h-4 inline-block" /></span> AI Quality Grading Assessment
                         </h3>
                         <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-blue-100 text-blue-800">
                             {{ $latestAssessment->engine_version ?? 'v1.0.0-sample' }}
@@ -148,7 +148,7 @@
                                 <ul class="space-y-1.5 text-xs text-stone-700">
                                     @foreach($latestAssessment->observed_defects as $defect)
                                         <li class="flex items-start gap-2">
-                                            <span class="text-emerald-700 shrink-0 mt-0.5">✓</span>
+                                            <span class="text-emerald-700 shrink-0 mt-0.5"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span>
                                             <span>{{ $defect }}</span>
                                         </li>
                                     @endforeach
@@ -188,7 +188,7 @@
                 <div>
                     <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
                         <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
-                            <span>📊</span> Indicative Benchmark Valuation
+                            <span><x-icon name="bar-chart" class="w-4 h-4 inline-block" /></span> Indicative Benchmark Valuation
                         </h3>
                         <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
                             APMC Linked
@@ -247,7 +247,7 @@
         <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/80 mb-8">
             <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
                 <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
-                    <span>📸</span> Uploaded Batch Photographs ({{ $lot->images->count() }})
+                    <span><x-icon name="camera" class="w-4 h-4 inline-block" /></span> Uploaded Batch Photographs ({{ $lot->images->count() }})
                 </h3>
                 <span class="text-xs text-stone-500">
                     Randomized Secure Storage
@@ -278,7 +278,7 @@
             <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200">
                 <h3 class="text-sm font-bold text-[#0c365b] flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
                     <span class="flex items-center gap-2">
-                        <span>🛒</span> Buyer Reservations & Orders ({{ $lot->reservations->count() }})
+                        <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span> Buyer Reservations & Orders ({{ $lot->reservations->count() }})
                     </span>
                     <span class="text-xs font-normal text-stone-500">
                         Reserved: <strong>{{ number_format((float)$lot->reserved_quantity_kg, 1) }} kg</strong>
@@ -319,7 +319,7 @@
             <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200">
                 <h3 class="text-sm font-bold text-[#0c365b] flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
                     <span class="flex items-center gap-2">
-                        <span>🤝</span> FPO Collective Sales Pooling ({{ $lot->memberAggregations->count() }})
+                        <span><x-icon name="handshake" class="w-4 h-4 inline-block" /></span> FPO Collective Sales Pooling ({{ $lot->memberAggregations->count() }})
                     </span>
                     <span class="text-xs font-normal text-stone-500">
                         Pooled: <strong>{{ number_format((float)$lot->aggregated_quantity_kg, 1) }} kg</strong>
@@ -358,7 +358,7 @@
         <!-- Procurement State Machine Timeline -->
         <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/80">
             <h3 class="text-base font-bold text-stone-900 flex items-center gap-2 mb-4 pb-2 border-b border-stone-100">
-                <span>🔄</span> Procurement & Marketplace Publication State Machine
+                <span><x-icon name="gear" class="w-4 h-4 inline-block" /></span> Procurement & Marketplace Publication State Machine
             </h3>
 
             @php
@@ -386,7 +386,7 @@
                     @endphp
                     <div class="p-3 rounded-2xl border text-xs {{ $isCurrent ? 'bg-emerald-50 border-emerald-500 font-bold text-emerald-950 shadow-xs' : ($isCompleted ? 'bg-stone-50 border-emerald-300 text-stone-800' : 'bg-stone-50/50 border-stone-200 text-stone-400') }}">
                         <div class="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-xs font-bold mb-1.5 {{ $isCompleted ? 'bg-emerald-600 text-white' : 'bg-stone-200 text-stone-500' }}">
-                            {{ $isCompleted ? '✓' : $idx + 1 }}
+                            {{ $isCompleted ? '<x-icon name="check-circle" class="w-4 h-4 inline-block" />' : $idx + 1 }}
                         </div>
                         <div class="font-bold text-[11px] leading-tight">{{ $stg['label'] }}</div>
                         <div class="text-[10px] text-stone-500 mt-1 leading-snug hidden sm:block">{{ $stg['desc'] }}</div>

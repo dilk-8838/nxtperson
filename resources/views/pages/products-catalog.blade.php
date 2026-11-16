@@ -16,7 +16,7 @@
 
         <!-- No Checkout Policy & Demonstration Notice -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0">🤝</span>
+            <span class="text-2xl shrink-0"><x-icon name="handshake" class="w-6 h-6 inline-block" /></span>
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">No Direct Checkout Policy:</span>
                 NxtPerson is an input discovery platform. We do not sell chemical formulations or transact payments online. All product listings connect farmers directly with licensed, certified Gujarat distributors and taluka stockists.
@@ -28,7 +28,7 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6">
                 <div>
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-                        <span>📦</span> Input Catalogue & Stockist Network
+                        <span><x-icon name="box" class="w-4 h-4 inline-block" /></span> Input Catalogue & Stockist Network
                     </div>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
                         Certified Agricultural Inputs
@@ -49,7 +49,7 @@
                     <div class="relative flex-1">
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by product, active ingredient, brand..." class="w-full rounded-xl border border-stone-300 py-2.5 pl-3.5 pr-8 text-xs sm:text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600 focus:outline-hidden">
                         @if(request('search'))
-                            <a href="{{ route('products.index', array_diff_key(request()->query(), ['search' => ''])) }}" class="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600 text-sm">✕</a>
+                            <a href="{{ route('products.index', array_diff_key(request()->query(), ['search' => ''])) }}" class="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600 text-sm"><x-icon name="info" class="w-4 h-4 inline-block" /></a>
                         @endif
                     </div>
                     <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm transition-colors shrink-0">
@@ -65,7 +65,7 @@
                 </a>
                 @foreach($categories as $cat)
                     <a href="{{ route('products.index', array_merge(request()->query(), ['category' => $cat->slug])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 {{ request('category') === $cat->slug ? 'bg-emerald-800 text-white shadow-2xs' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
-                        <span>{{ $cat->icon }}</span>
+                        <x-icon :name="$cat->icon ?? 'box'" class="w-4 h-4 inline-block" />
                         <span>{{ $cat->name }}</span>
                     </a>
                 @endforeach
@@ -87,7 +87,7 @@
 
                 @if(request()->anyFilled(['category', 'crop', 'search', 'manufacturer']))
                     <a href="{{ route('products.index') }}" class="text-xs font-bold text-red-600 hover:underline">
-                        Reset All Filters ✕
+                        Reset All Filters <x-icon name="info" class="w-4 h-4 inline-block" />
                     </a>
                 @endif
             </div>
@@ -96,7 +96,8 @@
         <!-- Product Categories Photographic Showcase -->
         <div class="mb-8">
             <h2 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-3 flex items-center gap-1.5">
-                <span>📁</span> Certified Gujarat Category Sectors
+                <x-icon name="box" class="w-4 h-4 text-emerald-700" />
+                <span>Certified Gujarat Category Sectors</span>
             </h2>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
                 @foreach($categories as $cat)
@@ -107,7 +108,7 @@
                              class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-900/30 to-transparent"></div>
                         <div class="relative z-10 text-white">
-                            <span class="text-base mb-0.5 block">{{ $cat->icon }}</span>
+                            <x-icon name="leaf" class="w-4 h-4 text-emerald-400 mb-0.5 block" />
                             <div class="font-bold text-xs leading-tight">{{ $cat->name }}</div>
                             <span class="text-[10px] text-emerald-300 font-medium">Browse inputs →</span>
                         </div>
@@ -139,7 +140,7 @@
                             </span>
                             @if($prod->is_featured)
                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
-                                    ⭐ Featured
+                                    <x-icon name="star" class="w-4 h-4 inline-block" /> Featured
                                 </span>
                             @endif
                         </div>
@@ -190,7 +191,7 @@
 
                         <div class="flex items-center justify-between text-xs pt-1">
                             <span class="text-[11px] text-stone-500 flex items-center gap-1">
-                                <span>📍</span> {{ $prod->distributors->count() }} Stockists in Guj
+                                <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /></span> {{ $prod->distributors->count() }} Stockists in Guj
                             </span>
                             <a href="{{ route('products.show', $prod->slug) }}" class="font-bold text-emerald-800 group-hover:text-emerald-950 flex items-center gap-1">
                                 <span>View Stockists</span>
@@ -201,7 +202,7 @@
                 </div>
             @empty
                 <div class="col-span-full p-12 text-center bg-white rounded-3xl border border-stone-200">
-                    <span class="text-4xl block mb-2">🔍</span>
+                    <span class="text-4xl block mb-2"><x-icon name="search" class="w-10 h-10 inline-block" /></span>
                     <h3 class="text-base font-bold text-stone-900 mb-1">No products match your selected filters</h3>
                     <p class="text-xs text-stone-500 mb-4">Try clearing your search query or selecting a different crop category.</p>
                     <a href="{{ route('products.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold text-xs">

@@ -18,10 +18,10 @@
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <span class="text-emerald-600 text-lg">✓</span>
+                    <span class="text-emerald-600 text-lg"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span>
                     <span>{{ session('success') }}</span>
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900">✕</button>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
@@ -40,7 +40,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold mb-2">
-                    <span>📦</span> Product Catalog CRUD Operations
+                    <span><x-icon name="box" class="w-4 h-4 inline-block" /></span> Product Catalog CRUD Operations
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
                     Agri Input Formulations Directory
@@ -53,7 +53,7 @@
             <!-- Action CTA -->
             <div class="flex items-center gap-2">
                 <button type="button" onclick="document.getElementById('add-product-modal').classList.remove('hidden')" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span>➕</span> Add New Product
+                    <span><x-icon name="bolt" class="w-4 h-4 inline-block" /></span> Add New Product
                 </button>
                 <a href="{{ route('admin.index') }}" class="px-4 py-2.5 rounded-xl bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-bold text-xs sm:text-sm shadow-xs transition-colors">
                     ← Back to Dashboard
@@ -67,7 +67,7 @@
                 <div class="relative flex-1 w-full">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by product name, active ingredient..." class="w-full text-xs sm:text-sm rounded-xl border border-stone-300 py-2.5 pl-3.5 pr-8 focus:ring-2 focus:ring-purple-600 focus:outline-hidden">
                     @if(request('search'))
-                        <a href="{{ route('admin.products', array_diff_key(request()->query(), ['search' => ''])) }}" class="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600 text-sm">✕</a>
+                        <a href="{{ route('admin.products', array_diff_key(request()->query(), ['search' => ''])) }}" class="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600 text-sm"><x-icon name="info" class="w-4 h-4 inline-block" /></a>
                     @endif
                 </div>
 
@@ -134,14 +134,14 @@
                                 </td>
                                 <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
                                     <button type="button" onclick="document.getElementById('edit-product-modal-{{ $prod->id }}').classList.remove('hidden')" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs">
-                                        Edit ✏️
+                                        Edit <x-icon name="file-text" class="w-4 h-4 inline-block" />
                                     </button>
 
                                     <form action="{{ route('admin.products.destroy', $prod->id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this product?');">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs">
-                                            Delete 🗑️
+                                            Delete <x-icon name="gear" class="w-4 h-4 inline-block" />️
                                         </button>
                                     </form>
 
@@ -150,7 +150,7 @@
                                         <div class="bg-white rounded-3xl border border-stone-200 p-6 max-w-2xl w-full shadow-2xl my-8">
                                             <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
                                                 <h3 class="font-bold text-stone-900 text-base">Edit Product: {{ $prod->name }}</h3>
-                                                <button type="button" onclick="document.getElementById('edit-product-modal-{{ $prod->id }}').classList.add('hidden')" class="text-stone-400 hover:text-stone-700">✕</button>
+                                                <button type="button" onclick="document.getElementById('edit-product-modal-{{ $prod->id }}').classList.add('hidden')" class="text-stone-400 hover:text-stone-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
                                             </div>
 
                                             <form action="{{ route('admin.products.update', $prod->id) }}" method="POST" class="space-y-4">
@@ -266,7 +266,7 @@
     <div class="bg-white rounded-3xl border border-stone-200 p-6 max-w-2xl w-full shadow-2xl my-8">
         <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
             <h3 class="font-bold text-stone-900 text-base">Add New Agricultural Input to Catalog</h3>
-            <button type="button" onclick="document.getElementById('add-product-modal').classList.add('hidden')" class="text-stone-400 hover:text-stone-700">✕</button>
+            <button type="button" onclick="document.getElementById('add-product-modal').classList.add('hidden')" class="text-stone-400 hover:text-stone-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
         </div>
 
         <form action="{{ route('admin.products.store') }}" method="POST" class="space-y-4">

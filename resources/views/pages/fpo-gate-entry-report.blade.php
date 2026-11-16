@@ -14,11 +14,11 @@
             <div class="flex items-center gap-2">
                 <a href="{{ route('fpo.reports.print', $entry->id) }}" target="_blank"
                     class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">
-                    🖨️ Print View
+                    <x-icon name="file-text" class="w-4 h-4 inline-block" />️ Print View
                 </a>
                 <a href="{{ route('fpo.reports.pdf', $entry->id) }}"
                     class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow transition flex items-center gap-1.5">
-                    <span>⬇️ Download Official PDF</span>
+                    <span><x-icon name="trending-up" class="w-4 h-4 inline-block" />️ Download Official PDF</span>
                 </a>
             </div>
         </div>
@@ -30,7 +30,7 @@
             <div class="border-b-2 border-slate-900 pb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <div class="text-2xl font-black text-emerald-800 tracking-tight flex items-center gap-2">
-                        <span>🌱 NxtPerson Agritech</span>
+                        <span><x-icon name="leaf" class="w-4 h-4 inline-block" /> NxtPerson Agritech</span>
                     </div>
                     <div class="text-sm font-bold text-slate-800 mt-1">{{ $entry->fpoOrganization->name }}</div>
                     <div class="text-xs text-slate-600">{{ $entry->fpoOrganization->registered_address ?? 'APMC Compound' }}, {{ $entry->fpoOrganization->district }}, Gujarat</div>
@@ -74,7 +74,7 @@
                         <div>Name: <strong class="text-slate-900">{{ $entry->delivering_party_name }}</strong></div>
                         <div>Party Type: <strong class="capitalize text-slate-900">{{ str_replace('_', ' ', $entry->delivering_party_type) }}</strong></div>
                         @if($entry->farmer)
-                            <div class="text-emerald-700">✓ Enrolled FPO Member Farmer (ID #{{ $entry->farmer->id }})</div>
+                            <div class="text-emerald-700"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Enrolled FPO Member Farmer (ID #{{ $entry->farmer->id }})</div>
                         @endif
                         <div>Contact Phone: <strong class="text-slate-900">{{ $entry->delivering_party_contact ?? 'N/A' }}</strong></div>
                     </div>
@@ -160,12 +160,12 @@
                                     <td class="py-2.5 px-3">{{ $wm->operator_name }}</td>
                                     <td class="py-2.5 px-3">
                                         @if($wm->discrepancy_flag)
-                                            <span class="text-rose-700 font-bold">⚠️ {{ $wm->discrepancy_percentage }}% variance</span>
+                                            <span class="text-rose-700 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /> {{ $wm->discrepancy_percentage }}% variance</span>
                                             @if($wm->discrepancy_resolved)
                                                 <span class="block text-[10px] text-emerald-700">Resolved: {{ $wm->discrepancy_resolution_notes }}</span>
                                             @endif
                                         @else
-                                            <span class="text-emerald-700">✓ In Tolerance</span>
+                                            <span class="text-emerald-700"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> In Tolerance</span>
                                         @endif
                                     </td>
                                     <td class="py-2.5 px-3 font-bold text-[11px] {{ $wm->is_accepted ? 'text-emerald-800' : 'text-slate-400' }}">
@@ -279,7 +279,7 @@
                     <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-slate-700">
                         @if($entry->inventoryPostings->where('status', 'posted')->count() > 0)
                             @php $p = $entry->inventoryPostings->where('status', 'posted')->first(); @endphp
-                            <div class="text-emerald-700 font-bold text-sm">✓ Successfully Posted to Inventory</div>
+                            <div class="text-emerald-700 font-bold text-sm"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Successfully Posted to Inventory</div>
                             <div>Posting Ref: <strong class="font-mono text-slate-900">#{{ $p->posting_number }}</strong></div>
                             <div>Quantity: <strong class="font-mono text-slate-900">{{ number_format((float)$p->posted_quantity_kg, 1) }} kg</strong></div>
                             <div>Posted at: {{ $p->posted_at->format('d M Y, h:i A') }} by {{ $p->poster->name ?? 'Staff' }}</div>

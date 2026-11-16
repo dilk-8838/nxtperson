@@ -32,7 +32,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('slug')->unique();
-            $table->string('icon')->default('📦');
+            $table->string('icon')->default('box');
             $table->text('description')->nullable();
             $table->timestamps();
         });

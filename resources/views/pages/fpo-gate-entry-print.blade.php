@@ -23,7 +23,7 @@
             </a>
             <div class="flex items-center gap-2">
                 <button onclick="window.print()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg shadow transition">
-                    🖨️ Print Report
+                    <x-icon name="file-text" class="w-4 h-4 inline-block" />️ Print Report
                 </button>
             </div>
         </div>
@@ -33,7 +33,7 @@
             {{-- Header --}}
             <div class="border-b-2 border-slate-900 pb-4 flex items-center justify-between">
                 <div>
-                    <div class="text-2xl font-black text-emerald-800 tracking-tight">🌱 NxtPerson Agritech</div>
+                    <div class="text-2xl font-black text-emerald-800 tracking-tight"><x-icon name="leaf" class="w-4 h-4 inline-block" /> NxtPerson Agritech</div>
                     <div class="text-sm font-bold text-slate-800">{{ $entry->fpoOrganization->name }}</div>
                     <div class="text-xs text-slate-600">{{ $entry->fpoOrganization->registered_address ?? 'APMC Compound' }}, {{ $entry->fpoOrganization->district }}, Gujarat</div>
                 </div>

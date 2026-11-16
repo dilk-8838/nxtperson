@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('botanical_name')->nullable();
             $table->string('category');
             $table->string('season');
-            $table->string('icon', 10)->default('🌾');
+            $table->string('icon', 50)->default('crop');
             $table->string('badge')->nullable();
             $table->string('optimal_temp');
             $table->json('pests')->nullable();

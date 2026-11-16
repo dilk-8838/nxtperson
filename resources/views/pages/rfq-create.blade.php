@@ -169,7 +169,7 @@
                             <label class="flex items-center gap-2 p-2 rounded-xl hover:bg-white cursor-pointer">
                                 <input type="checkbox" name="invited_sellers[]" value="fpo:{{ $fpo->id }}" class="rounded text-[#0c365b] focus:ring-[#0c365b]">
                                 <div>
-                                    <strong class="text-stone-900 block font-bold">🤝 {{ $fpo->name }}</strong>
+                                    <strong class="text-stone-900 block font-bold"><x-icon name="handshake" class="w-4 h-4 inline-block" /> {{ $fpo->name }}</strong>
                                     <span class="text-[10px] text-stone-500">{{ $fpo->district }} • FPO Collective</span>
                                 </div>
                             </label>
@@ -179,7 +179,7 @@
                             <label class="flex items-center gap-2 p-2 rounded-xl hover:bg-white cursor-pointer">
                                 <input type="checkbox" name="invited_sellers[]" value="supplier:{{ $sup->id }}" class="rounded text-[#0c365b] focus:ring-[#0c365b]">
                                 <div>
-                                    <strong class="text-stone-900 block font-bold">🏢 {{ $sup->name }}</strong>
+                                    <strong class="text-stone-900 block font-bold"><x-icon name="building" class="w-4 h-4 inline-block" /> {{ $sup->name }}</strong>
                                     <span class="text-[10px] text-stone-500">{{ $sup->district }} • Input Supplier</span>
                                 </div>
                             </label>
@@ -189,7 +189,7 @@
                             <label class="flex items-center gap-2 p-2 rounded-xl hover:bg-white cursor-pointer">
                                 <input type="checkbox" name="invited_sellers[]" value="farmer:{{ $far->id }}" class="rounded text-[#0c365b] focus:ring-[#0c365b]">
                                 <div>
-                                    <strong class="text-stone-900 block font-bold">🌾 {{ $far->name }}</strong>
+                                    <strong class="text-stone-900 block font-bold"><x-icon name="crop" class="w-4 h-4 inline-block" /> {{ $far->name }}</strong>
                                     <span class="text-[10px] text-stone-500">{{ $far->district }} • Certified Producer</span>
                                 </div>
                             </label>

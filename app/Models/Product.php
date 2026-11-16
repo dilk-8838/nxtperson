@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Product extends Model
 {
@@ -59,6 +60,22 @@ class Product extends Model
         return $this->belongsTo(SupplierOrganization::class, 'supplier_organization_id');
     }
 
+    /**
+     * Resolve effective unit price, falling back to parsed price guide if unit_price column was not populated.
+     */
+    public function getUnitPriceAttribute($val): float
+    {
+        if ($val !== null && (float) $val > 0) {
+            return (float) $val;
+        }
+
+        if (! empty($this->price_guide) && preg_match('/₹\s*([0-9,]+(?:\.[0-9]+)?)/u', $this->price_guide, $m)) {
+            return (float) str_replace(',', '', $m[1]);
+        }
+
+        return 450.00;
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(ProductCategory::class, 'category_slug', 'slug');
@@ -74,5 +91,10 @@ class Product extends Model
     public function isAvailable(): bool
     {
         return ($this->is_active ?? true) && ($this->is_available ?? true) && ($this->stock_quantity > 0);
+    }
+
+    public function ratings(): MorphMany
+    {
+        return $this->morphMany(Rating::class, 'target');
     }
 }

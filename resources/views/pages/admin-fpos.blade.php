@@ -25,7 +25,7 @@
 
         @if(session('success'))
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center gap-2">
-                <span>✓</span>
+                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span>
                 <span>{{ session('success') }}</span>
             </div>
         @endif
@@ -38,7 +38,7 @@
             </a>
             <a href="{{ route('admin.fpos', ['status' => 'pending']) }}" 
                class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 {{ request('status') === 'pending' ? 'bg-amber-600 text-white shadow-xs' : 'text-amber-700 bg-amber-50 hover:bg-amber-100' }}">
-                <span>⏳ Pending Review</span>
+                <span><x-icon name="clock" class="w-4 h-4 inline-block" /> Pending Review</span>
                 <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ request('status') === 'pending' ? 'bg-white text-amber-700' : 'bg-amber-200 text-amber-900' }}">
                     {{ $statusCounts['pending'] ?? 0 }}
                 </span>
@@ -67,7 +67,7 @@
                     <div class="relative">
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name, CIN, representative..." 
                                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#0c365b] outline-none">
-                        <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+                        <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><x-icon name="search" class="w-3.5 h-3.5 inline-block" /></span>
                     </div>
                 </form>
                 <div class="text-xs text-slate-500 font-semibold self-end sm:self-auto">
@@ -100,7 +100,15 @@
                                     {{ $fpo->organization_type }}
                                 </td>
                                 <td class="py-3.5 px-4 font-mono font-semibold text-slate-700">
-                                    {{ $fpo->registration_number }}
+                                    <div>{{ $fpo->registration_number }}</div>
+                                    @if($fpo->document_path)
+                                        <div class="mt-1">
+                                            <a href="{{ route('admin.verification-documents.show', ['type' => 'fpo', 'id' => $fpo->id]) }}" target="_blank" class="inline-flex items-center gap-1 text-[10px] text-blue-700 hover:underline font-bold">
+                                                <x-icon name="file-text" class="w-3 h-3" />
+                                                <span>View Doc</span>
+                                            </a>
+                                        </div>
+                                    @endif
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-700">
                                     <div class="font-bold">{{ $fpo->authorized_representative_name }}</div>

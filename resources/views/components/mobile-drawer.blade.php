@@ -1,22 +1,63 @@
 @props(['items', 'currentRole', 'currentLocale', 'roleLabels'])
 
 <div id="mobile-drawer" 
-     class="hidden lg:hidden border-t border-stone-200 bg-white/98 backdrop-blur-xl px-4 py-5 shadow-2xl transition-all max-h-[85vh] overflow-y-auto"
+     class="hidden xl:hidden border-t border-stone-200 bg-white/98 backdrop-blur-xl px-4 py-5 shadow-2xl transition-all max-h-[85vh] overflow-y-auto"
      role="dialog"
      aria-modal="true"
      aria-label="Mobile Navigation Drawer">
 
     <!-- Mobile Navigation List -->
     <div class="space-y-2 mb-6">
+        <!-- Direct Mobile Download App Link -->
+        <a href="{{ route('download-app') }}" 
+           class="flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-orange-900 bg-orange-50 hover:bg-orange-100 transition-colors border border-orange-200/90 {{ request()->routeIs('download-app') ? 'ring-2 ring-orange-500 bg-orange-100 font-extrabold' : '' }}">
+            <div class="flex items-center gap-2.5">
+                <x-icon name="smartphone" class="w-5 h-5 text-orange-600" />
+                <div class="flex items-center gap-1.5">
+                    <span>Download Our App</span>
+                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-200 text-orange-950 uppercase">Mobile App</span>
+                </div>
+            </div>
+            <span class="text-orange-600 font-bold">→</span>
+        </a>
+
         <!-- Direct Mobile Notifications Link -->
         <a href="{{ route('notifications.index') }}" 
            class="flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-[#0c365b] bg-slate-50 hover:bg-slate-100 transition-colors border border-slate-200/80 {{ request()->routeIs('notifications.*') ? 'bg-emerald-50 text-emerald-900 font-extrabold' : '' }}">
             <div class="flex items-center gap-2.5">
-                <span class="text-base">🔔</span>
+                <x-icon name="bell" class="w-5 h-5 text-[#0c365b]" />
                 <span>Notification Center</span>
             </div>
             <span class="text-stone-400">→</span>
         </a>
+
+        @if(\Illuminate\Support\Facades\Auth::check())
+            <!-- Direct Mobile Profile Link -->
+            <a href="{{ route('profile.show') }}" 
+               class="flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-slate-800 bg-slate-50 hover:bg-slate-100 transition-colors border border-slate-200/80 {{ request()->routeIs('profile.*') ? 'bg-emerald-50 text-emerald-900 font-extrabold' : '' }}">
+                <div class="flex items-center gap-2.5">
+                    <x-icon name="user" class="w-5 h-5 text-[#0c365b]" />
+                    <span>My Profile & Verification</span>
+                </div>
+                <span class="text-stone-400">→</span>
+            </a>
+        @endif
+
+        <!-- Direct Mobile Auth Links (Login & Register) -->
+        <div class="grid grid-cols-2 gap-2 pt-1 pb-1">
+            <a href="{{ route('login') }}" 
+               id="mobile-drawer-login-btn"
+               class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-[#0c365b] bg-white hover:bg-slate-50 transition-colors shadow-2xs">
+                <x-icon name="user" class="w-3.5 h-3.5 text-[#0c365b]" />
+                <span>Login</span>
+            </a>
+            <a href="{{ route('register') }}" 
+               id="mobile-drawer-register-btn"
+               class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#0c365b] hover:bg-[#071f37] text-white transition-colors shadow-2xs">
+                <x-icon name="user" class="w-3.5 h-3.5 text-white" />
+                <span>Register</span>
+            </a>
+        </div>
         @foreach($items as $item)
             @php
                 $label = isset($item['label_key']) && \Illuminate\Support\Facades\Lang::has($item['label_key']) 
@@ -30,17 +71,36 @@
                 if ($itemId === 'home') {
                     $isActive = request()->routeIs('home');
                 } elseif ($itemId === 'solutions') {
-                    $isActive = request()->routeIs('solutions.*');
-                } elseif ($itemId === 'farmer-services') {
-                    $isActive = request()->routeIs('advisory.*', 'weather.*', 'satellite.*', 'mandi.*', 'dashboard', 'crops.*');
-                } elseif ($itemId === 'crops') {
-                    $isActive = request()->routeIs('crops.*');
+                    $isActive = request()->routeIs(
+                        'solutions.*',
+                        'advisory.*',
+                        'farmer.advisory*',
+                        'farmer.dashboard',
+                        'farmer.charcha*',
+                        'farmer.shop*',
+                        'weather.*',
+                        'satellite.*',
+                        'soil.*',
+                        'mandi.*',
+                        'crops.*',
+                        'ecosystem.*'
+                    );
                 } elseif ($itemId === 'marketplace' || $itemId === 'agri-products' || $itemId === 'manufacturers') {
-                    $isActive = request()->routeIs('marketplace.*', 'products.*', 'manufacturers.*', 'distributors.*');
-                } elseif ($itemId === 'ecosystem') {
-                    $isActive = request()->routeIs('ecosystem.*');
+                    $isActive = request()->routeIs(
+                        'marketplace.*',
+                        'products.*',
+                        'manufacturers.*',
+                        'distributors.*',
+                        'farmer.sell.*',
+                        'buyer.*',
+                        'farmer.lots.*',
+                        'rfqs.*',
+                        'orders.*',
+                        'fpo.*',
+                        'supplier.*'
+                    );
                 } elseif ($itemId === 'about-us') {
-                    $isActive = request()->routeIs('about', 'roadmap.*');
+                    $isActive = request()->routeIs('about');
                 }
             @endphp
 
@@ -50,7 +110,7 @@
                    class="flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-stone-800 hover:bg-emerald-50 hover:text-emerald-900 transition-colors {{ $isActive ? 'bg-emerald-50 text-emerald-900 font-extrabold' : '' }}">
                     <div class="flex items-center gap-2.5">
                         @if(!empty($item['icon']))
-                            <span class="text-base">{{ $item['icon'] }}</span>
+                            <x-icon :name="$item['icon']" class="w-4 h-4 text-emerald-800" />
                         @endif
                         <span>{{ $label }}</span>
                     </div>
@@ -65,7 +125,7 @@
                             aria-controls="accordion-panel-{{ $itemId }}">
                         <div class="flex items-center gap-2.5">
                             @if(!empty($item['icon']))
-                                <span class="text-base">{{ $item['icon'] }}</span>
+                                <x-icon :name="$item['icon']" class="w-4 h-4 text-emerald-800" />
                             @endif
                             <span>{{ $label }}</span>
                             @if(!empty($item['badge']))
@@ -88,8 +148,11 @@
                                     : ($col['default_title'] ?? '');
                             @endphp
                             <div class="space-y-1">
-                                <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2 pt-1">
-                                    {{ $colTitle }}
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2 pt-1 flex items-center gap-1.5">
+                                    @if(!empty($col['icon']))
+                                        <x-icon :name="$col['icon']" class="w-3 h-3 text-stone-400" />
+                                    @endif
+                                    <span>{{ $colTitle }}</span>
                                 </div>
                                 @foreach($col['links'] ?? [] as $link)
                                     @php
@@ -103,7 +166,7 @@
                                     @endphp
                                     <a href="{{ $url }}" class="flex items-start gap-2.5 p-2 rounded-xl text-xs hover:bg-emerald-50 text-stone-700 hover:text-emerald-900 transition-colors">
                                         @if(!empty($link['icon']))
-                                            <span class="text-sm shrink-0">{{ $link['icon'] }}</span>
+                                            <x-icon :name="$link['icon']" class="w-3.5 h-3.5 shrink-0 text-emerald-700 mt-0.5" />
                                         @endif
                                         <div class="flex-1 min-w-0">
                                             <div class="flex items-center gap-1.5 flex-wrap">
@@ -143,56 +206,54 @@
         <!-- Role Switcher -->
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Active Demo Persona</span>
-            <span class="text-xs px-2 py-0.5 rounded-full font-bold {{ $roleLabels[$currentRole]['color'] ?? '' }}">
-                {{ $roleLabels[$currentRole]['icon'] ?? '🌾' }} {{ $roleLabels[$currentRole]['label'] ?? 'Farmer' }}
+            <span class="text-xs px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1.5 {{ $roleLabels[$currentRole]['color'] ?? '' }}">
+                <x-icon :name="$roleLabels[$currentRole]['icon'] ?? 'leaf'" class="w-3.5 h-3.5" />
+                <span>{{ $roleLabels[$currentRole]['label'] ?? 'Farmer' }}</span>
             </span>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-center text-xs">
             <form action="{{ route('demo.switch-role') }}" method="POST">
                 @csrf
                 <input type="hidden" name="role" value="farmer">
-                <button type="submit" class="w-full py-2 px-1 rounded-xl border text-stone-700 bg-stone-50 hover:bg-emerald-50 {{ $currentRole === 'farmer' ? 'border-emerald-600 bg-emerald-50 font-bold text-emerald-900' : 'border-stone-200' }}">
-                    🌾 Farmer
+                <button type="submit" class="w-full py-2 px-1 rounded-xl border text-stone-700 bg-stone-50 hover:bg-emerald-50 flex items-center justify-center gap-1.5 {{ $currentRole === 'farmer' ? 'border-emerald-600 bg-emerald-50 font-bold text-emerald-900' : 'border-stone-200' }}">
+                    <x-icon name="leaf" class="w-3.5 h-3.5" />
+                    <span>Farmer</span>
                 </button>
             </form>
             <form action="{{ route('demo.switch-role') }}" method="POST">
                 @csrf
                 <input type="hidden" name="role" value="supplier">
-                <button type="submit" class="w-full py-2 px-1 rounded-xl border text-stone-700 bg-stone-50 hover:bg-amber-50 {{ in_array($currentRole, ['supplier', 'distributor']) ? 'border-amber-600 bg-amber-50 font-bold text-amber-900' : 'border-stone-200' }}">
-                    🏢 Supplier
+                <button type="submit" class="w-full py-2 px-1 rounded-xl border text-stone-700 bg-stone-50 hover:bg-amber-50 flex items-center justify-center gap-1.5 {{ in_array($currentRole, ['supplier', 'distributor']) ? 'border-amber-600 bg-amber-50 font-bold text-amber-900' : 'border-stone-200' }}">
+                    <x-icon name="store" class="w-3.5 h-3.5" />
+                    <span>Supplier</span>
                 </button>
             </form>
             <form action="{{ route('demo.switch-role') }}" method="POST">
                 @csrf
                 <input type="hidden" name="role" value="buyer">
-                <button type="submit" class="w-full py-2 px-1 rounded-xl border text-stone-700 bg-stone-50 hover:bg-blue-50 {{ $currentRole === 'buyer' ? 'border-blue-600 bg-blue-50 font-bold text-blue-900' : 'border-stone-200' }}">
-                    🛒 Buyer
+                <button type="submit" class="w-full py-2 px-1 rounded-xl border text-stone-700 bg-stone-50 hover:bg-blue-50 flex items-center justify-center gap-1.5 {{ $currentRole === 'buyer' ? 'border-blue-600 bg-blue-50 font-bold text-blue-900' : 'border-stone-200' }}">
+                    <x-icon name="shopping-cart" class="w-3.5 h-3.5" />
+                    <span>Buyer</span>
                 </button>
             </form>
             <form action="{{ route('demo.switch-role') }}" method="POST">
                 @csrf
                 <input type="hidden" name="role" value="fpo">
-                <button type="submit" class="w-full py-2 px-1 rounded-xl border text-stone-700 bg-stone-50 hover:bg-teal-50 {{ in_array($currentRole, ['fpo', 'cooperative']) ? 'border-teal-600 bg-teal-50 font-bold text-teal-900' : 'border-stone-200' }}">
-                    🤝 FPO / Coop
+                <button type="submit" class="w-full py-2 px-1 rounded-xl border text-stone-700 bg-stone-50 hover:bg-teal-50 flex items-center justify-center gap-1.5 {{ in_array($currentRole, ['fpo', 'cooperative']) ? 'border-teal-600 bg-teal-50 font-bold text-teal-900' : 'border-stone-200' }}">
+                    <x-icon name="users" class="w-3.5 h-3.5" />
+                    <span>FPO / Coop</span>
                 </button>
             </form>
             <form action="{{ route('demo.switch-role') }}" method="POST" class="col-span-2 sm:col-span-1">
                 @csrf
                 <input type="hidden" name="role" value="admin">
-                <button type="submit" class="w-full py-2 px-1 rounded-xl border text-stone-700 bg-stone-50 hover:bg-purple-50 {{ $currentRole === 'admin' ? 'border-purple-600 bg-purple-50 font-bold text-purple-900' : 'border-stone-200' }}">
-                    🛡️ Admin
+                <button type="submit" class="w-full py-2 px-1 rounded-xl border text-stone-700 bg-stone-50 hover:bg-purple-50 flex items-center justify-center gap-1.5 {{ $currentRole === 'admin' ? 'border-purple-600 bg-purple-50 font-bold text-purple-900' : 'border-stone-200' }}">
+                    <x-icon name="shield-check" class="w-3.5 h-3.5" />
+                    <span>Admin</span>
                 </button>
             </form>
         </div>
 
-        <!-- Mobile Login & Registration Links -->
-        <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-stone-200">
-            <a href="{{ route('login') }}" class="w-full text-center py-2.5 px-3 rounded-xl border border-slate-300 font-semibold text-xs text-[#0c365b] hover:bg-slate-50">
-                Log In
-            </a>
-            <a href="{{ route('register') }}" class="w-full text-center py-2.5 px-3 rounded-xl bg-[#0c365b] text-white font-bold text-xs hover:bg-[#071f37]">
-                Register
-            </a>
-        </div>
+
     </div>
 </div>

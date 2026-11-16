@@ -6,6 +6,7 @@ use App\Models\Crop;
 use App\Models\Manufacturer;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Services\Rating\ReputationCalculationService;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -84,6 +85,9 @@ class ProductController extends Controller
             ->take(3)
             ->get();
 
-        return view('pages.product-detail', compact('product', 'targetCrops', 'relatedProducts'));
+        $reputationService = app(ReputationCalculationService::class);
+        $productReputation = $reputationService->getReputation(Product::class, $product->id);
+
+        return view('pages.product-detail', compact('product', 'targetCrops', 'relatedProducts', 'productReputation'));
     }
 }

@@ -52,6 +52,11 @@ class FpoWeightment extends Model
         return (bool) $this->discrepancy_flag;
     }
 
+    public function getDiscrepancyResolutionActionAttribute(): ?string
+    {
+        return $this->discrepancy_resolved ? 'authorized_override' : null;
+    }
+
     protected function casts(): array
     {
         return [

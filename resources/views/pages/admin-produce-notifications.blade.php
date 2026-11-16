@@ -118,7 +118,7 @@
                                 <td class="py-3.5 px-4">
                                     @if($notif->read_at)
                                         <span class="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
-                                            <span>✓✓</span> Read {{ \Carbon\Carbon::parse($notif->read_at)->diffForHumans() }}
+                                            <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> Read {{ \Carbon\Carbon::parse($notif->read_at)->diffForHumans() }}
                                         </span>
                                     @else
                                         <span class="inline-flex items-center gap-1 text-[11px] text-amber-700 font-semibold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
@@ -137,7 +137,7 @@
                         @empty
                             <tr>
                                 <td colspan="7" class="py-12 text-center text-stone-500">
-                                    <div class="text-3xl mb-2">🔔</div>
+                                    <div class="text-3xl mb-2"><x-icon name="bell" class="w-4 h-4 inline-block" /></div>
                                     <p class="font-semibold text-stone-700">No notifications dispatched yet</p>
                                     <p class="text-xs text-stone-500 mt-1">Notifications are generated automatically when administrator publishes stock with status <code class="font-mono text-emerald-800">INVENTORY_AVAILABLE</code>.</p>
                                 </td>

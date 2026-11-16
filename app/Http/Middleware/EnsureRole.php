@@ -19,8 +19,8 @@ class EnsureRole
 
         // If not authenticated
         if (! $user) {
-            // If in demo mode and demo_role session exists, resolve user for demo
-            if (config('app.demo_mode', true)) {
+            // In explicitly enabled demonstration mode, permit demo role navigation
+            if (config('app.demo_mode', false)) {
                 $demoRole = session('demo_role', 'farmer');
                 $matchesDemo = false;
                 foreach ($roles as $r) {

@@ -190,7 +190,7 @@
         {{-- Recent Audit Logs Stream --}}
         <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-700/70 p-6 space-y-4 shadow-xl">
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                <span>🛡️ Recent Cross-Organization Operational Audit Activity</span>
+                <span><x-icon name="shield-check" class="w-4 h-4 inline-block" /> Recent Cross-Organization Operational Audit Activity</span>
                 <span class="text-xs font-normal text-slate-400">(Latest 10 actions)</span>
             </h3>
 

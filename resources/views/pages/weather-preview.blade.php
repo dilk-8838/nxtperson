@@ -7,7 +7,7 @@
     <div class="agri-container">
         <div class="mb-8">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-semibold mb-3">
-                <span>🌦️</span> Weather Module Preview • Phase 2
+                <span><x-icon name="cloud-sun" class="w-4 h-4 inline-block" /></span> Weather Module Preview • Phase 2
             </div>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
                 {{ __('messages.weather.title') }}

@@ -16,7 +16,7 @@
 
         <!-- Demonstration Notice Banner -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0">⚠️</span>
+            <span class="text-2xl shrink-0"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
                 Ground-level IoT agro-weather telemetry is simulated for demo evaluation. Sensor readings reflect typical Gujarat Kharif/Rabi climatic patterns across 6 agricultural districts.
@@ -26,7 +26,7 @@
         <!-- Page Header -->
         <div class="mb-8">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-3">
-                <span>📡</span> Telemetric Agro-Weather Network
+                <span><x-icon name="satellite" class="w-4 h-4 inline-block" /></span> Telemetric Agro-Weather Network
             </div>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
                 Gujarat Ground Weather Stations
@@ -65,7 +65,7 @@
                         {{ $s['name'] }}
                     </h2>
                     <p class="text-xs text-stone-500 mb-4 flex items-center gap-1">
-                        <span>📍</span> {{ $s['district'] }}
+                        <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /></span> {{ $s['district'] }}
                     </p>
 
                     <div class="grid grid-cols-2 gap-2 text-xs bg-stone-50 p-3 rounded-2xl mb-4">

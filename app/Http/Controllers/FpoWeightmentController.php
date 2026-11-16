@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\FpoGateEntry;
 use App\Models\FpoGateEntryItem;
-use App\Models\FpoOperationAuditLog;
 use App\Models\FpoOperationalException;
+use App\Models\FpoOperationAuditLog;
 use App\Models\FpoWeightment;
 use App\Notifications\WeightDiscrepancyNotification;
 use Illuminate\Http\Request;
@@ -86,7 +86,6 @@ class FpoWeightmentController extends Controller
             $gross,
             $tare,
             $net,
-            $netInKg,
             $discrepancyPercentage,
             $hasDiscrepancy,
             $weightmentNumber,

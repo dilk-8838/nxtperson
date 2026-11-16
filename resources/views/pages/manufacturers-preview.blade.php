@@ -26,7 +26,7 @@
 
         <!-- Demonstration Notice Banner -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0">⚠️</span>
+            <span class="text-2xl shrink-0"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
                 Brand listings, dealer authorizations, and product catalogs are simulated for demo evaluation. NxtPerson does not sell chemical formulations directly and facilitates local dealer discovery only.
@@ -37,7 +37,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-                    <span>🏭</span> Agri Input Manufacturers Network
+                    <span><x-icon name="building" class="w-4 h-4 inline-block" /></span> Agri Input Manufacturers Network
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
                     {{ $typeTitles[$type] ?? 'Manufacturers Directory' }}
@@ -53,13 +53,13 @@
                     All Brands
                 </a>
                 <a href="{{ route('manufacturers.index', ['type' => 'fertilizer']) }}" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap {{ $type === 'fertilizer' ? 'bg-emerald-800 text-white shadow-xs' : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-50' }}">
-                    🧪 Fertilizers
+                    <x-icon name="flask" class="w-4 h-4 inline-block" /> Fertilizers
                 </a>
                 <a href="{{ route('manufacturers.index', ['type' => 'seeds']) }}" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap {{ $type === 'seeds' ? 'bg-emerald-800 text-white shadow-xs' : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-50' }}">
-                    🌱 Seeds
+                    <x-icon name="leaf" class="w-4 h-4 inline-block" /> Seeds
                 </a>
                 <a href="{{ route('manufacturers.index', ['type' => 'crop-protection']) }}" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap {{ $type === 'crop-protection' ? 'bg-emerald-800 text-white shadow-xs' : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-50' }}">
-                    🛡️ Crop Protection
+                    <x-icon name="shield-check" class="w-4 h-4 inline-block" /> Crop Protection
                 </a>
             </div>
         </div>
@@ -68,12 +68,12 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
             @php
                 $brands = [
-                    ['name' => 'Gujarat State Fertilizers & Chemicals (GSFC)', 'type' => 'fertilizer', 'type_label' => 'Fertilizers', 'hq' => 'Vadodara, Gujarat', 'products' => 'Sardar Urea, DAP, Ammonium Sulphate, Bio-fertilizers', 'icon' => '🧪', 'dealers' => '1,420+ Authorized Dealers'],
-                    ['name' => 'Gujarat Narmada Valley Fertilizers (GNFC)', 'type' => 'fertilizer', 'type_label' => 'Fertilizers', 'hq' => 'Bharuch, Gujarat', 'products' => 'Narmada Urea, Neem-Coated Formulations', 'icon' => '⚗️', 'dealers' => '980+ Authorized Dealers'],
-                    ['name' => 'Gujarat State Seed Corporation (GSSC - Gurjari)', 'type' => 'seeds', 'type_label' => 'Seeds', 'hq' => 'Gandhinagar, Gujarat', 'products' => 'Certified Shankar-6 Cotton, GW-496 Wheat, Paddy Seeds', 'icon' => '🌱', 'dealers' => '2,100+ Distribution Outlets'],
-                    ['name' => 'Charotar Agro Bio-Tech Labs', 'type' => 'seeds', 'type_label' => 'Seeds', 'hq' => 'Anand, Gujarat', 'products' => 'Tissue Culture Grand Naine Banana Plantlets', 'icon' => '🍌', 'dealers' => '340+ Distribution Outlets'],
-                    ['name' => 'Saurashtra Bio-Formulations & Pests Ltd', 'type' => 'crop-protection', 'type_label' => 'Crop Protection', 'hq' => 'Rajkot, Gujarat', 'products' => 'NeemAzal Bio-Pesticides, Trichoderma, Pheromone Lures', 'icon' => '🛡️', 'dealers' => '620+ Crop Clinics'],
-                    ['name' => 'Deesa Agro Coldchain & Protection Corp', 'type' => 'crop-protection', 'type_label' => 'Crop Protection', 'hq' => 'Banaskantha, Gujarat', 'products' => 'Anti-Fungal Mancozeb Formulations, Storage Inhibitors', 'icon' => '🥔', 'dealers' => '450+ Stockists'],
+                    ['name' => 'Gujarat State Fertilizers & Chemicals (GSFC)', 'type' => 'fertilizer', 'type_label' => 'Fertilizers', 'hq' => 'Vadodara, Gujarat', 'products' => 'Sardar Urea, DAP, Ammonium Sulphate, Bio-fertilizers', 'icon' => 'flask', 'dealers' => '1,420+ Authorized Dealers'],
+                    ['name' => 'Gujarat Narmada Valley Fertilizers (GNFC)', 'type' => 'fertilizer', 'type_label' => 'Fertilizers', 'hq' => 'Bharuch, Gujarat', 'products' => 'Narmada Urea, Neem-Coated Formulations', 'icon' => '<x-icon name="flask" class="w-4 h-4 inline-block" />️', 'dealers' => '980+ Authorized Dealers'],
+                    ['name' => 'Gujarat State Seed Corporation (GSSC - Gurjari)', 'type' => 'seeds', 'type_label' => 'Seeds', 'hq' => 'Gandhinagar, Gujarat', 'products' => 'Certified Shankar-6 Cotton, GW-496 Wheat, Paddy Seeds', 'icon' => 'leaf', 'dealers' => '2,100+ Distribution Outlets'],
+                    ['name' => 'Charotar Agro Bio-Tech Labs', 'type' => 'seeds', 'type_label' => 'Seeds', 'hq' => 'Anand, Gujarat', 'products' => 'Tissue Culture Grand Naine Banana Plantlets', 'icon' => 'leaf', 'dealers' => '340+ Distribution Outlets'],
+                    ['name' => 'Saurashtra Bio-Formulations & Pests Ltd', 'type' => 'crop-protection', 'type_label' => 'Crop Protection', 'hq' => 'Rajkot, Gujarat', 'products' => 'NeemAzal Bio-Pesticides, Trichoderma, Pheromone Lures', 'icon' => 'shield-check', 'dealers' => '620+ Crop Clinics'],
+                    ['name' => 'Deesa Agro Coldchain & Protection Corp', 'type' => 'crop-protection', 'type_label' => 'Crop Protection', 'hq' => 'Banaskantha, Gujarat', 'products' => 'Anti-Fungal Mancozeb Formulations, Storage Inhibitors', 'icon' => 'leaf', 'dealers' => '450+ Stockists'],
                 ];
 
                 if ($type !== 'all') {
@@ -97,7 +97,7 @@
                             {{ $b['name'] }}
                         </h2>
                         <div class="text-xs text-stone-500 mb-3 flex items-center gap-1">
-                            <span>📍</span> HQ: {{ $b['hq'] }}
+                            <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /></span> HQ: {{ $b['hq'] }}
                         </div>
                         <p class="text-xs text-stone-600 line-clamp-2 mb-4">
                             <strong class="text-stone-800">Featured Inputs:</strong> {{ $b['products'] }}
@@ -122,7 +122,7 @@
                 </p>
             </div>
             <a href="{{ route('distributors.index', ['search' => 'pincode']) }}" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm whitespace-nowrap shadow-xs transition-colors">
-                🔍 Find Nearest Distributor by Pincode
+                <x-icon name="search" class="w-4 h-4 inline-block" /> Find Nearest Distributor by Pincode
             </a>
         </div>
     </div>

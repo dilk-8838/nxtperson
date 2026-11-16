@@ -39,15 +39,15 @@
 
                 <div class="mt-6 flex flex-wrap gap-3">
                     <a href="{{ route('products.index') }}" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition-all flex items-center gap-2">
-                        <span>📦</span>
+                        <span><x-icon name="box" class="w-4 h-4 inline-block" /></span>
                         <span>Browse Agricultural Inputs (Demo Live)</span>
                     </a>
                     <a href="{{ route('distributors.index') }}" class="px-5 py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 font-bold text-sm shadow-xs transition-colors flex items-center gap-2">
-                        <span>📍</span>
+                        <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /></span>
                         <span>Find Local Distributors by Pincode</span>
                     </a>
                     <a href="#planned-produce" class="px-5 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 font-bold text-sm transition-colors flex items-center gap-2">
-                        <span>🌾</span>
+                        <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span>
                         <span>Planned Produce Marketplace ↓</span>
                     </a>
                 </div>
@@ -61,7 +61,7 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-                        <span>✓</span> Operational in Current Demonstration
+                        <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> Operational in Current Demonstration
                     </div>
                     <h2 class="text-2xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
                         Agricultural Inputs Discovery
@@ -83,7 +83,7 @@
                 <!-- Seeds -->
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs hover:shadow-sm transition-all">
                     <div class="h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl mb-4">
-                        🌱
+                        <x-icon name="leaf" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="font-bold text-stone-900 text-base mb-1">High-Yield Seeds</h3>
                     <p class="text-xs text-stone-600 leading-relaxed mb-4">
@@ -97,7 +97,7 @@
                 <!-- Bio-Fertilizers -->
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs hover:shadow-sm transition-all">
                     <div class="h-12 w-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl mb-4">
-                        🌿
+                        <x-icon name="leaf" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="font-bold text-stone-900 text-base mb-1">Organic & Bio-Fertilizers</h3>
                     <p class="text-xs text-stone-600 leading-relaxed mb-4">
@@ -111,7 +111,7 @@
                 <!-- Crop Protection -->
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs hover:shadow-sm transition-all">
                     <div class="h-12 w-12 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center text-2xl mb-4">
-                        🛡️
+                        <x-icon name="shield-check" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="font-bold text-stone-900 text-base mb-1">Crop Protection</h3>
                     <p class="text-xs text-stone-600 leading-relaxed mb-4">
@@ -125,7 +125,7 @@
                 <!-- Irrigation & Tools -->
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs hover:shadow-sm transition-all">
                     <div class="h-12 w-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center text-2xl mb-4">
-                        💧
+                        <x-icon name="cloud-sun" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="font-bold text-stone-900 text-base mb-1">Irrigation & Tools</h3>
                     <p class="text-xs text-stone-600 leading-relaxed mb-4">
@@ -141,7 +141,7 @@
             <div class="mt-8 bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-6">
                 <div class="flex items-center gap-4">
                     <div class="h-12 w-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl shrink-0">
-                        📍
+                        <x-icon name="map-pin" class="w-4 h-4 inline-block" />
                     </div>
                     <div>
                         <h4 class="font-bold text-stone-900 text-base">Pincode-Based Local Distributor Locator</h4>
@@ -162,7 +162,7 @@
         <div class="agri-container">
             <div class="max-w-3xl mx-auto text-center mb-12">
                 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold mb-2">
-                    <span>⏳</span> Planned Roadmap Capabilities • 2027–2030 Deployment
+                    <span><x-icon name="clock" class="w-4 h-4 inline-block" /></span> Planned Roadmap Capabilities • 2027–2030 Deployment
                 </div>
                 <h2 class="text-2xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
                     Agricultural Produce Marketplace & Institutional Sourcing
@@ -177,7 +177,7 @@
                 <div class="bg-stone-50 p-6 sm:p-7 rounded-3xl border border-stone-200 flex flex-col justify-between">
                     <div>
                         <div class="h-12 w-12 rounded-2xl bg-purple-100 text-purple-800 flex items-center justify-center text-2xl mb-4">
-                            🌾
+                            <x-icon name="crop" class="w-4 h-4 inline-block" />
                         </div>
                         <h3 class="text-lg font-bold text-stone-900 mb-2">Produce Listing & Lot Sourcing</h3>
                         <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-4">
@@ -193,7 +193,7 @@
                 <div class="bg-stone-50 p-6 sm:p-7 rounded-3xl border border-stone-200 flex flex-col justify-between">
                     <div>
                         <div class="h-12 w-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl mb-4">
-                            🤝
+                            <x-icon name="handshake" class="w-4 h-4 inline-block" />
                         </div>
                         <h3 class="text-lg font-bold text-stone-900 mb-2">FPO & Cooperative Aggregation</h3>
                         <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-4">
@@ -209,7 +209,7 @@
                 <div class="bg-stone-50 p-6 sm:p-7 rounded-3xl border border-stone-200 flex flex-col justify-between">
                     <div>
                         <div class="h-12 w-12 rounded-2xl bg-sky-100 text-sky-800 flex items-center justify-center text-2xl mb-4">
-                            🏢
+                            <x-icon name="building" class="w-4 h-4 inline-block" />
                         </div>
                         <h3 class="text-lg font-bold text-stone-900 mb-2">Food Processors & Exporters</h3>
                         <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-4">
@@ -225,7 +225,7 @@
             <!-- Value Chain Logistics & Financial Services Note -->
             <div class="mt-8 p-6 rounded-3xl bg-purple-50/60 border border-purple-200 text-xs sm:text-sm text-purple-950">
                 <h4 class="font-bold text-sm text-purple-900 mb-1 flex items-center gap-2">
-                    <span>🚚</span> Integrated Logistics, Warehousing & Trade Escrow (Roadmap Architecture)
+                    <span><x-icon name="truck" class="w-4 h-4 inline-block" /></span> Integrated Logistics, Warehousing & Trade Escrow (Roadmap Architecture)
                 </h4>
                 <p class="text-xs text-purple-900/80 leading-relaxed">
                     Nxtperson's long-term architecture incorporates warehouse receipts (e-NWR) integration, refrigerated container booking for perishables (banana and tomato), and transparent digital escrow settlements to ensure same-day farmer payment upon quality acceptance.

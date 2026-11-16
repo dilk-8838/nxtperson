@@ -29,6 +29,7 @@ class FarmerProfile extends Model
         'kisan_credit_card',
         'survey_number',
         'verification_status',
+        'document_path',
         'verified_at',
         'verified_by',
         'rejection_reason',

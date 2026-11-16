@@ -8,7 +8,7 @@
         <div class="w-full max-w-lg bg-white rounded-2xl border border-stone-200/90 p-8 shadow-sm">
             <div class="text-center mb-6">
                 <div class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800 text-3xl mb-3 shadow-xs">
-                    🌾
+                    <x-icon name="crop" class="w-4 h-4 inline-block" />
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">{{ __('messages.nav.login') }}</h1>
                 <p class="text-xs sm:text-sm text-stone-500 mt-1">Gujarat Farmer Mobile Authentication • Demonstration Mode</p>
@@ -59,7 +59,7 @@
                 </div>
 
                 <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
-                    <span>🌾</span>
+                    <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span>
                     <span>Verify Simulated OTP & Access Farmer Portal</span>
                 </button>
             </form>
@@ -74,21 +74,21 @@
                         @csrf
                         <input type="hidden" name="role" value="farmer">
                         <button type="submit" class="w-full py-2 px-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-bold hover:bg-emerald-100 transition-colors">
-                            🌾 Farmer (Rajkot)
+                            <x-icon name="crop" class="w-4 h-4 inline-block" /> Farmer (Rajkot)
                         </button>
                     </form>
                     <form action="{{ route('demo.switch-role') }}" method="POST">
                         @csrf
                         <input type="hidden" name="role" value="distributor">
                         <button type="submit" class="w-full py-2 px-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold hover:bg-amber-100 transition-colors">
-                            🏢 Distributor (Anand)
+                            <x-icon name="building" class="w-4 h-4 inline-block" /> Distributor (Anand)
                         </button>
                     </form>
                     <form action="{{ route('demo.switch-role') }}" method="POST">
                         @csrf
                         <input type="hidden" name="role" value="admin">
                         <button type="submit" class="w-full py-2 px-1 rounded-lg border border-purple-300 bg-purple-50 text-purple-900 text-xs font-bold hover:bg-purple-100 transition-colors">
-                            🛡️ Admin (Lead)
+                            <x-icon name="shield-check" class="w-4 h-4 inline-block" /> Admin (Lead)
                         </button>
                     </form>
                 </div>

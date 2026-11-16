@@ -1,0 +1,298 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Distributor;
+use App\Models\FarmerCartItem;
+use App\Models\Product;
+use App\Models\ProductCategory;
+use App\Models\PurchaseOrder;
+use App\Models\User;
+use App\Services\Rating\ReputationCalculationService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class FarmerShopController extends Controller
+{
+    /**
+     * Resolve active farmer user with demo fallback.
+     */
+    protected function getActiveFarmer(): User
+    {
+        $user = Auth::user();
+        if ($user) {
+            return $user;
+        }
+
+        return User::firstOrCreate(
+            ['email' => 'suresh.patel@demo.nxtperson.farm'],
+            [
+                'name' => 'Suresh Patel',
+                'phone' => '9876543210',
+                'role' => 'farmer',
+                'status' => 'active',
+                'district' => 'Rajkot',
+                'state' => 'Gujarat',
+                'pincode' => '360311',
+                'password' => bcrypt('demo1234'),
+            ]
+        );
+    }
+
+    /**
+     * Agri Shop Homepage.
+     */
+    public function index(Request $request): View
+    {
+        $user = $this->getActiveFarmer();
+        $profile = $user->farmerProfile;
+        $myCrops = $profile->crops_cultivated ?? ['cotton', 'chilli', 'groundnut'];
+
+        $categories = ProductCategory::all();
+
+        // Product query with search and category filtering
+        $productQuery = Product::where('is_active', true)
+            ->with(['manufacturer', 'supplierOrganization']);
+
+        if ($request->filled('category') && $request->query('category') !== 'all') {
+            $productQuery->where('category_slug', $request->query('category'));
+        }
+
+        if ($request->filled('q')) {
+            $term = '%'.$request->query('q').'%';
+            $productQuery->where(function ($q) use ($term) {
+                $q->where('name', 'like', $term)
+                    ->orWhere('brand_name', 'like', $term)
+                    ->orWhere('active_ingredient', 'like', $term);
+            });
+        }
+
+        $products = $productQuery->orderBy('is_featured', 'desc')->paginate(12)->withQueryString();
+
+        // Recommended Products matching farmer's crops
+        $recommendedProducts = Product::where('is_active', true)
+            ->where(function ($q) use ($myCrops) {
+                foreach ($myCrops as $cropSlug) {
+                    $q->orWhereJsonContains('target_crops', $cropSlug);
+                }
+            })
+            ->take(4)
+            ->get();
+
+        // Featured Products
+        $featuredProducts = Product::where('is_active', true)
+            ->where('is_featured', true)
+            ->take(4)
+            ->get();
+
+        // Local Agricultural Stores (Distributors)
+        $stores = Distributor::where('is_active', true)
+            ->withCount('products')
+            ->get();
+
+        return view('farmer.shop', compact(
+            'user',
+            'categories',
+            'products',
+            'recommendedProducts',
+            'featuredProducts',
+            'stores',
+            'myCrops'
+        ));
+    }
+
+    /**
+     * Product details view.
+     */
+    public function product(Product $product): View
+    {
+        $product->load(['manufacturer', 'supplierOrganization', 'distributors']);
+
+        $relatedProducts = Product::where('is_active', true)
+            ->where('id', '!=', $product->id)
+            ->where('category_slug', $product->category_slug)
+            ->take(4)
+            ->get();
+
+        $reputationService = app(ReputationCalculationService::class);
+        $productReputation = $reputationService->getReputation(Product::class, $product->id);
+
+        return view('farmer.product-detail', compact('product', 'relatedProducts', 'productReputation'));
+    }
+
+    /**
+     * Local Store details view.
+     */
+    public function store(Distributor $distributor): View
+    {
+        $distributor->load(['products' => function ($q) {
+            $q->where('is_active', true);
+        }]);
+
+        $reputationService = app(ReputationCalculationService::class);
+        // Distributor / local store reputation
+        $storeReputation = $reputationService->getReputation(Distributor::class, $distributor->id);
+
+        return view('farmer.store-detail', compact('distributor', 'storeReputation'));
+    }
+
+    /**
+     * Display farmer cart.
+     */
+    public function cart(): View
+    {
+        $user = $this->getActiveFarmer();
+        $cartItems = FarmerCartItem::with('product')
+            ->where('user_id', $user->id)
+            ->get();
+
+        $subtotal = $cartItems->sum(fn ($item) => $item->subtotal);
+
+        return view('farmer.cart', compact('user', 'cartItems', 'subtotal'));
+    }
+
+    /**
+     * Add product to cart.
+     */
+    public function addToCart(Request $request, Product $product): RedirectResponse
+    {
+        $user = $this->getActiveFarmer();
+
+        $quantity = (int) $request->input('quantity', 1);
+        if ($quantity < 1) {
+            $quantity = 1;
+        }
+
+        $cartItem = FarmerCartItem::where('user_id', $user->id)
+            ->where('product_id', $product->id)
+            ->first();
+
+        if ($cartItem) {
+            $cartItem->increment('quantity', $quantity);
+        } else {
+            FarmerCartItem::create([
+                'user_id' => $user->id,
+                'product_id' => $product->id,
+                'quantity' => $quantity,
+            ]);
+        }
+
+        return back()->with('success', "{$product->name} added to your Agri Cart!");
+    }
+
+    /**
+     * Update quantity of a cart item.
+     */
+    public function updateCart(Request $request, FarmerCartItem $item): RedirectResponse
+    {
+        $user = $this->getActiveFarmer();
+        if ($item->user_id !== $user->id) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'quantity' => 'required|integer|min:1|max:100',
+        ]);
+
+        $item->quantity = $validated['quantity'];
+        $item->save();
+
+        return back()->with('success', 'Cart quantity updated.');
+    }
+
+    /**
+     * Remove item from cart.
+     */
+    public function removeFromCart(FarmerCartItem $item): RedirectResponse
+    {
+        $user = $this->getActiveFarmer();
+        if ($item->user_id !== $user->id) {
+            abort(403);
+        }
+
+        $item->delete();
+
+        return back()->with('success', 'Item removed from cart.');
+    }
+
+    /**
+     * Database-backed order checkout.
+     */
+    public function checkout(Request $request): RedirectResponse
+    {
+        $user = $this->getActiveFarmer();
+
+        $cartItems = FarmerCartItem::with('product')->where('user_id', $user->id)->get();
+        if ($cartItems->isEmpty()) {
+            return redirect()->route('farmer.shop')->with('warning', 'Your cart is empty.');
+        }
+
+        $validated = $request->validate([
+            'delivery_address' => 'required|string|max:500',
+            'payment_method' => 'required|string|in:cash_on_delivery,dealer_pickup',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $createdOrders = [];
+
+            foreach ($cartItems as $item) {
+                $poNumber = 'PO-INPUT-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -4));
+
+                $unitPrice = (float) $item->product->unit_price;
+                if ($unitPrice <= 0) {
+                    $unitPrice = 450.00;
+                }
+
+                $subtotal = $unitPrice * $item->quantity;
+                $taxAmount = $subtotal * 0.05; // 5% GST standard agri input estimate
+                $totalAmount = $subtotal + $taxAmount;
+
+                $sellerUserId = $item->product->supplierOrganization?->members()->first()?->user_id
+                    ?? User::where('role', 'supplier')->value('id')
+                    ?? User::first()->id;
+
+                $order = PurchaseOrder::create([
+                    'po_number' => $poNumber,
+                    'buyer_id' => $user->id,
+                    'seller_user_id' => $sellerUserId,
+                    'seller_type' => 'supplier',
+                    'supplier_organization_id' => $item->product->supplier_organization_id,
+                    'item_type' => 'input_product',
+                    'product_id' => $item->product->id,
+                    'item_description' => "{$item->product->name} ({$item->product->brand_name})",
+                    'quantity' => $item->quantity,
+                    'unit' => $item->product->unit ?? 'Unit',
+                    'unit_price' => $unitPrice,
+                    'subtotal' => $subtotal,
+                    'tax_amount' => $taxAmount,
+                    'total_amount' => $totalAmount,
+                    'delivery_address' => $validated['delivery_address'],
+                    'delivery_district' => $user->district ?? $user->farmerProfile?->district ?? 'Rajkot',
+                    'status' => PurchaseOrder::STATUS_CONFIRMED,
+                    'payment_status' => PurchaseOrder::PAYMENT_PENDING,
+                    'payment_terms' => $validated['payment_method'] === 'dealer_pickup' ? 'Pay upon Dealer Store Pickup' : 'Cash on Farm-Gate Delivery (COD)',
+                ]);
+
+                $createdOrders[] = $poNumber;
+            }
+
+            // Clear the cart
+            FarmerCartItem::where('user_id', $user->id)->delete();
+
+            DB::commit();
+
+            $poList = implode(', ', $createdOrders);
+
+            return redirect()->route('farmer.my-farm')
+                ->with('success', "Order placed successfully! Purchase Order(s): {$poList}. Your local dealer has received your order request.");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return back()->with('warning', 'Could not complete order: '.$e->getMessage());
+        }
+    }
+}

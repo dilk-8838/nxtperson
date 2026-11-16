@@ -8,7 +8,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-[#0c365b]">
-                    🛒 Buyer Procurement Portal
+                    <x-icon name="shopping-cart" class="w-4 h-4 inline-block" /> Buyer Procurement Portal
                 </span>
                 <h1 class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight mt-1">
                     Bulk Procurement Requirements
@@ -29,8 +29,8 @@
 
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between">
-                <span>✓ {{ session('success') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700">✕</button>
+                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /> {{ session('success') }}</span>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
@@ -62,7 +62,7 @@
         <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
             @if($requirements->isEmpty())
                 <div class="py-16 text-center">
-                    <span class="text-4xl block mb-2">📋</span>
+                    <span class="text-4xl block mb-2"><x-icon name="file-text" class="w-10 h-10 inline-block" /></span>
                     <h3 class="text-sm font-bold text-stone-800">No procurement requirements created</h3>
                     <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
                         Create structured bulk procurement requirements to solicit quotations from qualified farmers, suppliers, and FPOs.
@@ -96,7 +96,7 @@
                                     </td>
                                     <td class="py-3 px-4">
                                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $req->type === 'produce' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800' }}">
-                                            {{ $req->type === 'produce' ? '🌾 Farm Produce' : '🏢 Agri Input' }}
+                                            {{ $req->type === 'produce' ? '<x-icon name="crop" class="w-4 h-4 inline-block" /> Farm Produce' : '<x-icon name="building" class="w-4 h-4 inline-block" /> Agri Input' }}
                                         </span>
                                     </td>
                                     <td class="py-3 px-4 font-black text-stone-900">

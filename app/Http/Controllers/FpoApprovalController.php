@@ -3,9 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\FpoGateEntry;
-use App\Models\FpoGateEntryItem;
-use App\Models\FpoOperationAuditLog;
 use App\Models\FpoOperationalException;
+use App\Models\FpoOperationAuditLog;
 use App\Models\FpoQualityApproval;
 use App\Models\FpoWeightment;
 use App\Notifications\QualityDecisionNotification;

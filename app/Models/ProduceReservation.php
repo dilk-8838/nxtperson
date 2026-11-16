@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class ProduceReservation extends Model
 {
@@ -49,5 +50,18 @@ class ProduceReservation extends Model
             'cancelled' => 'bg-red-100 text-red-800 border-red-300',
             default => 'bg-stone-100 text-stone-800 border-stone-300',
         };
+    }
+
+    public function ratings(): MorphMany
+    {
+        return $this->morphMany(Rating::class, 'transaction');
+    }
+
+    /**
+     * Ratings are strictly allowed only after the reservation has been physically fulfilled.
+     */
+    public function isCompletedForRating(): bool
+    {
+        return $this->status === 'fulfilled';
     }
 }

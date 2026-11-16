@@ -11,7 +11,7 @@
             <div class="space-y-2">
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                     <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-200">
-                        🏢 Agricultural Input Supplier
+                        <x-icon name="building" class="w-4 h-4 inline-block" /> Agricultural Input Supplier
                     </span>
 
                     @if($organization->isApproved())
@@ -44,12 +44,12 @@
                     {{ $organization->description ?? 'Certified agricultural input supplier and regional distributor.' }}
                 </p>
                 <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500 pt-1">
-                    <span>📍 {{ $organization->operating_address }}, {{ $organization->district }}, {{ $organization->state }}</span>
+                    <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $organization->operating_address }}, {{ $organization->district }}, {{ $organization->state }}</span>
                     @if($organization->gst_number)
-                        <span>📄 GSTIN: <strong class="text-slate-700">{{ $organization->gst_number }}</strong></span>
+                        <span><x-icon name="file-text" class="w-4 h-4 inline-block" /> GSTIN: <strong class="text-slate-700">{{ $organization->gst_number }}</strong></span>
                     @endif
                     @if($organization->license_number)
-                        <span>🛡️ License: <strong class="text-slate-700">{{ $organization->license_number }}</strong></span>
+                        <span><x-icon name="shield-check" class="w-4 h-4 inline-block" /> License: <strong class="text-slate-700">{{ $organization->license_number }}</strong></span>
                     @endif
                 </div>
             </div>
@@ -59,7 +59,7 @@
                 <button type="button" 
                         onclick="document.getElementById('edit-profile-modal').classList.remove('hidden')"
                         class="px-4 py-2.5 rounded-2xl border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700 transition-all shadow-xs cursor-pointer">
-                    ✏️ Edit Business Profile
+                    <x-icon name="file-text" class="w-4 h-4 inline-block" /> Edit Business Profile
                 </button>
                 <button type="button" 
                         onclick="document.getElementById('add-member-modal').classList.remove('hidden')"
@@ -72,7 +72,7 @@
         @if($organization->verification_status === 'pending')
             <!-- Pending Notice Alert -->
             <div class="p-4 sm:p-5 rounded-3xl bg-amber-50/90 border border-amber-300/80 text-amber-900 flex items-start gap-3.5 shadow-xs">
-                <span class="text-2xl shrink-0">⏳</span>
+                <span class="text-2xl shrink-0"><x-icon name="clock" class="w-6 h-6 inline-block" /></span>
                 <div>
                     <h3 class="text-sm font-bold">Organization Verification in Progress</h3>
                     <p class="text-xs sm:text-sm text-amber-800 mt-0.5">
@@ -82,7 +82,7 @@
             </div>
         @elseif($organization->verification_status === 'rejected')
             <div class="p-4 sm:p-5 rounded-3xl bg-red-50 border border-red-300 text-red-900 flex items-start gap-3.5 shadow-xs">
-                <span class="text-2xl shrink-0">⚠️</span>
+                <span class="text-2xl shrink-0"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
                 <div>
                     <h3 class="text-sm font-bold">Verification Application Rejected</h3>
                     <p class="text-xs sm:text-sm text-red-800 mt-0.5">
@@ -97,7 +97,7 @@
             <a href="{{ route('supplier.products.index') }}" class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:border-emerald-500 hover:shadow-md transition group block">
                 <div class="flex items-center justify-between text-slate-500 mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Catalog Products</span>
-                    <span class="text-xl">📦</span>
+                    <span class="text-xl"><x-icon name="box" class="w-5 h-5 inline-block" /></span>
                 </div>
                 <div class="text-2xl sm:text-3xl font-extrabold text-[#0c365b]">{{ $catalogCount }}</div>
                 <span class="inline-block mt-1 text-xs font-bold text-emerald-700 group-hover:underline">
@@ -108,7 +108,7 @@
             <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm">
                 <div class="flex items-center justify-between text-slate-500 mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider">Dealer Network</span>
-                    <span class="text-xl">🏬</span>
+                    <span class="text-xl"><x-icon name="building" class="w-5 h-5 inline-block" /></span>
                 </div>
                 <div class="text-2xl sm:text-3xl font-extrabold text-[#00875a]">{{ $distributorNetworkCount }}</div>
                 <p class="text-xs text-slate-500 mt-1">Verified regional retail Kendra outlets</p>
@@ -117,7 +117,7 @@
             <a href="{{ route('rfqs.seller') }}" class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:border-amber-500 hover:shadow-md transition group block">
                 <div class="flex items-center justify-between text-slate-500 mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-700">RFQ Inquiries</span>
-                    <span class="text-xl">📑</span>
+                    <span class="text-xl"><x-icon name="file-text" class="w-5 h-5 inline-block" /></span>
                 </div>
                 <div class="text-2xl sm:text-3xl font-extrabold text-amber-600">RFQ Inbox</div>
                 <span class="inline-block mt-1 text-xs font-bold text-amber-700 group-hover:underline">
@@ -128,7 +128,7 @@
             <a href="{{ route('orders.index') }}" class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:border-blue-500 hover:shadow-md transition group block">
                 <div class="flex items-center justify-between text-slate-500 mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Purchase Orders</span>
-                    <span class="text-xl">🤝</span>
+                    <span class="text-xl"><x-icon name="handshake" class="w-5 h-5 inline-block" /></span>
                 </div>
                 <div class="text-2xl sm:text-3xl font-extrabold text-blue-600">Orders</div>
                 <span class="inline-block mt-1 text-xs font-bold text-blue-700 group-hover:underline">
@@ -216,7 +216,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-1.5 opacity-80">
                             <div class="flex items-center justify-between">
-                                <span class="font-bold text-xs text-slate-900">📦 Product Catalog & Stocking</span>
+                                <span class="font-bold text-xs text-slate-900"><x-icon name="box" class="w-4 h-4 inline-block" /> Product Catalog & Stocking</span>
                                 <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Batch 2</span>
                             </div>
                             <p class="text-xs text-slate-500">Publish seeds, fertilizers, and equipment SKUs directly to retail distributors and farmers.</p>
@@ -224,7 +224,7 @@
 
                         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-1.5 opacity-80">
                             <div class="flex items-center justify-between">
-                                <span class="font-bold text-xs text-slate-900">💬 Bulk Inquiries & Quotations</span>
+                                <span class="font-bold text-xs text-slate-900"><x-icon name="chat" class="w-4 h-4 inline-block" /> Bulk Inquiries & Quotations</span>
                                 <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Batch 2</span>
                             </div>
                             <p class="text-xs text-slate-500">Receive and respond to bulk input inquiries from Farmer Producer Organizations (FPOs).</p>
@@ -278,7 +278,7 @@
                             </div>
                         @empty
                             <div class="text-center py-6 text-xs text-slate-400">
-                                🔔 No recent notifications.
+                                <x-icon name="bell" class="w-4 h-4 inline-block" /> No recent notifications.
                             </div>
                         @endforelse
                     </div>

@@ -19,7 +19,7 @@
                 </nav>
                 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-semibold">
                     <span class="h-2 w-2 rounded-full bg-amber-500"></span>
-                    <span>Planned Roadmap Capability • MVP Phase</span>
+                    <span>AI Architecture Blueprint • MVP Phase</span>
                 </div>
             </div>
         </div>
@@ -44,9 +44,9 @@
                     </p>
                     <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900">
                         <strong class="font-bold flex items-center gap-1.5 mb-1">
-                            <span>🛡️</span> Technical Transparency Notice:
+                            <span><x-icon name="shield-check" class="w-4 h-4 inline-block" /></span> Technical Transparency Notice:
                         </strong>
-                        This module describes Nxtperson's planned farm-gate computer vision grading architecture. The current demonstration focuses on agronomic diagnostics, micro-weather, and input discovery; physical optical sorting and automated grading hardware are forward-looking roadmap capabilities.
+                        This module describes Nxtperson's planned farm-gate computer vision grading architecture. The current demonstration focuses on agronomic diagnostics, micro-weather, and input discovery; physical optical sorting and automated grading hardware are forward-looking architectural capabilities.
                     </div>
                 </div>
 
@@ -98,7 +98,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div class="bg-white p-6 sm:p-7 rounded-3xl border border-stone-200 shadow-2xs">
                     <div class="h-12 w-12 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center text-2xl mb-4">
-                        ⚠️
+                        <x-icon name="info" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="text-lg font-bold text-stone-900 mb-2">The Current Challenge</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -108,7 +108,7 @@
 
                 <div class="bg-white p-6 sm:p-7 rounded-3xl border border-stone-200 shadow-2xs">
                     <div class="h-12 w-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl mb-4">
-                        🔍
+                        <x-icon name="search" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="text-lg font-bold text-stone-900 mb-2">The Nxtperson Solution</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -118,7 +118,7 @@
 
                 <div class="bg-white p-6 sm:p-7 rounded-3xl border border-stone-200 shadow-2xs">
                     <div class="h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl mb-4">
-                        📈
+                        <x-icon name="trending-up" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="text-lg font-bold text-stone-900 mb-2">The Planned Outcome</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -133,12 +133,12 @@
     <section class="py-16 bg-white border-b border-stone-200/80">
         <div class="agri-container">
             <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight mb-8">
-                Key Technical Components in the Planned Roadmap
+                Key Technical Components of AI Quality Assurance
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div class="p-6 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-2xl mb-3 block">📸</span>
+                    <span class="text-2xl mb-3 block"><x-icon name="camera" class="w-6 h-6 inline-block" /></span>
                     <h4 class="font-bold text-stone-900 text-sm mb-1">Optical Inspection</h4>
                     <p class="text-xs text-stone-600 leading-relaxed">
                         Mobile app and portable camera integration analyzing color palettes, surface damage, and geometric dimensions.
@@ -146,7 +146,7 @@
                 </div>
 
                 <div class="p-6 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-2xl mb-3 block">🏷️</span>
+                    <span class="text-2xl mb-3 block"><x-icon name="tag" class="w-6 h-6 inline-block" /></span>
                     <h4 class="font-bold text-stone-900 text-sm mb-1">QR Batch Certification</h4>
                     <p class="text-xs text-stone-600 leading-relaxed">
                         Digital passports embedded on crates and bags carrying harvest date, farmer ID, moisture, and certified grade.
@@ -154,7 +154,7 @@
                 </div>
 
                 <div class="p-6 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-2xl mb-3 block">⚖️</span>
+                    <span class="text-2xl mb-3 block"><x-icon name="scale" class="w-6 h-6 inline-block" /></span>
                     <h4 class="font-bold text-stone-900 text-sm mb-1">Price Benchmarking</h4>
                     <p class="text-xs text-stone-600 leading-relaxed">
                         Dynamic linkage to APMC modal rates, ensuring grade premiums are reflected automatically in buyer offers.
@@ -162,7 +162,7 @@
                 </div>
 
                 <div class="p-6 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-2xl mb-3 block">🚚</span>
+                    <span class="text-2xl mb-3 block"><x-icon name="truck" class="w-6 h-6 inline-block" /></span>
                     <h4 class="font-bold text-stone-900 text-sm mb-1">Cold Chain Routing</h4>
                     <p class="text-xs text-stone-600 leading-relaxed">
                         Direct assignment to refrigerated logistics or local aggregation hubs based on post-harvest shelf-life projections.
@@ -174,8 +174,8 @@
                 <a href="{{ route('solutions.index') }}" class="text-xs font-bold text-stone-600 hover:text-emerald-700">
                     ← Back to All 4 Solutions
                 </a>
-                <a href="{{ route('roadmap.index') }}" class="text-xs font-bold text-emerald-800 hover:text-emerald-950">
-                    View 2026-2031 Deployment Roadmap →
+                <a href="{{ route('ecosystem.index') }}" class="text-xs font-bold text-emerald-800 hover:text-emerald-950">
+                    Explore Stakeholder Ecosystem →
                 </a>
             </div>
         </div>

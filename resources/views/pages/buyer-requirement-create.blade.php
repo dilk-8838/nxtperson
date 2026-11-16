@@ -49,14 +49,14 @@
                         <label class="flex items-center gap-3 p-4 rounded-2xl border border-stone-200 hover:border-emerald-500 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
                             <input type="radio" name="type" value="produce" checked class="text-emerald-600 focus:ring-emerald-500">
                             <div>
-                                <strong class="text-xs font-bold text-stone-900 block">🌾 Farm Produce (Crops)</strong>
+                                <strong class="text-xs font-bold text-stone-900 block"><x-icon name="crop" class="w-4 h-4 inline-block" /> Farm Produce (Crops)</strong>
                                 <span class="text-[11px] text-stone-500">Procure cotton, groundnut, grains, potatoes, etc.</span>
                             </div>
                         </label>
                         <label class="flex items-center gap-3 p-4 rounded-2xl border border-stone-200 hover:border-blue-500 cursor-pointer has-[:checked]:border-[#0c365b] has-[:checked]:bg-blue-50/50">
                             <input type="radio" name="type" value="input" class="text-[#0c365b] focus:ring-[#0c365b]">
                             <div>
-                                <strong class="text-xs font-bold text-stone-900 block">🏢 Agricultural Inputs</strong>
+                                <strong class="text-xs font-bold text-stone-900 block"><x-icon name="building" class="w-4 h-4 inline-block" /> Agricultural Inputs</strong>
                                 <span class="text-[11px] text-stone-500">Procure bulk seeds, fertilizers, or equipment</span>
                             </div>
                         </label>

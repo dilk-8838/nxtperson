@@ -44,38 +44,38 @@
                     <button type="button" 
                             data-role="farmer"
                             class="role-tab flex items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer {{ (old('role', $role) === 'farmer') ? 'bg-[#0c365b] text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/70' }}">
-                        <span>🌾</span>
+                        <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span>
                         <span>Farmer</span>
                     </button>
                     <button type="button" 
                             data-role="supplier"
                             class="role-tab flex items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer {{ (old('role', $role) === 'supplier') ? 'bg-[#0c365b] text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/70' }}">
-                        <span>🏢</span>
+                        <span><x-icon name="building" class="w-4 h-4 inline-block" /></span>
                         <span>Supplier</span>
                     </button>
                     <button type="button" 
                             data-role="buyer"
                             class="role-tab flex items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer {{ (old('role', $role) === 'buyer') ? 'bg-[#0c365b] text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/70' }}">
-                        <span>🛒</span>
+                        <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>
                         <span>Buyer</span>
                     </button>
                     <button type="button" 
                             data-role="fpo"
                             class="role-tab flex items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer {{ (old('role', $role) === 'fpo') ? 'bg-[#0c365b] text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/70' }}">
-                        <span>🤝</span>
+                        <span><x-icon name="handshake" class="w-4 h-4 inline-block" /></span>
                         <span>FPO / Coop</span>
                     </button>
                 </div>
             </div>
 
             <!-- Registration Form -->
-            <form action="{{ route('register.submit') }}" method="POST" id="registration-form" class="p-6 sm:p-10 space-y-8">
+            <form action="{{ route('register.submit') }}" method="POST" enctype="multipart/form-data" id="registration-form" class="p-6 sm:p-10 space-y-8">
                 @csrf
                 <input type="hidden" name="role" id="selected-role-input" value="{{ old('role', $role) }}">
 
                 <!-- Role Explanation Banner -->
                 <div id="role-banner" class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-3">
-                    <span id="role-banner-icon" class="text-2xl shrink-0">🌾</span>
+                    <span id="role-banner-icon" class="text-2xl shrink-0"><x-icon name="crop" class="w-4 h-4 inline-block" /></span>
                     <div>
                         <h4 id="role-banner-title" class="text-sm font-bold text-[#0c365b]">Individual Farmer Account</h4>
                         <p id="role-banner-desc" class="text-xs text-slate-600 mt-0.5">
@@ -186,6 +186,34 @@
                                 <option value="rainfed">Rainfed (Barani)</option>
                             </select>
                         </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Crops Cultivated</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                @foreach(['cotton' => 'Cotton (Kapas)', 'groundnut' => 'Groundnut', 'wheat' => 'Wheat', 'cumin' => 'Cumin', 'mustard' => 'Mustard', 'potato' => 'Potato', 'banana' => 'Banana', 'chilli' => 'Chilli'] as $slug => $cName)
+                                    <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 text-xs cursor-pointer hover:bg-slate-50">
+                                        <input type="checkbox" name="crops_cultivated[]" value="{{ $slug }}" {{ is_array(old('crops_cultivated')) && in_array($slug, old('crops_cultivated')) ? 'checked' : ($slug === 'cotton' ? 'checked' : '') }} class="rounded text-[#00875a]">
+                                        <span>{{ $cName }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div>
+                            <label for="expected_harvest_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Expected Harvest Date</label>
+                            <input type="date" name="expected_harvest_date" id="expected_harvest_date" value="{{ old('expected_harvest_date') }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] outline-none">
+                        </div>
+                        <div>
+                            <label for="estimated_harvest_quantity" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Estimated Yield (Quintal)</label>
+                            <input type="number" step="0.1" name="estimated_harvest_quantity" id="estimated_harvest_quantity" value="{{ old('estimated_harvest_quantity') }}" placeholder="e.g. 100"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="verification_document_farmer" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Land Holding / 7/12 Land Record Document (Optional — PDF, JPG, PNG up to 5MB)
+                            </label>
+                            <input type="file" name="verification_document" id="verification_document_farmer" accept=".pdf,.jpg,.jpeg,.png"
+                                   class="w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0c365b] file:text-white hover:file:bg-[#071f37] cursor-pointer border border-slate-300 rounded-xl p-2 bg-slate-50">
+                        </div>
                     </div>
                 </div>
 
@@ -232,6 +260,13 @@
                             <textarea name="operating_address" id="operating_address_supplier" rows="2" placeholder="Full postal address of depot, factory, or office"
                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">{{ old('operating_address') }}</textarea>
                         </div>
+                        <div class="sm:col-span-2">
+                            <label for="verification_document_supplier" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Business Verification Document (Seed/Fertilizer License, GSTIN Certificate, or Incorporation — PDF, JPG, PNG up to 5MB)
+                            </label>
+                            <input type="file" name="verification_document" id="verification_document_supplier" accept=".pdf,.jpg,.jpeg,.png"
+                                   class="w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0c365b] file:text-white hover:file:bg-[#071f37] cursor-pointer border border-slate-300 rounded-xl p-2 bg-slate-50">
+                        </div>
                     </div>
                 </div>
 
@@ -254,8 +289,50 @@
                                 <option value="exporter">Commodity Exporter</option>
                                 <option value="wholesaler">Mandi Wholesaler / Stockist</option>
                                 <option value="retail_chain">Supermarket / Retail Chain</option>
+                                <option value="trader">Agricultural Trader</option>
+                                <option value="institutional">Institutional Procurement Entity</option>
                                 <option value="individual">Direct Bulk Buyer</option>
                             </select>
+                        </div>
+                        <div>
+                            <label for="gst_number_buyer" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">GST Identification Number (GSTIN)</label>
+                            <input type="text" name="gst_number" id="gst_number_buyer" value="{{ old('gst_number') }}" placeholder="e.g. 24AACCA5544C1Z9"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase">
+                        </div>
+                        <div>
+                            <label for="pan_number" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Company PAN Number</label>
+                            <input type="text" name="pan_number" id="pan_number" value="{{ old('pan_number') }}" placeholder="e.g. AACCA5544C"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase">
+                        </div>
+                        <div>
+                            <label for="trade_license" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Trade License / FSSAI Number</label>
+                            <input type="text" name="trade_license" id="trade_license" value="{{ old('trade_license') }}" placeholder="e.g. 10023021000456"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase">
+                        </div>
+                        <div>
+                            <label for="operating_address_buyer" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Operating Procurement Address
+                            </label>
+                            <input type="text" name="operating_address" id="operating_address_buyer" value="{{ old('operating_address') }}" placeholder="Factory, warehouse, or sourcing depot"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Procurement Interests</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                @foreach(['cotton' => 'Raw Cotton', 'groundnut' => 'Groundnut', 'wheat' => 'Wheat', 'cumin' => 'Cumin', 'mustard' => 'Mustard Seed', 'potato' => 'Processing Potato', 'banana' => 'Banana'] as $slug => $cName)
+                                    <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 text-xs cursor-pointer hover:bg-slate-50">
+                                        <input type="checkbox" name="procurement_interests[]" value="{{ $slug }}" {{ is_array(old('procurement_interests')) && in_array($slug, old('procurement_interests')) ? 'checked' : 'checked' }} class="rounded text-[#0c365b]">
+                                        <span>{{ $cName }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="verification_document_buyer" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Company Verification Document (Trade License, GSTIN Certificate, FSSAI, or Incorporation — PDF, JPG, PNG up to 5MB)
+                            </label>
+                            <input type="file" name="verification_document" id="verification_document_buyer" accept=".pdf,.jpg,.jpeg,.png"
+                                   class="w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0c365b] file:text-white hover:file:bg-[#071f37] cursor-pointer border border-slate-300 rounded-xl p-2 bg-slate-50">
                         </div>
                     </div>
                 </div>
@@ -296,6 +373,13 @@
                             <label for="incorporation_year" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Year of Incorporation</label>
                             <input type="number" name="incorporation_year" id="incorporation_year" value="{{ old('incorporation_year', 2023) }}" min="1950" max="{{ date('Y') }}"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="verification_document_fpo" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Organization Verification Document (Certificate of Incorporation, Society Registration, or MoA — PDF, JPG, PNG up to 5MB)
+                            </label>
+                            <input type="file" name="verification_document" id="verification_document_fpo" accept=".pdf,.jpg,.jpeg,.png"
+                                   class="w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0c365b] file:text-white hover:file:bg-[#071f37] cursor-pointer border border-slate-300 rounded-xl p-2 bg-slate-50">
                         </div>
                     </div>
                 </div>
@@ -341,22 +425,22 @@
 
         const roleMeta = {
             farmer: {
-                icon: '🌾',
+                icon: '',
                 title: 'Individual Farmer Account',
                 desc: 'Direct farm produce trading, real-time AI pest & disease diagnostics, APMC mandi telemetry, and satellite advisories.'
             },
             supplier: {
-                icon: '🏢',
+                icon: '',
                 title: 'Agri Inputs & Equipment Supplier Organization',
                 desc: 'Distribute certified hybrid seeds, fertilizers, crop defense inputs, and machinery across state dealer networks.'
             },
             buyer: {
-                icon: '🛒',
+                icon: '',
                 title: 'Institutional Buyer & Commodity Processor',
                 desc: 'Procure verified, graded agricultural produce directly from verified farmers and aggregated FPO supply chains.'
             },
             fpo: {
-                icon: '🤝',
+                icon: '',
                 title: 'Farmer Producer Organization (FPO / Cooperative)',
                 desc: 'Aggregate member farmer holdings, manage collective land acreage, track harvest forecasts, and trade at volume.'
             }

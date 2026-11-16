@@ -25,14 +25,14 @@
 
         @if(session('success'))
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center gap-2">
-                <span>✓</span>
+                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span>
                 <span>{{ session('success') }}</span>
             </div>
         @endif
 
         @if(session('warning'))
             <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-semibold flex items-center gap-2">
-                <span>⚠️</span>
+                <span><x-icon name="info" class="w-4 h-4 inline-block" /></span>
                 <span>{{ session('warning') }}</span>
             </div>
         @endif
@@ -45,23 +45,23 @@
             </a>
             <a href="{{ route('admin.users', ['role' => 'farmer']) }}" 
                class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ request('role') === 'farmer' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                🌾 Farmers ({{ $roleCounts['farmer'] ?? 0 }})
+                <x-icon name="crop" class="w-4 h-4 inline-block" /> Farmers ({{ $roleCounts['farmer'] ?? 0 }})
             </a>
             <a href="{{ route('admin.users', ['role' => 'supplier']) }}" 
                class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ in_array(request('role'), ['supplier', 'distributor']) ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                🏢 Suppliers ({{ $roleCounts['supplier'] ?? 0 }})
+                <x-icon name="building" class="w-4 h-4 inline-block" /> Suppliers ({{ $roleCounts['supplier'] ?? 0 }})
             </a>
             <a href="{{ route('admin.users', ['role' => 'buyer']) }}" 
                class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ request('role') === 'buyer' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                🛒 Buyers ({{ $roleCounts['buyer'] ?? 0 }})
+                <x-icon name="shopping-cart" class="w-4 h-4 inline-block" /> Buyers ({{ $roleCounts['buyer'] ?? 0 }})
             </a>
             <a href="{{ route('admin.users', ['role' => 'fpo']) }}" 
                class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ in_array(request('role'), ['fpo', 'cooperative']) ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                🤝 FPO / Coops ({{ $roleCounts['fpo'] ?? 0 }})
+                <x-icon name="handshake" class="w-4 h-4 inline-block" /> FPO / Coops ({{ $roleCounts['fpo'] ?? 0 }})
             </a>
             <a href="{{ route('admin.users', ['role' => 'admin']) }}" 
                class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ request('role') === 'admin' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                🛡️ Admins ({{ $roleCounts['admin'] ?? 0 }})
+                <x-icon name="shield-check" class="w-4 h-4 inline-block" /> Admins ({{ $roleCounts['admin'] ?? 0 }})
             </a>
         </div>
 
@@ -75,7 +75,7 @@
                     <div class="relative">
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name, email, phone..." 
                                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#0c365b] outline-none">
-                        <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+                        <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><x-icon name="search" class="w-3.5 h-3.5 inline-block" /></span>
                     </div>
                 </form>
                 <div class="text-xs text-slate-500 font-semibold self-end sm:self-auto">

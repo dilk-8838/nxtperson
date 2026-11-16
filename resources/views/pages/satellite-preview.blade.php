@@ -7,7 +7,7 @@
     <div class="agri-container">
         <div class="mb-8">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-semibold mb-3">
-                <span>🛰️</span> Satellite Health Preview • Simulated Data
+                <span><x-icon name="satellite" class="w-4 h-4 inline-block" /></span> Satellite Health Preview • Simulated Data
             </div>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
                 {{ __('messages.modules.satellite_title') }}
@@ -18,7 +18,7 @@
         </div>
         <div class="bg-white rounded-2xl border border-stone-200/80 p-8 shadow-xs max-w-3xl">
             <div class="p-4 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-sm mb-6 flex items-start gap-3">
-                <span class="text-xl">🛰️</span>
+                <span class="text-xl"><x-icon name="satellite" class="w-5 h-5 inline-block" /></span>
                 <div>
                     <strong class="font-bold">Simulated Demonstration Layer:</strong>
                     <p class="text-xs mt-0.5 text-purple-800">

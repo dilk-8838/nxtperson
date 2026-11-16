@@ -31,7 +31,7 @@
                 <!-- Left: Editorial Story & Introduction -->
                 <div class="lg:col-span-7 space-y-6">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/70 text-emerald-900 text-xs font-semibold tracking-wide uppercase">
-                        <span>🌾</span> {{ __('messages.about.eyebrow_story') }}
+                        <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span> {{ __('messages.about.eyebrow_story') }}
                     </div>
 
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0c365b] tracking-tight leading-[1.15]">
@@ -76,8 +76,8 @@
                             <span>{{ __('messages.about.hero_cta_advisory') }}</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                         </a>
-                        <a href="{{ route('roadmap.index') }}" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-sm transition-colors">
-                            <span>{{ __('messages.about.hero_cta_mandi') }}</span>
+                        <a href="{{ route('ecosystem.index') }}" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-sm transition-colors">
+                            <span>{{ __('messages.nav.ecosystem') }}</span>
                         </a>
                     </div>
                 </div>
@@ -159,42 +159,42 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <!-- C1 -->
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs">
-                    <span class="text-2xl mb-3 block">🧩</span>
+                    <span class="text-2xl mb-3 block"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
                     <h3 class="font-bold text-stone-900 text-base mb-2">{{ __('messages.about.c1_title') }}</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">{{ __('messages.about.c1_desc') }}</p>
                 </div>
 
                 <!-- C2 -->
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs">
-                    <span class="text-2xl mb-3 block">🌦️</span>
+                    <span class="text-2xl mb-3 block"><x-icon name="cloud-sun" class="w-6 h-6 inline-block" /></span>
                     <h3 class="font-bold text-stone-900 text-base mb-2">{{ __('messages.about.c2_title') }}</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">{{ __('messages.about.c2_desc') }}</p>
                 </div>
 
                 <!-- C3 -->
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs">
-                    <span class="text-2xl mb-3 block">💧</span>
+                    <span class="text-2xl mb-3 block"><x-icon name="cloud-sun" class="w-6 h-6 inline-block" /></span>
                     <h3 class="font-bold text-stone-900 text-base mb-2">{{ __('messages.about.c3_title') }}</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">{{ __('messages.about.c3_desc') }}</p>
                 </div>
 
                 <!-- C4 -->
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs">
-                    <span class="text-2xl mb-3 block">📡</span>
+                    <span class="text-2xl mb-3 block"><x-icon name="satellite" class="w-6 h-6 inline-block" /></span>
                     <h3 class="font-bold text-stone-900 text-base mb-2">{{ __('messages.about.c4_title') }}</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">{{ __('messages.about.c4_desc') }}</p>
                 </div>
 
                 <!-- C5 -->
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs">
-                    <span class="text-2xl mb-3 block">⚖️</span>
+                    <span class="text-2xl mb-3 block"><x-icon name="scale" class="w-6 h-6 inline-block" /></span>
                     <h3 class="font-bold text-stone-900 text-base mb-2">{{ __('messages.about.c5_title') }}</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">{{ __('messages.about.c5_desc') }}</p>
                 </div>
 
                 <!-- C6 -->
                 <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-2xs">
-                    <span class="text-2xl mb-3 block">🔍</span>
+                    <span class="text-2xl mb-3 block"><x-icon name="search" class="w-6 h-6 inline-block" /></span>
                     <h3 class="font-bold text-stone-900 text-base mb-2">{{ __('messages.about.c6_title') }}</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">{{ __('messages.about.c6_desc') }}</p>
                 </div>
@@ -222,7 +222,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-xs font-bold text-amber-800 uppercase tracking-wider">Pillar 1</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">Roadmap</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">AI Vision</span>
                         </div>
                         <h3 class="text-lg font-bold text-stone-900 mb-2">AI-Powered Quality Assurance & Farm-Gate Grading</h3>
                         <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-4">
@@ -355,59 +355,7 @@
         </div>
     </section>
 
-    <!-- SECTION 7: PLANNED ROADMAP HIGHLIGHT -->
-    <section class="py-16 bg-white border-b border-stone-200/80">
-        <div class="agri-container">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/70 px-3 py-1 rounded-full">
-                        {{ __('messages.about.roadmap_eyebrow') }}
-                    </span>
-                    <h2 class="text-2xl sm:text-4xl font-extrabold text-stone-900 tracking-tight mt-3">
-                        {{ __('messages.about.roadmap_title') }}
-                    </h2>
-                    <p class="text-sm sm:text-base text-stone-600 mt-1">
-                        {{ __('messages.about.roadmap_subtitle') }}
-                    </p>
-                </div>
-                <a href="{{ route('roadmap.index') }}" class="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs shadow-xs transition-colors whitespace-nowrap self-start md:self-auto">
-                    View Full 2026–31 Roadmap →
-                </a>
-            </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
-                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-                    <span class="font-extrabold text-emerald-900 block text-sm">2026–27</span>
-                    <strong class="font-bold text-stone-900 block mt-1">Foundation & MVP</strong>
-                    <span class="text-stone-600 block mt-1">Ahmedabad & North Gujarat pilots, core platform.</span>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="font-extrabold text-stone-700 block text-sm">2028</span>
-                    <strong class="font-bold text-stone-900 block mt-1">Commercial Launch</strong>
-                    <span class="text-stone-600 block mt-1">All Gujarat agro zones, produce listing launch.</span>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="font-extrabold text-stone-700 block text-sm">2029</span>
-                    <strong class="font-bold text-stone-900 block mt-1">Regional Expansion</strong>
-                    <span class="text-stone-600 block mt-1">Maharashtra, Rajasthan, MP corridors.</span>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="font-extrabold text-stone-700 block text-sm">2030</span>
-                    <strong class="font-bold text-stone-900 block mt-1">Pan-India Scale</strong>
-                    <span class="text-stone-600 block mt-1">10,000+ FPOs, national marketplace scale.</span>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="font-extrabold text-stone-700 block text-sm">2031</span>
-                    <strong class="font-bold text-stone-900 block mt-1">Global Corridors</strong>
-                    <span class="text-stone-600 block mt-1">Export linkages to Middle East & SE Asia.</span>
-                </div>
-            </div>
-        </div>
-    </section>
 
     <!-- SECTION 8: COMMITMENT TO FARMERS & SUSTAINABILITY -->
     <section class="py-14 sm:py-20 bg-stone-50/60 border-t border-stone-200/70">
@@ -480,7 +428,7 @@
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
                     <div class="flex items-center gap-3">
                         <div class="h-10 w-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0">
-                            🛡️
+                            <x-icon name="shield-check" class="w-4 h-4 inline-block" />
                         </div>
                         <div>
                             <h3 class="text-lg font-bold text-stone-900">{{ __('messages.about.demo_title') }}</h3>

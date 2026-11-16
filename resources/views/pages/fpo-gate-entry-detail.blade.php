@@ -32,10 +32,10 @@
 
             <div class="flex flex-wrap items-center gap-2.5">
                 <a href="{{ route('fpo.reports.show', $entry->id) }}" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-1.5 shadow">
-                    <span>📄 Formal Report</span>
+                    <span><x-icon name="file-text" class="w-4 h-4 inline-block" /> Formal Report</span>
                 </a>
                 <a href="{{ route('fpo.reports.pdf', $entry->id) }}" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 transition flex items-center gap-1.5">
-                    <span>⬇️ Export PDF</span>
+                    <span><x-icon name="trending-up" class="w-4 h-4 inline-block" />️ Export PDF</span>
                 </a>
             </div>
         </div>
@@ -67,12 +67,12 @@
             <h2 class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-4">Operational Lifecycle Workflow</h2>
             @php
                 $stages = [
-                    ['key' => 'entered', 'label' => 'Vehicle Entered', 'icon' => '🚛'],
-                    ['key' => 'weighed', 'label' => 'Gross & Net Weighed', 'icon' => '⚖️'],
-                    ['key' => 'testing', 'label' => 'Testing & Inspection', 'icon' => '🔬'],
-                    ['key' => 'approval', 'label' => 'Quality Sign-Off', 'icon' => '✍️'],
-                    ['key' => 'inventory', 'label' => 'Inventory Posted', 'icon' => '📦'],
-                    ['key' => 'exited', 'label' => 'Exit & Handover', 'icon' => '🏁'],
+                    ['key' => 'entered', 'label' => 'Vehicle Entered', 'icon' => 'truck'],
+                    ['key' => 'weighed', 'label' => 'Gross & Net Weighed', 'icon' => 'scale'],
+                    ['key' => 'testing', 'label' => 'Testing & Inspection', 'icon' => 'microscope'],
+                    ['key' => 'approval', 'label' => 'Quality Sign-Off', 'icon' => '<x-icon name="file-text" class="w-4 h-4 inline-block" />️'],
+                    ['key' => 'inventory', 'label' => 'Inventory Posted', 'icon' => 'box'],
+                    ['key' => 'exited', 'label' => 'Exit & Handover', 'icon' => 'shield-check'],
                 ];
 
                 $currentStageIndex = match($entry->status) {
@@ -99,7 +99,7 @@
                             {{ $stage['label'] }}
                         </div>
                         <div class="text-[10px] mt-0.5 font-medium {{ $isCurrent ? 'text-emerald-300' : ($isCompleted ? 'text-emerald-400/80' : 'text-slate-600') }}">
-                            {{ $isCurrent ? '● Active Stage' : ($isCompleted ? '✓ Completed' : 'Pending') }}
+                            {{ $isCurrent ? '● Active Stage' : ($isCompleted ? '<x-icon name="check-circle" class="w-4 h-4 inline-block" /> Completed' : 'Pending') }}
                         </div>
                     </div>
                 @endforeach
@@ -125,7 +125,7 @@
                     @if($entry->farmer)
                         <div class="flex justify-between">
                             <dt class="text-slate-400">Enrolled Member:</dt>
-                            <dd class="text-emerald-400 font-semibold">✓ {{ $entry->farmer->name }}</dd>
+                            <dd class="text-emerald-400 font-semibold"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> {{ $entry->farmer->name }}</dd>
                         </div>
                     @endif
                     <div class="flex justify-between">
@@ -185,7 +185,7 @@
                     </div>
                     @if($entry->acceptedWeightment && $entry->acceptedWeightment->discrepancy_flag)
                         <div class="p-2.5 rounded-xl bg-rose-950/60 border border-rose-700/60 text-rose-300 text-[11px] flex items-center justify-between">
-                            <span>⚠️ Discrepancy: {{ $entry->acceptedWeightment->discrepancy_percentage }}% variance</span>
+                            <span><x-icon name="info" class="w-4 h-4 inline-block" /> Discrepancy: {{ $entry->acceptedWeightment->discrepancy_percentage }}% variance</span>
                             @if($entry->acceptedWeightment->discrepancy_resolved)
                                 <span class="px-2 py-0.5 rounded bg-emerald-900 text-emerald-200 text-[10px] font-bold">Resolved</span>
                             @else
@@ -321,7 +321,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700/70 pb-4">
                 <div>
                     <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                        <span>⚖️ Weighment & Weighbridge Records</span>
+                        <span><x-icon name="scale" class="w-4 h-4 inline-block" /> Weighment & Weighbridge Records</span>
                         <span class="text-xs font-normal text-slate-400">({{ $entry->weightments->count() }} measurements logged)</span>
                     </h3>
                     <p class="text-xs text-slate-400 mt-0.5">
@@ -331,7 +331,7 @@
                 @if($entry->acceptedWeightment)
                     <a href="{{ route('fpo.weightments.slip', [$entry->id, $entry->acceptedWeightment->id]) }}" target="_blank"
                         class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-600/20 text-sky-300 hover:bg-sky-600/30 border border-sky-500/30 transition flex items-center gap-1.5 self-start">
-                        <span>🖨️ Print Weighbridge Slip</span>
+                        <span><x-icon name="file-text" class="w-4 h-4 inline-block" />️ Print Weighbridge Slip</span>
                     </a>
                 @endif
             </div>
@@ -376,7 +376,7 @@
                                                 <span class="block text-[10px] text-emerald-400 mt-0.5">Resolved by {{ $wm->resolver->name ?? 'Officer' }}</span>
                                             @endif
                                         @else
-                                            <span class="text-emerald-400 font-semibold">✓ In tolerance</span>
+                                            <span class="text-emerald-400 font-semibold"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> In tolerance</span>
                                         @endif
                                     </td>
                                     <td class="py-3 px-4">
@@ -468,7 +468,7 @@
                         {{-- Discrepancy Override Form --}}
                         <div class="p-3 bg-rose-950/40 rounded-xl border border-rose-800 space-y-3">
                             <h4 class="text-xs uppercase font-bold text-rose-300 tracking-wider">
-                                ⚠️ Authorize Weight Discrepancy Override
+                                <x-icon name="info" class="w-4 h-4 inline-block" /> Authorize Weight Discrepancy Override
                             </h4>
                             <p class="text-[11px] text-slate-300">
                                 Measured weight diverges from declared volume by {{ $entry->acceptedWeightment->discrepancy_percentage }}%. Enter authorized explanation to proceed to testing and approval.
@@ -486,7 +486,7 @@
 
                     @if($entry->acceptedWeightment)
                         <h4 class="text-xs uppercase font-bold text-slate-300 tracking-wider">
-                            🔄 Request Reweighment (Preserves Audit History)
+                            <x-icon name="gear" class="w-4 h-4 inline-block" /> Request Reweighment (Preserves Audit History)
                         </h4>
                         <form method="POST" action="{{ route('fpo.weightments.reweigh', $entry->id) }}" class="space-y-3">
                             @csrf
@@ -540,7 +540,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700/70 pb-4">
                 <div>
                     <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                        <span>🔬 Quality Testing Laboratory & Samples</span>
+                        <span><x-icon name="microscope" class="w-4 h-4 inline-block" /> Quality Testing Laboratory & Samples</span>
                         <span class="text-xs font-normal text-slate-400">({{ $entry->samples->count() }} samples collected)</span>
                     </h3>
                     <p class="text-xs text-slate-400 mt-0.5">
@@ -712,7 +712,7 @@
         <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-700/70 p-6 space-y-6 shadow-xl">
             <div class="border-b border-slate-700/70 pb-4">
                 <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                    <span>✍️ Quality Decision & Authorized Sign-Off</span>
+                    <span><x-icon name="file-text" class="w-4 h-4 inline-block" />️ Quality Decision & Authorized Sign-Off</span>
                     @if($entry->latestApproval)
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $entry->latestApproval->getDecisionBadgeClass() }}">
                             {{ ucfirst(str_replace('_', ' ', $entry->latestApproval->decision)) }}
@@ -845,7 +845,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700/70 pb-4">
                 <div>
                     <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                        <span>📦 Inventory Posting & Stock Reconciliation</span>
+                        <span><x-icon name="box" class="w-4 h-4 inline-block" /> Inventory Posting & Stock Reconciliation</span>
                         @if($entry->inventoryPostings->where('status', 'posted')->count() > 0)
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">
                                 Active In Inventory
@@ -954,7 +954,7 @@
                 </div>
             @elseif($entry->status === \App\Models\FpoGateEntry::STATUS_INVENTORY_POSTED)
                 <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-700/60 text-xs text-emerald-300 flex items-center gap-2">
-                    <span>✓</span>
+                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span>
                     <span>Accepted produce has been posted into live inventory. Proceed to Gate Pass Exit authorization below when dispatching.</span>
                 </div>
             @endif
@@ -965,7 +965,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-700/70 pb-4">
                 <div>
                     <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                        <span>🚛 Gate Pass & Exit Authorization</span>
+                        <span><x-icon name="truck" class="w-4 h-4 inline-block" /> Gate Pass & Exit Authorization</span>
                         @if($entry->latestExit)
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $entry->latestExit->getStatusBadgeClass() }}">
                                 {{ ucfirst($entry->latestExit->status) }}
@@ -1021,7 +1021,7 @@
         @if($entry->exceptions->count() > 0)
             <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-700/70 p-6 space-y-4 shadow-xl">
                 <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                    <span>⚠️ Operational Exceptions on Record</span>
+                    <span><x-icon name="info" class="w-4 h-4 inline-block" /> Operational Exceptions on Record</span>
                     <span class="text-xs font-normal text-slate-400">({{ $entry->exceptions->count() }})</span>
                 </h3>
 
@@ -1055,7 +1055,7 @@
         {{-- SECTION 7: Tamper-Evident Append-Only Audit History --}}
         <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-700/70 p-6 space-y-4 shadow-xl">
             <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                <span>🛡️ Tamper-Evident Operational Audit Trail</span>
+                <span><x-icon name="shield-check" class="w-4 h-4 inline-block" /> Tamper-Evident Operational Audit Trail</span>
                 <span class="text-xs font-normal text-slate-400">({{ $entry->auditLogs->count() }} events logged)</span>
             </h3>
 

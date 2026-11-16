@@ -15,15 +15,15 @@
 
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between">
-                <span>✓ {{ session('success') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700">✕</button>
+                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /> {{ session('success') }}</span>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
         @if(session('info'))
             <div class="mb-6 p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold flex items-center justify-between">
-                <span>ℹ️ {{ session('info') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" class="text-blue-700">✕</button>
+                <span><x-icon name="info" class="w-4 h-4 inline-block" /> {{ session('info') }}</span>
+                <button type="button" onclick="this.parentElement.remove()" class="text-blue-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
@@ -51,7 +51,7 @@
                     @if($user->id === $rfq->buyer_id || $user->isAdmin())
                         @if($rfq->quotations->count() > 0)
                             <a href="{{ route('rfqs.compare', $rfq->id) }}" class="px-5 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5">
-                                <span>⚖️</span> Compare {{ $rfq->quotations->count() }} Quotes →
+                                <span><x-icon name="scale" class="w-4 h-4 inline-block" /></span> Compare {{ $rfq->quotations->count() }} Quotes →
                             </a>
                         @endif
                     @elseif($rfq->isOpen())
@@ -167,9 +167,19 @@
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $quote->getStatusBadgeClass() }}">
                                         {{ ucfirst($quote->status) }}
                                     </span>
-                                    <a href="{{ route('quotations.show', $quote->id) }}" class="font-bold text-emerald-700 hover:text-emerald-900">
-                                        Inspect →
-                                    </a>
+                                    <div class="flex items-center gap-2">
+                                        <a href="{{ route('quotations.show', $quote->id) }}" class="font-bold text-emerald-700 hover:text-emerald-900">
+                                            Inspect →
+                                        </a>
+                                        @if($quote->isPending() && ($rfq->buyer_id === $user->id || $user->isAdmin()))
+                                            <form action="{{ route('quotations.reject', $quote->id) }}" method="POST" onsubmit="return confirm('Decline Quotation #{{ $quote->quotation_number }}?')">
+                                                @csrf
+                                                <button type="submit" class="text-rose-600 hover:text-rose-800 font-bold text-[11px]">
+                                                    Decline
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         @endforeach

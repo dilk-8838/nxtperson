@@ -66,9 +66,9 @@
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
                 <div class="flex items-center gap-2 font-medium">
-                    <span>✓</span> {{ session('success') }}
+                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> {{ session('success') }}
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold">✕</button>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
@@ -91,15 +91,15 @@
                     $data = $notif->data;
                     $notifType = $data['type'] ?? 'notification';
                     $icon = match($notifType) {
-                        'produce_stock_available' => '🌾',
-                        'farmer_reservation_received' => '🛒',
-                        'farmer_interest' => '💬',
-                        'farmer_lot_status_updated' => '📋',
-                        'farmer_reservation_status' => '📦',
-                        'buyer_reservation_status' => '✅',
-                        'admin_new_lot_submitted' => '🛡️',
-                        'admin_reservation_alert' => '⚡',
-                        default => '🔔',
+                        'produce_stock_available' => '<x-icon name="crop" class="w-4 h-4 inline-block" />',
+                        'farmer_reservation_received' => '<x-icon name="shopping-cart" class="w-4 h-4 inline-block" />',
+                        'farmer_interest' => '<x-icon name="chat" class="w-4 h-4 inline-block" />',
+                        'farmer_lot_status_updated' => '<x-icon name="file-text" class="w-4 h-4 inline-block" />',
+                        'farmer_reservation_status' => '<x-icon name="box" class="w-4 h-4 inline-block" />',
+                        'buyer_reservation_status' => '<x-icon name="check-circle" class="w-4 h-4 inline-block" />',
+                        'admin_new_lot_submitted' => '<x-icon name="shield-check" class="w-4 h-4 inline-block" />',
+                        'admin_reservation_alert' => '<x-icon name="bolt" class="w-4 h-4 inline-block" />',
+                        default => '<x-icon name="bell" class="w-4 h-4 inline-block" />',
                     };
                 @endphp
                 <div class="p-5 sm:p-6 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 {{ $notif->read_at ? 'bg-white' : 'bg-emerald-50/40 border-l-4 border-l-[#00875a]' }}">
@@ -139,7 +139,7 @@
 
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-stone-500 mt-2 font-medium">
                                 @if(!empty($data['district']))
-                                    <span>📍 {{ $data['district'] }}</span>
+                                    <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $data['district'] }}</span>
                                 @endif
                                 @if(!empty($data['available_quantity_kg']))
                                     <span>Stock: <strong>{{ number_format((float)$data['available_quantity_kg'], 1) }} kg</strong></span>
@@ -179,7 +179,7 @@
                 <!-- Empty State -->
                 <div class="p-12 text-center">
                     <div class="w-16 h-16 rounded-full bg-stone-100 border border-stone-200 flex items-center justify-center text-3xl mx-auto mb-3">
-                        🔔
+                        <x-icon name="bell" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="text-base font-bold text-stone-800">
                         {{ $filter === 'unread' ? 'No unread notifications' : 'No notifications yet' }}

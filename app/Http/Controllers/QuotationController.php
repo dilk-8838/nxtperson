@@ -25,11 +25,11 @@ class QuotationController extends Controller
     protected function getActiveUser(): User
     {
         $user = Auth::user();
-        if ($user) {
-            return $user;
+        if (! $user) {
+            abort(401, 'Unauthenticated.');
         }
 
-        return User::where('role', 'farmer')->first() ?? User::first();
+        return $user;
     }
 
     /**
@@ -359,5 +359,39 @@ class QuotationController extends Controller
 
         return redirect()->route('orders.show', $purchaseOrder->id)
             ->with('success', "Quotation #{$quotation->quotation_number} accepted! Purchase Order #{$purchaseOrder->po_number} has been generated.");
+    }
+
+    /**
+     * Decline / reject an individual quotation.
+     */
+    public function reject(Request $request, Quotation $quotation)
+    {
+        $this->authorize('reject', $quotation);
+
+        $request->validate([
+            'reason' => 'nullable|string|max:1000',
+        ]);
+
+        $reason = $request->input('reason', 'Quote declined by buyer.');
+
+        DB::transaction(function () use ($quotation, $reason) {
+            $locked = Quotation::where('id', $quotation->id)->lockForUpdate()->firstOrFail();
+            if (! $locked->isPending()) {
+                throw ValidationException::withMessages([
+                    'quotation' => 'This quotation is no longer in pending status.',
+                ]);
+            }
+
+            $locked->update([
+                'status' => Quotation::STATUS_DECLINED,
+                'rejection_reason' => $reason,
+            ]);
+        });
+
+        if ($quotation->sellerUser) {
+            $quotation->sellerUser->notify(new QuotationStatusNotification($quotation, 'declined'));
+        }
+
+        return redirect()->back()->with('success', "Quotation #{$quotation->quotation_number} has been declined.");
     }
 }

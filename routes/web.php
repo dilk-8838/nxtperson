@@ -1,10 +1,14 @@
 <?php
 
+use App\Http\Controllers\Api\DistributorLookupApiController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommercialPaymentController;
 use App\Http\Controllers\DemoAuthController;
 use App\Http\Controllers\FpoDashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\SupplierDashboardController;
+use App\Http\Controllers\SupplierDirectoryController;
 use App\Models\Crop;
 use App\Models\Manufacturer;
 use Illuminate\Support\Facades\Route;
@@ -67,15 +71,25 @@ Route::get('/crops/{slug}', function (string $slug) {
 })->name('crops.show');
 
 use App\Http\Controllers\MandiController;
+use App\Http\Controllers\SatelliteMappingController;
+use App\Http\Controllers\SoilTestRequestController;
 
-Route::get('/satellite', function () {
-    return view('pages.satellite-full');
-})->name('satellite.index');
+Route::get('/satellite', [SatelliteMappingController::class, 'index'])->name('satellite.index');
+Route::get('/api/parcels/{parcel}', [SatelliteMappingController::class, 'parcelData'])->name('api.parcels.data');
+
+// Know Your Soil (Diagnostic Testing) Routes
+Route::get('/services/know-your-soil', [SoilTestRequestController::class, 'index'])->name('soil.index');
+Route::post('/services/know-your-soil/book', [SoilTestRequestController::class, 'store'])->name('soil.book');
+Route::get('/services/know-your-soil/{soilTestRequest}', [SoilTestRequestController::class, 'show'])->name('soil.show');
 
 Route::get('/mandi', [MandiController::class, 'index'])->name('mandi.index');
 
+use App\Http\Controllers\AdminRatingController;
+use App\Http\Controllers\DeliveryEvidenceController;
 use App\Http\Controllers\DistributorController;
+use App\Http\Controllers\DownloadAppController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RatingController;
 
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
@@ -88,9 +102,22 @@ Route::get('/manufacturers', function () {
 
 Route::get('/distributors', [DistributorController::class, 'index'])->name('distributors.index');
 
+// Verified Supplier Directory & Public Profiles
+Route::get('/suppliers', [SupplierDirectoryController::class, 'index'])->name('suppliers.directory');
+Route::get('/suppliers/{supplierOrganization:slug}', [SupplierDirectoryController::class, 'show'])->name('suppliers.directory.show');
+Route::post('/suppliers/{supplierOrganization:slug}/enquiries', [SupplierDirectoryController::class, 'storeEnquiry'])->name('suppliers.enquiries.store');
+
+// Distributor Lookup JSON API
+Route::get('/api/distributors/lookup', [DistributorLookupApiController::class, 'lookup'])
+    ->middleware('throttle:60,1')
+    ->name('api.distributors.lookup');
+
 Route::get('/about', function () {
     return view('pages.about');
 })->name('about');
+
+// Download Mobile & Progressive Web App (Public)
+Route::get('/download-app', [DownloadAppController::class, 'index'])->name('download-app');
 
 // Solutions Informational Routes (Client PDF 4 Core Pillars)
 Route::get('/solutions', function () {
@@ -123,17 +150,18 @@ Route::get('/ecosystem', function () {
     return view('pages.ecosystem');
 })->name('ecosystem.index');
 
-// Planned Company Roadmap Route
-Route::get('/roadmap', function () {
-    return view('pages.roadmap');
-})->name('roadmap.index');
-
 // Role Protected Portals
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminGateOperationsController;
 use App\Http\Controllers\AdminProduceController;
 use App\Http\Controllers\BuyerMarketplaceController;
 use App\Http\Controllers\BuyerRequirementController;
+use App\Http\Controllers\FarmerAdvisoryController;
+use App\Http\Controllers\FarmerAppController;
+use App\Http\Controllers\FarmerCropController;
+use App\Http\Controllers\FarmerCropInfoController;
+use App\Http\Controllers\FarmerMyFarmController;
+use App\Http\Controllers\FarmerShopController;
 use App\Http\Controllers\FpoAggregationController;
 use App\Http\Controllers\FpoApprovalController;
 use App\Http\Controllers\FpoExceptionController;
@@ -143,18 +171,57 @@ use App\Http\Controllers\FpoInventoryPostingController;
 use App\Http\Controllers\FpoQualityTestingController;
 use App\Http\Controllers\FpoReportController;
 use App\Http\Controllers\FpoWeightmentController;
+use App\Http\Controllers\KrishiCharchaController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProduceLotController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\RfqController;
 use App\Http\Controllers\SupplierProductController;
 
-// 1. Farmer Portal & Profile Management
+// 1. Mobile-First Farmer App Portal Experience
 Route::middleware(['role:farmer'])->group(function () {
-    Route::get('/dashboard', [FarmerDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/farmer/dashboard', [FarmerDashboardController::class, 'index'])->name('farmer.dashboard');
+    Route::get('/dashboard', [FarmerAppController::class, 'home'])->name('dashboard');
+    Route::get('/farmer', [FarmerAppController::class, 'home'])->name('farmer.home');
+    Route::get('/farmer/dashboard', [FarmerAppController::class, 'home'])->name('farmer.dashboard');
+    Route::get('/farmer/classic-dashboard', [FarmerDashboardController::class, 'index'])->name('farmer.classic-dashboard');
     Route::post('/farmer/profile', [FarmerDashboardController::class, 'updateProfile'])->name('farmer.profile.update');
+
+    // Tab 2: Agri Shop
+    Route::get('/farmer/shop', [FarmerShopController::class, 'index'])->name('farmer.shop');
+    Route::get('/farmer/shop/product/{product:slug}', [FarmerShopController::class, 'product'])->name('farmer.shop.product');
+    Route::get('/farmer/shop/store/{distributor}', [FarmerShopController::class, 'store'])->name('farmer.shop.store');
+    Route::get('/farmer/cart', [FarmerShopController::class, 'cart'])->name('farmer.cart');
+    Route::post('/farmer/cart/add/{product}', [FarmerShopController::class, 'addToCart'])->name('farmer.cart.add');
+    Route::put('/farmer/cart/update/{item}', [FarmerShopController::class, 'updateCart'])->name('farmer.cart.update');
+    Route::delete('/farmer/cart/remove/{item}', [FarmerShopController::class, 'removeFromCart'])->name('farmer.cart.remove');
+    Route::post('/farmer/cart/checkout', [FarmerShopController::class, 'checkout'])->name('farmer.cart.checkout');
+
+    // Tab 3: Krishi Charcha Community Feed
+    Route::get('/farmer/charcha', [KrishiCharchaController::class, 'index'])->name('farmer.charcha');
+    Route::get('/farmer/charcha/create', [KrishiCharchaController::class, 'create'])->name('farmer.charcha.create');
+    Route::post('/farmer/charcha', [KrishiCharchaController::class, 'store'])->name('farmer.charcha.store');
+    Route::get('/farmer/charcha/{post}', [KrishiCharchaController::class, 'show'])->name('farmer.charcha.show');
+    Route::post('/farmer/charcha/{post}/like', [KrishiCharchaController::class, 'like'])->name('farmer.charcha.like');
+    Route::post('/farmer/charcha/{post}/comment', [KrishiCharchaController::class, 'comment'])->name('farmer.charcha.comment');
+    Route::post('/farmer/charcha/{post}/report', [KrishiCharchaController::class, 'report'])->name('farmer.charcha.report');
+
+    // Tab 4: Crop Info Knowledge Hub
+    Route::get('/farmer/crop-info', [FarmerCropInfoController::class, 'index'])->name('farmer.crop-info');
+
+    // Tab 5: My Farm & Agricultural Profile Hub
+    Route::get('/farmer/my-farm', [FarmerMyFarmController::class, 'index'])->name('farmer.my-farm');
+    Route::post('/farmer/my-farm/profile', [FarmerMyFarmController::class, 'updateProfile'])->name('farmer.my-farm.profile.update');
+
+    // Crop Selection & Personalization
+    Route::get('/farmer/crops/select', [FarmerCropController::class, 'select'])->name('farmer.crops.select');
+    Route::post('/farmer/crops/select', [FarmerCropController::class, 'update'])->name('farmer.crops.update');
+    Route::post('/farmer/crops/toggle/{crop:slug}', [FarmerCropController::class, 'toggle'])->name('farmer.crops.toggle');
+
+    // Agricultural Problem Diagnosis & Advisory
+    Route::get('/farmer/advisory', [FarmerAdvisoryController::class, 'index'])->name('farmer.advisory');
+    Route::post('/farmer/advisory', [FarmerAdvisoryController::class, 'store'])->name('farmer.advisory.store');
 });
 
 // 2. Supplier / Input Distributor Business Portal & Organization Management
@@ -242,47 +309,91 @@ Route::put('/farmer/lots/{lot}', [ProduceLotController::class, 'update'])->name(
 Route::post('/farmer/lots/{lot}/withdraw', [ProduceLotController::class, 'withdraw'])->name('farmer.lots.withdraw');
 Route::post('/farmer/lots/{lot}/submit', [ProduceLotController::class, 'submitForReview'])->name('farmer.lots.submit');
 
-// Buyer Marketplace & Real-Time Notification Center Routes
+// 4. Buyer Produce Marketplace & Procurement Portal (Role Protected)
 Route::get('/buy-produce', [BuyerMarketplaceController::class, 'index'])->name('buyer.marketplace');
 Route::get('/buy-produce/lot/{lot}', [BuyerMarketplaceController::class, 'show'])->name('buyer.lot.show');
-Route::post('/buy-produce/lot/{lot}/reserve', [BuyerMarketplaceController::class, 'reserve'])->name('buyer.lot.reserve');
-Route::post('/buy-produce/lot/{lot}/interest', [BuyerMarketplaceController::class, 'expressInterest'])->name('buyer.lot.interest');
-Route::get('/buyer/dashboard', [BuyerMarketplaceController::class, 'dashboard'])->name('buyer.dashboard');
-Route::get('/buyer/notifications', [BuyerMarketplaceController::class, 'notifications'])->name('buyer.notifications');
-Route::get('/buyer/notifications/poll', [BuyerMarketplaceController::class, 'pollNotifications'])->name('buyer.notifications.poll');
-Route::post('/buyer/notifications/{id}/read', [BuyerMarketplaceController::class, 'markNotificationRead'])->name('buyer.notifications.read');
-Route::post('/buyer/notifications/mark-all-read', [BuyerMarketplaceController::class, 'markAllNotificationsRead'])->name('buyer.notifications.mark-all-read');
 
-// Buyer Bulk Procurement Requirements Routes
-Route::prefix('buyer/requirements')->name('buyer.requirements.')->group(function () {
-    Route::get('/', [BuyerRequirementController::class, 'index'])->name('index');
-    Route::get('/create', [BuyerRequirementController::class, 'create'])->name('create');
-    Route::post('/', [BuyerRequirementController::class, 'store'])->name('store');
-    Route::get('/{requirement}', [BuyerRequirementController::class, 'show'])->name('show');
-    Route::post('/{requirement}/cancel', [BuyerRequirementController::class, 'destroy'])->name('cancel');
+Route::middleware(['role:buyer'])->group(function () {
+    Route::get('/buyer/dashboard', [BuyerMarketplaceController::class, 'dashboard'])->name('buyer.dashboard');
+    Route::post('/buy-produce/lot/{lot}/reserve', [BuyerMarketplaceController::class, 'reserve'])->name('buyer.lot.reserve');
+    Route::post('/buy-produce/lot/{lot}/interest', [BuyerMarketplaceController::class, 'expressInterest'])->name('buyer.lot.interest');
+    Route::post('/buyer/meetings', [BuyerMarketplaceController::class, 'storeMeeting'])->name('buyer.meetings.store');
+    Route::post('/buyer/meetings/{meeting}/cancel', [BuyerMarketplaceController::class, 'cancelMeeting'])->name('buyer.meetings.cancel');
+    Route::get('/buyer/notifications', [BuyerMarketplaceController::class, 'notifications'])->name('buyer.notifications');
+    Route::get('/buyer/notifications/poll', [BuyerMarketplaceController::class, 'pollNotifications'])->name('buyer.notifications.poll');
+    Route::post('/buyer/notifications/{id}/read', [BuyerMarketplaceController::class, 'markNotificationRead'])->name('buyer.notifications.read');
+    Route::post('/buyer/notifications/mark-all-read', [BuyerMarketplaceController::class, 'markAllNotificationsRead'])->name('buyer.notifications.mark-all-read');
+
+    // Buyer Bulk Procurement Requirements Routes
+    Route::prefix('buyer/requirements')->name('buyer.requirements.')->group(function () {
+        Route::get('/', [BuyerRequirementController::class, 'index'])->name('index');
+        Route::get('/create', [BuyerRequirementController::class, 'create'])->name('create');
+        Route::post('/', [BuyerRequirementController::class, 'store'])->name('store');
+        Route::get('/{requirement}', [BuyerRequirementController::class, 'show'])->name('show');
+        Route::post('/{requirement}/cancel', [BuyerRequirementController::class, 'destroy'])->name('cancel');
+    });
 });
 
-// Request for Quotation (RFQ) Routes
-Route::get('/rfqs', [RfqController::class, 'index'])->name('rfqs.index');
-Route::get('/rfqs/seller', [RfqController::class, 'index'])->name('rfqs.seller');
-Route::get('/rfqs/create', [RfqController::class, 'create'])->name('rfqs.create');
-Route::post('/rfqs', [RfqController::class, 'store'])->name('rfqs.store');
-Route::get('/rfqs/{rfq}', [RfqController::class, 'show'])->name('rfqs.show');
-Route::get('/rfqs/{rfq}/compare', [RfqController::class, 'compare'])->name('rfqs.compare');
-Route::post('/rfqs/{rfq}/close', [RfqController::class, 'close'])->name('rfqs.close');
+// Commercial Transactions, Orders, Invoices & Settlement Routes (Strictly Authenticated)
+Route::middleware(['auth'])->group(function () {
+    // Request for Quotation (RFQ) Routes
+    Route::get('/rfqs', [RfqController::class, 'index'])->name('rfqs.index');
+    Route::get('/rfqs/seller', [RfqController::class, 'index'])->name('rfqs.seller');
+    Route::get('/rfqs/create', [RfqController::class, 'create'])->name('rfqs.create');
+    Route::post('/rfqs', [RfqController::class, 'store'])->name('rfqs.store');
+    Route::get('/rfqs/{rfq}', [RfqController::class, 'show'])->name('rfqs.show');
+    Route::get('/rfqs/{rfq}/compare', [RfqController::class, 'compare'])->name('rfqs.compare');
+    Route::post('/rfqs/{rfq}/close', [RfqController::class, 'close'])->name('rfqs.close');
 
-// Quotation Submission, Viewing & Acceptance Routes
-Route::get('/rfqs/{rfq}/quote', [QuotationController::class, 'create'])->name('quotations.create');
-Route::post('/rfqs/{rfq}/quote', [QuotationController::class, 'store'])->name('quotations.store');
-Route::get('/quotations/{quotation}', [QuotationController::class, 'show'])->name('quotations.show');
-Route::post('/quotations/{quotation}/accept', [QuotationController::class, 'accept'])->name('quotations.accept');
-Route::post('/quotations/{quotation}/withdraw', [QuotationController::class, 'withdraw'])->name('quotations.withdraw');
+    // Quotation Submission, Viewing & Acceptance Routes
+    Route::get('/rfqs/{rfq}/quote', [QuotationController::class, 'create'])->name('quotations.create');
+    Route::post('/rfqs/{rfq}/quote', [QuotationController::class, 'store'])->name('quotations.store');
+    Route::get('/quotations/{quotation}', [QuotationController::class, 'show'])->name('quotations.show');
+    Route::post('/quotations/{quotation}/accept', [QuotationController::class, 'accept'])->name('quotations.accept');
+    Route::post('/quotations/{quotation}/reject', [QuotationController::class, 'reject'])->name('quotations.reject');
+    Route::post('/quotations/{quotation}/withdraw', [QuotationController::class, 'withdraw'])->name('quotations.withdraw');
 
-// Purchase Order Routes
-Route::get('/orders', [PurchaseOrderController::class, 'index'])->name('orders.index');
-Route::get('/orders/{order}', [PurchaseOrderController::class, 'show'])->name('orders.show');
-Route::post('/orders/{order}/status', [PurchaseOrderController::class, 'updateStatus'])->name('orders.status');
-Route::post('/orders/{order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('orders.cancel');
+    // Purchase Order Routes
+    Route::get('/orders', [PurchaseOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [PurchaseOrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/status', [PurchaseOrderController::class, 'updateStatus'])->name('orders.status');
+    Route::post('/orders/{order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('orders.cancel');
+
+    // Commercial Invoices & Billing Routes
+    Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+    Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'printView'])->name('invoices.print');
+    Route::post('/orders/{order}/invoice', [InvoiceController::class, 'generate'])->name('orders.invoice.generate');
+
+    // Commercial Offline Payments & Verification Routes
+    Route::post('/invoices/{invoice}/payments', [CommercialPaymentController::class, 'store'])->name('invoices.payments.store');
+    Route::post('/payments/{payment}/verify', [CommercialPaymentController::class, 'verify'])->name('payments.verify');
+    Route::get('/payments/{payment}/proof', [CommercialPaymentController::class, 'streamProof'])->name('payments.proof');
+});
+
+// Verified Transaction Rating & Reputation System Routes (Strictly Authenticated)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/ratings/create', [RatingController::class, 'create'])->name('ratings.create');
+    Route::post('/ratings', [RatingController::class, 'store'])->name('ratings.store');
+    Route::post('/ratings/{rating}/respond', [RatingController::class, 'respond'])->name('ratings.respond');
+    Route::post('/ratings/{rating}/dispute', [RatingController::class, 'dispute'])->name('ratings.dispute');
+    Route::post('/ratings/{rating}/report', [RatingController::class, 'report'])->name('ratings.report');
+
+    // Secure evidence streaming routes
+    Route::get('/ratings/evidence/{evidence}', [RatingController::class, 'streamEvidence'])->name('ratings.evidence.show');
+    Route::get('/rating-disputes/{dispute}/counter-evidence', [RatingController::class, 'streamCounterEvidence'])->name('ratings.counter-evidence.show');
+
+    // Delivery & Handover Inspection Evidence Routes
+    Route::post('/delivery-evidence', [DeliveryEvidenceController::class, 'store'])->name('delivery-evidence.store');
+    Route::get('/delivery-evidence/{evidence}', [DeliveryEvidenceController::class, 'streamEvidence'])->name('delivery-evidence.show');
+
+    // Profile & Account Management Routes
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::post('/profile/resubmit-verification', [ProfileController::class, 'resubmitVerification'])->name('profile.resubmit-verification');
+    Route::get('/verification-documents/{type}/{id}', [AdminController::class, 'streamVerificationDocument'])->name('admin.verification-documents.show');
+});
 
 // Unified Multi-Role Notification Center Routes
 Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -306,6 +417,10 @@ Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(functi
     Route::get('/fpos', [AdminController::class, 'fpos'])->name('fpos');
     Route::post('/fpos/{fpo}/review', [AdminController::class, 'reviewFpo'])->name('fpos.review');
 
+    // Buyer Verification & Account Management
+    Route::get('/buyers', [AdminController::class, 'buyers'])->name('buyers');
+    Route::post('/buyers/{buyerProfile}/review', [AdminController::class, 'reviewBuyer'])->name('buyers.review');
+
     // Product Management CRUD
     Route::get('/products', [AdminController::class, 'products'])->name('products');
     Route::post('/products', [AdminController::class, 'storeProduct'])->name('products.store');
@@ -327,8 +442,15 @@ Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(functi
     Route::post('/produce/{lot}/publish', [AdminProduceController::class, 'publishInventory'])->name('produce.publish');
     Route::post('/produce/{lot}/reject', [AdminProduceController::class, 'reject'])->name('produce.reject');
     Route::get('/produce-reservations', [AdminProduceController::class, 'reservations'])->name('produce.reservations');
+    Route::post('/produce-reservations/{reservation}/status', [AdminProduceController::class, 'updateReservationStatus'])->name('produce.reservations.status');
     Route::get('/produce-notifications', [AdminProduceController::class, 'notificationHistory'])->name('produce.notifications');
 
     // Cross-Organization Gate Operations Oversight
     Route::get('/gate-operations', [AdminGateOperationsController::class, 'index'])->name('gate-operations.index');
+
+    // Rating Moderation & Dispute Resolution Dashboard
+    Route::get('/ratings', [AdminRatingController::class, 'index'])->name('ratings.index');
+    Route::get('/ratings/{rating}', [AdminRatingController::class, 'show'])->name('ratings.show');
+    Route::post('/ratings/{rating}/moderate', [AdminRatingController::class, 'moderate'])->name('ratings.moderate');
+    Route::post('/rating-disputes/{dispute}/resolve', [AdminRatingController::class, 'resolveDispute'])->name('ratings.disputes.resolve');
 });

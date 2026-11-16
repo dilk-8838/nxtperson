@@ -69,7 +69,7 @@
                     <div>
                         <div class="flex items-center gap-3 mb-3">
                             <div class="h-10 w-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl shrink-0">
-                                🌾
+                                <x-icon name="crop" class="w-4 h-4 inline-block" />
                             </div>
                             <div>
                                 <h3 class="font-bold text-stone-900 text-base">Smallholder Farmers</h3>
@@ -90,7 +90,7 @@
                     <div>
                         <div class="flex items-center gap-3 mb-3">
                             <div class="h-10 w-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0">
-                                🤝
+                                <x-icon name="handshake" class="w-4 h-4 inline-block" />
                             </div>
                             <div>
                                 <h3 class="font-bold text-stone-900 text-base">FPOs & Cooperatives</h3>
@@ -111,7 +111,7 @@
                     <div>
                         <div class="flex items-center gap-3 mb-3">
                             <div class="h-10 w-10 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xl shrink-0">
-                                🏭
+                                <x-icon name="building" class="w-4 h-4 inline-block" />
                             </div>
                             <div>
                                 <h3 class="font-bold text-stone-900 text-base">Input Manufacturers</h3>
@@ -132,7 +132,7 @@
                     <div>
                         <div class="flex items-center gap-3 mb-3">
                             <div class="h-10 w-10 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center text-xl shrink-0">
-                                🏢
+                                <x-icon name="building" class="w-4 h-4 inline-block" />
                             </div>
                             <div>
                                 <h3 class="font-bold text-stone-900 text-base">Produce Buyers & Industry</h3>
@@ -153,7 +153,7 @@
                     <div>
                         <div class="flex items-center gap-3 mb-3">
                             <div class="h-10 w-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center text-xl shrink-0">
-                                👨‍🌾
+                                <x-icon name="user" class="w-4 h-4 inline-block" />
                             </div>
                             <div>
                                 <h3 class="font-bold text-stone-900 text-base">Agri Advisors & Experts</h3>
@@ -174,7 +174,7 @@
                     <div>
                         <div class="flex items-center gap-3 mb-3">
                             <div class="h-10 w-10 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center text-xl shrink-0">
-                                ⚙️
+                                <x-icon name="gear" class="w-4 h-4 inline-block" />
                             </div>
                             <div>
                                 <h3 class="font-bold text-stone-900 text-base">Equipment Providers</h3>
@@ -195,7 +195,7 @@
                     <div>
                         <div class="flex items-center gap-3 mb-3">
                             <div class="h-10 w-10 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center text-xl shrink-0">
-                                🏬
+                                <x-icon name="building" class="w-4 h-4 inline-block" />
                             </div>
                             <div>
                                 <h3 class="font-bold text-stone-900 text-base">Cold Storage & Warehouses</h3>
@@ -216,7 +216,7 @@
                     <div>
                         <div class="flex items-center gap-3 mb-3">
                             <div class="h-10 w-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0">
-                                🚚
+                                <x-icon name="truck" class="w-4 h-4 inline-block" />
                             </div>
                             <div>
                                 <h3 class="font-bold text-stone-900 text-base">Logistics & Transport</h3>
@@ -237,7 +237,7 @@
                     <div>
                         <div class="flex items-center gap-3 mb-3">
                             <div class="h-10 w-10 rounded-xl bg-green-100 text-green-800 flex items-center justify-center text-xl shrink-0">
-                                💳
+                                <x-icon name="landmark" class="w-4 h-4 inline-block" />
                             </div>
                             <div>
                                 <h3 class="font-bold text-stone-900 text-base">Financial Institutions</h3>
@@ -258,7 +258,7 @@
                     <div>
                         <div class="flex items-center gap-3 mb-3">
                             <div class="h-10 w-10 rounded-xl bg-cyan-100 text-cyan-800 flex items-center justify-center text-xl shrink-0">
-                                🚢
+                                <x-icon name="truck" class="w-4 h-4 inline-block" />
                             </div>
                             <div>
                                 <h3 class="font-bold text-stone-900 text-base">Exporters & Global Corridors</h3>
@@ -279,7 +279,7 @@
                     <div>
                         <div class="flex items-center gap-3 mb-3">
                             <div class="h-10 w-10 rounded-xl bg-orange-100 text-orange-800 flex items-center justify-center text-xl shrink-0">
-                                ⚖️
+                                <x-icon name="scale" class="w-4 h-4 inline-block" />
                             </div>
                             <div>
                                 <h3 class="font-bold text-stone-900 text-base">APMC Market Yards</h3>
@@ -300,7 +300,7 @@
                     <div>
                         <div class="flex items-center gap-3 mb-3">
                             <div class="h-10 w-10 rounded-xl bg-stone-100 text-stone-800 flex items-center justify-center text-xl shrink-0">
-                                🏛️
+                                <x-icon name="landmark" class="w-4 h-4 inline-block" />
                             </div>
                             <div>
                                 <h3 class="font-bold text-stone-900 text-base">Government & Regulators</h3>

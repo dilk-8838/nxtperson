@@ -40,6 +40,7 @@ class Quotation extends Model
         'estimated_delivery_date',
         'valid_until',
         'status',
+        'rejection_reason',
         'quality_notes',
         'terms_and_conditions',
     ];

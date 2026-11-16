@@ -16,7 +16,7 @@
 
         <!-- Demonstration Notice Banner -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0">⚠️</span>
+            <span class="text-2xl shrink-0"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
                 Agronomist escalation and live tele-consultation are simulated for demo evaluation. No outbound call or chargeable helpline connection is executed.
@@ -27,7 +27,7 @@
             <!-- Main Consultation Panel -->
             <div class="lg:col-span-2 bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 shadow-xs">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-3">
-                    <span>👨‍🌾</span> Gujarat Agricultural Expert Desk
+                    <span><x-icon name="user" class="w-4 h-4 inline-block" /></span> Gujarat Agricultural Expert Desk
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight mb-3">
                     Connect with Senior Agronomists
@@ -39,7 +39,7 @@
                 <!-- Consultation Form Preview -->
                 <div class="bg-stone-50 rounded-2xl border border-stone-200 p-6 mb-6">
                     <h2 class="text-base font-bold text-stone-900 mb-4 flex items-center gap-2">
-                        <span>📝</span> Schedule Simulated Consultation Request
+                        <span><x-icon name="file-text" class="w-4 h-4 inline-block" /></span> Schedule Simulated Consultation Request
                     </h2>
 
                     <form onsubmit="event.preventDefault(); alert('Consultation request simulated successfully! In this demo environment, your ticket is logged for agronomist review.');" class="space-y-4">
@@ -74,7 +74,7 @@
 
                         <div class="flex items-center justify-between pt-2">
                             <span class="text-xs text-stone-500 flex items-center gap-1">
-                                <span>🔒</span> Free Demo Session • SLA: &lt; 15 mins
+                                <span><x-icon name="shield-check" class="w-4 h-4 inline-block" /></span> Free Demo Session • SLA: &lt; 15 mins
                             </span>
                             <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 text-white font-semibold text-sm hover:bg-emerald-800 shadow-xs transition-colors">
                                 Submit Consultation Ticket →
@@ -88,7 +88,7 @@
             <div class="space-y-6">
                 <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
                     <h2 class="text-base font-bold text-stone-900 mb-4 flex items-center gap-2">
-                        <span>🎖️</span> Demonstration Agronomist Panel
+                        <span><x-icon name="star" class="w-4 h-4 inline-block" /></span> Demonstration Agronomist Panel
                     </h2>
                     <div class="space-y-4">
                         <div class="flex items-start gap-3 p-3 rounded-2xl bg-stone-50 border border-stone-200/60">
@@ -125,7 +125,7 @@
                         Don't want to wait for an agronomist? Upload a photo of the affected leaf to get instant diagnostic results from our neural vision model.
                     </p>
                     <a href="{{ route('advisory.upload') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-emerald-900 font-bold text-xs hover:bg-emerald-50 transition-colors">
-                        📸 Upload Leaf Photo →
+                        <x-icon name="camera" class="w-4 h-4 inline-block" /> Upload Leaf Photo →
                     </a>
                 </div>
             </div>

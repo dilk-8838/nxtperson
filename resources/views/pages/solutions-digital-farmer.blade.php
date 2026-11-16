@@ -45,15 +45,15 @@
 
                     <div class="pt-2 flex flex-wrap gap-3">
                         <a href="{{ route('advisory.index') }}" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition-all flex items-center gap-2">
-                            <span>🌱</span>
+                            <span><x-icon name="leaf" class="w-4 h-4 inline-block" /></span>
                             <span>Open Crop Advisory Demo</span>
                         </a>
                         <a href="{{ route('advisory.upload') }}" class="px-5 py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 font-bold text-sm shadow-xs transition-colors flex items-center gap-2">
-                            <span>📸</span>
+                            <span><x-icon name="camera" class="w-4 h-4 inline-block" /></span>
                             <span>Upload Crop Disease Photo</span>
                         </a>
                         <a href="{{ route('advisory.expert') }}" class="px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-sm transition-colors flex items-center gap-2">
-                            <span>👨‍🌾</span>
+                            <span><x-icon name="user" class="w-4 h-4 inline-block" /></span>
                             <span>Talk to Agri Expert</span>
                         </a>
                     </div>
@@ -107,7 +107,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div class="bg-white p-7 rounded-3xl border border-stone-200 shadow-2xs">
                     <div class="h-12 w-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl mb-4">
-                        📸
+                        <x-icon name="camera" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="text-lg font-bold text-stone-900 mb-2">Visual AI Disease Scanning</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-4">
@@ -120,7 +120,7 @@
 
                 <div class="bg-white p-7 rounded-3xl border border-stone-200 shadow-2xs">
                     <div class="h-12 w-12 rounded-2xl bg-sky-100 text-sky-800 flex items-center justify-center text-2xl mb-4">
-                        👨‍🌾
+                        <x-icon name="user" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="text-lg font-bold text-stone-900 mb-2">Senior Agronomist Advisory</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-4">
@@ -133,7 +133,7 @@
 
                 <div class="bg-white p-7 rounded-3xl border border-stone-200 shadow-2xs">
                     <div class="h-12 w-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-2xl mb-4">
-                        📊
+                        <x-icon name="bar-chart" class="w-4 h-4 inline-block" />
                     </div>
                     <h3 class="text-lg font-bold text-stone-900 mb-2">APMC Price Discovery</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-4">

@@ -18,6 +18,13 @@
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
 
+    <!-- Progressive Web App Meta & Manifest -->
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <meta name="theme-color" content="#071f37">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NxtPerson">
+
     <!-- Styles & Scripts via Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -31,9 +38,9 @@
         <div class="bg-emerald-800 text-white text-xs sm:text-sm py-2 px-4 shadow-sm border-b border-emerald-900 animate-fadeIn">
             <div class="agri-container flex items-center justify-between">
                 <span class="flex items-center gap-2 font-medium">
-                    <span class="text-base">✓</span> {{ session('role_message') }}
+                    <span class="text-base"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span> {{ session('role_message') }}
                 </span>
-                <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-emerald-200 hover:text-white text-base">✕</button>
+                <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-emerald-200 hover:text-white text-base"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         </div>
     @endif
@@ -52,28 +59,28 @@
     <!-- Mobile Bottom Navigation Dock (Fixed for screens <= 768px) -->
     <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 py-1.5 px-3 flex justify-around items-center shadow-lg text-[10px] font-medium text-stone-600">
         <a href="{{ route('home') }}" class="flex flex-col items-center gap-0.5 p-1 touch-target justify-center {{ request()->routeIs('home') ? 'text-emerald-800 font-bold' : 'hover:text-emerald-700' }}">
-            <span class="text-lg">🌾</span>
+            <span class="text-lg"><x-icon name="crop" class="w-5 h-5 inline-block" /></span>
             <span>Home</span>
         </a>
         <a href="{{ route('advisory.index') }}" class="flex flex-col items-center gap-0.5 p-1 touch-target justify-center {{ request()->routeIs('advisory.*') ? 'text-emerald-800 font-bold' : 'hover:text-emerald-700' }}">
-            <span class="text-lg">🔬</span>
+            <span class="text-lg"><x-icon name="microscope" class="w-5 h-5 inline-block" /></span>
             <span>Advisory</span>
         </a>
         <a href="{{ route('weather.index') }}" class="flex flex-col items-center gap-0.5 p-1 touch-target justify-center {{ request()->routeIs('weather.*') ? 'text-emerald-800 font-bold' : 'hover:text-emerald-700' }}">
-            <span class="text-lg">🌦️</span>
+            <span class="text-lg"><x-icon name="cloud-sun" class="w-5 h-5 inline-block" /></span>
             <span>Weather</span>
         </a>
         <a href="{{ route('mandi.index') }}" class="flex flex-col items-center gap-0.5 p-1 touch-target justify-center {{ request()->routeIs('mandi.*') ? 'text-emerald-800 font-bold' : 'hover:text-emerald-700' }}">
-            <span class="text-lg">📈</span>
+            <span class="text-lg"><x-icon name="trending-up" class="w-5 h-5 inline-block" /></span>
             <span>Mandi</span>
         </a>
         <a href="{{ route('satellite.index') }}" class="flex flex-col items-center gap-0.5 p-1 touch-target justify-center {{ request()->routeIs('satellite.*') ? 'text-emerald-800 font-bold' : 'hover:text-emerald-700' }}">
-            <span class="text-lg">🛰️</span>
+            <span class="text-lg"><x-icon name="satellite" class="w-5 h-5 inline-block" /></span>
             <span>NDVI</span>
         </a>
     </nav>
 
-    <!-- Micro JS for Interactive Elements -->
+    <!-- Micro JS for Interactive Elements & PWA Registration -->
     <script>
         // Smooth scroll helper
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -85,6 +92,13 @@
                 }
             });
         });
+
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
     </script>
 </body>
 </html>

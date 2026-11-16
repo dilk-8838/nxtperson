@@ -55,6 +55,15 @@
                         </form>
                     @endif
 
+                    @if($quotation->status === 'pending' && ($user->isAdmin() || ($user->isBuyer() && $quotation->rfq->buyer_id === $user->id)))
+                        <form action="{{ route('quotations.reject', $quotation->id) }}" method="POST" onsubmit="return confirm('Decline this quotation? This will mark the quotation as declined.')">
+                            @csrf
+                            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-900/40 hover:bg-rose-900/70 text-rose-300 border border-rose-700 transition">
+                                Decline Quotation
+                            </button>
+                        </form>
+                    @endif
+
                     @if($quotation->status === 'pending' && ($user->id === $quotation->seller_user_id || $user->isAdmin()))
                         <form action="{{ route('quotations.withdraw', $quotation->id) }}" method="POST" onsubmit="return confirm('Withdraw this quotation? You will no longer be considered for this RFQ.')">
                             @csrf
@@ -96,7 +105,7 @@
         @if($quotation->purchaseOrder)
             <div class="p-5 rounded-2xl bg-emerald-950/60 border border-emerald-600/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    <span class="text-2xl">🎉</span>
+                    <span class="text-2xl"><x-icon name="star" class="w-6 h-6 inline-block" /></span>
                     <div>
                         <h3 class="font-bold text-white text-base">Quotation Accepted &amp; Purchase Order Active</h3>
                         <p class="text-xs text-emerald-300 mt-0.5">

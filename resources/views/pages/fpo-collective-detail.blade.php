@@ -210,7 +210,7 @@
         @if($listing->purchaseOrders && $listing->purchaseOrders->isNotEmpty())
             <div class="bg-slate-800/60 rounded-2xl border border-slate-700/70 p-6 space-y-4">
                 <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <span>📦</span> Associated Enterprise Purchase Orders
+                    <span><x-icon name="box" class="w-4 h-4 inline-block" /></span> Associated Enterprise Purchase Orders
                 </h3>
                 <div class="space-y-3">
                     @foreach($listing->purchaseOrders as $po)

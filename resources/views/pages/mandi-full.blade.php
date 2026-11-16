@@ -16,7 +16,7 @@
 
         <!-- Prominent Sample Data Notice -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0">📈</span>
+            <span class="text-2xl shrink-0"><x-icon name="trending-up" class="w-6 h-6 inline-block" /></span>
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
                 APMC price benchmarks, arrival tonnages, and modal realization values are simulated demonstration records compiled from Gujarat State Agricultural Marketing Board yards for October 2026.
@@ -27,7 +27,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-                    <span>🏛️</span> Gujarat State APMC Yard Network
+                    <span><x-icon name="landmark" class="w-4 h-4 inline-block" /></span> Gujarat State APMC Yard Network
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
                     Daily Agricultural Commodity Price Discovery
@@ -48,7 +48,7 @@
                 <div class="relative flex-1">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Search commodity, yard, variety..." class="w-full rounded-xl border border-stone-300 py-2.5 pl-3.5 pr-8 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-hidden">
                     @if(request('search'))
-                        <a href="{{ route('mandi.index', array_diff_key(request()->query(), ['search' => ''])) }}" class="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600 text-sm">✕</a>
+                        <a href="{{ route('mandi.index', array_diff_key(request()->query(), ['search' => ''])) }}" class="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600 text-sm"><x-icon name="info" class="w-4 h-4 inline-block" /></a>
                     @endif
                 </div>
                 <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm transition-colors shrink-0">
@@ -91,7 +91,7 @@
             <div class="flex items-center justify-between mb-6">
                 <div>
                     <h2 class="text-base font-bold text-stone-900 flex items-center gap-2">
-                        <span>📊</span> Real-Time Spot Market Realizations
+                        <span><x-icon name="bar-chart" class="w-4 h-4 inline-block" /></span> Real-Time Spot Market Realizations
                     </h2>
                     <p class="text-xs text-stone-500 mt-0.5">
                         Prices quoted in Indian Rupees (₹) per Standard Quintal (100 kg).
@@ -124,7 +124,7 @@
                                 </td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
                                     <div class="font-bold text-stone-800">{{ $mr->yard_name }}</div>
-                                    <div class="text-[10px] text-stone-400">📍 {{ $mr->district }}, {{ $mr->state }}</div>
+                                    <div class="text-[10px] text-stone-400"><x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $mr->district }}, {{ $mr->state }}</div>
                                 </td>
                                 <td class="py-3.5 px-4 font-mono font-medium text-stone-700 whitespace-nowrap">
                                     {{ $mr->arrival_quantity ?? 'N/A' }}
@@ -164,7 +164,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
                 <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm mb-2">
-                    <span>⚖️</span> Government MSP Benchmark Tracking
+                    <span><x-icon name="scale" class="w-4 h-4 inline-block" /></span> Government MSP Benchmark Tracking
                 </div>
                 <p class="text-xs text-stone-600 leading-relaxed mb-4">
                     For Kharif 2026, Government Minimum Support Price (MSP) for Medium Staple Cotton is <strong>₹7,122 / Quintal</strong>. Spot trade in APMC Rajkot is currently clearing above MSP at <strong>₹7,150 / Qtl</strong>, reflecting steady domestic ginning demand.
@@ -176,7 +176,7 @@
 
             <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
                 <div class="flex items-center gap-2 text-stone-900 font-bold text-sm mb-2">
-                    <span>💡</span> Price Realization & Harvest Planning
+                    <span><x-icon name="bolt" class="w-4 h-4 inline-block" /></span> Price Realization & Harvest Planning
                 </div>
                 <p class="text-xs text-stone-600 leading-relaxed mb-4">
                     Deesa potato cold storage facilities report steady terminal market arrivals with firm modal prices around <strong>₹1,420 / Qtl</strong>. Farmers are advised to maintain sorting and grade separation before yard transit to capture maximum auction premiums.

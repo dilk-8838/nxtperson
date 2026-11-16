@@ -7,7 +7,6 @@ use App\Models\FpoGateEntry;
 use App\Models\FpoGateEntryItem;
 use App\Models\FpoInventoryPosting;
 use App\Models\FpoOperationAuditLog;
-use App\Models\FpoQualityApproval;
 use App\Models\ProduceLot;
 use App\Notifications\InventoryPostedNotification;
 use Illuminate\Http\Request;

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class SupplierOrganization extends Model
 {
@@ -124,8 +125,23 @@ class SupplierOrganization extends Model
         return $this->hasMany(PurchaseOrder::class, 'supplier_organization_id');
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class, 'supplier_organization_id');
+    }
+
+    public function enquiries(): HasMany
+    {
+        return $this->hasMany(SupplierEnquiry::class, 'supplier_organization_id');
+    }
+
     public function rfqInvitations(): HasMany
     {
         return $this->hasMany(RfqInvitation::class, 'supplier_organization_id');
+    }
+
+    public function ratings(): MorphMany
+    {
+        return $this->morphMany(Rating::class, 'target');
     }
 }

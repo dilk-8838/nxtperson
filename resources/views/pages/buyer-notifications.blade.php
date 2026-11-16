@@ -38,9 +38,9 @@
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
                 <div class="flex items-center gap-2 font-medium">
-                    <span>✓</span> {{ session('success') }}
+                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> {{ session('success') }}
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold">✕</button>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
@@ -54,7 +54,7 @@
                             @if(!empty($notif->data['image_url']))
                                 <img src="{{ $notif->data['image_url'] }}" alt="Produce" class="w-full h-full object-cover">
                             @else
-                                <div class="w-full h-full flex items-center justify-center text-2xl">🌾</div>
+                                <div class="w-full h-full flex items-center justify-center text-2xl"><x-icon name="crop" class="w-4 h-4 inline-block" /></div>
                             @endif
                         </div>
 
@@ -82,7 +82,7 @@
                             </p>
 
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500 mt-2">
-                                <span>📍 {{ $notif->data['district'] ?? 'Gujarat' }}</span>
+                                <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $notif->data['district'] ?? 'Gujarat' }}</span>
                                 @if(!empty($notif->data['available_quantity_kg']))
                                     <span>Stock: <strong>{{ number_format((float)$notif->data['available_quantity_kg'], 1) }} kg</strong></span>
                                 @endif
@@ -114,7 +114,7 @@
                 </div>
             @empty
                 <div class="py-16 text-center text-stone-500">
-                    <span class="text-4xl mb-3 block">🔔</span>
+                    <span class="text-4xl mb-3 block"><x-icon name="bell" class="w-10 h-10 inline-block" /></span>
                     <h3 class="text-base font-bold text-stone-800">No Notifications</h3>
                     <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
                         You have no alerts at this time. When administrators publish approved produce lots, you will be notified instantly without needing to refresh.

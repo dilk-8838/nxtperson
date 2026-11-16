@@ -17,9 +17,9 @@
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
                 <div class="flex items-center gap-2 font-medium">
-                    <span>✓</span> {{ session('success') }}
+                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> {{ session('success') }}
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold">✕</button>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
@@ -44,8 +44,8 @@
                         @if($primary)
                             <img id="main-lot-img" src="{{ asset($primary->image_path) }}" alt="{{ $lot->variety }}" class="w-full h-full object-cover">
                         @else
-                            <div class="w-full h-full flex items-center justify-center text-5xl">
-                                {{ $lot->crop->icon ?? '🌾' }}
+                            <div class="w-full h-full flex items-center justify-center text-emerald-600">
+                                <x-icon :name="$lot->crop->icon ?? 'crop'" class="w-16 h-16" />
                             </div>
                         @endif
 
@@ -56,7 +56,7 @@
                         </div>
 
                         <div class="absolute top-3 right-3 bg-stone-900/80 backdrop-blur-md text-white text-xs font-semibold px-2.5 py-1 rounded-full">
-                            📍 {{ $lot->district }}, Gujarat (PIN {{ $lot->pincode }})
+                            <x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $lot->district }}, Gujarat (PIN {{ $lot->pincode }})
                         </div>
                     </div>
 
@@ -77,7 +77,7 @@
                 <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-stone-200/80">
                     <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
                         <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
-                            <span>🛡️</span> Certified Quality Assessment Certificate
+                            <span><x-icon name="shield-check" class="w-4 h-4 inline-block" /></span> Certified Quality Assessment Certificate
                         </h3>
                         <span class="text-xs px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                             Verified Quality
@@ -104,7 +104,7 @@
                                 <ul class="space-y-1.5 text-xs text-stone-700">
                                     @foreach($assessment->observed_defects as $defect)
                                         <li class="flex items-start gap-2">
-                                            <span class="text-emerald-700 shrink-0 mt-0.5">✓</span>
+                                            <span class="text-emerald-700 shrink-0 mt-0.5"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span>
                                             <span>{{ $defect }}</span>
                                         </li>
                                     @endforeach
@@ -138,6 +138,9 @@
                         </div>
                     @endif
                 </div>
+
+                <!-- Lot-Specific Verified Ratings & Field Evidence -->
+                <x-verified-rating-summary :reputation="$lotReputation" title="Lot #{{ $lot->lot_number }} Quality Verification &amp; Reviews" entity-type="produce_lot" />
             </div>
 
             <!-- Right 1 Col: Reservation & Procurement Card -->
@@ -209,7 +212,7 @@
                             </div>
 
                             <button type="submit" class="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-2xl shadow-md shadow-emerald-900/15 transition-all text-sm flex items-center justify-center gap-2 hover:shadow-lg">
-                                <span>🛒</span>
+                                <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>
                                 <span>Confirm Produce Reservation</span>
                             </button>
 
@@ -237,6 +240,30 @@
                     @else
                         <div class="p-4 rounded-2xl bg-stone-100 text-center text-stone-600 text-xs font-semibold">
                             This produce lot is currently fully reserved or sold out.
+                        </div>
+                    @endif
+                    @if($farmerReputation && $farmerReputation['has_ratings'])
+                        <div class="mt-5 p-4 rounded-2xl bg-stone-50 border border-stone-200/90 text-xs space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-stone-800 flex items-center gap-1.5">
+                                    <span><x-icon name="user" class="w-4 h-4 inline-block" /></span> Producer Overall Reputation
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 inline-flex items-center">
+                                    {{ number_format($farmerReputation['average_rating'], 1) }}<x-icon name="star" class="w-3 h-3 inline-block ml-0.5 text-amber-500" />
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-stone-500">
+                                Historical average across all completed produce transactions by this farmer ({{ $farmerReputation['total_reviews'] }} verified reviews).
+                            </p>
+                            <div class="flex text-amber-400 text-xs gap-0.5">
+                                @for($s = 1; $s <= 5; $s++)
+                                    @if($s <= round($farmerReputation['average_rating']))
+                                        <x-icon name="star" class="w-3.5 h-3.5 text-amber-400" />
+                                    @else
+                                        <x-icon name="star-outline" class="w-3.5 h-3.5 text-stone-300" />
+                                    @endif
+                                @endfor
+                            </div>
                         </div>
                     @endif
                 </div>

@@ -10,6 +10,14 @@ class BuyerProfile extends Model
 {
     use HasFactory;
 
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_APPROVED = 'verified';
+
+    public const STATUS_REJECTED = 'rejected';
+
+    public const STATUS_SUSPENDED = 'suspended';
+
     protected $fillable = [
         'user_id',
         'company_name',
@@ -24,8 +32,10 @@ class BuyerProfile extends Model
         'state',
         'pincode',
         'verification_status',
+        'document_path',
         'verified_at',
         'verified_by',
+        'rejection_reason',
     ];
 
     /**

@@ -18,16 +18,16 @@
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <span class="text-emerald-600 text-lg">✓</span>
+                    <span class="text-emerald-600 text-lg"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span>
                     <span>{{ session('success') }}</span>
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900">✕</button>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
         <!-- Demonstration Notice Banner -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0">🛡️</span>
+            <span class="text-2xl shrink-0"><x-icon name="shield-check" class="w-6 h-6 inline-block" /></span>
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
                 You are currently viewing the administrative triage console. You have full access to review farmer advisories, update expert escalation statuses, and manage the live product and distributor databases.
@@ -38,7 +38,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0c365b]/10 text-[#0c365b] text-xs font-bold mb-2">
-                    <span>👑</span> Administrator Authority • Gujarat State Region
+                    <span><x-icon name="star" class="w-4 h-4 inline-block" /></span> Administrator Authority • Gujarat State Region
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
                     Agronomic Operations & Platform Oversight
@@ -51,31 +51,40 @@
             <!-- Admin Sub-Navigation Buttons (Reference Pill Style) -->
             <div class="flex items-center gap-2 flex-wrap">
                 <a href="{{ route('admin.index') }}" class="px-4 py-2 rounded-full bg-[#0c365b] text-white font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span>📊</span> Overview
+                    <span><x-icon name="bar-chart" class="w-4 h-4 inline-block" /></span> Overview
                 </a>
                 <a href="{{ route('admin.suppliers') }}" class="px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#0c365b] text-slate-700 hover:text-[#0c365b] font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span>🏢</span> Suppliers
+                    <span><x-icon name="building" class="w-4 h-4 inline-block" /></span> Suppliers
                     @if(($stats['pending_suppliers_count'] ?? 0) > 0)
                         <span class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">{{ $stats['pending_suppliers_count'] }}</span>
                     @endif
                 </a>
                 <a href="{{ route('admin.fpos') }}" class="px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#0c365b] text-slate-700 hover:text-[#0c365b] font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span>🤝</span> FPOs
+                    <span><x-icon name="handshake" class="w-4 h-4 inline-block" /></span> FPOs
                     @if(($stats['pending_fpos_count'] ?? 0) > 0)
                         <span class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">{{ $stats['pending_fpos_count'] }}</span>
                     @endif
                 </a>
+                <a href="{{ route('admin.buyers') }}" class="px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#0c365b] text-slate-700 hover:text-[#0c365b] font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
+                    <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span> Buyers
+                    @if(($stats['pending_buyers_count'] ?? 0) > 0)
+                        <span class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">{{ $stats['pending_buyers_count'] }}</span>
+                    @endif
+                </a>
                 <a href="{{ route('admin.users') }}" class="px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#0c365b] text-slate-700 hover:text-[#0c365b] font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span>👥</span> Users
+                    <span><x-icon name="users" class="w-4 h-4 inline-block" /></span> Users
                 </a>
                 <a href="{{ route('admin.produce.index') }}" class="px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#0c365b] text-slate-700 hover:text-[#0c365b] font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span>🌾</span> Quality & Lots
+                    <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span> Quality & Lots
                 </a>
                 <a href="{{ route('admin.products') }}" class="px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#0c365b] text-slate-700 hover:text-[#0c365b] font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span>📦</span> Catalog
+                    <span><x-icon name="box" class="w-4 h-4 inline-block" /></span> Catalog
                 </a>
                 <a href="{{ route('admin.gate-operations.index') }}" class="px-4 py-2 rounded-full bg-emerald-50 border border-emerald-300 hover:border-emerald-600 text-emerald-800 hover:text-emerald-950 font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span>🚛</span> Gate Operations
+                    <span><x-icon name="truck" class="w-4 h-4 inline-block" /></span> Gate Operations
+                </a>
+                <a href="{{ route('admin.ratings.index') }}" class="px-4 py-2 rounded-full bg-emerald-50 border border-emerald-300 hover:border-emerald-600 text-emerald-800 hover:text-emerald-950 font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
+                    <span><x-icon name="shield-check" class="w-4 h-4 inline-block" /></span> Rating Moderation
                 </a>
             </div>
         </div>
@@ -119,20 +128,20 @@
             </div>
         </div>
 
-        @if(($stats['pending_suppliers_count'] ?? 0) > 0 || ($stats['pending_fpos_count'] ?? 0) > 0)
+        @if(($stats['pending_suppliers_count'] ?? 0) > 0 || ($stats['pending_fpos_count'] ?? 0) > 0 || ($stats['pending_buyers_count'] ?? 0) > 0)
             <!-- Pending Organization Approvals Direct Triage Banner -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                 @if(($stats['pending_suppliers_count'] ?? 0) > 0)
                     <div class="bg-amber-50/80 border border-amber-300 rounded-3xl p-5 flex items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
-                            <span class="text-3xl">🏢</span>
+                            <span class="text-3xl"><x-icon name="building" class="w-8 h-8 inline-block" /></span>
                             <div>
                                 <h3 class="font-bold text-sm text-amber-950">Supplier Verification Queue</h3>
                                 <p class="text-xs text-amber-800 mt-0.5">{{ $stats['pending_suppliers_count'] }} new supplier application(s) awaiting dealer license review.</p>
                             </div>
                         </div>
                         <a href="{{ route('admin.suppliers', ['status' => 'pending']) }}" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shrink-0 shadow-xs">
-                            Review Suppliers →
+                            Review Suppliers &rarr;
                         </a>
                     </div>
                 @endif
@@ -140,14 +149,29 @@
                 @if(($stats['pending_fpos_count'] ?? 0) > 0)
                     <div class="bg-teal-50/80 border border-teal-300 rounded-3xl p-5 flex items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
-                            <span class="text-3xl">🤝</span>
+                            <span class="text-3xl"><x-icon name="handshake" class="w-8 h-8 inline-block" /></span>
                             <div>
                                 <h3 class="font-bold text-sm text-teal-950">FPO Society Verification Queue</h3>
                                 <p class="text-xs text-teal-800 mt-0.5">{{ $stats['pending_fpos_count'] }} new FPO/cooperative application(s) awaiting CIN verification.</p>
                             </div>
                         </div>
                         <a href="{{ route('admin.fpos', ['status' => 'pending']) }}" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shrink-0 shadow-xs">
-                            Review FPOs →
+                            Review FPOs &rarr;
+                        </a>
+                    </div>
+                @endif
+
+                @if(($stats['pending_buyers_count'] ?? 0) > 0)
+                    <div class="bg-blue-50/80 border border-blue-300 rounded-3xl p-5 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl"><x-icon name="shopping-cart" class="w-8 h-8 inline-block" /></span>
+                            <div>
+                                <h3 class="font-bold text-sm text-blue-950">Buyer Verification Queue</h3>
+                                <p class="text-xs text-blue-800 mt-0.5">{{ $stats['pending_buyers_count'] }} new institutional buyer application(s) awaiting trade review.</p>
+                            </div>
+                        </div>
+                        <a href="{{ route('admin.buyers', ['status' => 'pending']) }}" class="px-4 py-2 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-xs shrink-0 shadow-xs">
+                            Review Buyers &rarr;
                         </a>
                     </div>
                 @endif
@@ -159,7 +183,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                     <h2 class="text-lg font-bold text-stone-900 flex items-center gap-2">
-                        <span>🔬</span> Farmer Crop Advisory Triage Queue
+                        <span><x-icon name="microscope" class="w-4 h-4 inline-block" /></span> Farmer Crop Advisory Triage Queue
                     </h2>
                     <p class="text-xs text-stone-500 mt-0.5">
                         Review AI diagnostic evaluations, assign agronomist recommendations, and resolve escalation tickets.
@@ -195,7 +219,7 @@
                                 </td>
                                 <td class="py-3 px-3 whitespace-nowrap">
                                     <div class="font-bold text-stone-900">{{ $adv->farmer_name }}</div>
-                                    <div class="text-[10px] text-stone-500">📍 {{ $adv->farmer_district }} ({{ $adv->farmer_phone }})</div>
+                                    <div class="text-[10px] text-stone-500"><x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $adv->farmer_district }} ({{ $adv->farmer_phone }})</div>
                                 </td>
                                 <td class="py-3 px-3">
                                     <div class="font-semibold text-stone-800">{{ $adv->crop->en_name ?? 'Field Crop' }}</div>
@@ -214,11 +238,11 @@
                                 <td class="py-3 px-3 whitespace-nowrap">
                                     @if($adv->status === 'escalated')
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                                            ⚠️ Escalated
+                                            <x-icon name="info" class="w-4 h-4 inline-block" /> Escalated
                                         </span>
                                     @elseif($adv->status === 'resolved')
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                            ✓ Resolved
+                                            <x-icon name="check-circle" class="w-4 h-4 inline-block" /> Resolved
                                         </span>
                                     @else
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
@@ -229,7 +253,7 @@
                                 <td class="py-3 px-3 text-right whitespace-nowrap">
                                     <!-- In-line Quick Triage Modal / Form -->
                                     <button type="button" onclick="document.getElementById('triage-modal-{{ $adv->id }}').classList.remove('hidden')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-purple-100 hover:text-purple-900 text-stone-700 font-bold text-xs transition-colors">
-                                        Update Status ✍️
+                                        Update Status <x-icon name="file-text" class="w-4 h-4 inline-block" />️
                                     </button>
 
                                     <!-- Modal -->
@@ -239,7 +263,7 @@
                                                 <h3 class="font-bold text-stone-900 text-sm">
                                                     Triage Ticket: <span class="font-mono text-purple-700">{{ $adv->ticket_number }}</span>
                                                 </h3>
-                                                <button type="button" onclick="document.getElementById('triage-modal-{{ $adv->id }}').classList.add('hidden')" class="text-stone-400 hover:text-stone-700">✕</button>
+                                                <button type="button" onclick="document.getElementById('triage-modal-{{ $adv->id }}').classList.add('hidden')" class="text-stone-400 hover:text-stone-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
                                             </div>
 
                                             <div class="text-xs text-stone-600 bg-stone-50 p-3 rounded-xl border border-stone-200/60">
@@ -298,7 +322,7 @@
             <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs flex flex-col justify-between">
                 <div>
                     <div class="flex items-center gap-2 mb-2">
-                        <span class="text-2xl">📦</span>
+                        <span class="text-2xl"><x-icon name="box" class="w-6 h-6 inline-block" /></span>
                         <h3 class="text-base font-bold text-stone-900">Certified Products Catalog Management</h3>
                     </div>
                     <p class="text-xs text-stone-500 mb-4">
@@ -316,7 +340,7 @@
             <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs flex flex-col justify-between">
                 <div>
                     <div class="flex items-center gap-2 mb-2">
-                        <span class="text-2xl">🏢</span>
+                        <span class="text-2xl"><x-icon name="building" class="w-6 h-6 inline-block" /></span>
                         <h3 class="text-base font-bold text-stone-900">Gujarat Distributor Network Oversight</h3>
                     </div>
                     <p class="text-xs text-stone-500 mb-4">

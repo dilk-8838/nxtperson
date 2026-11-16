@@ -16,7 +16,7 @@
 
         <!-- Demonstration Notice Banner -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0">⚠️</span>
+            <span class="text-2xl shrink-0"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
                 Agronomic package of practices, pest threshold triggers, and APMC benchmark prices for {{ $crop->en_name }} are curated for demo evaluation in Gujarat agricultural clusters.
@@ -25,8 +25,8 @@
 
         <!-- Crop Header Card -->
         <div class="bg-white rounded-3xl border border-stone-200/80 shadow-xs p-6 sm:p-8 mb-8 overflow-hidden relative">
-            <div class="absolute -right-10 -bottom-10 text-9xl opacity-10 select-none pointer-events-none">
-                {{ $crop->icon }}
+            <div class="absolute -right-6 -bottom-6 w-48 h-48 opacity-5 select-none pointer-events-none text-emerald-950 flex items-center justify-center">
+                <x-icon name="leaf" class="w-full h-full text-current" />
             </div>
 
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
@@ -40,7 +40,7 @@
                                 {{ $crop->category }}
                             </span>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200">
-                                🗓️ {{ $crop->season }}
+                                <x-icon name="calendar" class="w-4 h-4 inline-block" /> {{ $crop->season }}
                             </span>
                             @if($crop->badge)
                                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
@@ -71,7 +71,7 @@
                         </span>
                     </div>
                     <div class="text-xs text-stone-500 mt-1 flex items-center gap-1">
-                        <span>📍</span> Yard: <strong class="text-stone-700">{{ $crop->mandi_yard ?? 'Rajkot APMC' }}</strong>
+                        <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /></span> Yard: <strong class="text-stone-700">{{ $crop->mandi_yard ?? 'Rajkot APMC' }}</strong>
                     </div>
                 </div>
             </div>
@@ -88,7 +88,7 @@
             <div class="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-xs">
                 <div class="flex items-center gap-2.5 mb-4">
                     <div class="h-10 w-10 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center text-xl">
-                        🌡️
+                        <x-icon name="cloud-sun" class="w-4 h-4 inline-block" />
                     </div>
                     <div>
                         <h2 class="text-base font-bold text-stone-900">Climate Requirements</h2>
@@ -120,7 +120,7 @@
                 <div class="flex items-center justify-between mb-4">
                     <div class="flex items-center gap-2.5">
                         <div class="h-10 w-10 rounded-xl bg-red-50 text-red-700 border border-red-200 flex items-center justify-center text-xl">
-                            🔬
+                            <x-icon name="microscope" class="w-4 h-4 inline-block" />
                         </div>
                         <div>
                             <h2 class="text-base font-bold text-stone-900">High-Risk Pests & Pathogens</h2>
@@ -128,7 +128,7 @@
                         </div>
                     </div>
                     <a href="{{ route('advisory.upload') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors">
-                        <span>📸 Scan Crop Leaf</span>
+                        <span><x-icon name="camera" class="w-4 h-4 inline-block" /> Scan Crop Leaf</span>
                     </a>
                 </div>
 
@@ -136,7 +136,7 @@
                     @forelse($crop->pests ?? [] as $pest)
                         <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70 hover:border-emerald-300 transition-colors">
                             <div class="flex items-center gap-2 font-bold text-stone-900 text-sm mb-1">
-                                <span class="text-red-500">⚠️</span>
+                                <span class="text-red-500"><x-icon name="info" class="w-5 h-5 inline-block" /></span>
                                 <span>{{ $pest }}</span>
                             </div>
                             <p class="text-xs text-stone-600">
@@ -155,10 +155,10 @@
         <!-- Action CTAs -->
         <div class="flex flex-wrap items-center gap-4">
             <a href="{{ route('advisory.index') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-700 text-white font-semibold text-sm hover:bg-emerald-800 shadow-xs transition-all">
-                <span>🌱 Run AI Crop Advisory for {{ $crop->en_name }}</span>
+                <span><x-icon name="leaf" class="w-4 h-4 inline-block" /> Run AI Crop Advisory for {{ $crop->en_name }}</span>
             </a>
             <a href="{{ route('mandi.index') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-stone-800 border border-stone-300 font-semibold text-sm hover:bg-stone-50 transition-all">
-                <span>📊 View All Mandi Rates</span>
+                <span><x-icon name="bar-chart" class="w-4 h-4 inline-block" /> View All Mandi Rates</span>
             </a>
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-stone-600 text-sm hover:text-stone-900 transition-colors">
                 ← Back to Home

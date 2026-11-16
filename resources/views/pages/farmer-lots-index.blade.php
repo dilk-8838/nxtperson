@@ -29,7 +29,7 @@
                 </p>
             </div>
             <a href="{{ route('farmer.sell.create') }}" class="px-6 py-3 bg-[#0c365b] hover:bg-[#071f37] text-white font-bold rounded-full shadow-md shadow-[#0c365b]/20 transition-all text-sm flex items-center justify-center gap-2 hover:shadow-lg shrink-0">
-                <span>📸</span>
+                <span><x-icon name="camera" class="w-4 h-4 inline-block" /></span>
                 <span>Sell New Harvest Lot</span>
                 <span>→</span>
             </a>
@@ -104,8 +104,8 @@
                                 @if($lot->primaryImage)
                                     <img src="{{ asset($lot->primaryImage->image_path) }}" alt="{{ $lot->variety }}" class="w-full h-full object-cover">
                                 @else
-                                    <div class="w-full h-full flex items-center justify-center text-2xl">
-                                        {{ $lot->crop->icon ?? '🌾' }}
+                                    <div class="w-full h-full flex items-center justify-center text-emerald-700">
+                                        <x-icon :name="$lot->crop->icon ?? 'crop'" class="w-8 h-8" />
                                     </div>
                                 @endif
                             </div>
@@ -130,7 +130,7 @@
                                     <span>Ref: <strong class="font-mono text-stone-800">{{ $lot->lot_number }}</strong></span>
                                     <span>Batch: <strong>{{ number_format((float)$lot->quantity, 1) }} {{ ucfirst($lot->unit) }}</strong> ({{ number_format((float)$lot->quantity_in_kg, 1) }} kg)</span>
                                     <span>Harvest: {{ $lot->harvest_date->format('M d, Y') }}</span>
-                                    <span>📍 {{ $lot->district }}, Gujarat</span>
+                                    <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $lot->district }}, Gujarat</span>
                                 </div>
 
                                 @if($lot->latestAssessment)
@@ -157,7 +157,7 @@
                     </div>
                 @empty
                     <div class="py-16 text-center text-stone-500">
-                        <span class="text-4xl mb-3 block">🌾</span>
+                        <span class="text-4xl mb-3 block"><x-icon name="crop" class="w-10 h-10 inline-block" /></span>
                         <h4 class="text-base font-bold text-stone-800">No Produce Lots Found</h4>
                         <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
                             You haven't submitted any harvest lots for quality grading yet. Click below to register your first lot with photographs.

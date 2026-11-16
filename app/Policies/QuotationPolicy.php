@@ -57,6 +57,18 @@ class QuotationPolicy
     }
 
     /**
+     * Determine whether the user can decline/reject the quotation.
+     */
+    public function reject(User $user, Quotation $quotation): bool
+    {
+        if (! $quotation->isPending()) {
+            return false;
+        }
+
+        return $user->isAdmin() || ($quotation->rfq && $quotation->rfq->buyer_id === $user->id);
+    }
+
+    /**
      * Determine whether the user can withdraw/update the quotation.
      */
     public function update(User $user, Quotation $quotation): bool

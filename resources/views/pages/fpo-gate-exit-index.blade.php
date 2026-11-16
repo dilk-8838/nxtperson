@@ -174,7 +174,7 @@
                                             </button>
                                         </form>
                                     @elseif($exit->handover_confirmed_at)
-                                        <span class="text-[10px] text-emerald-400 font-semibold block">✓ Handover Verified</span>
+                                        <span class="text-[10px] text-emerald-400 font-semibold block"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Handover Verified</span>
                                     @else
                                         <span class="text-[10px] text-slate-500">Completed</span>
                                     @endif

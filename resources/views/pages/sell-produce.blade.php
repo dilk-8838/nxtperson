@@ -35,7 +35,7 @@
 
         <!-- Demonstration Notice Banner -->
         <div class="mb-8 p-4 rounded-2xl bg-amber-50/80 border border-amber-200/90 text-amber-900 text-xs sm:text-sm flex items-start gap-3">
-            <span class="text-xl shrink-0">🔬</span>
+            <span class="text-xl shrink-0"><x-icon name="microscope" class="w-5 h-5 inline-block" /></span>
             <div>
                 <strong class="font-bold">Transparent Demonstration Advisory:</strong>
                 <p class="text-amber-800 mt-0.5 text-xs leading-relaxed">
@@ -75,7 +75,7 @@
                             <option value="">-- Choose Crop --</option>
                             @foreach($crops as $crop)
                                 <option value="{{ $crop->slug }}" {{ old('crop_slug') === $crop->slug ? 'selected' : '' }}>
-                                    {{ $crop->icon }} {{ $crop->en_name }} ({{ $crop->gu_name }} / {{ $crop->hi_name }})
+                                    {{ $crop->en_name }} ({{ $crop->gu_name }} / {{ $crop->hi_name }})
                                 </option>
                             @endforeach
                         </select>
@@ -195,7 +195,7 @@
 
                 <div class="border-2 border-dashed border-stone-300 hover:border-emerald-500 rounded-2xl p-6 text-center bg-stone-50/60 hover:bg-emerald-50/30 transition-colors">
                     <div class="max-w-md mx-auto">
-                        <span class="text-3xl mb-2 block">📸</span>
+                        <span class="text-3xl mb-2 block"><x-icon name="camera" class="w-8 h-8 inline-block" /></span>
                         <label for="images" class="cursor-pointer">
                             <span class="text-sm font-bold text-emerald-800 hover:text-emerald-900 underline">Click to select photographs</span>
                             <span class="text-xs text-stone-500 block mt-1">or drag and drop multiple images here</span>
@@ -222,7 +222,7 @@
                     ← Cancel & Back to Lots
                 </a>
                 <button type="submit" class="w-full sm:w-auto px-8 py-3.5 bg-[#0c365b] hover:bg-[#071f37] text-white font-bold rounded-full shadow-md shadow-[#0c365b]/20 transition-all text-sm flex items-center justify-center gap-2 hover:shadow-lg">
-                    <span>🔬</span>
+                    <span><x-icon name="microscope" class="w-4 h-4 inline-block" /></span>
                     <span>Assess Quality & Generate Valuation</span>
                     <span>→</span>
                 </button>

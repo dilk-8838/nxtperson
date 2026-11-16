@@ -10,7 +10,7 @@
             <div>
                 <div class="flex items-center gap-2 mb-1">
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-[#0c365b]">
-                        🏢 Supplier Organization Portal
+                        <x-icon name="building" class="w-4 h-4 inline-block" /> Supplier Organization Portal
                     </span>
                     <span class="text-xs text-stone-500 font-mono">{{ $organization->name }}</span>
                 </div>
@@ -33,8 +33,8 @@
 
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between">
-                <span>✓ {{ session('success') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700">✕</button>
+                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /> {{ session('success') }}</span>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
@@ -101,7 +101,7 @@
         <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
             @if($products->isEmpty())
                 <div class="py-16 text-center">
-                    <span class="text-4xl block mb-2">📦</span>
+                    <span class="text-4xl block mb-2"><x-icon name="box" class="w-10 h-10 inline-block" /></span>
                     <h3 class="text-sm font-bold text-stone-800">No products found in supplier inventory</h3>
                     <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
                         Add hybrid seeds, fertilizers, chemicals, or equipment to make them visible to verified buyers.

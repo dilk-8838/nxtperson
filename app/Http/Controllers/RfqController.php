@@ -24,12 +24,11 @@ class RfqController extends Controller
     protected function getActiveUser(): User
     {
         $user = Auth::user();
-        if ($user) {
-            return $user;
+        if (! $user) {
+            abort(401, 'Unauthenticated.');
         }
 
-        // Demo fallback
-        return User::where('role', 'buyer')->first() ?? User::first();
+        return $user;
     }
 
     /**

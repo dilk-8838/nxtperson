@@ -87,7 +87,7 @@
         @if($quotations->isEmpty())
             <div class="bg-slate-800/40 rounded-2xl border border-slate-700 p-12 text-center">
                 <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-400 text-2xl font-bold">
-                    ⚖️
+                    <x-icon name="scale" class="w-4 h-4 inline-block" />
                 </div>
                 <h3 class="text-lg font-bold text-white mb-1">No Quotations to Compare Yet</h3>
                 <p class="text-sm text-slate-400 max-w-md mx-auto mb-6">
@@ -203,7 +203,7 @@
 
             {{-- Explanatory notice --}}
             <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 text-xs text-slate-400 flex items-start gap-3">
-                <span class="text-base text-emerald-400">🛡️</span>
+                <span class="text-base text-emerald-400"><x-icon name="shield-check" class="w-5 h-5 inline-block" /></span>
                 <p>
                     <strong>Stock Integrity Assurance:</strong> Accepting an offer triggers a transactional lock to verify that the seller has not committed the stock elsewhere. Upon acceptance, the system automatically marks the RFQ as closed, marks alternative vendor bids as closed, and produces a traceable Purchase Order.
                 </p>

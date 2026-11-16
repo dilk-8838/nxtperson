@@ -17,6 +17,18 @@ class ProductCategory extends Model
         'description',
     ];
 
+    /**
+     * Get sanitized icon name.
+     */
+    public function getIconAttribute(?string $value): string
+    {
+        if (empty($value) || preg_match('/[^\x20-\x7E]/', $value)) {
+            return 'box';
+        }
+
+        return $value;
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class, 'category_slug', 'slug');

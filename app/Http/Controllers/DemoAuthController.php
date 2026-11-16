@@ -29,7 +29,7 @@ class DemoAuthController extends Controller
     public function switchRole(Request $request)
     {
         // Enforce demo mode check
-        if (! config('app.demo_mode', true)) {
+        if (! config('app.demo_mode', false)) {
             abort(403, 'Demo role switching is disabled in production mode.');
         }
 
@@ -236,7 +236,7 @@ class DemoAuthController extends Controller
      */
     public function simulateSendOtp(Request $request)
     {
-        if (! config('app.demo_mode', true)) {
+        if (! config('app.demo_mode', false)) {
             abort(403, 'Simulated OTP is only available in demo mode.');
         }
 
@@ -275,7 +275,7 @@ class DemoAuthController extends Controller
      */
     public function simulateVerifyOtp(Request $request)
     {
-        if (! config('app.demo_mode', true)) {
+        if (! config('app.demo_mode', false)) {
             abort(403, 'Simulated OTP is only available in demo mode.');
         }
 
@@ -313,13 +313,16 @@ class DemoAuthController extends Controller
     }
 
     /**
-     * Logout demo session.
+     * Logout active session securely with full invalidation and token regeneration.
      */
-    public function logout()
+    public function logout(Request $request)
     {
         Auth::logout();
-        session()->forget('demo_role');
 
-        return redirect()->route('home')->with('role_message', 'You have been logged out of the demonstration session.');
+        $request->session()->forget('demo_role');
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home')->with('role_message', 'You have been logged out successfully.');
     }
 }

@@ -16,7 +16,7 @@
 
         <!-- Demonstration Notice Banner -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0">⚠️</span>
+            <span class="text-2xl shrink-0"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
                 Advisory records below are persistent SQLite demonstration tickets. Farmer identity and escalation statuses reflect Gujarat agronomic evaluation scenarios.
@@ -27,7 +27,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-                        <span>📋</span> Case Triage & Diagnosis Registry
+                        <span><x-icon name="file-text" class="w-4 h-4 inline-block" /></span> Case Triage & Diagnosis Registry
                     </div>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
                         Advisory History & Diagnoses
@@ -38,7 +38,7 @@
                 </div>
 
                 <a href="{{ route('advisory.index') }}" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-xs transition-colors inline-flex items-center gap-2">
-                    <span>🌱 + New Advisory Ticket</span>
+                    <span><x-icon name="leaf" class="w-4 h-4 inline-block" /> + New Advisory Ticket</span>
                 </a>
             </div>
 
@@ -79,15 +79,15 @@
                                 <td class="py-3.5 px-3 whitespace-nowrap">
                                     @if($adv->status === 'escalated')
                                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                                            👨‍🌾 Escalated
+                                            <x-icon name="user" class="w-4 h-4 inline-block" /> Escalated
                                         </span>
                                     @elseif($adv->status === 'resolved')
                                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">
-                                            ✓ Resolved
+                                            <x-icon name="check-circle" class="w-4 h-4 inline-block" /> Resolved
                                         </span>
                                     @else
                                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-900 border border-blue-200">
-                                            ⚡ AI Analyzed
+                                            <x-icon name="bolt" class="w-4 h-4 inline-block" /> AI Analyzed
                                         </span>
                                     @endif
                                 </td>

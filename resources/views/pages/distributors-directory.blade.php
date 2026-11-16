@@ -16,7 +16,7 @@
 
         <!-- Demonstration Notice Banner -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0">⚠️</span>
+            <span class="text-2xl shrink-0"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
                 Distributor records, license identifiers, and stock records are simulated demonstration data for Gujarat taluka clusters. Telephone numbers connect to demonstration routing lines.
@@ -28,7 +28,7 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6">
                 <div>
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-                        <span>📍</span> Gujarat Fertilizer & Seed Channel Network
+                        <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /></span> Gujarat Fertilizer & Seed Channel Network
                     </div>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
                         Find Authorized Dealers by 6-Digit Pincode
@@ -41,10 +41,10 @@
                 <!-- 6-digit Pincode / Keyword Search Form -->
                 <form action="{{ route('distributors.index') }}" method="GET" class="flex items-center gap-2 max-w-md w-full">
                     <div class="relative flex-1">
-                        <span class="absolute left-3.5 top-3 text-stone-400 text-xs">📮</span>
+                        <span class="absolute left-3.5 top-3 text-stone-400 text-xs"><x-icon name="mail" class="w-3.5 h-3.5 inline-block" /></span>
                         <input type="text" name="pincode" value="{{ request('pincode', (request('search') !== 'pincode' ? request('search') : '')) }}" placeholder="Enter 6-digit Pincode (e.g. 360001)..." maxlength="6" class="w-full rounded-xl border border-stone-300 py-2.5 pl-9 pr-8 text-xs sm:text-sm font-mono focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600 focus:outline-hidden">
                         @if(request('pincode') || request('search'))
-                            <a href="{{ route('distributors.index') }}" class="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600 text-sm">✕</a>
+                            <a href="{{ route('distributors.index') }}" class="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600 text-sm"><x-icon name="info" class="w-4 h-4 inline-block" /></a>
                         @endif
                     </div>
                     <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm transition-colors shrink-0">
@@ -76,7 +76,7 @@
                 </a>
                 @if(request()->anyFilled(['pincode', 'search', 'district', 'category']))
                     <a href="{{ route('distributors.index') }}" class="text-red-600 font-bold hover:underline ml-auto">
-                        Clear Search ✕
+                        Clear Search <x-icon name="info" class="w-4 h-4 inline-block" />
                     </a>
                 @endif
             </div>
@@ -103,7 +103,7 @@
                         <!-- Header with Pincode Badge -->
                         <div class="flex items-center justify-between mb-3">
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                📮 Pin: {{ $dist->pincode }}
+                                <x-icon name="mail" class="w-4 h-4 inline-block" /> Pin: {{ $dist->pincode }}
                             </span>
                             <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
                                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Verified Dealer
@@ -120,7 +120,7 @@
 
                         <!-- Address -->
                         <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/60 text-xs text-stone-600 mb-4 space-y-1">
-                            <div>📍 {{ $dist->address }}</div>
+                            <div><x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $dist->address }}</div>
                             <div class="font-semibold text-stone-800">Taluka: {{ $dist->taluka }} • {{ $dist->district }} District</div>
                         </div>
 
@@ -145,7 +145,7 @@
                                 <div class="space-y-1 text-xs">
                                     @foreach($dist->products->take(3) as $prod)
                                         <a href="{{ route('products.show', $prod->slug) }}" class="block font-medium text-emerald-800 hover:text-emerald-950 truncate">
-                                            ✓ {{ $prod->name }}
+                                            <x-icon name="check-circle" class="w-4 h-4 inline-block" /> {{ $prod->name }}
                                         </a>
                                     @endforeach
                                     @if($dist->products->count() > 3)
@@ -159,16 +159,16 @@
                     <!-- Contact & Communication Actions -->
                     <div class="pt-4 border-t border-stone-100 flex items-center gap-2">
                         <a href="tel:{{ $dist->phone }}" class="flex-1 text-center py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-xs">
-                            <span>📞 Call Dealer</span>
+                            <span><x-icon name="phone" class="w-4 h-4 inline-block" /> Call Dealer</span>
                         </a>
                         <button type="button" onclick="alert('Simulated inquiry dispatched to {{ $dist->business_name }} (Pincode: {{ $dist->pincode }}). In live mode, this connects via Gujarat Kisan WhatsApp network.');" class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-300 transition-colors">
-                            💬 WhatsApp
+                            <x-icon name="chat" class="w-4 h-4 inline-block" /> WhatsApp
                         </button>
                     </div>
                 </div>
             @empty
                 <div class="col-span-full p-12 text-center bg-white rounded-3xl border border-stone-200">
-                    <span class="text-4xl block mb-2">🔍</span>
+                    <span class="text-4xl block mb-2"><x-icon name="search" class="w-10 h-10 inline-block" /></span>
                     <h3 class="text-base font-bold text-stone-900 mb-1">No distributors match this pincode or district</h3>
                     <p class="text-xs text-stone-500 mb-4">Try searching with a 2-digit district prefix (e.g. 36 for Rajkot, 38 for Anand/Ahmedabad) or clear your filter.</p>
                     <a href="{{ route('distributors.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold text-xs">

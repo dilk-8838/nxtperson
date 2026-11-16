@@ -16,7 +16,7 @@
         <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-700/70 p-6 sm:p-8 shadow-xl">
             <div class="border-b border-slate-700/70 pb-5 mb-6">
                 <div class="flex items-center gap-3">
-                    <span class="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 text-xl border border-amber-500/30">🚛</span>
+                    <span class="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 text-xl border border-amber-500/30"><x-icon name="truck" class="w-5 h-5 inline-block" /></span>
                     <div>
                         <h1 class="text-2xl font-extrabold text-white tracking-tight">Authorize Gate Exit Pass</h1>
                         <p class="text-slate-400 text-xs mt-1">

@@ -9,6 +9,7 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderStatusLog;
 use App\Models\User;
 use App\Notifications\PurchaseOrderStatusNotification;
+use App\Services\Rating\TransactionVerificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -22,11 +23,11 @@ class PurchaseOrderController extends Controller
     protected function getActiveUser(): User
     {
         $user = Auth::user();
-        if ($user) {
-            return $user;
+        if (! $user) {
+            abort(401, 'Unauthenticated.');
         }
 
-        return User::where('role', 'buyer')->first() ?? User::first();
+        return $user;
     }
 
     /**
@@ -90,9 +91,18 @@ class PurchaseOrderController extends Controller
             'quotation',
             'rfq',
             'statusLogs.actor',
+            'ratings.reviewer',
+            'ratings.evidence',
+            'ratings.scores.category',
+            'ratings.response.responder',
+            'ratings.disputes',
+            'deliveryEvidences.uploader',
         ]);
 
-        return view('pages.order-detail', compact('order', 'user'));
+        $verificationService = app(TransactionVerificationService::class);
+        $eligibleTargets = $verificationService->getEligibleTargets($user, $order);
+
+        return view('pages.order-detail', compact('order', 'user', 'eligibleTargets'));
     }
 
     /**
@@ -101,16 +111,16 @@ class PurchaseOrderController extends Controller
     public function updateStatus(Request $request, PurchaseOrder $order)
     {
         $user = $this->getActiveUser();
-        $this->authorize('updateStatus', $order);
 
         $validated = $request->validate([
             'status' => 'required|string|in:confirmed,processing,ready_for_dispatch,dispatched,delivered',
             'notes' => 'nullable|string|max:500',
-            'payment_status' => 'nullable|in:unpaid,payment_pending,escrow_held,paid_offline,refunded',
         ]);
 
         $newStatus = $validated['status'];
         $previousStatus = $order->status;
+
+        $this->authorize('updateStatus', [$order, $newStatus]);
 
         // Strict state machine validation
         $validTransitions = [
@@ -134,10 +144,6 @@ class PurchaseOrderController extends Controller
 
             if ($newStatus === PurchaseOrder::STATUS_DELIVERED) {
                 $order->actual_delivery_date = now()->toDateString();
-            }
-
-            if (! empty($validated['payment_status'])) {
-                $order->payment_status = $validated['payment_status'];
             }
 
             $order->save();

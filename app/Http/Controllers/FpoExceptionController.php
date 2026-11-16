@@ -4,10 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\FpoGateEntry;
 use App\Models\FpoMember;
-use App\Models\FpoOperationAuditLog;
 use App\Models\FpoOperationalException;
+use App\Models\FpoOperationAuditLog;
 use App\Models\FpoOrganization;
-use App\Notifications\OperationalExceptionNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;

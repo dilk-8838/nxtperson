@@ -228,6 +228,21 @@ class User extends Authenticatable
         return $this->hasMany(ProcurementRequirement::class, 'buyer_id');
     }
 
+    public function buyerInvoices()
+    {
+        return $this->hasMany(Invoice::class, 'buyer_id');
+    }
+
+    public function sellerInvoices()
+    {
+        return $this->hasMany(Invoice::class, 'seller_user_id');
+    }
+
+    public function commercialPayments()
+    {
+        return $this->hasMany(CommercialPayment::class, 'payer_user_id');
+    }
+
     public function buyerRfqs()
     {
         return $this->hasMany(Rfq::class, 'buyer_id');
@@ -251,5 +266,53 @@ class User extends Authenticatable
     public function rfqInvitations()
     {
         return $this->hasMany(RfqInvitation::class, 'recipient_user_id');
+    }
+
+    /**
+     * Krishi Charcha community posts authored by the user.
+     */
+    public function communityPosts()
+    {
+        return $this->hasMany(CommunityPost::class, 'user_id');
+    }
+
+    /**
+     * Krishi Charcha comments authored by the user.
+     */
+    public function communityComments()
+    {
+        return $this->hasMany(CommunityComment::class, 'user_id');
+    }
+
+    /**
+     * Krishi Charcha likes given by the user.
+     */
+    public function communityLikes()
+    {
+        return $this->hasMany(CommunityLike::class, 'user_id');
+    }
+
+    /**
+     * Farmer Agri Shop cart items.
+     */
+    public function farmerCartItems()
+    {
+        return $this->hasMany(FarmerCartItem::class, 'user_id');
+    }
+
+    /**
+     * Verified ratings submitted by this user.
+     */
+    public function reviewsGiven()
+    {
+        return $this->hasMany(Rating::class, 'reviewer_id');
+    }
+
+    /**
+     * Verified ratings received by this user (Farmer or Buyer reputation).
+     */
+    public function ratingsReceived()
+    {
+        return $this->morphMany(Rating::class, 'target');
     }
 }

@@ -7,7 +7,7 @@
     <div class="agri-container">
         <div class="mb-8">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-semibold mb-3">
-                <span>🛡️</span> Administrative Operations
+                <span><x-icon name="shield-check" class="w-4 h-4 inline-block" /></span> Administrative Operations
             </div>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
                 {{ __('messages.nav.admin') }}

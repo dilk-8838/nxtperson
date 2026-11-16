@@ -7,7 +7,7 @@
     <div class="agri-container">
         <div class="mb-8">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold mb-3">
-                <span>📈</span> Mandi Intelligence • Sample Gujarat Data
+                <span><x-icon name="trending-up" class="w-4 h-4 inline-block" /></span> Mandi Intelligence • Sample Gujarat Data
             </div>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
                 {{ __('messages.modules.mandi_title') }}

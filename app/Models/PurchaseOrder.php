@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class PurchaseOrder extends Model
 {
@@ -198,5 +199,39 @@ class PurchaseOrder extends Model
             self::PAYMENT_REFUNDED => 'bg-purple-50 text-purple-700 border-purple-200',
             default => 'bg-slate-50 text-slate-700 border-slate-200',
         };
+    }
+
+    public function ratings(): MorphMany
+    {
+        return $this->morphMany(Rating::class, 'transaction');
+    }
+
+    public function deliveryEvidences(): MorphMany
+    {
+        return $this->morphMany(DeliveryEvidence::class, 'transaction');
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    public function latestInvoice(): ?Invoice
+    {
+        return $this->invoices()->latest('id')->first();
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(CommercialPayment::class);
+    }
+
+    /**
+     * Checks if order qualifies as a completed/eligible transaction for ratings.
+     * Ratings are strictly restricted to physically delivered transactions.
+     */
+    public function isCompletedForRating(): bool
+    {
+        return $this->status === self::STATUS_DELIVERED;
     }
 }

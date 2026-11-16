@@ -30,13 +30,13 @@
                     &larr; FPO Portal
                 </a>
                 <a href="{{ route('fpo.reconciliation') }}" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-sky-300 hover:bg-slate-700 border border-slate-700 transition">
-                    📊 Stock Reconciliation
+                    <x-icon name="bar-chart" class="w-4 h-4 inline-block" /> Stock Reconciliation
                 </a>
                 <a href="{{ route('fpo.exceptions.index') }}" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-rose-300 hover:bg-slate-700 border border-slate-700 transition">
-                    ⚠️ Exceptions ({{ $stats['open_exceptions'] }})
+                    <x-icon name="info" class="w-4 h-4 inline-block" /> Exceptions ({{ $stats['open_exceptions'] }})
                 </a>
                 <a href="{{ route('fpo.gate-exits.index') }}" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-amber-300 hover:bg-slate-700 border border-slate-700 transition">
-                    🚛 Gate Exits
+                    <x-icon name="truck" class="w-4 h-4 inline-block" /> Gate Exits
                 </a>
                 <a href="{{ route('fpo.gate-entries.create') }}" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 transition">
                     + Register Delivery &rarr;
@@ -224,7 +224,7 @@
                                     @if($entry->acceptedWeightment)
                                         <span class="text-sky-300 font-semibold">{{ number_format((float)$entry->acceptedWeightment->net_weight, 1) }} {{ $entry->acceptedWeightment->unit }}</span>
                                         @if($entry->acceptedWeightment->discrepancy_flag)
-                                            <span class="block text-[10px] text-rose-400 font-sans font-bold">⚠️ Discrepancy</span>
+                                            <span class="block text-[10px] text-rose-400 font-sans font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /> Discrepancy</span>
                                         @endif
                                     @else
                                         <span class="text-slate-500 italic">Pending</span>
@@ -244,14 +244,14 @@
                                     </a>
                                     <a href="{{ route('fpo.reports.show', $entry->id) }}"
                                         class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-300 hover:bg-slate-600 font-medium transition" title="Formal Report">
-                                        📄 Report
+                                        <x-icon name="file-text" class="w-4 h-4 inline-block" /> Report
                                     </a>
                                 </td>
                             </tr>
                         @empty
                             <tr>
                                 <td colspan="9" class="py-12 text-center text-slate-400">
-                                    <div class="text-3xl mb-2">🚛</div>
+                                    <div class="text-3xl mb-2"><x-icon name="truck" class="w-4 h-4 inline-block" /></div>
                                     <p class="font-semibold text-slate-300">No gate entry records found.</p>
                                     <p class="text-xs text-slate-500 mt-1">Register incoming farmer delivery or adjust filter criteria.</p>
                                     <a href="{{ route('fpo.gate-entries.create') }}" class="inline-block mt-4 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500">

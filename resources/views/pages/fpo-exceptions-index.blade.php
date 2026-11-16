@@ -131,7 +131,7 @@
                     @if($exc->status === 'resolved')
                         <div class="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-700/60 text-xs text-emerald-200 space-y-1">
                             <div class="font-bold flex items-center justify-between">
-                                <span>✓ Resolved by {{ $exc->resolver->name ?? 'Authorized Officer' }} on {{ $exc->resolved_at?->format('d M Y, h:i A') }}</span>
+                                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Resolved by {{ $exc->resolver->name ?? 'Authorized Officer' }} on {{ $exc->resolved_at?->format('d M Y, h:i A') }}</span>
                             </div>
                             <div><strong>Action Taken:</strong> {{ $exc->resolution_action }}</div>
                             <div><strong>Resolution Reason:</strong> {{ $exc->resolution_reason }}</div>
@@ -165,7 +165,7 @@
                 </div>
             @empty
                 <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-700/70 p-12 text-center text-slate-400 text-xs">
-                    <div class="text-3xl mb-2">🛡️</div>
+                    <div class="text-3xl mb-2"><x-icon name="shield-check" class="w-4 h-4 inline-block" /></div>
                     <p class="font-semibold text-slate-300">No operational exceptions found.</p>
                     <p class="text-slate-500 mt-1">All gate entries, weightments, and dispatches are within standard operating thresholds.</p>
                 </div>

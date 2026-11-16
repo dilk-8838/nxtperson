@@ -37,6 +37,18 @@ class Crop extends Model
     }
 
     /**
+     * Get sanitized icon name.
+     */
+    public function getIconAttribute(?string $value): string
+    {
+        if (empty($value) || preg_match('/[^\x20-\x7E]/', $value)) {
+            return 'crop';
+        }
+
+        return $value;
+    }
+
+    /**
      * Get localized crop name.
      */
     public function getLocalizedNameAttribute(): string

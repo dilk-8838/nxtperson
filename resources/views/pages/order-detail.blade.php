@@ -30,7 +30,20 @@
                     </p>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 flex-wrap">
+                    @if($order->latestInvoice())
+                        <a href="{{ route('invoices.show', $order->latestInvoice()->id) }}" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-md transition">
+                            View Tax Invoice #{{ $order->latestInvoice()->invoice_number }} &rarr;
+                        </a>
+                    @elseif($order->status !== 'cancelled')
+                        <form action="{{ route('orders.invoice.generate', $order->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-md transition">
+                                Generate Tax Invoice &rarr;
+                            </button>
+                        </form>
+                    @endif
+
                     <a href="{{ route('orders.index') }}" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">
                         &larr; All Orders
                     </a>
@@ -83,7 +96,7 @@
 
             @if($isCancelled)
                 <div class="p-4 rounded-xl bg-rose-900/30 border border-rose-600/50 flex items-center gap-3 text-rose-200 text-sm">
-                    <span class="text-xl">⚠️</span>
+                    <span class="text-xl"><x-icon name="info" class="w-5 h-5 inline-block" /></span>
                     <div>
                         <strong>Order Cancelled:</strong> {{ $order->cancellation_reason ?: 'No specific reason recorded.' }}
                         <div class="text-xs text-rose-300/80 mt-0.5">Committed produce/stock has been returned safely to inventory.</div>
@@ -99,7 +112,7 @@
                         @endphp
                         <div class="p-3 rounded-xl border text-center transition {{ $isCurrent ? 'bg-emerald-950/60 border-emerald-500 text-emerald-300 font-bold shadow-lg shadow-emerald-950/40' : ($isPassed ? 'bg-slate-850 border-emerald-700/60 text-slate-200' : 'bg-slate-900/40 border-slate-800 text-slate-500') }}">
                             <div class="w-6 h-6 mx-auto mb-1.5 rounded-full flex items-center justify-center text-xs font-bold {{ $isCurrent ? 'bg-emerald-500 text-slate-950' : ($isPassed ? 'bg-emerald-700 text-white' : 'bg-slate-800 text-slate-500') }}">
-                                {{ $isPassed && !$isCurrent ? '✓' : ($stageIndex + 1) }}
+                                {{ $isPassed && !$isCurrent ? '<x-icon name="check-circle" class="w-4 h-4 inline-block" />' : ($stageIndex + 1) }}
                             </div>
                             <span class="text-xs block">{{ $stageLabel }}</span>
                         </div>
@@ -124,7 +137,7 @@
                 </h3>
                 <p class="text-xs text-slate-400 mb-4">Advance the order through the verified operational pipeline.</p>
 
-                <form action="{{ route('orders.update-status', $order->id) }}" method="POST" class="space-y-4">
+                <form action="{{ route('orders.status', $order->id) }}" method="POST" class="space-y-4">
                     @csrf
 
                     @php
@@ -299,10 +312,275 @@
             </div>
         </div>
 
+        {{-- Verified Ratings & Transaction Feedback Section --}}
+        <div class="bg-slate-800/60 rounded-2xl border border-slate-700/70 p-6 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-700/60">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <h3 class="text-base font-bold text-white">Verified Commercial Rating &amp; Feedback</h3>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        Ratings linked to completed contracts building verified reputations across NxtPerson.
+                    </p>
+                </div>
+
+                @if($order->isCompletedForRating())
+                    @if(!empty($eligibleTargets))
+                        <div class="flex flex-wrap items-center gap-2">
+                            @foreach($eligibleTargets as $tgt)
+                                @if(!$tgt['already_rated'])
+                                    <a href="{{ route('ratings.create', ['transaction_type' => 'purchase_order', 'transaction_id' => $order->id, 'target_type' => $tgt['type'], 'target_id' => $tgt['id']]) }}"
+                                       class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg transition">
+                                        + Rate {{ $tgt['name'] }} &rarr;
+                                    </a>
+                                @endif
+                            @endforeach
+                        </div>
+                    @endif
+                @else
+                    <span class="text-xs text-slate-400 italic bg-slate-900/60 px-3 py-1.5 rounded-xl border border-slate-700/50">
+                        Ratings unlock upon contract delivery &amp; payment confirmation
+                    </span>
+                @endif
+            </div>
+
+            {{-- Existing Submitted Ratings on this Order --}}
+            @if($order->ratings->isEmpty())
+                <p class="text-xs text-slate-400 italic">No ratings submitted for this transaction yet.</p>
+            @else
+                <div class="space-y-5">
+                    @foreach($order->ratings as $rating)
+                        <div class="p-5 rounded-2xl bg-slate-850 border border-slate-700/60 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-750">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs font-bold text-white">
+                                            {{ $rating->reviewer?->name ?? 'Verified Counterparty' }} rated
+                                            <span class="text-emerald-400">{{ $rating->getTargetDisplayName() }}</span>
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $rating->getStatusBadgeClass() }}">
+                                            {{ ucfirst(str_replace('_', ' ', $rating->status)) }}
+                                        </span>
+                                    </div>
+                                    <span class="text-[11px] text-slate-400">
+                                        {{ $rating->created_at->format('d M Y, h:i A') }} &bull; Verified Transaction
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <div class="flex text-amber-400 text-sm gap-0.5">
+                                        @for($s = 1; $s <= 5; $s++)
+                                            @if($s <= $rating->overall_rating)
+                                                <x-icon name="star" class="w-4 h-4 text-amber-400" />
+                                            @else
+                                                <x-icon name="star-outline" class="w-4 h-4 text-stone-500" />
+                                            @endif
+                                        @endfor
+                                    </div>
+                                    <span class="text-xs font-bold text-white">{{ $rating->overall_rating }}/5</span>
+                                </div>
+                            </div>
+
+                            @if(!empty($rating->predefined_reasons))
+                                <div class="flex flex-wrap gap-1.5">
+                                    @foreach($rating->predefined_reasons as $reason)
+                                        <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                                            {{ $reason }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            @if($rating->review_text)
+                                <p class="text-xs text-slate-200 leading-relaxed italic">
+                                    "{{ $rating->review_text }}"
+                                </p>
+                            @endif
+
+                            {{-- Evidence Photos --}}
+                            @if($rating->evidence->isNotEmpty())
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-2">
+                                        Attached Evidence ({{ $rating->evidence->count() }}):
+                                    </span>
+                                    <div class="flex flex-wrap gap-2.5">
+                                        @foreach($rating->evidence as $ev)
+                                            <a href="{{ $ev->url }}" target="_blank" class="block w-16 h-16 rounded-xl overflow-hidden border border-slate-700 hover:border-emerald-500 transition group relative">
+                                                <img src="{{ $ev->url }}" alt="Review evidence" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                                                <span class="absolute bottom-0 inset-x-0 bg-slate-900/80 text-white text-[8px] text-center py-0.5">View</span>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- Official Response (Right of Reply) --}}
+                            @if($rating->response)
+                                <div class="p-4 rounded-xl bg-slate-900/80 border border-emerald-500/40 text-xs space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-emerald-400 flex items-center gap-1.5">
+                                            <span><x-icon name="chat" class="w-4 h-4 inline-block" /></span> Official Response from {{ $rating->response->responder?->name ?? 'Rated Party' }}
+                                        </span>
+                                        <span class="text-[10px] text-slate-400 font-mono">
+                                            {{ $rating->response->created_at->format('d M Y') }}
+                                        </span>
+                                    </div>
+                                    <p class="text-slate-300 italic pl-3 border-l-2 border-emerald-500">
+                                        "{{ $rating->response->response_text }}"
+                                    </p>
+                                </div>
+                            @endif
+
+                            {{-- Right of Reply / Dispute Action Forms for Rated Party --}}
+                            @php
+                                $canRespond = $rating->canBeRespondedBy($user);
+                                $canDispute = $rating->canBeDisputedBy($user);
+                            @endphp
+
+                            @if($canRespond || $canDispute)
+                                <div class="pt-3 border-t border-slate-750 flex flex-wrap items-center gap-3">
+                                    @if($canRespond)
+                                        <details class="w-full">
+                                            <summary class="cursor-pointer text-xs font-bold text-emerald-400 hover:underline">
+                                                <x-icon name="chat" class="w-4 h-4 inline-block" /> Submit Official Right of Reply Response
+                                            </summary>
+                                            <form action="{{ route('ratings.respond', $rating->id) }}" method="POST" class="mt-3 p-4 rounded-xl bg-slate-900 border border-slate-700 space-y-3">
+                                                @csrf
+                                                <div>
+                                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Public Explanation</label>
+                                                    <textarea name="response_text" rows="2" required placeholder="Write a courteous, factual explanation..."
+                                                        class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-white text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                                                </div>
+                                                <div class="flex justify-end">
+                                                    <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition">
+                                                        Publish Official Response
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </details>
+                                    @endif
+
+                                    @if($canDispute)
+                                        <details class="w-full">
+                                            <summary class="cursor-pointer text-xs font-bold text-rose-400 hover:underline">
+                                                <x-icon name="scale" class="w-4 h-4 inline-block" /> Formally Dispute this Rating (Request Administrator Investigation)
+                                            </summary>
+                                            <form action="{{ route('ratings.dispute', $rating->id) }}" method="POST" enctype="multipart/form-data" class="mt-3 p-4 rounded-xl bg-rose-950/20 border border-rose-800/40 space-y-3">
+                                                @csrf
+                                                <div>
+                                                    <label class="block text-xs font-semibold text-rose-200 mb-1">Reason for Dispute <span class="text-rose-400">*</span></label>
+                                                    <input type="text" name="reason" required placeholder="e.g. Photographs do not belong to our shipment / Weighbridge slip verified"
+                                                        class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-semibold text-rose-200 mb-1">Detailed Explanation &amp; Circumstances <span class="text-rose-400">*</span></label>
+                                                    <textarea name="description" rows="2" required placeholder="Explain why the review is factually inaccurate or misleading..."
+                                                        class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-semibold text-rose-200 mb-1">Counter Evidence (Optional dispatch photo or weighbridge slip)</label>
+                                                    <input type="file" name="counter_evidence" class="text-xs text-slate-300">
+                                                </div>
+                                                <div class="flex justify-end">
+                                                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500 transition">
+                                                        Submit Formal Dispute
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </details>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+        {{-- Delivery & Handover Inspection Evidence Section --}}
+        <div class="bg-slate-800/60 rounded-2xl border border-slate-700/70 p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-700/60">
+                <div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <span><x-icon name="box" class="w-4 h-4 inline-block" /></span> Delivery Handover &amp; Inspection Evidence
+                    </h3>
+                    <p class="text-xs text-slate-400">
+                        Photographic verification of produce or input condition recorded upon physical handover.
+                    </p>
+                </div>
+            </div>
+
+            @if($order->deliveryEvidences->isNotEmpty())
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    @foreach($order->deliveryEvidences as $dev)
+                        <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-700/60 space-y-1">
+                            <a href="{{ $dev->url }}" target="_blank" class="block aspect-square rounded-lg overflow-hidden bg-black group relative">
+                                <img src="{{ $dev->url }}" alt="Delivery evidence" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                                <span class="absolute bottom-1 right-1 bg-black/70 text-white text-[8px] px-1 py-0.5 rounded font-mono">View</span>
+                            </a>
+                            <span class="text-[10px] text-slate-300 block font-semibold capitalize truncate">
+                                {{ str_replace('_', ' ', $dev->evidence_category) }}
+                            </span>
+                            <span class="text-[9px] text-slate-400 block">
+                                by {{ $dev->uploader?->name ?? 'Consignee' }}
+                            </span>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-xs text-slate-400 italic">No delivery handover evidence uploaded yet.</p>
+            @endif
+
+            {{-- Upload Handover Evidence Form --}}
+            @if($user->id === $order->buyer_id || $user->id === $order->seller_user_id || $user->isAdmin())
+                <details class="pt-2">
+                    <summary class="cursor-pointer text-xs font-bold text-emerald-400 hover:underline">
+                        + Upload Delivery / Unloading Inspection Photographs
+                    </summary>
+                    <form action="{{ route('delivery-evidence.store') }}" method="POST" enctype="multipart/form-data" class="mt-3 p-4 rounded-xl bg-slate-900 border border-slate-700 space-y-3">
+                        @csrf
+                        <input type="hidden" name="transaction_type" value="purchase_order">
+                        <input type="hidden" name="transaction_id" value="{{ $order->id }}">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Evidence Category <span class="text-emerald-400">*</span></label>
+                                <select name="evidence_category" required class="w-full text-xs rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-white">
+                                    <option value="delivery_condition">Delivery Condition Upon Arrival</option>
+                                    <option value="damaged_goods">Damaged Goods / Packaging Tearing</option>
+                                    <option value="quantity_mismatch">Quantity Discrepancy / Weighbridge Slip</option>
+                                    <option value="dispatch_condition">Dispatch Condition at Farm Gate</option>
+                                    <option value="quality_inspection">Physical Quality Inspection</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Photographs / Document Slips <span class="text-emerald-400">*</span></label>
+                                <input type="file" name="evidence_files[]" multiple required accept="image/*,.pdf" class="text-xs text-slate-300">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Inspection Notes (Optional)</label>
+                            <input type="text" name="notes" placeholder="e.g. Net 49.2 MT weighed at APMC Gondal weighbridge slip #4128"
+                                class="w-full text-xs rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-white">
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition">
+                                Upload Handover Evidence
+                            </button>
+                        </div>
+                    </form>
+                </details>
+            @endif
+        </div>
+
         {{-- Order Status History & Audit Log --}}
         <div class="bg-slate-800/60 rounded-2xl border border-slate-700/70 p-6 space-y-4">
             <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <span>📜</span> Order Lifecycle Audit Trail
+                <span><x-icon name="file-text" class="w-4 h-4 inline-block" /></span> Order Lifecycle Audit Trail
             </h3>
             <p class="text-xs text-slate-400">Immutable chronological status logs recorded with timestamps and acting parties.</p>
 

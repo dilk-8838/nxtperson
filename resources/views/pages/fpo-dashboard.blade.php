@@ -11,7 +11,7 @@
             <div class="space-y-2">
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                     <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-100 text-teal-900 border border-teal-200">
-                        🤝 {{ $organization->organization_type }}
+                        <x-icon name="handshake" class="w-4 h-4 inline-block" /> {{ $organization->organization_type }}
                     </span>
 
                     @if($organization->isApproved())
@@ -44,13 +44,13 @@
                     {{ $organization->description ?? 'Farmer producer organization aggregating smallholder acreage for collective bargaining and quality produce trading.' }}
                 </p>
                 <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500 pt-1">
-                    <span>📍 {{ $organization->registered_address }}, {{ $organization->district }}, {{ $organization->state }}</span>
-                    <span>📑 Reg/CIN: <strong class="text-slate-700">{{ $organization->registration_number }}</strong></span>
+                    <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $organization->registered_address }}, {{ $organization->district }}, {{ $organization->state }}</span>
+                    <span><x-icon name="file-text" class="w-4 h-4 inline-block" /> Reg/CIN: <strong class="text-slate-700">{{ $organization->registration_number }}</strong></span>
                     @if($organization->incorporation_year)
-                        <span>📅 Est: <strong class="text-slate-700">{{ $organization->incorporation_year }}</strong></span>
+                        <span><x-icon name="calendar" class="w-4 h-4 inline-block" /> Est: <strong class="text-slate-700">{{ $organization->incorporation_year }}</strong></span>
                     @endif
                     @if($organization->bank_name)
-                        <span>🏦 Bank: <strong class="text-slate-700">{{ $organization->bank_name }}</strong></span>
+                        <span><x-icon name="landmark" class="w-4 h-4 inline-block" /> Bank: <strong class="text-slate-700">{{ $organization->bank_name }}</strong></span>
                     @endif
                 </div>
             </div>
@@ -59,18 +59,18 @@
             <div class="flex flex-wrap items-center gap-3 shrink-0">
                 <a href="{{ route('fpo.gate-entries.index') }}" 
                    class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-all shadow-md shadow-emerald-900/30 flex items-center gap-1.5">
-                    <span>🚛</span>
+                    <span><x-icon name="truck" class="w-4 h-4 inline-block" /></span>
                     <span>Gate Operations & Weighment &rarr;</span>
                 </a>
                 <a href="{{ route('fpo.collective.index') }}" 
                    class="px-4 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold transition-all shadow-xs flex items-center gap-1.5">
-                    <span>🌾</span>
+                    <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span>
                     <span>Collective Bulk Lots &rarr;</span>
                 </a>
                 <button type="button" 
                         onclick="document.getElementById('edit-fpo-modal').classList.remove('hidden')"
                         class="px-4 py-2.5 rounded-2xl border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700 transition-all shadow-xs cursor-pointer">
-                    ✏️ Edit FPO Details
+                    <x-icon name="file-text" class="w-4 h-4 inline-block" /> Edit FPO Details
                 </button>
                 <button type="button" 
                         onclick="document.getElementById('add-farmer-modal').classList.remove('hidden')"
@@ -82,7 +82,7 @@
 
         @if($organization->verification_status === 'pending')
             <div class="p-4 sm:p-5 rounded-3xl bg-amber-50/90 border border-amber-300/80 text-amber-900 flex items-start gap-3.5 shadow-xs">
-                <span class="text-2xl shrink-0">⏳</span>
+                <span class="text-2xl shrink-0"><x-icon name="clock" class="w-6 h-6 inline-block" /></span>
                 <div>
                     <h3 class="text-sm font-bold">FPO Legal Verification Pending</h3>
                     <p class="text-xs sm:text-sm text-amber-800 mt-0.5">
@@ -92,7 +92,7 @@
             </div>
         @elseif($organization->verification_status === 'rejected')
             <div class="p-4 sm:p-5 rounded-3xl bg-red-50 border border-red-300 text-red-900 flex items-start gap-3.5 shadow-xs">
-                <span class="text-2xl shrink-0">⚠️</span>
+                <span class="text-2xl shrink-0"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
                 <div>
                     <h3 class="text-sm font-bold">Verification Application Rejected</h3>
                     <p class="text-xs sm:text-sm text-red-800 mt-0.5">
@@ -107,7 +107,7 @@
             <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm">
                 <div class="flex items-center justify-between text-slate-500 mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider">Active Farmers</span>
-                    <span class="text-xl">👨‍🌾</span>
+                    <span class="text-xl"><x-icon name="user" class="w-5 h-5 inline-block" /></span>
                 </div>
                 <div class="text-2xl sm:text-3xl font-extrabold text-[#0c365b]">{{ $activeMemberCount }}</div>
                 <p class="text-xs text-slate-500 mt-1">Registered shareholder farmers</p>
@@ -116,7 +116,7 @@
             <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm">
                 <div class="flex items-center justify-between text-slate-500 mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider">Aggregated Land</span>
-                    <span class="text-xl">🗺️</span>
+                    <span class="text-xl"><x-icon name="map-pin" class="w-5 h-5 inline-block" /></span>
                 </div>
                 <div class="text-2xl sm:text-3xl font-extrabold text-[#00875a]">{{ number_format($totalAcreage, 1) }} <span class="text-sm font-semibold text-slate-500">Acres</span></div>
                 <p class="text-xs text-slate-500 mt-1">Sum of verified member farm acreage</p>
@@ -125,7 +125,7 @@
             <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm">
                 <div class="flex items-center justify-between text-slate-500 mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider">Member Crops</span>
-                    <span class="text-xl">🌱</span>
+                    <span class="text-xl"><x-icon name="leaf" class="w-5 h-5 inline-block" /></span>
                 </div>
                 <div class="text-2xl sm:text-3xl font-extrabold text-[#0c365b]">{{ count($memberCrops) }}</div>
                 <p class="text-xs text-slate-500 mt-1">
@@ -140,7 +140,7 @@
             <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm">
                 <div class="flex items-center justify-between text-slate-500 mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider">Total Share Capital</span>
-                    <span class="text-xl">🪙</span>
+                    <span class="text-amber-500"><x-icon name="coins" class="w-5 h-5 inline-block" /></span>
                 </div>
                 <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">
                     {{ $memberships->sum('share_units') }} <span class="text-sm font-semibold text-slate-500">Units</span>
@@ -264,7 +264,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                 <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-1.5 opacity-80">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-xs text-slate-900">🚛 Gate Entry & Weighbridge</span>
+                        <span class="font-bold text-xs text-slate-900"><x-icon name="truck" class="w-4 h-4 inline-block" /> Gate Entry & Weighbridge</span>
                         <span class="text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">Batch 3</span>
                     </div>
                     <p class="text-xs text-slate-500">Digital weighbridge slip logging and QR code gate entry slips for farmer deliveries.</p>
@@ -272,7 +272,7 @@
 
                 <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-1.5 opacity-80">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-xs text-slate-900">🧪 Quality Sample Lab Testing</span>
+                        <span class="font-bold text-xs text-slate-900"><x-icon name="flask" class="w-4 h-4 inline-block" /> Quality Sample Lab Testing</span>
                         <span class="text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">Batch 3</span>
                     </div>
                     <p class="text-xs text-slate-500">Moisture, foreign matter, and oil content grading with instant farmer receipt generation.</p>
@@ -280,7 +280,7 @@
 
                 <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-1.5 opacity-80">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-xs text-slate-900">📊 Aggregated Lot Auctions</span>
+                        <span class="font-bold text-xs text-slate-900"><x-icon name="bar-chart" class="w-4 h-4 inline-block" /> Aggregated Lot Auctions</span>
                         <span class="text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">Batch 3</span>
                     </div>
                     <p class="text-xs text-slate-500">Pool smallholder harvests into 20MT commercial lots for direct bidding with verified buyers.</p>

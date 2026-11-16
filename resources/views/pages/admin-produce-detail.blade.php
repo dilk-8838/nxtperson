@@ -19,18 +19,18 @@
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
                 <div class="flex items-center gap-2 font-medium">
-                    <span>✓</span> {{ session('success') }}
+                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> {{ session('success') }}
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold">✕</button>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
         @if(session('warning'))
             <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex items-center justify-between">
                 <div class="flex items-center gap-2 font-medium">
-                    <span>⚠️</span> {{ session('warning') }}
+                    <span><x-icon name="info" class="w-4 h-4 inline-block" /></span> {{ session('warning') }}
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-amber-700 hover:text-amber-900 font-bold">✕</button>
+                <button type="button" onclick="this.parentElement.remove()" class="text-amber-700 hover:text-amber-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
             </div>
         @endif
 
@@ -50,8 +50,8 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-100">
                 <div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <span class="text-3xl p-2 rounded-xl bg-stone-100 border border-stone-200">
-                            {{ $lot->crop->icon ?? '🌾' }}
+                        <span class="p-2 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-center text-emerald-700">
+                            <x-icon :name="$lot->crop->icon ?? 'crop'" class="w-8 h-8" />
                         </span>
                         <div>
                             <div class="flex items-center gap-2">
@@ -108,7 +108,7 @@
         <!-- Photographs Gallery -->
         <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80 mb-8">
             <h3 class="text-sm font-bold text-stone-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                <span>📸</span> Farmer Uploaded Inspection Photographs ({{ $lot->images->count() }})
+                <span><x-icon name="camera" class="w-4 h-4 inline-block" /></span> Farmer Uploaded Inspection Photographs ({{ $lot->images->count() }})
             </h3>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 @foreach($lot->images as $img)
@@ -127,7 +127,7 @@
             <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-stone-200/80 space-y-6">
                 <div>
                     <h3 class="text-base font-extrabold text-stone-900 pb-3 border-b border-stone-100 flex items-center gap-2">
-                        <span>🔬</span> Quality Grading & Visual Defects
+                        <span><x-icon name="microscope" class="w-4 h-4 inline-block" /></span> Quality Grading & Visual Defects
                     </h3>
 
                     @php $latest = $lot->latestAssessment; @endphp
@@ -149,7 +149,7 @@
                             <ul class="text-xs space-y-1 text-stone-700">
                                 @foreach($latest->observed_defects ?? [] as $def)
                                     <li class="flex items-center gap-1.5">
-                                        <span class="text-emerald-700">✓</span> {{ $def }}
+                                        <span class="text-emerald-700"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span> {{ $def }}
                                     </li>
                                 @endforeach
                             </ul>
@@ -195,7 +195,7 @@
             <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-stone-200/80 space-y-6">
                 <div>
                     <h3 class="text-base font-extrabold text-stone-900 pb-3 border-b border-stone-100 flex items-center gap-2">
-                        <span>💰</span> Procurement & Marketplace Publication
+                        <span><x-icon name="tag" class="w-4 h-4 inline-block" /></span> Procurement & Marketplace Publication
                     </h3>
 
                     <!-- Benchmark Guidance Box -->
@@ -290,7 +290,7 @@
                         </div>
 
                         <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-900/15 transition-all flex items-center justify-center gap-2 hover:shadow-lg">
-                            <span>📡</span>
+                            <span><x-icon name="satellite" class="w-4 h-4 inline-block" /></span>
                             <span>Publish Stock & Dispatch Real-Time Alerts</span>
                             <span>→</span>
                         </button>

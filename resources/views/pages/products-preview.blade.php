@@ -7,7 +7,7 @@
     <div class="agri-container">
         <div class="mb-8">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold mb-3">
-                <span>📦</span> Input Catalog • No Direct Checkout
+                <span><x-icon name="box" class="w-4 h-4 inline-block" /></span> Input Catalog • No Direct Checkout
             </div>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
                 {{ __('messages.modules.products_title') }}

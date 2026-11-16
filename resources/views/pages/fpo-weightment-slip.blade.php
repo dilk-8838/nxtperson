@@ -22,7 +22,7 @@
                 &larr; Back to Gate Entry
             </a>
             <button onclick="window.print()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg shadow transition">
-                🖨️ Print Weighment Slip
+                <x-icon name="file-text" class="w-4 h-4 inline-block" />️ Print Weighment Slip
             </button>
         </div>
 
@@ -114,7 +114,7 @@
             @if($weightment->discrepancy_flag)
                 <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900">
                     <div class="font-bold flex items-center gap-1.5">
-                        <span>⚠️ Weight Discrepancy Flagged:</span>
+                        <span><x-icon name="info" class="w-4 h-4 inline-block" /> Weight Discrepancy Flagged:</span>
                         <span>{{ $weightment->discrepancy_percentage }}% variance from declared weight</span>
                     </div>
                     @if($weightment->discrepancy_resolved)
