@@ -151,7 +151,7 @@
                             @csrf
                             <button type="submit" 
                                     class="inline-flex items-center gap-1.5 hover:text-emerald-700 transition-colors {{ $post->isLikedByUser($user) ? 'text-red-600 font-bold' : '' }}">
-                                <span>{{ $post->isLikedByUser($user) ? '<x-icon name="star" class="w-4 h-4 inline-block" />️' : '<x-icon name="star" class="w-4 h-4 inline-block" />' }}</span>
+                                <span><x-icon name="star" class="w-4 h-4 inline-block {{ $post->isLikedByUser($user) ? 'text-amber-500' : '' }}" /></span>
                                 <span>{{ $post->likes_count }}</span>
                                 <span class="hidden sm:inline">{{ __('messages.farmer_app.like') }}</span>
                             </button>

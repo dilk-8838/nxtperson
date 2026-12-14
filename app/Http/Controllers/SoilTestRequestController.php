@@ -7,6 +7,9 @@ use App\Models\SoilTestRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 
 class SoilTestRequestController extends Controller
 {
@@ -16,25 +19,23 @@ class SoilTestRequestController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
+        $farmer = $user && $user->role === 'farmer' ? $user : null;
 
-        // Demo farmer fallback if not authenticated
-        $farmer = $user && $user->role === 'farmer'
-            ? $user
-            : User::where('role', 'farmer')->first();
-
-        // Enrolled land parcels of the farmer for dropdown
-        $parcels = LandParcel::all();
-
-        // Existing soil test requests of the farmer
-        $myRequests = $farmer
-            ? SoilTestRequest::where('farmer_id', $farmer->id)->orderBy('created_at', 'desc')->get()
+        $parcels = $farmer
+            ? LandParcel::where('farmer_id', $farmer->id)->get()
             : collect();
 
-        // Prefill from query if directed from Satellite Land Mapping
+        $myRequests = $farmer
+            ? SoilTestRequest::where('farmer_id', $farmer->id)
+                ->where('phone', $farmer->phone)
+                ->orderBy('created_at', 'desc')
+                ->get()
+            : collect();
+
         $prefill = [
             'farm_name' => $request->query('farm', $farmer?->farmerProfile?->farm_name ?? ''),
-            'district' => $request->query('district', $farmer?->district ?? 'Rajkot'),
-            'area_acres' => $request->query('acres', $farmer?->farmerProfile?->total_acreage ?? '4.0'),
+            'district' => $request->query('district', $farmer?->district ?? ''),
+            'area_acres' => $request->query('acres', $farmer?->farmerProfile?->total_acreage ?? ''),
         ];
 
         return view('pages.soil-testing', compact('farmer', 'parcels', 'myRequests', 'prefill'));
@@ -68,12 +69,12 @@ class SoilTestRequestController extends Controller
 
         $attachmentPath = null;
         if ($request->hasFile('attachment')) {
-            $attachmentPath = $request->file('attachment')->store('soil_attachments', 'public');
+            $attachmentPath = $request->file('attachment')->store('private/soil_attachments', 'local');
         }
 
         $soilRequest = SoilTestRequest::create([
             'request_number' => SoilTestRequest::generateRequestNumber(),
-            'farmer_id' => $farmer ? $farmer->id : 1,
+            'farmer_id' => $farmer ? $farmer->id : (User::where('role', 'farmer')->value('id') ?? 1),
             'farmer_name' => $validated['farmer_name'],
             'phone' => $validated['phone'],
             'email' => $validated['email'] ?? $farmer?->email,
@@ -90,16 +91,115 @@ class SoilTestRequestController extends Controller
             'status' => SoilTestRequest::STATUS_SUBMITTED,
         ]);
 
-        return redirect()->route('soil.index')
-            ->with('success', "Soil testing request #{$soilRequest->request_number} submitted successfully! Our agricultural field team will contact you to confirm the appointment.");
+        $signedUrl = app(\App\Services\TrackingTokenService::class)->issueSignedUrl(
+            'soil.show',
+            ['soilTestRequest' => $soilRequest->id],
+            (int) ($soilRequest->tracking_token_generation ?? 1),
+            now()->addDays(30)
+        );
+
+        return redirect($signedUrl)
+            ->with('tracking_url', $signedUrl)
+            ->with('success', "Soil testing request #{$soilRequest->request_number} submitted successfully! Save this private signed tracking link.");
     }
 
     /**
      * Show tracking details of a specific soil test request.
      */
-    public function show(SoilTestRequest $soilTestRequest)
+    public function show(Request $request, SoilTestRequest $soilTestRequest)
     {
+        $hasValidToken = app(\App\Services\TrackingTokenService::class)->isValidRequest(
+            $request,
+            'soil',
+            (string) $soilTestRequest->id,
+            (int) ($soilTestRequest->tracking_token_generation ?? 1)
+        );
+
+        if (! $hasValidToken) {
+            $user = Auth::user();
+            $isOwner = $user
+                && (int) $user->id === (int) $soilTestRequest->farmer_id
+                && $user->phone === $soilTestRequest->phone;
+            $isScopedStaff = $user && $this->isAssignedOfficerOrOrgAdmin($user, $soilTestRequest->assigned_officer_id, $soilTestRequest->organization_type, $soilTestRequest->organization_id);
+            $isAdmin = $user && $user->isAdmin();
+
+            if (! $isOwner && ! $isScopedStaff && ! $isAdmin) {
+                abort(403, 'A valid signed tracking token or authorized account is required to view this soil test request.');
+            }
+
+            if ($isAdmin) {
+                Log::info('audit.soil.admin_view', [
+                    'admin_id' => $user->id,
+                    'soil_test_request_id' => $soilTestRequest->id,
+                    'request_number' => $soilTestRequest->request_number,
+                ]);
+            }
+        }
+
         return view('pages.soil-test-detail', compact('soilTestRequest'));
+    }
+
+    /**
+     * Download Digital Soil Health Card report for an authorized request.
+     */
+    public function downloadReport(Request $request, SoilTestRequest $soilTestRequest)
+    {
+        $hasValidToken = app(\App\Services\TrackingTokenService::class)->isValidRequest(
+            $request,
+            'soil',
+            (string) $soilTestRequest->id,
+            (int) ($soilTestRequest->tracking_token_generation ?? 1)
+        );
+
+        if (! $hasValidToken) {
+            $user = Auth::user();
+            $isOwner = $user
+                && (int) $user->id === (int) $soilTestRequest->farmer_id
+                && $user->phone === $soilTestRequest->phone;
+            $isScopedStaff = $user && $this->isAssignedOfficerOrOrgAdmin($user, $soilTestRequest->assigned_officer_id, $soilTestRequest->organization_type, $soilTestRequest->organization_id);
+            $isAdmin = $user && $user->isAdmin();
+
+            if (! $isOwner && ! $isScopedStaff && ! $isAdmin) {
+                abort(403, 'Unauthorized to download this soil health card.');
+            }
+        }
+
+        if (! in_array($soilTestRequest->status, [SoilTestRequest::STATUS_REPORT_AVAILABLE, SoilTestRequest::STATUS_COMPLETED], true)) {
+            abort(404, 'Soil health card report is not yet available.');
+        }
+
+        $content = implode("\n", [
+            'NxtPerson Agritech — Digital Soil Health Card',
+            'Request Number: '.$soilTestRequest->request_number,
+            'Farmer: '.$soilTestRequest->farmer_name,
+            'Farm: '.$soilTestRequest->farm_name.' ('.$soilTestRequest->district.')',
+            'Package: '.$soilTestRequest->testing_package,
+            'Status: '.$soilTestRequest->status,
+            'Generated At: '.now()->toIso8601String(),
+        ]);
+
+        return response($content, 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="soil-health-card-'.$soilTestRequest->request_number.'.txt"',
+        ]);
+    }
+
+    protected function isAssignedOfficerOrOrgAdmin(\App\Models\User $user, ?int $assignedOfficerId, ?string $orgType, ?int $orgId): bool
+    {
+        if ($assignedOfficerId !== null && (int) $assignedOfficerId === (int) $user->id) {
+            return true;
+        }
+
+        if ($orgId === null || $orgType === null) {
+            return false;
+        }
+
+        return match ($orgType) {
+            'fpo' => $user->fpoOrganizations()->where('fpo_organizations.id', $orgId)->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])->exists(),
+            'buyer' => $user->buyerOrganizations()->where('buyer_organizations.id', $orgId)->wherePivotIn('role_in_org', ['owner', 'admin'])->exists(),
+            'supplier' => $user->supplierOrganizations()->where('supplier_organizations.id', $orgId)->wherePivotIn('role_in_org', ['owner', 'admin'])->exists(),
+            default => false,
+        };
     }
 
     /**

@@ -105,9 +105,8 @@ class FarmerDashboardController extends Controller
         // 4. Linked FPO / Cooperative Affiliations
         $fpos = $user->associatedFpos()->get();
 
-        // 5. Farmer's Advisory Tickets
+        // 5. Farmer's Advisory Tickets (strictly scoped to this farmer)
         $advisories = Advisory::where('farmer_phone', $user->phone)
-            ->orWhere('farmer_district', $district)
             ->orderBy('created_at', 'desc')
             ->take(6)
             ->get();

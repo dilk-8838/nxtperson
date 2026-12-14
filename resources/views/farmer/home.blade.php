@@ -45,7 +45,7 @@
                         </span>
                     </div>
                     <div class="flex items-center gap-3 mt-2">
-                        <span class="text-3xl">{{ $weather['icon'] ?? '<x-icon name="sun" class="w-4 h-4 inline-block" />' }}</span>
+                        <span class="text-3xl">@if(!empty($weather['icon'])){{ $weather['icon'] }}@else<x-icon name="sun" class="w-6 h-6 inline-block" />@endif</span>
                         <div>
                             <div class="text-xl font-extrabold">{{ $weather['temperature'] ?? '31°C' }}</div>
                             <div class="text-[11px] text-emerald-100/90">{{ $weather['condition'] ?? 'Clear Agro Sky' }}</div>

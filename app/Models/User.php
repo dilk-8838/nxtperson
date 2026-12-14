@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -158,7 +160,8 @@ class User extends Authenticatable
     public function supplierOrganizations()
     {
         return $this->belongsToMany(SupplierOrganization::class, 'supplier_members')
-            ->withPivot(['role_in_org', 'is_primary_contact'])
+            ->withPivot(['role_in_org', 'is_primary_contact', 'status', 'deactivated_at'])
+            ->wherePivot('status', SupplierMember::STATUS_ACTIVE)
             ->withTimestamps();
     }
 
@@ -178,7 +181,8 @@ class User extends Authenticatable
     public function fpoOrganizations()
     {
         return $this->belongsToMany(FpoOrganization::class, 'fpo_members')
-            ->withPivot(['role_in_fpo', 'is_primary'])
+            ->withPivot(['role_in_fpo', 'is_primary', 'status', 'deactivated_at'])
+            ->wherePivot('status', FpoMember::STATUS_ACTIVE)
             ->withTimestamps();
     }
 
@@ -314,5 +318,198 @@ class User extends Authenticatable
     public function ratingsReceived()
     {
         return $this->morphMany(Rating::class, 'target');
+    }
+
+    public function buyerMemberships(): HasMany
+    {
+        return $this->hasMany(BuyerMember::class, 'user_id');
+    }
+
+    public function buyerOrganizations(): BelongsToMany
+    {
+        return $this->belongsToMany(BuyerOrganization::class, 'buyer_members', 'user_id', 'buyer_organization_id')
+            ->withPivot(['role_in_org', 'status', 'is_primary_contact'])
+            ->withTimestamps();
+    }
+
+    public function logisticsMemberships(): HasMany
+    {
+        return $this->hasMany(LogisticsMember::class, 'user_id');
+    }
+
+    public function logisticsOrganizations(): BelongsToMany
+    {
+        return $this->belongsToMany(LogisticsOrganization::class, 'logistics_members', 'user_id', 'logistics_organization_id')
+            ->withPivot(['role_in_org', 'status', 'is_primary_contact'])
+            ->withTimestamps();
+    }
+
+    public function warehouseStaffMemberships(): HasMany
+    {
+        return $this->hasMany(WarehouseStaffMembership::class, 'user_id');
+    }
+
+    public function associatedWarehouses(): BelongsToMany
+    {
+        return $this->belongsToMany(Warehouse::class, 'warehouse_staff_memberships', 'user_id', 'warehouse_id')
+            ->withPivot(['role_in_facility', 'status'])
+            ->withTimestamps();
+    }
+
+    /**
+     * Resolve the user's primary operational context using base role and active memberships.
+     */
+    public function operationalContext(): string
+    {
+        if ($this->role === 'admin') {
+            return 'admin';
+        }
+
+        if (in_array($this->role, ['fpo', 'cooperative'], true)) {
+            return 'fpo';
+        }
+
+        if ($this->role === 'distributor') {
+            return 'distributor';
+        }
+
+        if ($this->role === 'supplier') {
+            return 'supplier';
+        }
+
+        if ($this->role === 'buyer') {
+            $hasActiveBuyer = $this->buyerMemberships()
+                ->where('status', BuyerMember::STATUS_ACTIVE)
+                ->exists();
+            $hasActiveBuyerCommercial = $this->buyerMemberships()
+                ->where('status', BuyerMember::STATUS_ACTIVE)
+                ->whereIn('role_in_org', [
+                    BuyerMember::ROLE_OWNER,
+                    BuyerMember::ROLE_ADMIN,
+                    BuyerMember::ROLE_MANAGER,
+                    BuyerMember::ROLE_PROCUREMENT_OFFICER,
+                ])
+                ->exists();
+            $hasActiveLogistics = $this->logisticsMemberships()
+                ->where('status', LogisticsMember::STATUS_ACTIVE)
+                ->exists();
+            $hasActiveWarehouse = $this->warehouseStaffMemberships()
+                ->where('status', WarehouseStaffMembership::STATUS_ACTIVE)
+                ->exists();
+
+            if ($hasActiveBuyerCommercial) {
+                return 'buyer';
+            }
+
+            if ($hasActiveWarehouse && ! $hasActiveBuyer && ! $hasActiveLogistics) {
+                return 'warehouse';
+            }
+
+            if ($hasActiveLogistics && ! $hasActiveBuyer) {
+                return 'logistics';
+            }
+
+            if ($hasActiveBuyer) {
+                $isFinanceOnly = $this->buyerMemberships()
+                    ->where('status', BuyerMember::STATUS_ACTIVE)
+                    ->where('role_in_org', BuyerMember::ROLE_FINANCE_APPROVER)
+                    ->exists();
+                if ($isFinanceOnly) {
+                    return 'finance';
+                }
+            }
+
+            return 'buyer';
+        }
+
+        return 'farmer';
+    }
+
+    /**
+     * Resolve the user's primary authorized dashboard URL using existing role and active memberships.
+     */
+    public function authorizedDashboardUrl(): string
+    {
+        return match ($this->operationalContext()) {
+            'admin' => route('admin.index'),
+            'fpo' => route('fpo.dashboard'),
+            'supplier' => route('supplier.dashboard'),
+            'distributor' => route('distributor.dashboard'),
+            'warehouse' => ($warehouseId = $this->warehouseStaffMemberships()->where('status', WarehouseStaffMembership::STATUS_ACTIVE)->value('warehouse_id'))
+                ? route('enterprise.warehouses.show', $warehouseId)
+                : route('enterprise.index'),
+            'logistics' => route('logistics.dashboard'),
+            'finance' => route('enterprise.index'),
+            'buyer' => route('buyer.dashboard'),
+            default => route('farmer.dashboard'),
+        };
+    }
+
+    /**
+     * Human-readable operational role label derived from authorized context.
+     */
+    public function operationalRoleLabel(): string
+    {
+        return match ($this->operationalContext()) {
+            'admin' => 'Administrator',
+            'fpo' => 'FPO',
+            'supplier' => 'Supplier',
+            'distributor' => 'Distributor',
+            'logistics' => 'Logistics',
+            'warehouse' => 'Warehouse Manager',
+            'finance' => 'Finance Approver',
+            'buyer' => 'Buyer / Exporter',
+            default => 'Farmer',
+        };
+    }
+
+    /**
+     * Human-readable dashboard or workspace name derived from authorized context.
+     */
+    public function operationalDashboardName(): string
+    {
+        return match ($this->operationalContext()) {
+            'admin' => 'Admin Dashboard',
+            'fpo' => 'FPO Dashboard',
+            'supplier' => 'Supplier Operations Centre',
+            'distributor' => 'Distributor Operations Centre',
+            'logistics' => 'Logistics Operations Centre',
+            'warehouse' => 'Authorized Warehouse Workspace',
+            'finance' => 'Finance Workspace',
+            'buyer' => 'Buyer Operations Centre',
+            default => 'Farmer Dashboard',
+        };
+    }
+
+    /**
+     * Consistent Tailwind badge classes for the resolved operational role.
+     */
+    public function operationalBadgeClasses(): string
+    {
+        return match ($this->operationalContext()) {
+            'admin' => 'bg-purple-100 text-purple-800',
+            'fpo' => 'bg-teal-100 text-teal-800',
+            'supplier', 'distributor' => 'bg-amber-100 text-amber-800',
+            'logistics' => 'bg-sky-100 text-sky-800',
+            'warehouse' => 'bg-indigo-100 text-indigo-800',
+            'finance' => 'bg-emerald-100 text-emerald-800',
+            'buyer' => 'bg-blue-100 text-blue-800',
+            default => 'bg-emerald-100 text-emerald-800',
+        };
+    }
+
+    /**
+     * Active organization or facility name for contextual headers.
+     */
+    public function operationalOrganizationName(): ?string
+    {
+        return match ($this->operationalContext()) {
+            'fpo' => $this->primaryFpoOrganization()?->name,
+            'supplier', 'distributor' => $this->primarySupplierOrganization()?->name,
+            'warehouse' => $this->associatedWarehouses()->wherePivot('status', WarehouseStaffMembership::STATUS_ACTIVE)->value('warehouses.name'),
+            'logistics' => $this->logisticsOrganizations()->wherePivot('status', LogisticsMember::STATUS_ACTIVE)->value('logistics_organizations.name'),
+            'finance', 'buyer' => $this->buyerOrganizations()->wherePivot('status', BuyerMember::STATUS_ACTIVE)->value('buyer_organizations.name'),
+            default => null,
+        };
     }
 }

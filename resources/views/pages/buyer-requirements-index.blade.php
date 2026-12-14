@@ -96,7 +96,11 @@
                                     </td>
                                     <td class="py-3 px-4">
                                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $req->type === 'produce' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800' }}">
-                                            {{ $req->type === 'produce' ? '<x-icon name="crop" class="w-4 h-4 inline-block" /> Farm Produce' : '<x-icon name="building" class="w-4 h-4 inline-block" /> Agri Input' }}
+                                            @if($req->type === 'produce')
+                                        <x-icon name="crop" class="w-4 h-4 inline-block" /> Farm Produce
+                                    @else
+                                        <x-icon name="building" class="w-4 h-4 inline-block" /> Agri Input
+                                    @endif
                                         </span>
                                     </td>
                                     <td class="py-3 px-4 font-black text-stone-900">

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Notifications\AdminNewLotSubmittedNotification;
 use App\Services\Grading\ProduceGradingServiceInterface;
 use App\Services\Pricing\ProducePricingServiceInterface;
+use App\Services\ProduceInventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -235,9 +236,6 @@ class ProduceLotController extends Controller
     public function show(ProduceLot $lot)
     {
         $user = Auth::user();
-        if (! $user && session('demo_role') === 'farmer') {
-            $user = User::where('role', 'farmer')->first();
-        }
 
         // Authorization check: Only lot owner or admin can view farmer private lot
         if (! $user || (! $user->isAdmin() && $user->id !== $lot->farmer_id)) {
@@ -316,37 +314,7 @@ class ProduceLotController extends Controller
             default => (float) $validated['quantity'],
         };
 
-        // Ensure new quantity is not less than committed stock
-        $committedKg = (float) $lot->reserved_quantity_kg + (float) $lot->sold_quantity_kg + (float) $lot->aggregated_quantity_kg;
-        if ($quantityInKg < $committedKg) {
-            return redirect()->back()
-                ->withInput()
-                ->withErrors(['quantity' => 'Cannot reduce total quantity below currently committed/reserved stock ('.number_format($committedKg, 1).' kg).']);
-        }
-
-        DB::transaction(function () use ($lot, $validated, $quantityInKg, $committedKg) {
-            $lockedLot = ProduceLot::where('id', $lot->id)->lockForUpdate()->firstOrFail();
-
-            $lockedLot->variety = $validated['variety'];
-            $lockedLot->quantity = $validated['quantity'];
-            $lockedLot->unit = $validated['unit'];
-            $lockedLot->quantity_in_kg = $quantityInKg;
-            $lockedLot->district = $validated['district'];
-            $lockedLot->taluka = $validated['taluka'] ?? null;
-            $lockedLot->pincode = $validated['pincode'];
-            $lockedLot->harvest_date = $validated['harvest_date'];
-            $lockedLot->expected_price_per_kg = $validated['expected_price_per_kg'] ?? null;
-            $lockedLot->description = $validated['description'] ?? null;
-            $lockedLot->farming_method = $validated['farming_method'];
-
-            // Recalculate available quantity if already approved/published
-            if (in_array($lockedLot->status, [ProduceLot::STATUS_INVENTORY_AVAILABLE, ProduceLot::STATUS_PARTIALLY_SOLD])) {
-                $lockedLot->available_quantity_kg = max(0, $quantityInKg - $committedKg);
-                $lockedLot->status = ($lockedLot->available_quantity_kg <= 0.001) ? ProduceLot::STATUS_SOLD_OUT : ProduceLot::STATUS_INVENTORY_AVAILABLE;
-            }
-
-            $lockedLot->save();
-        });
+        app(ProduceInventoryService::class)->updateLotQuantity($lot, $validated, $quantityInKg);
 
         return redirect()->route('farmer.lots.show', $lot->id)
             ->with('success', "Produce Lot #{$lot->lot_number} successfully updated.");
@@ -367,12 +335,7 @@ class ProduceLotController extends Controller
             return redirect()->back()->with('error', 'This listing is already inactive.');
         }
 
-        DB::transaction(function () use ($lot) {
-            $lockedLot = ProduceLot::where('id', $lot->id)->lockForUpdate()->firstOrFail();
-            $lockedLot->available_quantity_kg = 0;
-            $lockedLot->status = ProduceLot::STATUS_CANCELLED;
-            $lockedLot->save();
-        });
+        app(ProduceInventoryService::class)->withdrawProduceLot($lot);
 
         return redirect()->route('farmer.lots.show', $lot->id)
             ->with('success', "Produce Lot #{$lot->lot_number} has been withdrawn from the marketplace.");
@@ -384,9 +347,6 @@ class ProduceLotController extends Controller
     public function submitForReview(ProduceLot $lot)
     {
         $user = Auth::user();
-        if (! $user && session('demo_role') === 'farmer') {
-            $user = User::where('role', 'farmer')->first();
-        }
 
         if (! $user || ($user->id !== $lot->farmer_id && ! $user->isAdmin())) {
             abort(403, 'Unauthorized.');

@@ -19,8 +19,8 @@ class EnsureRole
 
         // If not authenticated
         if (! $user) {
-            // In explicitly enabled demonstration mode, permit demo role navigation
-            if (config('app.demo_mode', false)) {
+            // In explicitly enabled demonstration mode, permit demo role navigation for non-admin roles only
+            if (! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false) && ! in_array('admin', $roles)) {
                 $demoRole = session('demo_role', 'farmer');
                 $matchesDemo = false;
                 foreach ($roles as $r) {

@@ -28,8 +28,9 @@ class DemoAuthController extends Controller
      */
     public function switchRole(Request $request)
     {
-        // Enforce demo mode check
-        if (! config('app.demo_mode', false)) {
+        // Enforce non-production & demo mode check
+        $isProdEnv = app()->isProduction() || config('app.env') === 'production';
+        if ($isProdEnv || ! config('app.demo_mode', false)) {
             abort(403, 'Demo role switching is disabled in production mode.');
         }
 
@@ -40,6 +41,38 @@ class DemoAuthController extends Controller
         $role = $request->input('role');
         if ($role === 'cooperative') {
             $role = 'fpo';
+        }
+
+        // Strict Server-Side Administrator Access Protection
+        if ($role === 'admin') {
+            $isAuthorized = false;
+
+            // 1. Explicitly enabled in environment (e.g. testing or local dev)
+            if (config('app.demo_admin_enabled', false)) {
+                $isAuthorized = true;
+            }
+
+            // 2. Previously authorized in active session
+            if (session('preview_admin_authorized') === true) {
+                $isAuthorized = true;
+            }
+
+            // 3. Authenticated user already possesses administrator role
+            if (Auth::check() && Auth::user()->hasRole('admin')) {
+                $isAuthorized = true;
+            }
+
+            // 4. Request supplies valid preview passkey
+            $previewKey = config('app.preview_admin_key');
+            $suppliedKey = $request->input('admin_key') ?? $request->header('X-Admin-Key');
+            if (! empty($previewKey) && ! empty($suppliedKey) && hash_equals((string) $previewKey, (string) $suppliedKey)) {
+                $isAuthorized = true;
+                session(['preview_admin_authorized' => true]);
+            }
+
+            if (! $isAuthorized) {
+                abort(403, 'Administrator perspective is restricted. Server-side preview authorization required.');
+            }
         }
 
         $demoUsers = [
@@ -226,6 +259,7 @@ class DemoAuthController extends Controller
         }
 
         Auth::login($user);
+        $request->session()->regenerate();
         session(['demo_role' => $role]);
 
         return redirect()->back()->with('role_message', "Active perspective switched to: {$user->name} (".ucfirst($role).' Mode)');
@@ -236,8 +270,8 @@ class DemoAuthController extends Controller
      */
     public function simulateSendOtp(Request $request)
     {
-        if (! config('app.demo_mode', false)) {
-            abort(403, 'Simulated OTP is only available in demo mode.');
+        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+            abort(403, 'Simulated OTP is only available in non-production demo mode.');
         }
 
         $request->validate([
@@ -245,6 +279,15 @@ class DemoAuthController extends Controller
         ]);
 
         $phone = preg_replace('/[^0-9]/', '', $request->input('phone'));
+
+        // Prevent administrative or organizational accounts from using simulated OTP
+        $existingUser = User::where('phone', $phone)->first();
+        if ($existingUser && ! $existingUser->hasRole('farmer')) {
+            return redirect()->route('login')->withErrors([
+                'phone' => 'Simulated OTP is restricted to farmer accounts. Administrator and enterprise accounts must use secure credential authentication.',
+            ]);
+        }
+
         $simulatedOtp = '123456';
 
         // Find or create farmer
@@ -275,8 +318,8 @@ class DemoAuthController extends Controller
      */
     public function simulateVerifyOtp(Request $request)
     {
-        if (! config('app.demo_mode', false)) {
-            abort(403, 'Simulated OTP is only available in demo mode.');
+        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+            abort(403, 'Simulated OTP is only available in non-production demo mode.');
         }
 
         $request->validate([
@@ -288,6 +331,11 @@ class DemoAuthController extends Controller
         $otp = trim($request->input('otp'));
 
         $user = User::where('phone', $phone)->first();
+        if ($user && ! $user->hasRole('farmer')) {
+            return redirect()->route('login')->withErrors([
+                'phone' => 'Simulated OTP is restricted to farmer accounts. Administrator and enterprise accounts must use secure credential authentication.',
+            ]);
+        }
 
         // In demo mode, accept 123456 or matching OTP
         if ($otp === '123456' || ($user && $user->otp_code === $otp)) {
@@ -304,6 +352,7 @@ class DemoAuthController extends Controller
             }
 
             Auth::login($user);
+            $request->session()->regenerate();
             session(['demo_role' => 'farmer']);
 
             return redirect()->route('home')->with('role_message', "Welcome, {$user->name}! Authenticated via Simulated Demonstration OTP.");
@@ -313,16 +362,41 @@ class DemoAuthController extends Controller
     }
 
     /**
+     * Unlock administrator demo perspective using server-configured preview passkey.
+     */
+    public function unlockAdmin(Request $request)
+    {
+        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+            abort(403, 'Demo operations are disabled in production mode.');
+        }
+
+        $request->validate([
+            'admin_key' => 'required|string',
+        ]);
+
+        $previewKey = config('app.preview_admin_key');
+        if (empty($previewKey) || ! hash_equals((string) $previewKey, (string) $request->input('admin_key'))) {
+            return redirect()->back()->withErrors([
+                'admin_key' => 'Invalid preview administrator key provided.',
+            ]);
+        }
+
+        session(['preview_admin_authorized' => true]);
+
+        return redirect()->back()->with('role_message', 'Administrator perspective unlocked for this preview session.');
+    }
+
+    /**
      * Logout active session securely with full invalidation and token regeneration.
      */
     public function logout(Request $request)
     {
         Auth::logout();
 
-        $request->session()->forget('demo_role');
+        $request->session()->forget(['demo_role', 'preview_admin_authorized']);
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('role_message', 'You have been logged out successfully.');
+        return redirect()->route('login')->with('role_message', 'You have been logged out successfully.');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -23,11 +24,14 @@ class MegaMenuNavigationTest extends TestCase
 
         $ids = array_column($items, 'id');
         $this->assertContains('home', $ids);
-        $this->assertContains('solutions', $ids);
-        $this->assertNotContains('farmer-services', $ids);
-        $this->assertContains('marketplace', $ids);
         $this->assertContains('about-us', $ids);
-        $this->assertCount(4, $ids);
+        $this->assertContains('industry-service', $ids);
+        $this->assertContains('products', $ids);
+        $this->assertContains('partner-network', $ids);
+        $this->assertContains('media', $ids);
+        $this->assertContains('career', $ids);
+        $this->assertContains('contact-us', $ids);
+        $this->assertCount(8, $ids);
     }
 
     public function test_all_mega_menu_destinations_resolve_with_ok_status(): void
@@ -45,7 +49,9 @@ class MegaMenuNavigationTest extends TestCase
         $this->get(route('advisory.upload'))->assertOk()->assertSee('Upload Crop Disease Photo');
         $this->get(route('weather.index'))->assertOk();
         $this->get(route('weather.stations'))->assertOk()->assertSee('Gujarat Ground Weather Stations');
-        $this->get(route('satellite.index'))->assertOk();
+        $this->get(route('satellite.index'))->assertRedirect(route('login'));
+        $farmer = User::factory()->create(['role' => 'farmer']);
+        $this->actingAs($farmer)->get(route('satellite.index'))->assertOk();
         $this->get(route('mandi.index'))->assertOk();
 
         // Marketplace mega menu destinations
@@ -63,6 +69,64 @@ class MegaMenuNavigationTest extends TestCase
         // General routes
         $this->get(route('home'))->assertOk();
         $this->get(route('about'))->assertOk();
+
+        // 8-Item Corporate Website Restructuring Routes
+        $this->get(route('services.agriculture.farmer'))->assertOk()->assertSee('YOUR COMPLETE', false);
+        $this->get(route('services.agriculture.agripreneur'))->assertOk()->assertSee('For Agripreneurs', false);
+        $this->get(route('services.agriculture.institutional-buyers'))->assertOk()->assertSee('Complete Procurement Control', false);
+        $this->get(route('services.it-technology'))->assertOk()->assertSee('IT Consulting & Digital Transformation', false);
+        $this->get(route('services.food-packaging'))->assertOk()->assertSee('Food Packaging & Disposable Solutions', false);
+        $this->get(route('products.catalogue'))->assertOk()->assertSee('Commercial Products & Solutions', false);
+        $this->get(route('products.it'))->assertOk()->assertSee('CCTV Surveillance Systems', false);
+        $this->get(route('products.food-packaging'))->assertOk()->assertSee('Bagasse Products', false);
+        $this->get(route('partner-network.index'))->assertOk()->assertSee('Partner & Commercial Network', false);
+        $this->get(route('media.index'))->assertOk()->assertSee('News, Milestones & Media Releases', false);
+        $this->get(route('careers.index'))->assertOk()->assertSee('Build Your Future', false);
+        $this->get(route('contact.index'))->assertOk()->assertSee('Registered Office', false);
+    }
+
+    public function test_career_and_contact_enquiry_submissions_persist_to_database(): void
+    {
+        $careerResponse = $this->post(route('careers.enquiry'), [
+            'name' => 'Suresh Patel',
+            'email' => 'suresh.patel@example.com',
+            'phone' => '+91 98765 43210',
+            'vertical' => 'agriculture',
+            'message' => 'Applying for Agronomist role.',
+        ]);
+        $careerResponse->assertRedirect(route('careers.index'));
+        $careerResponse->assertSessionHas('success');
+        $this->assertDatabaseHas('corporate_enquiries', [
+            'type' => 'career',
+            'email' => 'suresh.patel@example.com',
+        ]);
+
+        $contactResponse = $this->post(route('contact.send'), [
+            'name' => 'Rajesh Sharma',
+            'email' => 'rajesh@example.com',
+            'subject' => 'Partnership Inquiry',
+            'message' => 'Interested in procuring bulk commodities.',
+        ]);
+        $contactResponse->assertRedirect(route('contact.index'));
+        $contactResponse->assertSessionHas('success');
+        $this->assertDatabaseHas('corporate_enquiries', [
+            'type' => 'contact',
+            'email' => 'rajesh@example.com',
+        ]);
+
+        $businessResponse = $this->post(route('partner-network.register.submit'), [
+            'organization_name' => 'Gujarat Agro Traders',
+            'name' => 'Mahesh Patel',
+            'email' => 'mahesh@gujaratagro.in',
+            'phone' => '9876543210',
+            'vertical' => 'logistics',
+        ]);
+        $businessResponse->assertRedirect(route('partner-network.register'));
+        $businessResponse->assertSessionHas('success');
+        $this->assertDatabaseHas('corporate_enquiries', [
+            'type' => 'business_partnership',
+            'organization_name' => 'Gujarat Agro Traders',
+        ]);
     }
 
     public function test_all_eight_mandatory_crops_resolve_dedicated_profile_pages(): void
@@ -83,13 +147,16 @@ class MegaMenuNavigationTest extends TestCase
         $response->assertOk();
 
         // Trigger buttons for mega menu items
-        $response->assertSee('id="menu-btn-solutions"', false);
-        $response->assertDontSee('id="menu-btn-farmer-services"', false);
-        $response->assertSee('id="menu-btn-marketplace"', false);
+        $response->assertSee('id="menu-btn-industry-service"', false);
+        $response->assertSee('id="menu-btn-products"', false);
+        $response->assertSee('id="menu-btn-partner-network"', false);
 
         // Direct links
         $response->assertSee('id="nav-link-home"', false);
         $response->assertSee('id="nav-link-about-us"', false);
+        $response->assertSee('id="nav-link-media"', false);
+        $response->assertSee('id="nav-link-career"', false);
+        $response->assertSee('id="nav-link-contact-us"', false);
 
         // Header primary CTA (Sell Produce for default farmer persona)
         $response->assertSee('id="header-primary-cta"', false);
@@ -136,21 +203,17 @@ class MegaMenuNavigationTest extends TestCase
         $response = $this->get(route('home'));
         $response->assertOk();
 
-        // Solutions mega menu panel exists
-        $response->assertSee('id="mega-panel-solutions"', false);
+        // Industry Service mega menu panel exists
+        $response->assertSee('id="mega-panel-industry-service"', false);
 
-        // Contains all farmer services routes within Solutions panel
-        $response->assertSee(route('farmer.dashboard'), false);
+        // Contains all farmer services routes within Industry Service panel
+        $response->assertSee(route('services.agriculture.farmer'), false);
+        $response->assertSee(route('services.agriculture.agripreneur'), false);
+        $response->assertSee(route('services.agriculture.institutional-buyers'), false);
         $response->assertSee(route('soil.index'), false);
-        $response->assertSee(route('farmer.advisory'), false);
-        $response->assertSee(route('farmer.charcha'), false);
-        $response->assertSee(route('advisory.expert'), false);
-        $response->assertSee(route('farmer.shop'), false);
-        $response->assertSee(route('weather.index'), false);
-        $response->assertSee(route('satellite.index'), false);
         $response->assertSee(route('mandi.index'), false);
-        $response->assertSee(route('weather.stations'), false);
-        $response->assertSee(route('crops.show', ['slug' => 'cotton']), false);
+        $response->assertSee(route('services.it-technology'), false);
+        $response->assertSee(route('services.food-packaging'), false);
     }
 
     public function test_homepage_renders_about_us_section_immediately_after_hero(): void
@@ -247,8 +310,9 @@ class MegaMenuNavigationTest extends TestCase
         $this->assertStringContainsString('Satellite Land Mapping', $content);
         $response->assertSee(route('satellite.index'), false);
 
-        // 5. Verify the destination page resolves with OK status, contains interactive mapping workspace and correct satellite action buttons
-        $satelliteResponse = $this->get(route('satellite.index'));
+        // 5. Verify the destination page resolves with OK status for authenticated farmer
+        $farmer = User::factory()->create(['role' => 'farmer']);
+        $satelliteResponse = $this->actingAs($farmer)->get(route('satellite.index'));
         $satelliteResponse->assertOk();
         $satelliteResponse->assertSee('Satellite Land Mapping');
         $satelliteResponse->assertSee('satellite-map');

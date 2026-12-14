@@ -148,6 +148,16 @@
                             <span>Total Invoice Value:</span>
                             <span class="text-base text-emerald-800">₹{{ number_format((float)$invoice->total_amount, 2) }}</span>
                         </div>
+                        @if($invoice->netAdjustmentsPaise() !== 0)
+                            <div class="flex justify-between text-xs font-bold {{ $invoice->netAdjustmentsPaise() < 0 ? 'text-amber-700' : 'text-blue-700' }}">
+                                <span>Net Adjustments:</span>
+                                <span>{{ $invoice->netAdjustmentsPaise() < 0 ? '-' : '+' }}₹{{ number_format(abs($invoice->netAdjustmentsPaise()) / 100, 2) }}</span>
+                            </div>
+                            <div class="flex justify-between text-sm font-black text-stone-900">
+                                <span>Adjusted Invoice Total:</span>
+                                <span class="text-emerald-900">₹{{ number_format($invoice->adjustedTotalPaise() / 100, 2) }}</span>
+                            </div>
+                        @endif
                         <div class="flex justify-between text-xs text-emerald-700 font-bold">
                             <span>Total Verified Paid:</span>
                             <span>₹{{ number_format((float)$invoice->totalVerifiedPaid(), 2) }}</span>
@@ -246,6 +256,40 @@
                                                     </form>
                                                 </div>
                                             @endif
+                                            {{-- 3-Stage Refund Request Workflow for Verified Positive Payments --}}
+                                            @if($payment->status === 'verified' && (float) $payment->amount > 0)
+                                                @can('initiateRefundRequest', [\App\Models\InvoiceAdjustment::class, $payment])
+                                                    <details class="mt-2 text-left">
+                                                        <summary class="cursor-pointer text-[10px] font-bold text-amber-700 hover:underline">Request Refund / Reversal</summary>
+                                                        <form action="{{ route('payments.refund-requests.store', $payment->id) }}" method="POST" enctype="multipart/form-data" class="mt-1.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+                                                            @csrf
+                                                            <select name="transaction_type" class="w-full rounded-lg border border-amber-300 px-2 py-1 text-[10px] bg-white">
+                                                                <option value="refund">Refund Request</option>
+                                                                <option value="reversal">Reversal Request</option>
+                                                            </select>
+                                                            <input type="number" step="0.01" min="0.01" max="{{ (float) $payment->amount }}" name="amount" required placeholder="Amount (₹)" class="w-full rounded-lg border border-amber-300 px-2 py-1 text-[10px] bg-white">
+                                                            <input type="text" name="reason" required placeholder="Audit reason" class="w-full rounded-lg border border-amber-300 px-2 py-1 text-[10px] bg-white">
+                                                            <input type="file" name="evidence" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-[10px]">
+                                                            <button type="submit" class="w-full py-1 rounded-lg bg-amber-700 text-white text-[10px] font-bold">Submit Refund Request</button>
+                                                        </form>
+                                                    </details>
+                                                @endcan
+                                                @php $refundRequests = \App\Models\RefundRequest::where('commercial_payment_id', $payment->id)->latest('id')->get(); @endphp
+                                                @foreach($refundRequests as $rfr)
+                                                    <div class="mt-1.5 p-2 rounded-lg bg-stone-50 border border-stone-200 text-[10px] text-left space-y-1">
+                                                        <div class="font-bold">#{{ $rfr->request_number }} ({{ strtoupper($rfr->status) }} &bull; {{ $rfr->approval_tier }}) &mdash; ₹{{ number_format($rfr->amount_paise / 100, 2) }}</div>
+                                                        @can('approveRefundRequest', $rfr)
+                                                            <div class="flex gap-1">
+                                                                <form action="{{ route('refund-requests.approve', $rfr->id) }}" method="POST">@csrf <button type="submit" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">Approve</button></form>
+                                                                <form action="{{ route('refund-requests.reject', $rfr->id) }}" method="POST" class="flex gap-1">@csrf <input type="text" name="rejection_reason" required placeholder="Reason" class="w-20 border rounded px-1"> <button type="submit" class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">Reject</button></form>
+                                                            </div>
+                                                        @endcan
+                                                        @can('executeRefundRequest', $rfr)
+                                                            <form action="{{ route('refund-requests.execute', $rfr->id) }}" method="POST">@csrf <button type="submit" class="px-2 py-0.5 rounded bg-[#0c365b] text-white font-bold">Execute Refund</button></form>
+                                                        @endcan
+                                                    </div>
+                                                @endforeach
+                                            @endif
                                         </td>
                                     </tr>
                                 @empty
@@ -258,6 +302,124 @@
                             </tbody>
                         </table>
                     </div>
+                </div>
+
+                {{-- Order-Level Financial Reconciliation & Applied Adjustments --}}
+                <div class="bg-white rounded-3xl border border-stone-200/80 p-5 shadow-xs space-y-4">
+                    @if(isset($reconciliationSummary))
+                        <div>
+                            <h3 class="text-sm font-black text-stone-900 mb-2">Order Financial Reconciliation Summary</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                                <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+                                    <div class="text-stone-500">Net Due</div>
+                                    <div class="font-bold text-stone-900">₹{{ number_format($reconciliationSummary['net_due_paise'] / 100, 2) }}</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+                                    <div class="text-stone-500">Credit Notes / Deductions</div>
+                                    <div class="font-bold text-amber-700">₹{{ number_format($reconciliationSummary['credit_notes_paise'] / 100, 2) }}</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+                                    <div class="text-stone-500">Net Verified Paid</div>
+                                    <div class="font-bold text-emerald-700">₹{{ number_format($reconciliationSummary['net_paid_paise'] / 100, 2) }}</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+                                    <div class="text-stone-500">Order Remaining Balance</div>
+                                    <div class="font-bold text-rose-700">₹{{ number_format($reconciliationSummary['remaining_balance_paise'] / 100, 2) }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    <div>
+                        <h3 class="text-sm font-black text-stone-900 mb-2">Invoice Adjustments ({{ $invoice->adjustments->count() }})</h3>
+                        <div class="space-y-2 text-xs">
+                            @forelse($invoice->adjustments as $adj)
+                                <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <span class="font-bold text-stone-900">#{{ $adj->adjustment_number }} ({{ ucfirst(str_replace('_', ' ', $adj->adjustment_type)) }})</span>
+                                        <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold {{ $adj->status === 'applied' ? 'bg-emerald-100 text-emerald-800' : ($adj->status === 'voided' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800') }}">
+                                            {{ strtoupper($adj->status) }}
+                                        </span>
+                                        <span class="text-stone-600 ml-2">{{ $adj->reason }}</span>
+                                        @if($adj->ca_sop_approved)
+                                            <span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">CA-SOP Approved</span>
+                                        @endif
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-mono font-bold {{ in_array($adj->adjustment_type, \App\Models\InvoiceAdjustment::REDUCING_TYPES, true) ? 'text-amber-700' : 'text-blue-700' }}">
+                                            ₹{{ number_format($adj->amount_paise / 100, 2) }}
+                                        </span>
+                                        @if($adj->status === 'issued')
+                                            @can('approveAdjustment', $adj)
+                                                <form action="{{ route('invoices.adjustments.approve', $adj->id) }}" method="POST">
+                                                    @csrf
+                                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-[#00875a] text-white text-[10px] font-bold">Approve</button>
+                                                </form>
+                                                <form action="{{ route('invoices.adjustments.reject', $adj->id) }}" method="POST" class="flex items-center gap-1">
+                                                    @csrf
+                                                    <input type="text" name="rejection_reason" required placeholder="Reject reason" class="w-28 rounded-lg border border-rose-300 px-2 py-1 text-[10px] bg-white">
+                                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold">Reject</button>
+                                                </form>
+                                            @endcan
+                                        @endif
+                                    </div>
+                                </div>
+                            @empty
+                                <p class="text-stone-400 italic">No credit notes, debit notes, or deductions recorded.</p>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    @can('createAdjustment', [\App\Models\InvoiceAdjustment::class, $invoice])
+                        <form action="{{ route('invoices.adjustments.store', $invoice->id) }}" method="POST" enctype="multipart/form-data" class="pt-3 border-t border-stone-200 space-y-3 text-xs">
+                            @csrf
+                            <h4 class="font-bold text-stone-800 uppercase tracking-wider">Issue Credit / Debit / Quality Adjustment</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                                <select name="adjustment_type" required class="rounded-xl border border-stone-300 px-3 py-2 bg-stone-50">
+                                    <option value="typographical_correction">Typographical Correction (₹0)</option>
+                                    <option value="calculation_correction">Calculation Correction</option>
+                                    <option value="credit_note">Credit Note</option>
+                                    <option value="debit_note">Debit Note</option>
+                                    <option value="quality_deduction">Quality Deduction</option>
+                                    <option value="shortage_deduction">Shortage Deduction</option>
+                                    <option value="pricing_correction">Pricing Correction</option>
+                                    <option value="write_off">Write-Off (Senior Approver)</option>
+                                    @if($user->isAdmin())
+                                        <option value="tax_adjustment">Tax Adjustment (CA SOP)</option>
+                                    @endif
+                                </select>
+                                <input type="number" step="0.01" min="0" name="amount" required placeholder="Amount (₹)" class="rounded-xl border border-stone-300 px-3 py-2 bg-stone-50">
+                                <input type="text" name="reason" required placeholder="Adjustment Reason" class="rounded-xl border border-stone-300 px-3 py-2 bg-stone-50">
+                                <input type="file" name="evidence" accept=".pdf,.jpg,.jpeg,.png" class="rounded-xl border border-stone-300 px-2 py-1.5 bg-stone-50">
+                            </div>
+                            @if($user->isAdmin())
+                                <label class="inline-flex items-center gap-2 text-stone-700">
+                                    <input type="checkbox" name="ca_sop_approved" value="1"> Explicit CA SOP Approval Verified
+                                </label>
+                            @endif
+                            <div>
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-[#0c365b] text-white font-bold">Submit Adjustment Request</button>
+                            </div>
+                        </form>
+                    @endcan
+
+                    @if(isset($allocatablePayments) && $allocatablePayments->isNotEmpty() && $invoice->balanceDue() > 0)
+                        @can('allocatePayment', [\App\Models\InvoiceAdjustment::class, $invoice])
+                            <div class="pt-3 border-t border-stone-200 space-y-3 text-xs">
+                                <h4 class="font-bold text-stone-800 uppercase tracking-wider">Allocate Verified Advance / Cross-Invoice Payment</h4>
+                                @foreach($allocatablePayments as $allocPay)
+                                    <form action="{{ route('payments.allocate', $allocPay->id) }}" method="POST" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center gap-2">
+                                        @csrf
+                                        <input type="hidden" name="invoice_id" value="{{ $invoice->id }}">
+                                        <span class="font-bold text-emerald-900">#{{ $allocPay->payment_number }} (Available: ₹{{ number_format($allocPay->remaining_unallocated_paise / 100, 2) }})</span>
+                                        <input type="number" step="0.01" min="0.01" max="{{ min($allocPay->remaining_unallocated_paise / 100, $invoice->balanceDue()) }}" name="amount" required placeholder="Allocate (₹)" class="w-32 rounded-lg border border-emerald-300 px-2 py-1 bg-white">
+                                        <input type="text" name="notes" placeholder="Allocation note" class="rounded-lg border border-emerald-300 px-2 py-1 bg-white">
+                                        <button type="submit" class="px-3 py-1 rounded-lg bg-[#00875a] text-white font-bold">Allocate</button>
+                                    </form>
+                                @endforeach
+                            </div>
+                        @endcan
+                    @endif
                 </div>
             </div>
 
@@ -319,12 +481,20 @@
                             </button>
                         </form>
                     </div>
-                @else
+                @elseif($invoice->balanceDue() <= 0)
                     <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs text-center space-y-2">
                         <x-icon name="check-circle" class="w-8 h-8 text-emerald-600 mx-auto" />
                         <h3 class="text-sm font-bold text-stone-900">Invoice Fully Settled</h3>
                         <p class="text-xs text-stone-500">
                             No outstanding balance remains on this commercial invoice.
+                        </p>
+                    </div>
+                @else
+                    <div class="bg-white rounded-3xl border border-amber-200/80 p-6 shadow-xs text-center space-y-2">
+                        <x-icon name="clock" class="w-8 h-8 text-amber-600 mx-auto" />
+                        <h3 class="text-sm font-bold text-stone-900">Awaiting Buyer Payment</h3>
+                        <p class="text-xs text-stone-500">
+                            Outstanding balance due: ₹{{ number_format($invoice->balanceDue(), 2) }}.
                         </p>
                     </div>
                 @endif

@@ -12,6 +12,7 @@ use App\Models\RatingEvidence;
 use App\Models\RatingReport;
 use App\Models\RatingResponse;
 use App\Models\RatingScore;
+use App\Models\SupplierMember;
 use App\Models\SupplierOrganization;
 use App\Models\User;
 use App\Notifications\RatingDisputedNotification;
@@ -316,6 +317,12 @@ class RatingController extends Controller
             'description' => 'nullable|string|max:1000',
         ]);
 
+        if (RatingReport::where('rating_id', $rating->id)->where('reported_by', $user->id)->exists()) {
+            return redirect()->back()->withErrors([
+                'reason' => 'You have already reported this review.',
+            ]);
+        }
+
         $report = RatingReport::create([
             'rating_id' => $rating->id,
             'reported_by' => $user->id,
@@ -344,8 +351,11 @@ class RatingController extends Controller
         // Verify authorization: User must be reviewer, rated entity, admin, or party to underlying transaction
         $isAuthorized = $user->isAdmin()
             || (int) $user->id === (int) $rating->reviewer_id
-            || (int) $user->id === (int) $rating->target_id
-            || ($rating->target_type === SupplierOrganization::class && $user->supplier_organization_id === $rating->target_id);
+            || ($rating->target_type === User::class && (int) $user->id === (int) $rating->target_id)
+            || ($rating->target_type === SupplierOrganization::class
+                && SupplierMember::where('supplier_organization_id', $rating->target_id)
+                    ->where('user_id', $user->id)
+                    ->exists());
 
         if (! $isAuthorized && $rating->transaction) {
             $tx = $rating->transaction;

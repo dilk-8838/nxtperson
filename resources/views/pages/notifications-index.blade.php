@@ -24,13 +24,7 @@
         <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
             <span>/</span>
-            @if($user->role === 'admin')
-                <a href="{{ route('admin.produce.index') }}" class="hover:text-emerald-800">Admin Hub</a>
-            @elseif($user->role === 'buyer')
-                <a href="{{ route('buyer.dashboard') }}" class="hover:text-emerald-800">Buyer Dashboard</a>
-            @else
-                <a href="{{ route('farmer.lots.index') }}" class="hover:text-emerald-800">Farmer Portal</a>
-            @endif
+            <a href="{{ $user->authorizedDashboardUrl() }}" class="hover:text-emerald-800">{{ $user->operationalDashboardName() }}</a>
             <span>/</span>
             <span class="text-stone-900 font-semibold">Notifications</span>
         </nav>
@@ -90,23 +84,23 @@
                 @php
                     $data = $notif->data;
                     $notifType = $data['type'] ?? 'notification';
-                    $icon = match($notifType) {
-                        'produce_stock_available' => '<x-icon name="crop" class="w-4 h-4 inline-block" />',
-                        'farmer_reservation_received' => '<x-icon name="shopping-cart" class="w-4 h-4 inline-block" />',
-                        'farmer_interest' => '<x-icon name="chat" class="w-4 h-4 inline-block" />',
-                        'farmer_lot_status_updated' => '<x-icon name="file-text" class="w-4 h-4 inline-block" />',
-                        'farmer_reservation_status' => '<x-icon name="box" class="w-4 h-4 inline-block" />',
-                        'buyer_reservation_status' => '<x-icon name="check-circle" class="w-4 h-4 inline-block" />',
-                        'admin_new_lot_submitted' => '<x-icon name="shield-check" class="w-4 h-4 inline-block" />',
-                        'admin_reservation_alert' => '<x-icon name="bolt" class="w-4 h-4 inline-block" />',
-                        default => '<x-icon name="bell" class="w-4 h-4 inline-block" />',
+                    $iconName = match($notifType) {
+                        'produce_stock_available' => 'crop',
+                        'farmer_reservation_received' => 'shopping-cart',
+                        'farmer_interest' => 'chat',
+                        'farmer_lot_status_updated' => 'file-text',
+                        'farmer_reservation_status' => 'box',
+                        'buyer_reservation_status' => 'check-circle',
+                        'admin_new_lot_submitted' => 'shield-check',
+                        'admin_reservation_alert' => 'bolt',
+                        default => 'bell',
                     };
                 @endphp
                 <div class="p-5 sm:p-6 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 {{ $notif->read_at ? 'bg-white' : 'bg-emerald-50/40 border-l-4 border-l-[#00875a]' }}">
                     <div class="flex items-start gap-4 min-w-0">
                         <!-- Icon Avatar -->
                         <div class="w-12 h-12 rounded-2xl bg-stone-100 border border-stone-200 flex items-center justify-center text-xl shrink-0">
-                            {{ $icon }}
+                            <x-icon :name="$iconName" class="w-5 h-5 text-emerald-700" />
                         </div>
 
                         <!-- Content -->

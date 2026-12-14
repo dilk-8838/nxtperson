@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Events\ProduceInventoryPublished;
+use App\Models\DeliveryEvidence;
 use App\Models\ProduceLot;
 use App\Models\ProduceReservation;
+use App\Models\ProduceReservationVerification;
 use App\Models\User;
 use App\Notifications\FarmerLotStatusUpdatedNotification;
 use App\Notifications\FarmerProduceInterestNotification;
@@ -283,6 +285,31 @@ class RoleBasedNotificationSystemTest extends TestCase
             'price_per_kg' => 60.0,
             'total_price' => 3000.0,
             'status' => 'confirmed',
+        ]);
+
+        $evidence = DeliveryEvidence::create([
+            'transaction_type' => ProduceReservation::class,
+            'transaction_id' => $reservation->id,
+            'uploaded_by' => $this->farmer->id,
+            'evidence_category' => 'delivery_proof',
+            'storage_disk' => 'local',
+            'storage_path' => 'delivery-evidence/test-proof.jpg',
+            'original_filename' => 'test-proof.jpg',
+            'mime_type' => 'image/jpeg',
+            'file_size' => 1024,
+        ]);
+
+        ProduceReservationVerification::create([
+            'produce_reservation_id' => $reservation->id,
+            'delivery_evidence_id' => $evidence->id,
+            'submitted_by' => $this->farmer->id,
+            'verified_by' => $this->buyer->id,
+            'idempotency_key' => 'notif-test-verify-' . $reservation->id,
+            'accepted_quantity_kg' => 50,
+            'rejected_quantity_kg' => 0,
+            'quarantined_quantity_kg' => 0,
+            'verification_outcome' => ProduceReservationVerification::OUTCOME_ACCEPTED,
+            'verified_at' => now(),
         ]);
 
         $this->actingAs($this->admin);

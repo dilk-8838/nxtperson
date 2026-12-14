@@ -30,7 +30,7 @@
 <body class="min-h-full flex flex-col bg-[#f7f8f6] text-slate-800 font-sans antialiased selection:bg-emerald-200 selection:text-emerald-900 pb-24 lg:pb-8">
 
     @php
-        $activeFarmer = auth()->user() ?? \App\Models\User::where('role', 'farmer')->first();
+        $activeFarmer = auth()->user();
         $farmerProfile = $activeFarmer?->farmerProfile;
         $farmerDistrict = $farmerProfile?->district ?? $activeFarmer?->district ?? 'Rajkot';
         $cartCount = $activeFarmer ? \App\Models\FarmerCartItem::where('user_id', $activeFarmer->id)->sum('quantity') : 0;
@@ -38,115 +38,58 @@
         $currentLocale = app()->getLocale();
     @endphp
 
-    <!-- Top Farmer Header (Mobile & Desktop) -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm transition-all duration-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-14 sm:h-16 gap-3">
-                
-                <!-- Left: Logo & App Switcher -->
-                <div class="flex items-center gap-3">
-                    <a href="{{ route('farmer.dashboard') }}" class="flex items-center gap-2 group">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-700 to-emerald-500 flex items-center justify-center text-white shadow-sm ring-1 ring-emerald-600/20 group-hover:scale-105 transition-transform">
-                            <span class="text-xl"><x-icon name="leaf" class="w-5 h-5 inline-block" /></span>
-                        </div>
-                        <div class="flex flex-col">
-                            <div class="flex items-center gap-1.5">
-                                <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">NxtPerson</span>
-                                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">Farmer</span>
-                            </div>
-                            <span class="text-[10px] text-stone-500 font-medium hidden sm:inline">{{ __('messages.tagline') }}</span>
-                        </div>
-                    </a>
-                </div>
+    <!-- Shared Global Navbar (unified across all role dashboards) -->
+    <x-navbar />
 
-                <!-- Desktop Navigation Tabs (Hidden on mobile, mobile uses bottom dock) -->
-                <nav class="hidden lg:flex items-center gap-1 xl:gap-2">
-                    <a href="{{ route('farmer.dashboard') }}" 
-                       class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors flex items-center gap-1.5 {{ request()->routeIs('farmer.dashboard') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80 shadow-xs' : 'text-stone-600 hover:text-emerald-700 hover:bg-stone-50' }}">
-                        <span><x-icon name="home" class="w-4 h-4 inline-block" /></span> {{ __('messages.farmer_app.tab_home') }}
+    <!-- Compact Farmer-Specific Sub-Navigation Strip (tabs, district, cart) -->
+    <div class="bg-white border-b border-stone-200/90">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between gap-3 h-11 overflow-x-auto">
+                <nav class="hidden lg:flex items-center gap-1 shrink-0" aria-label="Farmer Portal Tabs">
+                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider mr-1.5">Farmer</span>
+                    <a href="{{ route('farmer.dashboard') }}"
+                       class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request()->routeIs('farmer.dashboard') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80' : 'text-stone-600 hover:text-emerald-700 hover:bg-stone-50' }}">
+                        {{ __('messages.farmer_app.tab_home') }}
                     </a>
-                    <a href="{{ route('farmer.shop') }}" 
-                       class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors flex items-center gap-1.5 {{ request()->routeIs('farmer.shop*') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80 shadow-xs' : 'text-stone-600 hover:text-emerald-700 hover:bg-stone-50' }}">
-                        <span><x-icon name="store" class="w-4 h-4 inline-block" /></span> {{ __('messages.farmer_app.tab_shop') }}
+                    <a href="{{ route('farmer.shop') }}"
+                       class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request()->routeIs('farmer.shop*') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80' : 'text-stone-600 hover:text-emerald-700 hover:bg-stone-50' }}">
+                        {{ __('messages.farmer_app.tab_shop') }}
                     </a>
-                    <a href="{{ route('farmer.charcha') }}" 
-                       class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors flex items-center gap-1.5 {{ request()->routeIs('farmer.charcha*') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80 shadow-xs' : 'text-stone-600 hover:text-emerald-700 hover:bg-stone-50' }}">
-                        <span><x-icon name="chat" class="w-4 h-4 inline-block" /></span> {{ __('messages.farmer_app.tab_charcha') }}
+                    <a href="{{ route('farmer.charcha') }}"
+                       class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request()->routeIs('farmer.charcha*') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80' : 'text-stone-600 hover:text-emerald-700 hover:bg-stone-50' }}">
+                        {{ __('messages.farmer_app.tab_charcha') }}
                     </a>
-                    <a href="{{ route('farmer.crop-info') }}" 
-                       class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors flex items-center gap-1.5 {{ request()->routeIs('farmer.crop-info*') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80 shadow-xs' : 'text-stone-600 hover:text-emerald-700 hover:bg-stone-50' }}">
-                        <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span> {{ __('messages.farmer_app.tab_crop_info') }}
+                    <a href="{{ route('farmer.crop-info') }}"
+                       class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request()->routeIs('farmer.crop-info*') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80' : 'text-stone-600 hover:text-emerald-700 hover:bg-stone-50' }}">
+                        {{ __('messages.farmer_app.tab_crop_info') }}
                     </a>
-                    <a href="{{ route('farmer.my-farm') }}" 
-                       class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors flex items-center gap-1.5 {{ request()->routeIs('farmer.my-farm*') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80 shadow-xs' : 'text-stone-600 hover:text-emerald-700 hover:bg-stone-50' }}">
-                        <span><x-icon name="tractor" class="w-4 h-4 inline-block" /></span> {{ __('messages.farmer_app.tab_my_farm') }}
+                    <a href="{{ route('farmer.my-farm') }}"
+                       class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request()->routeIs('farmer.my-farm*') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80' : 'text-stone-600 hover:text-emerald-700 hover:bg-stone-50' }}">
+                        {{ __('messages.farmer_app.tab_my_farm') }}
                     </a>
                 </nav>
 
-                <!-- Right: Location, Language, Notifications, Cart & Farmer Profile -->
-                <div class="flex items-center gap-2 sm:gap-3">
-                    
-                    <!-- Location Pill -->
-                    <div class="flex items-center gap-1 bg-stone-100 hover:bg-stone-200/80 text-stone-700 text-xs font-semibold px-2.5 py-1.5 rounded-full border border-stone-200/70 transition-colors cursor-pointer"
-                         title="Active Agronomic District">
-                        <span class="text-emerald-600"><x-icon name="map-pin" class="w-5 h-5 inline-block" /></span>
-                        <span class="max-w-[80px] sm:max-w-none truncate">{{ $farmerDistrict }}</span>
-                    </div>
-
-                    <!-- Language Switcher Pill -->
-                    <div class="relative" x-data="{ open: false }">
-                        <div class="flex items-center bg-emerald-50 border border-emerald-200 rounded-full p-0.5 text-xs font-bold text-emerald-800">
-                            <a href="{{ url('/locale/en') }}" class="px-2 py-1 rounded-full transition-all {{ $currentLocale === 'en' ? 'bg-emerald-700 text-white shadow-xs' : 'hover:text-emerald-950' }}">EN</a>
-                            <a href="{{ url('/locale/hi') }}" class="px-2 py-1 rounded-full transition-all {{ $currentLocale === 'hi' ? 'bg-emerald-700 text-white shadow-xs' : 'hover:text-emerald-950' }}">हिंदी</a>
-                            <a href="{{ url('/locale/gu') }}" class="px-2 py-1 rounded-full transition-all {{ $currentLocale === 'gu' ? 'bg-emerald-700 text-white shadow-xs' : 'hover:text-emerald-950' }}">ગુજ</a>
+                <div class="flex items-center justify-between lg:justify-end gap-2 w-full lg:w-auto shrink-0">
+                    <span class="lg:hidden bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">Farmer Portal</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="inline-flex items-center gap-1 bg-stone-100 text-stone-700 text-xs font-semibold px-2.5 py-1 rounded-full border border-stone-200/70" title="Active Agronomic District">
+                            <x-icon name="map-pin" class="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                            <span class="max-w-[100px] sm:max-w-none truncate">{{ $farmerDistrict }}</span>
                         </div>
+                        <a href="{{ route('farmer.cart') }}"
+                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold text-stone-700 hover:text-emerald-800 bg-stone-100 hover:bg-emerald-50 border border-stone-200/70 transition-colors whitespace-nowrap shrink-0"
+                           title="{{ __('messages.farmer_app.cart') }}">
+                            <x-icon name="shopping-cart" class="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                            <span class="hidden sm:inline">{{ __('messages.farmer_app.cart') }}</span>
+                            @if($cartCount > 0)
+                                <span class="px-1.5 py-0.2 bg-emerald-600 text-white text-[10px] font-extrabold rounded-full">{{ $cartCount }}</span>
+                            @endif
+                        </a>
                     </div>
-
-                    <!-- Cart Icon with Count -->
-                    <a href="{{ route('farmer.cart') }}" 
-                       class="relative p-2 rounded-full text-stone-600 hover:text-emerald-700 hover:bg-stone-100 transition-colors"
-                       title="{{ __('messages.farmer_app.cart') }}">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-                        </svg>
-                        @if($cartCount > 0)
-                            <span class="absolute top-0.5 right-0.5 w-4 h-4 bg-emerald-600 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center animate-pulse">
-                                {{ $cartCount }}
-                            </span>
-                        @endif
-                    </a>
-
-                    <!-- Notification Bell -->
-                    <a href="{{ route('notifications.index') }}" 
-                       class="relative p-2 rounded-full text-stone-600 hover:text-emerald-700 hover:bg-stone-100 transition-colors"
-                       title="Notifications">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
-                        </svg>
-                        @if($unreadNotificationCount > 0)
-                            <span class="absolute top-0.5 right-0.5 w-4 h-4 bg-amber-500 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center">
-                                {{ $unreadNotificationCount }}
-                            </span>
-                        @endif
-                    </a>
-
-                    <!-- Farmer Avatar / Profile Link -->
-                    <a href="{{ route('farmer.my-farm') }}" class="flex items-center gap-1.5 pl-1" title="{{ $activeFarmer?->name ?? 'Farmer Profile' }}">
-                        <div class="relative w-8 h-8 rounded-full bg-emerald-700 text-white font-bold text-xs flex items-center justify-center ring-2 ring-emerald-200">
-                            {{ substr($activeFarmer?->name ?? 'Suresh Patel', 0, 1) }}
-                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></span>
-                        </div>
-                    </a>
-
-                    <!-- Back to Main Website link (Subtle for convenience) -->
-                    <a href="{{ route('home') }}" class="hidden md:inline-flex text-xs text-stone-500 hover:text-stone-800 font-medium ml-2 px-2 py-1 rounded border border-stone-200/60" title="Visit Corporate Portal">
-                        Site ↗
-                    </a>
                 </div>
-
             </div>
         </div>
-    </header>
+    </div>
 
     <!-- Flash Status Messages -->
     @if(session('success'))

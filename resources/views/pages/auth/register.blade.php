@@ -375,6 +375,13 @@
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                         </div>
                         <div class="sm:col-span-2">
+                            <label for="operating_address_fpo" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Registered / Operating Address <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" name="operating_address" id="operating_address_fpo" value="{{ old('operating_address') }}" placeholder="FPO office, collection centre, or cooperative address"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
                             <label for="verification_document_fpo" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                 Organization Verification Document (Certificate of Incorporation, Society Registration, or MoA — PDF, JPG, PNG up to 5MB)
                             </label>
@@ -461,14 +468,18 @@
                 }
             });
 
-            // Show/hide sections
+            // Show/hide sections and disable inactive role inputs so duplicate names never overwrite active role fields or KYC files
             Object.keys(sections).forEach(r => {
                 if (sections[r]) {
-                    if (r === selectedRole) {
+                    const isActive = (r === selectedRole);
+                    if (isActive) {
                         sections[r].classList.remove('hidden');
                     } else {
                         sections[r].classList.add('hidden');
                     }
+                    sections[r].querySelectorAll('input, select, textarea').forEach(el => {
+                        el.disabled = !isActive;
+                    });
                 }
             });
 

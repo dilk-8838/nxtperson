@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\FpoCollectiveListing;
-use App\Models\ProduceLot;
-use App\Models\Product;
+use App\Models\BuyerOrganization;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderStatusLog;
+use App\Models\Shipment;
 use App\Models\User;
 use App\Notifications\PurchaseOrderStatusNotification;
+use App\Services\FinancialReconciliationService;
+use App\Services\PurchaseOrderLifecycleService;
 use App\Services\Rating\TransactionVerificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -97,12 +98,18 @@ class PurchaseOrderController extends Controller
             'ratings.response.responder',
             'ratings.disputes',
             'deliveryEvidences.uploader',
+            'items',
+            'warehouse.compartments',
+            'shipments.warehouse',
+            'goodsReceiptNotes.lineItems',
+            'returns',
         ]);
 
         $verificationService = app(TransactionVerificationService::class);
         $eligibleTargets = $verificationService->getEligibleTargets($user, $order);
+        $reconciliationSummary = app(FinancialReconciliationService::class)->getOrderReconciliationSummary($order);
 
-        return view('pages.order-detail', compact('order', 'user', 'eligibleTargets'));
+        return view('pages.order-detail', compact('order', 'user', 'eligibleTargets', 'reconciliationSummary'));
     }
 
     /**
@@ -131,12 +138,29 @@ class PurchaseOrderController extends Controller
             PurchaseOrder::STATUS_DISPATCHED => [PurchaseOrder::STATUS_DELIVERED],
         ];
 
-        if (! $user->isAdmin()) {
-            if (! isset($validTransitions[$previousStatus]) || ! in_array($newStatus, $validTransitions[$previousStatus])) {
-                throw ValidationException::withMessages([
-                    'status' => "Invalid transition from '{$order->getStatusLabel()}' to '{$newStatus}'.",
-                ]);
-            }
+        if (! isset($validTransitions[$previousStatus]) || ! in_array($newStatus, $validTransitions[$previousStatus])) {
+            throw ValidationException::withMessages([
+                'status' => "Invalid transition from '{$order->getStatusLabel()}' to '{$newStatus}'.",
+            ]);
+        }
+
+        // Enterprise/structured POs cannot bypass explicit seller confirmation, shipment dispatch, or GRN workflows
+        $isStructuredOrder = app(PurchaseOrderLifecycleService::class)->isStructuredOrder($order);
+
+        if ($newStatus === PurchaseOrder::STATUS_CONFIRMED && $previousStatus === PurchaseOrder::STATUS_PENDING_CONFIRMATION) {
+            throw ValidationException::withMessages([
+                'status' => 'Seller must confirm Purchase Orders using the dedicated Accept Purchase Order action.',
+            ]);
+        }
+
+        if ($isStructuredOrder && $newStatus === PurchaseOrder::STATUS_DISPATCHED && ! $order->shipments()->exists()) {
+            throw ValidationException::withMessages([
+                'status' => 'Structured Purchase Orders cannot be marked dispatched without an active Shipment record.',
+            ]);
+        }
+
+        if ($isStructuredOrder && $newStatus === PurchaseOrder::STATUS_DELIVERED) {
+            app(PurchaseOrderLifecycleService::class)->assertEligibleForFullDelivery($order, 'status');
         }
 
         DB::transaction(function () use ($order, $newStatus, $previousStatus, $validated, $user) {
@@ -168,9 +192,90 @@ class PurchaseOrderController extends Controller
     }
 
     /**
+     * Create a direct multi-item Purchase Order.
+     */
+    public function store(Request $request, PurchaseOrderLifecycleService $lifecycleService)
+    {
+        $user = $this->getActiveUser();
+
+        $validated = $request->validate([
+            'buyer_organization_id' => ['nullable', 'exists:buyer_organizations,id'],
+            'seller_user_id' => ['required', 'exists:users,id'],
+            'seller_type' => ['nullable', 'in:farmer,supplier,fpo'],
+            'supplier_organization_id' => ['nullable', 'exists:supplier_organizations,id'],
+            'fpo_organization_id' => ['nullable', 'exists:fpo_organizations,id'],
+            'warehouse_id' => ['nullable', 'exists:warehouses,id'],
+            'dispatch_warehouse_id' => ['nullable', 'exists:warehouses,id'],
+            'quality_spec_id' => ['nullable', 'exists:commodity_quality_specs,id'],
+            'delivery_address' => ['required', 'string', 'max:500'],
+            'delivery_district' => ['required', 'string', 'max:100'],
+            'estimated_delivery_date' => ['nullable', 'date'],
+            'payment_terms' => ['nullable', 'string', 'max:500'],
+            'advance_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'tax_amount' => ['nullable', 'numeric', 'min:0'],
+            'additional_charges' => ['nullable', 'numeric', 'min:0'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.item_type' => ['nullable', 'in:produce,supplier_product,collective_produce'],
+            'items.*.produce_lot_id' => ['nullable', 'exists:produce_lots,id'],
+            'items.*.product_id' => ['nullable', 'exists:products,id'],
+            'items.*.fpo_collective_listing_id' => ['nullable', 'exists:fpo_collective_listings,id'],
+            'items.*.item_description' => ['required', 'string', 'max:255'],
+            'items.*.ordered_quantity' => ['required', 'numeric', 'min:0.01'],
+            'items.*.unit' => ['required', 'string', 'max:30'],
+            'items.*.declared_net_weight_per_unit_kg' => ['nullable', 'numeric', 'min:0.001'],
+            'items.*.unit_price' => ['required', 'numeric', 'min:0.01'],
+        ]);
+
+        if (! empty($validated['buyer_organization_id'])) {
+            $org = BuyerOrganization::findOrFail($validated['buyer_organization_id']);
+            $this->authorize('procure', $org);
+        } elseif (! $user->isBuyer() && ! $user->isAdmin()) {
+            abort(403, 'Only authorized buyers can issue purchase orders.');
+        }
+
+        $po = $lifecycleService->createDirectOrder($user, $validated, $validated['items']);
+
+        return redirect()->route('orders.show', $po->id)
+            ->with('success', "Direct Purchase Order #{$po->po_number} issued and awaiting seller acceptance.");
+    }
+
+    /**
+     * Seller accepts a pending Purchase Order.
+     */
+    public function accept(Request $request, PurchaseOrder $order, PurchaseOrderLifecycleService $lifecycleService)
+    {
+        $user = $this->getActiveUser();
+        $this->authorize('updateStatus', [$order, PurchaseOrder::STATUS_CONFIRMED]);
+
+        $lifecycleService->acceptOrder($order, $user, $request->input('notes'));
+
+        return redirect()->route('orders.show', $order->id)
+            ->with('success', "Purchase Order #{$order->po_number} confirmed.");
+    }
+
+    /**
+     * Seller rejects a pending Purchase Order and releases reserved stock.
+     */
+    public function reject(Request $request, PurchaseOrder $order, PurchaseOrderLifecycleService $lifecycleService)
+    {
+        $user = $this->getActiveUser();
+        $this->authorize('reject', $order);
+
+        $validated = $request->validate([
+            'rejection_reason' => ['required', 'string', 'max:500'],
+        ]);
+
+        $lifecycleService->rejectOrder($order, $user, $validated['rejection_reason']);
+
+        return redirect()->route('orders.show', $order->id)
+            ->with('success', "Purchase Order #{$order->po_number} rejected and reserved stock released.");
+    }
+
+    /**
      * Cancel purchase order and safely release committed stock.
      */
-    public function cancel(Request $request, PurchaseOrder $order)
+    public function cancel(Request $request, PurchaseOrder $order, PurchaseOrderLifecycleService $lifecycleService)
     {
         $user = $this->getActiveUser();
         $this->authorize('cancel', $order);
@@ -179,67 +284,9 @@ class PurchaseOrderController extends Controller
             'cancellation_reason' => 'required|string|max:500',
         ]);
 
-        $previousStatus = $order->status;
-        $orderQty = (float) $order->quantity;
-
-        DB::transaction(function () use ($order, $previousStatus, $orderQty, $validated, $user) {
-            // Atomic conditional update to ensure cancellation runs and restores stock exactly once
-            $cancelled = PurchaseOrder::where('id', $order->id)
-                ->whereIn('status', [PurchaseOrder::STATUS_PENDING_CONFIRMATION, PurchaseOrder::STATUS_CONFIRMED])
-                ->update([
-                    'status' => PurchaseOrder::STATUS_CANCELLED,
-                    'cancellation_reason' => $validated['cancellation_reason'],
-                ]);
-
-            if ($cancelled === 0) {
-                throw ValidationException::withMessages([
-                    'order' => 'This purchase order cannot be cancelled or has already been cancelled.',
-                ]);
-            }
-
-            // 1. Release committed stock safely back to available pool
-            if ($order->produce_lot_id) {
-                $lot = ProduceLot::where('id', $order->produce_lot_id)->lockForUpdate()->first();
-                if ($lot) {
-                    $lot->reserved_quantity_kg = max(0, $lot->reserved_quantity_kg - $orderQty);
-                    $lot->available_quantity_kg += $orderQty;
-                    $lot->status = ProduceLot::STATUS_INVENTORY_AVAILABLE;
-                    $lot->save();
-                }
-            } elseif ($order->product_id) {
-                $product = Product::where('id', $order->product_id)->lockForUpdate()->first();
-                if ($product) {
-                    $product->stock_quantity += $orderQty;
-                    $product->is_available = true;
-                    $product->save();
-                }
-            } elseif ($order->fpo_collective_listing_id) {
-                $collective = FpoCollectiveListing::where('id', $order->fpo_collective_listing_id)->lockForUpdate()->first();
-                if ($collective) {
-                    $collective->reserved_quantity_kg = max(0, $collective->reserved_quantity_kg - $orderQty);
-                    $collective->available_quantity_kg += $orderQty;
-                    $collective->status = FpoCollectiveListing::STATUS_PUBLISHED;
-                    $collective->save();
-                }
-            }
-
-            // 3. Log status change
-            PurchaseOrderStatusLog::create([
-                'purchase_order_id' => $order->id,
-                'from_status' => $previousStatus,
-                'to_status' => PurchaseOrder::STATUS_CANCELLED,
-                'actor_id' => $user->id,
-                'notes' => "Cancelled by {$user->name}. Reason: {$validated['cancellation_reason']}",
-            ]);
-        });
-
-        // Notifications
-        $recipient = ($user->id === $order->buyer_id) ? $order->sellerUser : $order->buyer;
-        if ($recipient) {
-            $recipient->notify(new PurchaseOrderStatusNotification($order, $previousStatus));
-        }
+        $lifecycleService->cancelOrder($order, $user, $validated['cancellation_reason']);
 
         return redirect()->route('orders.show', $order->id)
-            ->with('success', "Order #{$order->po_number} has been cancelled and stock has been restored.");
+            ->with('success', "Order #{$order->po_number} has been cancelled and undispatched stock has been restored.");
     }
 }

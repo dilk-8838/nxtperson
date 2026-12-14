@@ -101,6 +101,10 @@ class FpoQualityTestingController extends Controller
 
         $this->authorize('recordQualityTest', $entry);
 
+        if ((int) $sample->fpo_gate_entry_id !== (int) $entry->id) {
+            abort(404);
+        }
+
         $validated = $request->validate([
             'test_type' => 'required|string|in:moisture,foreign_matter,grain_size,damage_spoilage,visual_condition',
             'parameter_name' => 'required|string|max:100',

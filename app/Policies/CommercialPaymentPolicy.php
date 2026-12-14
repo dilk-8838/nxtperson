@@ -2,8 +2,10 @@
 
 namespace App\Policies;
 
+use App\Models\BuyerMember;
 use App\Models\CommercialPayment;
 use App\Models\Invoice;
+use App\Models\PurchaseOrder;
 use App\Models\User;
 
 class CommercialPaymentPolicy
@@ -37,7 +39,41 @@ class CommercialPaymentPolicy
             }
         }
 
+        if ($payment->invoice_id === null && $payment->purchaseOrder) {
+            return app(PurchaseOrderPolicy::class)->view($user, $payment->purchaseOrder);
+        }
+
         return false;
+    }
+
+    /**
+     * Determine whether the user can submit an unlinked advance payment against a purchase order.
+     */
+    public function submitAdvance(User $user, PurchaseOrder $order): bool
+    {
+        if (in_array($order->status, [
+            PurchaseOrder::STATUS_CANCELLED,
+            PurchaseOrder::STATUS_REJECTED,
+            PurchaseOrder::STATUS_EXPIRED,
+        ], true)) {
+            return false;
+        }
+
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if ($order->buyer_organization_id) {
+            return $order->buyerOrganization?->hasActiveMember($user, [
+                BuyerMember::ROLE_OWNER,
+                BuyerMember::ROLE_ADMIN,
+                BuyerMember::ROLE_MANAGER,
+                BuyerMember::ROLE_PROCUREMENT_OFFICER,
+                BuyerMember::ROLE_FINANCE_APPROVER,
+            ]) ?? false;
+        }
+
+        return (int) $order->buyer_id === (int) $user->id;
     }
 
     /**
@@ -79,6 +115,10 @@ class CommercialPaymentPolicy
             if ($user->fpoOrganizations()->where('fpo_organizations.id', $payment->invoice->fpo_organization_id)->exists()) {
                 return true;
             }
+        }
+
+        if ($payment->invoice_id === null && $payment->purchaseOrder) {
+            return app(PurchaseOrderPolicy::class)->isAuthorizedSellerOperator($user, $payment->purchaseOrder);
         }
 
         return false;

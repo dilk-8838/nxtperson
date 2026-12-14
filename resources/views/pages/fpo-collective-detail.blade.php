@@ -176,9 +176,17 @@
                                 </td>
                                 <td class="py-4 px-4 text-xs">
                                     @if($agg->produceLot)
-                                        <a href="{{ route('produce.show', $agg->produceLot->id) }}" class="font-bold text-emerald-400 hover:underline">
-                                            #{{ $agg->produceLot->lot_number }}
-                                        </a>
+                                        @if(auth()->user()?->isAdmin())
+                                            <a href="{{ route('admin.produce.show', $agg->produceLot->id) }}" class="font-bold text-emerald-400 hover:underline">
+                                                #{{ $agg->produceLot->lot_number }}
+                                            </a>
+                                        @elseif(in_array($agg->produceLot->status, [\App\Models\ProduceLot::STATUS_INVENTORY_AVAILABLE, \App\Models\ProduceLot::STATUS_PARTIALLY_SOLD], true))
+                                            <a href="{{ route('buyer.lot.show', $agg->produceLot->id) }}" class="font-bold text-emerald-400 hover:underline">
+                                                #{{ $agg->produceLot->lot_number }}
+                                            </a>
+                                        @else
+                                            <span class="font-bold text-emerald-400">#{{ $agg->produceLot->lot_number }}</span>
+                                        @endif
                                         <span class="text-slate-400 block">Grade: {{ $agg->produceLot->approved_grade ?? 'Standard' }}</span>
                                     @else
                                         <span class="text-slate-500">Unspecified Lot</span>

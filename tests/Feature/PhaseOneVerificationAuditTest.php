@@ -143,7 +143,7 @@ class PhaseOneVerificationAuditTest extends TestCase
             'login' => 'login.test@nxtperson.farm',
             'password' => 'MySecretPass123!',
         ]);
-        $emailLogin->assertRedirect(route('dashboard'));
+        $emailLogin->assertRedirect(route('farmer.dashboard'));
         $this->assertAuthenticatedAs($user);
 
         // Logout
@@ -155,7 +155,7 @@ class PhaseOneVerificationAuditTest extends TestCase
             'login' => '9825000088',
             'password' => 'MySecretPass123!',
         ]);
-        $phoneLogin->assertRedirect(route('dashboard'));
+        $phoneLogin->assertRedirect(route('farmer.dashboard'));
         $this->assertAuthenticatedAs($user);
     }
 

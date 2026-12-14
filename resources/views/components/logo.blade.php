@@ -29,7 +29,7 @@
         'sm' => 'h-6.5 w-auto',
         'lg' => 'h-11 w-auto',
         'xl' => 'h-14 w-auto',
-        default => 'h-9 w-auto',
+        default => 'h-7 sm:h-9 w-auto',
     };
 
     $titleSize = match($size) {
@@ -37,7 +37,7 @@
         'sm' => 'text-sm sm:text-base leading-tight',
         'lg' => 'text-2xl leading-tight',
         'xl' => 'text-3xl leading-tight',
-        default => 'text-xl leading-tight',
+        default => 'text-base sm:text-xl leading-tight',
     };
 
     $subtextSize = match($size) {
@@ -67,7 +67,7 @@
             <span class="font-extrabold tracking-tight {{ $titleSize }} {{ $textColor }}">
                 Nxtperson
             </span>
-            <span class="font-semibold uppercase {{ $subtextSize }} {{ $subtextColor }} mt-0.5">
+            <span class="hidden sm:inline-block font-semibold uppercase {{ $subtextSize }} {{ $subtextColor }} mt-0.5">
                 PRIVATE LIMITED
             </span>
         </div>

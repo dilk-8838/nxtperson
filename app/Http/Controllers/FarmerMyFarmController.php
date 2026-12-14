@@ -117,6 +117,12 @@ class FarmerMyFarmController extends Controller
         $user = $this->getFarmerUser();
         $profile = $user->farmerProfile;
 
+        if (! $profile) {
+            abort(404, 'Farmer profile not found.');
+        }
+
+        $this->authorize('update', $profile);
+
         $validated = $request->validate([
             'farm_name' => 'required|string|max:100',
             'village' => 'required|string|max:100',

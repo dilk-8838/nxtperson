@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class ProduceReservation extends Model
@@ -16,9 +17,13 @@ class ProduceReservation extends Model
         'produce_lot_id',
         'buyer_id',
         'quantity_kg',
+        'accepted_quantity_kg',
+        'rejected_quantity_kg',
+        'quarantined_quantity_kg',
         'price_per_kg',
         'total_price',
         'status',
+        'fulfilled_at',
         'notes',
     ];
 
@@ -26,8 +31,12 @@ class ProduceReservation extends Model
     {
         return [
             'quantity_kg' => 'decimal:2',
+            'accepted_quantity_kg' => 'decimal:2',
+            'rejected_quantity_kg' => 'decimal:2',
+            'quarantined_quantity_kg' => 'decimal:2',
             'price_per_kg' => 'decimal:2',
             'total_price' => 'decimal:2',
+            'fulfilled_at' => 'datetime',
         ];
     }
 
@@ -55,6 +64,16 @@ class ProduceReservation extends Model
     public function ratings(): MorphMany
     {
         return $this->morphMany(Rating::class, 'transaction');
+    }
+
+    public function deliveryEvidences(): MorphMany
+    {
+        return $this->morphMany(DeliveryEvidence::class, 'transaction');
+    }
+
+    public function verifications(): HasMany
+    {
+        return $this->hasMany(ProduceReservationVerification::class, 'produce_reservation_id');
     }
 
     /**

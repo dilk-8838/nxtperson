@@ -7,6 +7,20 @@ use App\Models\User;
 
 class FpoGateEntryPolicy
 {
+    public const VIEW_ROLES = ['admin', 'ceo', 'board_director', 'manager', 'qa_officer', 'staff'];
+
+    public const OPERATOR_ROLES = ['admin', 'ceo', 'board_director', 'manager'];
+
+    public const QA_ROLES = ['admin', 'ceo', 'board_director', 'manager', 'qa_officer'];
+
+    protected function hasOrgRole(User $user, int $fpoOrganizationId, array $roles): bool
+    {
+        return $user->fpoOrganizations()
+            ->where('fpo_organizations.id', $fpoOrganizationId)
+            ->wherePivotIn('role_in_fpo', $roles)
+            ->exists();
+    }
+
     /**
      * Determine whether user can view the gate operations index.
      */
@@ -25,9 +39,7 @@ class FpoGateEntryPolicy
         }
 
         if ($user->isFpo()) {
-            return $user->fpoOrganizations()
-                ->where('fpo_organizations.id', $entry->fpo_organization_id)
-                ->exists();
+            return $this->hasOrgRole($user, (int) $entry->fpo_organization_id, self::VIEW_ROLES);
         }
 
         if ($entry->farmer_user_id && $user->id === $entry->farmer_user_id) {
@@ -42,7 +54,17 @@ class FpoGateEntryPolicy
      */
     public function create(User $user): bool
     {
-        return $user->isAdmin() || $user->isFpo();
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if (! $user->isFpo()) {
+            return false;
+        }
+
+        return $user->fpoOrganizations()
+            ->wherePivotIn('role_in_fpo', self::OPERATOR_ROLES)
+            ->exists();
     }
 
     /**
@@ -55,9 +77,7 @@ class FpoGateEntryPolicy
         }
 
         if ($user->isFpo()) {
-            return $user->fpoOrganizations()
-                ->where('fpo_organizations.id', $entry->fpo_organization_id)
-                ->exists();
+            return $this->hasOrgRole($user, (int) $entry->fpo_organization_id, self::OPERATOR_ROLES);
         }
 
         return false;
@@ -76,7 +96,11 @@ class FpoGateEntryPolicy
      */
     public function collectSample(User $user, FpoGateEntry $entry): bool
     {
-        return $this->update($user, $entry);
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        return $user->isFpo() && $this->hasOrgRole($user, (int) $entry->fpo_organization_id, self::QA_ROLES);
     }
 
     /**
@@ -84,7 +108,11 @@ class FpoGateEntryPolicy
      */
     public function recordQualityTest(User $user, FpoGateEntry $entry): bool
     {
-        return $this->update($user, $entry);
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        return $user->isFpo() && $this->hasOrgRole($user, (int) $entry->fpo_organization_id, self::QA_ROLES);
     }
 
     /**
@@ -92,12 +120,15 @@ class FpoGateEntryPolicy
      */
     public function approveQuality(User $user, FpoGateEntry $entry): bool
     {
-        if (! $this->update($user, $entry)) {
+        $canApproveRole = $user->isAdmin()
+            || ($user->isFpo() && $this->hasOrgRole($user, (int) $entry->fpo_organization_id, self::QA_ROLES));
+
+        if (! $canApproveRole) {
             return false;
         }
 
-        // Optional separation of duties enforcement
-        if (config('agritech.enforce_separation_of_duties', false)) {
+        // Separation of duties enforcement (enabled by default)
+        if (config('agritech.enforce_separation_of_duties', true)) {
             $isTester = $entry->samples()
                 ->whereHas('qualityTests', fn ($q) => $q->where('tested_by', $user->id))
                 ->exists();

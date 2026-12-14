@@ -13,6 +13,11 @@ return new class extends Migration
     public function up(): void
     {
         if (DB::getDriverName() === 'sqlite') {
+            $duplicates = DB::select("SELECT transaction_reference, COUNT(*) AS cnt FROM commercial_payments WHERE transaction_reference IS NOT NULL AND transaction_reference != '' AND status != 'rejected' GROUP BY transaction_reference HAVING cnt > 1");
+            if ($duplicates !== []) {
+                throw new \RuntimeException('Precondition failed: duplicate active commercial_payments.transaction_reference values detected (' . count($duplicates) . ' group(s)). Resolve duplicates before creating unique_active_payment_ref.');
+            }
+
             DB::statement("CREATE UNIQUE INDEX IF NOT EXISTS unique_active_payment_ref ON commercial_payments (transaction_reference) WHERE transaction_reference IS NOT NULL AND transaction_reference != '' AND status != 'rejected'");
         } else {
             Schema::table('commercial_payments', function ($table) {

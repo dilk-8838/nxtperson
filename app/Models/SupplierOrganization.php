@@ -68,14 +68,14 @@ class SupplierOrganization extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'supplier_members')
-            ->withPivot(['role_in_org', 'is_primary_contact'])
+            ->withPivot(['role_in_org', 'status', 'is_primary_contact', 'deactivated_at'])
             ->withTimestamps();
     }
 
     public function primaryContact(): ?User
     {
-        return $this->users()->wherePivot('is_primary_contact', true)->first()
-            ?? $this->users()->first();
+        return $this->users()->wherePivot('status', SupplierMember::STATUS_ACTIVE)->wherePivot('is_primary_contact', true)->first()
+            ?? $this->users()->wherePivot('status', SupplierMember::STATUS_ACTIVE)->first();
     }
 
     /**
@@ -107,7 +107,10 @@ class SupplierOrganization extends Model
      */
     public function hasMember(User $user): bool
     {
-        return $this->supplierMembers()->where('user_id', $user->id)->exists();
+        return $this->supplierMembers()
+            ->where('user_id', $user->id)
+            ->where('status', SupplierMember::STATUS_ACTIVE)
+            ->exists();
     }
 
     public function products(): HasMany

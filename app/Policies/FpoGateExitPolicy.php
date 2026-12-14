@@ -37,6 +37,7 @@ class FpoGateExitPolicy
         if ($user->isFpo()) {
             return $user->fpoOrganizations()
                 ->where('fpo_organizations.id', $exit->fpo_organization_id)
+                ->wherePivotIn('role_in_fpo', FpoGateEntryPolicy::OPERATOR_ROLES)
                 ->exists();
         }
 

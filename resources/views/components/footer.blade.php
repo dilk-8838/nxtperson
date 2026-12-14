@@ -1,4 +1,4 @@
-<footer class="bg-[#071f37] text-slate-300 border-t border-[#0c365b] pt-16 pb-20 lg:pb-12 mt-20">
+<footer class="bg-[#071f37] text-slate-300 border-t border-[#0c365b] pt-16 pb-16 lg:pb-12 mt-20">
     <div class="agri-container">
         <!-- Top Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-700/60">
@@ -7,102 +7,121 @@
                 <div class="flex items-center gap-3">
                     <x-logo variant="light" size="lg" />
                     <span class="ml-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#00875a]/20 text-[#34d399] border border-[#00875a]/40">
-                        AgriTech • Prototype
+                        AI • Technology • Sustainability
                     </span>
                 </div>
                 <p class="text-sm text-slate-300 leading-relaxed max-w-md">
-                    <strong>{{ __('messages.tagline') }}</strong>. Developing an integrated digital agricultural marketplace and value chain to eliminate post-harvest waste and empower farmers across Gujarat and India.
+                    <strong>Nxtperson Private Limited</strong> — Technology for Progress. Innovation for Impact. Sustainability for the Future. Establishing an integrated ecosystem across Agriculture, IT & Technology Solutions, and Sustainable Food Packaging.
                 </p>
-                <div class="p-3.5 rounded-xl bg-[#0c365b]/50 border border-slate-700/60 text-xs text-slate-300">
-                    <p class="font-semibold text-white mb-1 flex items-center gap-1.5">
+                <div class="p-3.5 rounded-xl bg-[#0c365b]/50 border border-slate-700/60 text-xs text-slate-300 space-y-1.5">
+                    <p class="font-semibold text-white flex items-center gap-1.5">
                         <span class="h-2 w-2 rounded-full bg-[#34d399]"></span>
-                        Demonstration Platform Transparency Note:
+                        <span>Our Philosophy — People, Profit & Planet</span>
                     </p>
-                    <p>
-                        This system is an architectural demonstration aligned with the corporate business document: Integrated Open Marketplace. Live features (crop advisory, weather, mandi, input directory) and forward-looking architectural capabilities (AI grading, physical sensors, produce trading) are transparently labeled.
+                    <p class="text-[11px] text-slate-300">
+                        We believe sustainable business success goes beyond financial growth to create meaningful social impact and environmental stewardship.
                     </p>
+                </div>
+
+                <!-- Social Media Icons Strip -->
+                <div class="pt-2 space-y-1.5">
+                    <div class="flex items-center gap-3">
+                        <span class="h-8 w-8 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center cursor-default" title="LinkedIn (Official profile pending handle confirmation)" aria-label="LinkedIn">
+                            <x-icon name="briefcase" class="w-4 h-4" />
+                        </span>
+                        <span class="h-8 w-8 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center cursor-default" title="Instagram (Official profile pending handle confirmation)" aria-label="Instagram">
+                            <x-icon name="camera" class="w-4 h-4" />
+                        </span>
+                        <span class="h-8 w-8 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center cursor-default" title="Facebook (Official profile pending handle confirmation)" aria-label="Facebook">
+                            <x-icon name="globe" class="w-4 h-4" />
+                        </span>
+                        <span class="h-8 w-8 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center cursor-default" title="Twitter / X (Official profile pending handle confirmation)" aria-label="Twitter / X">
+                            <x-icon name="share" class="w-4 h-4" />
+                        </span>
+                        <span class="h-8 w-8 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center cursor-default" title="YouTube (Official profile pending handle confirmation)" aria-label="YouTube">
+                            <x-icon name="film" class="w-4 h-4" />
+                        </span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 block">Official social handles pending confirmation</span>
                 </div>
             </div>
 
-            <!-- 8 Target Crops Links -->
+            <!-- 3 Core Business Verticals -->
             <div>
                 <h4 class="text-sm font-semibold uppercase tracking-wider text-stone-100 mb-4 flex items-center gap-2">
-                    <x-icon name="leaf" class="w-4 h-4 text-emerald-400" />
-                    <span>Target Crops</span>
+                    <x-icon name="briefcase" class="w-4 h-4 text-emerald-400" />
+                    <span>Industry Verticals</span>
                 </h4>
-                <ul class="space-y-2 text-sm text-stone-400">
-                    <li><a href="{{ route('crops.show', 'cotton') }}" class="hover:text-emerald-400 transition-colors">Cotton (કપાસ / कपास)</a></li>
-                    <li><a href="{{ route('crops.show', 'banana') }}" class="hover:text-emerald-400 transition-colors">Banana (કેળા / केला)</a></li>
-                    <li><a href="{{ route('crops.show', 'potato') }}" class="hover:text-emerald-400 transition-colors">Potato (બટાકા / आलू)</a></li>
-                    <li><a href="{{ route('crops.show', 'rice') }}" class="hover:text-emerald-400 transition-colors">Rice / Paddy (ડાંગર)</a></li>
-                    <li><a href="{{ route('crops.show', 'grain') }}" class="hover:text-emerald-400 transition-colors">Wheat & Grain (ઘઉં)</a></li>
-                    <li><a href="{{ route('crops.show', 'tomato') }}" class="hover:text-emerald-400 transition-colors">Tomato (ટામેટા / टमाटर)</a></li>
-                    <li><a href="{{ route('crops.show', 'cauliflower') }}" class="hover:text-emerald-400 transition-colors">Cauliflower (ફૂલકોબી)</a></li>
-                    <li><a href="{{ route('crops.show', 'chilli') }}" class="hover:text-emerald-400 transition-colors">Chilli (મરચા / मिर्च)</a></li>
+                <ul class="space-y-2 text-sm text-stone-300">
+                    <li><a href="{{ route('services.agriculture.farmer') }}" class="hover:text-emerald-400 transition-colors">Farmer Services</a></li>
+                    <li><a href="{{ route('services.agriculture.agripreneur') }}" class="hover:text-emerald-400 transition-colors">Agripreneur Services (FPO)</a></li>
+                    <li><a href="{{ route('services.agriculture.institutional-buyers') }}" class="hover:text-emerald-400 transition-colors">Institutional Buyer Services</a></li>
+                    <li><a href="{{ route('services.it-technology') }}" class="hover:text-emerald-400 transition-colors">IT Consulting & Software</a></li>
+                    <li><a href="{{ route('services.it-technology') }}#erp" class="hover:text-emerald-400 transition-colors">Custom ERP & Cloud</a></li>
+                    <li><a href="{{ route('services.food-packaging') }}" class="hover:text-emerald-400 transition-colors">Eco-Friendly Bagasse Tableware</a></li>
+                    <li><a href="{{ route('services.food-packaging') }}#paper" class="hover:text-emerald-400 transition-colors">Commercial Food Packaging</a></li>
+                    <li><a href="{{ route('products.catalogue') }}" class="hover:text-emerald-400 transition-colors">Master Products Catalogue</a></li>
                 </ul>
             </div>
 
-            <!-- Agritech Services / 4 Solutions -->
+            <!-- Quick Company Links -->
             <div>
                 <h4 class="text-sm font-semibold uppercase tracking-wider text-stone-100 mb-4 flex items-center gap-2">
                     <x-icon name="shield-check" class="w-4 h-4 text-emerald-400" />
-                    <span>Strategic Solutions</span>
+                    <span>Corporate & Network</span>
                 </h4>
-                <ul class="space-y-2 text-sm text-stone-400">
-                    <li><a href="{{ route('solutions.quality-grading') }}" class="hover:text-emerald-400 transition-colors">AI Quality Assurance</a></li>
-                    <li><a href="{{ route('solutions.precision-agri') }}" class="hover:text-emerald-400 transition-colors">Precision Agriculture</a></li>
-                    <li><a href="{{ route('solutions.digital-farmer') }}" class="hover:text-emerald-400 transition-colors">Digital Farmer Platform</a></li>
-                    <li><a href="{{ route('solutions.marketplace') }}" class="hover:text-emerald-400 transition-colors">Integrated Marketplace</a></li>
-                    <li><a href="{{ route('ecosystem.index') }}" class="hover:text-emerald-400 transition-colors">Stakeholder Ecosystem</a></li>
-                    <li><a href="{{ route('about') }}" class="hover:text-emerald-400 transition-colors">About Us</a></li>
-                    <li class="pt-4">
-                        <a href="{{ route('download-app') }}" id="footer-download-btn" class="inline-flex items-center justify-center gap-3 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#ff7a00] to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-sm sm:text-base shadow-lg hover:shadow-orange-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all group w-full">
-                            <x-icon name="smartphone" class="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
-                            <span>Download Mobile App</span>
-                            <span class="group-hover:translate-x-1 transition-transform">→</span>
-                        </a>
-                    </li>
+                <ul class="space-y-2 text-sm text-stone-300">
+                    <li><a href="{{ route('about') }}" class="hover:text-emerald-400 transition-colors">About Nxtperson</a></li>
+                    <li><a href="{{ route('partner-network.partners') }}" class="hover:text-emerald-400 transition-colors">Partner Ecosystem</a></li>
+                    <li><a href="{{ route('partner-network.investors') }}" class="hover:text-emerald-400 transition-colors">Investor Relations</a></li>
+                    <li><a href="{{ route('partner-network.register') }}" class="hover:text-emerald-400 transition-colors">Register Business</a></li>
+                    <li><a href="{{ route('partner-network.centres') }}" class="hover:text-emerald-400 transition-colors">Distribution Centres</a></li>
+                    <li><a href="{{ route('media.index') }}" class="hover:text-emerald-400 transition-colors">Media & Updates</a></li>
+                    <li><a href="{{ route('careers.index') }}" class="hover:text-emerald-400 transition-colors">Careers & Internships</a></li>
+                    <li><a href="{{ route('contact.index') }}" class="hover:text-emerald-400 transition-colors">Contact Us</a></li>
                 </ul>
             </div>
 
-            <!-- Gujarat Coverage & Support -->
+            <!-- Registered & Head Office Details -->
             <div>
                 <h4 class="text-sm font-semibold uppercase tracking-wider text-stone-100 mb-4 flex items-center gap-2">
                     <x-icon name="map-pin" class="w-4 h-4 text-emerald-400" />
-                    <span>Gujarat Agro Zones</span>
+                    <span>Locations & Contact</span>
                 </h4>
-                <ul class="space-y-2 text-xs text-stone-400 leading-relaxed">
-                    <li class="pb-1 border-b border-stone-800">
-                        <strong class="text-stone-300">Saurashtra Zone:</strong><br>Rajkot, Gondal, Amreli (Cotton, Groundnut, Grain)
-                    </li>
-                    <li class="pb-1 border-b border-stone-800">
-                        <strong class="text-stone-300">North Gujarat:</strong><br>Unjha, Mehsana, Deesa (Cumin, Potato, Mustard)
-                    </li>
-                    <li class="pb-1 border-b border-stone-800">
-                        <strong class="text-stone-300">Central Gujarat:</strong><br>Anand, Kheda, Vadodara (Banana, Rice, Tobacco)
-                    </li>
-                    <li>
-                        <strong class="text-stone-300">South Gujarat:</strong><br>Surat, Navsari (Sugarcane, Tomato, Chilli)
-                    </li>
-                </ul>
+                <div class="space-y-3 text-xs text-stone-300 leading-relaxed">
+                    <div class="pb-2 border-b border-slate-700/60">
+                        <strong class="text-white block mb-0.5">Head Office (Ahmedabad):</strong>
+                        38/446, Saragam Apartment, C P Nagar Road, Sola Road, Naranpura, Ahmedabad, Gujarat 380063
+                    </div>
+                    <div class="pb-2 border-b border-slate-700/60">
+                        <strong class="text-white block mb-0.5">Registered Office (Anand):</strong>
+                        CS 5500, Ode Bazar, Ta. Umreth, Dist. Anand 388 220, Gujarat
+                    </div>
+                    <div>
+                        <strong class="text-white block mb-0.5">Official Email:</strong>
+                        <a href="mailto:info@nxtperson.com" class="text-emerald-400 hover:underline">info@nxtperson.com</a>
+                    </div>
+                    <div class="pt-2">
+                        <a href="{{ route('download-app') }}" id="footer-download-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#ff7a00] to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs shadow-md transition-all w-full">
+                            <x-icon name="smartphone" class="w-4 h-4 text-white" />
+                            <span>Download Farmer App</span>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
 
         <!-- Bottom Bar -->
-        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
-            <p>© 2026 Nxtperson Private Limited. {{ __('messages.common.rights_reserved') }}</p>
-            <div class="flex items-center gap-3 sm:gap-4 flex-wrap justify-center">
-                <a href="{{ route('download-app') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ff7a00] hover:bg-orange-600 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all group">
-                    <x-icon name="smartphone" class="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
-                    <span>Download App</span>
-                    <span class="group-hover:translate-x-0.5 transition-transform text-xs">→</span>
-                </a>
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
+            <p>© 2026 Nxtperson Private Limited. All rights reserved.</p>
+            <div class="flex items-center gap-3 sm:gap-4 flex-wrap justify-center text-stone-400">
+                <span>Digitising Agriculture, Empowering Farmer</span>
                 <span>•</span>
-                <span class="text-stone-400">Integrated Open Marketplace Prototype</span>
+                <span>Ahmedabad & Anand, Gujarat</span>
                 <span>•</span>
-                <span class="text-stone-400">Laravel 11 & Tailwind CSS</span>
+                <a href="{{ route('contact.index') }}" class="hover:text-white transition-colors">Support</a>
                 <span>•</span>
-                <span class="text-stone-400">Clean Standalone Project</span>
+                <a href="{{ route('careers.index') }}" class="hover:text-white transition-colors">Work with Us</a>
             </div>
         </div>
     </div>

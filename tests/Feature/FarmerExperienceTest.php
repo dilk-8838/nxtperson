@@ -77,7 +77,8 @@ class FarmerExperienceTest extends TestCase
         $this->assertStringContainsString('NX-COT-', $advisory->ticket_number);
         $this->assertStringContainsString('Pink Bollworm', $advisory->ai_diagnosis_title);
 
-        $response->assertRedirect(route('advisory.show', $advisory->ticket_number));
+        $response->assertRedirectContains(route('advisory.show', $advisory->ticket_number));
+        $response->assertRedirectContains('signature=');
     }
 
     public function test_farmer_can_escalate_advisory_to_senior_agronomist(): void
@@ -98,7 +99,9 @@ class FarmerExperienceTest extends TestCase
             'is_demonstration' => true,
         ]);
 
-        $response = $this->post(route('advisory.escalate', $advisory->ticket_number));
+        $farmer = User::where('phone', '9876543210')->first()
+            ?? User::factory()->create(['role' => 'farmer', 'phone' => '9876543210']);
+        $response = $this->actingAs($farmer)->post(route('advisory.escalate', $advisory->ticket_number));
         $response->assertRedirect(route('advisory.show', $advisory->ticket_number));
 
         $advisory->refresh();

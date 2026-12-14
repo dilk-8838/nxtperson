@@ -1,6 +1,7 @@
+@auth
 @php
     $authUser = \Illuminate\Support\Facades\Auth::user();
-    $currentRole = $authUser ? $authUser->role : session('demo_role', 'farmer');
+    $currentRole = $authUser->role;
 @endphp
 
 <!-- Floating Live Real-Time Multi-Role Notification Toast -->
@@ -417,3 +418,4 @@
         }
     });
 </script>
+@endauth

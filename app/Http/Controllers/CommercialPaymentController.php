@@ -32,13 +32,12 @@ class CommercialPaymentController extends Controller
     }
 
     /**
-     * Submit commercial offline payment reference against an invoice.
+     * Validate and normalize shared commercial payment submission inputs.
+     *
+     * @return array{validated: array<string, mixed>, normalized_ref: ?string, submitted_paise: int}
      */
-    public function store(Request $request, Invoice $invoice)
+    protected function validatePaymentSubmission(Request $request): array
     {
-        $user = $this->getActiveUser();
-        $this->authorize('submit', [CommercialPayment::class, $invoice]);
-
         $validated = $request->validate([
             'amount' => ['required', 'regex:/^(0|[1-9]\d{0,9})(\.(\d{1,2}))?$/'],
             'payment_method' => [
@@ -79,7 +78,6 @@ class CommercialPaymentController extends Controller
             $normalizedRef = null;
         }
 
-        // Replay Protection: Check if reference is already registered on an active or verified payment
         if ($normalizedRef !== null) {
             $duplicate = CommercialPayment::where('transaction_reference', $normalizedRef)
                 ->where('status', '!=', CommercialPayment::STATUS_REJECTED)
@@ -98,6 +96,96 @@ class CommercialPaymentController extends Controller
                 'amount' => ['The payment amount must be at least ₹0.01 and at most ₹9,999,999,999.99 with at most 2 decimal places.'],
             ]);
         }
+
+        return [
+            'validated' => $validated,
+            'normalized_ref' => $normalizedRef,
+            'submitted_paise' => $submittedPaise,
+        ];
+    }
+
+    /**
+     * Record an unlinked advance payment (invoice_id = NULL) against a purchase order.
+     */
+    public function storeAdvance(Request $request, PurchaseOrder $order)
+    {
+        $user = $this->getActiveUser();
+        $this->authorize('submitAdvance', [CommercialPayment::class, $order]);
+
+        ['validated' => $validated, 'normalized_ref' => $normalizedRef, 'submitted_paise' => $submittedPaise] = $this->validatePaymentSubmission($request);
+
+        $proofPath = null;
+        if ($request->hasFile('proof_document')) {
+            $proofPath = $request->file('proof_document')->store('private/payment_proofs');
+        }
+
+        try {
+            $payment = DB::transaction(function () use ($order, $user, $validated, $submittedPaise, $proofPath, $normalizedRef) {
+                if (DB::getDriverName() === 'sqlite') {
+                    DB::table('purchase_orders')->where('id', $order->id)->update(['updated_at' => now()]);
+                    $lockedOrder = PurchaseOrder::findOrFail($order->id);
+                } else {
+                    $lockedOrder = PurchaseOrder::where('id', $order->id)->lockForUpdate()->firstOrFail();
+                }
+
+                if (in_array($lockedOrder->status, [PurchaseOrder::STATUS_CANCELLED, PurchaseOrder::STATUS_REJECTED, PurchaseOrder::STATUS_EXPIRED], true)) {
+                    throw ValidationException::withMessages([
+                        'order' => ['Advance payments cannot be recorded on cancelled, rejected, or expired purchase orders.'],
+                    ]);
+                }
+
+                $rupees = intdiv($submittedPaise, 100);
+                $cents = $submittedPaise % 100;
+                $submittedAmount = sprintf('%d.%02d', $rupees, $cents);
+
+                return CommercialPayment::create([
+                    'payment_number' => 'ADV-'.date('Ymd').'-'.rand(1000, 9999),
+                    'transaction_type' => 'advance',
+                    'is_advance' => true,
+                    'invoice_id' => null,
+                    'purchase_order_id' => $lockedOrder->id,
+                    'payer_user_id' => $lockedOrder->buyer_id ?? $user->id,
+                    'recipient_user_id' => $lockedOrder->seller_user_id,
+                    'amount' => $submittedAmount,
+                    'payment_method' => $validated['payment_method'],
+                    'transaction_reference' => $normalizedRef,
+                    'payment_date' => $validated['payment_date'],
+                    'proof_document_path' => $proofPath,
+                    'status' => CommercialPayment::STATUS_PENDING,
+                    'notes' => $validated['notes'] ?? null,
+                ]);
+            });
+        } catch (\Throwable $e) {
+            if ($proofPath && Storage::exists($proofPath)) {
+                Storage::delete($proofPath);
+            }
+
+            if ($e instanceof QueryException && ($e->getCode() == 23000 || str_contains($e->getMessage(), 'unique_active_payment_ref'))) {
+                throw ValidationException::withMessages([
+                    'transaction_reference' => ["The payment transaction reference '{$normalizedRef}' has already been submitted for an active or verified payment."],
+                ]);
+            }
+
+            throw $e;
+        }
+
+        if ($order->sellerUser) {
+            $order->sellerUser->notify(new PaymentStatusNotification($payment, 'submitted'));
+        }
+
+        return redirect()->route('orders.show', $order->id)
+            ->with('success', "Advance payment #{$payment->payment_number} recorded (unlinked) and submitted for verification.");
+    }
+
+    /**
+     * Submit commercial offline payment reference against an invoice.
+     */
+    public function store(Request $request, Invoice $invoice)
+    {
+        $user = $this->getActiveUser();
+        $this->authorize('submit', [CommercialPayment::class, $invoice]);
+
+        ['validated' => $validated, 'normalized_ref' => $normalizedRef, 'submitted_paise' => $submittedPaise] = $this->validatePaymentSubmission($request);
 
         $proofPath = null;
         if ($request->hasFile('proof_document')) {
@@ -228,8 +316,19 @@ class CommercialPaymentController extends Controller
 
         $decision = $validated['decision'];
 
-        DB::transaction(function () use ($payment, $user, $decision, $validated) {
-            $lockedPayment = CommercialPayment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
+        $verifiedPayment = DB::transaction(function () use ($payment, $user, $decision, $validated) {
+            if (DB::getDriverName() === 'sqlite') {
+                DB::table('commercial_payments')->where('id', $payment->id)->update(['updated_at' => now()]);
+                $lockedPayment = CommercialPayment::findOrFail($payment->id);
+            } else {
+                $lockedPayment = CommercialPayment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
+            }
+
+            if (! in_array($lockedPayment->status, [CommercialPayment::STATUS_PENDING, CommercialPayment::STATUS_PENDING_VERIFICATION], true)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'payment' => 'This payment reference has already been processed.',
+                ]);
+            }
 
             if ($decision === 'verify') {
                 $lockedPayment->update([
@@ -239,34 +338,36 @@ class CommercialPaymentController extends Controller
                     'rejection_reason' => null,
                 ]);
 
-                // Check invoice settlement with integer-paise precision
-                if (DB::getDriverName() === 'sqlite') {
-                    DB::table('invoices')->where('id', $lockedPayment->invoice_id)->update(['updated_at' => now()]);
-                    $invoice = Invoice::findOrFail($lockedPayment->invoice_id);
-                } else {
-                    $invoice = Invoice::where('id', $lockedPayment->invoice_id)->lockForUpdate()->firstOrFail();
-                }
+                // Check invoice settlement with integer-paise precision (advance payments have invoice_id = null)
+                if ($lockedPayment->invoice_id !== null) {
+                    if (DB::getDriverName() === 'sqlite') {
+                        DB::table('invoices')->where('id', $lockedPayment->invoice_id)->update(['updated_at' => now()]);
+                        $invoice = Invoice::findOrFail($lockedPayment->invoice_id);
+                    } else {
+                        $invoice = Invoice::where('id', $lockedPayment->invoice_id)->lockForUpdate()->firstOrFail();
+                    }
 
-                $totalVerifiedPaise = $invoice->totalVerifiedPaidPaise();
-                $totalInvoicePaise = $invoice->totalAmountPaise();
+                    $totalVerifiedPaise = $invoice->totalVerifiedPaidPaise();
+                    $totalInvoicePaise = $invoice->adjustedTotalPaise();
 
-                if ($totalVerifiedPaise >= $totalInvoicePaise) {
-                    $invoice->update([
-                        'status' => Invoice::STATUS_PAID,
-                        'payment_status' => Invoice::PAYMENT_PAID,
-                        'paid_at' => now(),
-                    ]);
+                    if ($totalVerifiedPaise >= $totalInvoicePaise) {
+                        $invoice->update([
+                            'status' => Invoice::STATUS_PAID,
+                            'payment_status' => Invoice::PAYMENT_PAID,
+                            'paid_at' => now(),
+                        ]);
 
-                    if ($invoice->purchaseOrder) {
-                        $invoice->purchaseOrder->update([
-                            'payment_status' => PurchaseOrder::PAYMENT_PAID_OFFLINE,
+                        if ($invoice->purchaseOrder) {
+                            $invoice->purchaseOrder->update([
+                                'payment_status' => PurchaseOrder::PAYMENT_PAID_OFFLINE,
+                            ]);
+                        }
+                    } else {
+                        $invoice->update([
+                            'status' => Invoice::STATUS_PARTIALLY_PAID,
+                            'payment_status' => Invoice::PAYMENT_PENDING,
                         ]);
                     }
-                } else {
-                    $invoice->update([
-                        'status' => Invoice::STATUS_PARTIALLY_PAID,
-                        'payment_status' => Invoice::PAYMENT_PENDING,
-                    ]);
                 }
             } else {
                 $lockedPayment->update([
@@ -276,18 +377,24 @@ class CommercialPaymentController extends Controller
                     'rejection_reason' => $validated['rejection_reason'],
                 ]);
             }
+
+            return $lockedPayment->fresh();
         });
 
-        // Notify payer
-        if ($payment->payer) {
-            $payment->payer->notify(new PaymentStatusNotification($payment, $decision === 'verify' ? 'verified' : 'rejected'));
+        // Notify payer with refreshed payment state
+        if ($verifiedPayment->payer) {
+            $verifiedPayment->payer->notify(new PaymentStatusNotification($verifiedPayment, $decision === 'verify' ? 'verified' : 'rejected'));
         }
 
         $message = $decision === 'verify'
-            ? "Payment reference #{$payment->payment_number} successfully verified and credited."
-            : "Payment reference #{$payment->payment_number} has been rejected.";
+            ? "Payment reference #{$verifiedPayment->payment_number} successfully verified and credited."
+            : "Payment reference #{$verifiedPayment->payment_number} has been rejected.";
 
-        return redirect()->route('invoices.show', $payment->invoice_id)->with('success', $message);
+        $redirectRoute = $verifiedPayment->invoice_id
+            ? route('invoices.show', $verifiedPayment->invoice_id)
+            : route('orders.show', $verifiedPayment->purchase_order_id);
+
+        return redirect($redirectRoute)->with('success', $message);
     }
 
     /**

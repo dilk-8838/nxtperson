@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\FpoCollectiveListing;
 use App\Models\FpoGateEntry;
 use App\Models\FpoGateEntryItem;
 use App\Models\FpoInventoryPosting;
 use App\Models\FpoOperationAuditLog;
-use App\Models\ProduceLot;
 use App\Notifications\InventoryPostedNotification;
+use App\Services\ProduceInventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -72,36 +71,14 @@ class FpoInventoryPostingController extends Controller
                 ]);
             }
 
-            $sourceBeforeKg = 0.0;
-            $sourceAfterKg = 0.0;
-
-            // Target A: Source Produce Lot
-            if ($entry->source_produce_lot_id) {
-                $lot = ProduceLot::where('id', $entry->source_produce_lot_id)->lockForUpdate()->firstOrFail();
-                $sourceBeforeKg = (float) $lot->available_quantity_kg;
-
-                $lot->confirmed_quantity_kg = round($lot->confirmed_quantity_kg + $acceptedQtyKg, 2);
-                $lot->available_quantity_kg = round($lot->available_quantity_kg + $acceptedQtyKg, 2);
-
-                if (in_array($lot->status, [ProduceLot::STATUS_APPROVED_FOR_PROCUREMENT, ProduceLot::STATUS_PURCHASE_CONFIRMED, ProduceLot::STATUS_DRAFT, ProduceLot::STATUS_SUBMITTED])) {
-                    $lot->status = ProduceLot::STATUS_INVENTORY_AVAILABLE;
-                }
-
-                $lot->save();
-                $sourceAfterKg = (float) $lot->available_quantity_kg;
-            } elseif ($entry->fpo_collective_listing_id) {
-                // Target B: FPO Collective Bulk Listing
-                $collective = FpoCollectiveListing::where('id', $entry->fpo_collective_listing_id)->lockForUpdate()->firstOrFail();
-                $sourceBeforeKg = (float) $collective->available_quantity_kg;
-
-                $collective->total_aggregated_quantity_kg = round($collective->total_aggregated_quantity_kg + $acceptedQtyKg, 2);
-                $collective->available_quantity_kg = round($collective->available_quantity_kg + $acceptedQtyKg, 2);
-                if ($collective->status === FpoCollectiveListing::STATUS_DRAFT) {
-                    $collective->status = FpoCollectiveListing::STATUS_PUBLISHED;
-                }
-                $collective->save();
-                $sourceAfterKg = (float) $collective->available_quantity_kg;
-            }
+            // Delegate commercial intake stock mutation to centralized ProduceInventoryService
+            $stockBounds = app(ProduceInventoryService::class)->postIntakeStock(
+                $entry->source_produce_lot_id,
+                $entry->fpo_collective_listing_id,
+                $acceptedQtyKg
+            );
+            $sourceBeforeKg = $stockBounds['before_kg'];
+            $sourceAfterKg = $stockBounds['after_kg'];
 
             // Create Inventory Posting Record
             $postingRecord = FpoInventoryPosting::create([
@@ -179,22 +156,12 @@ class FpoInventoryPostingController extends Controller
         $reversedQtyKg = (float) $posting->posted_quantity_kg;
 
         DB::transaction(function () use ($posting, $entry, $reversedQtyKg, $validated, $user) {
-            // Revert stock from source
-            if ($posting->produce_lot_id) {
-                $lot = ProduceLot::where('id', $posting->produce_lot_id)->lockForUpdate()->first();
-                if ($lot) {
-                    $lot->available_quantity_kg = max(0, round($lot->available_quantity_kg - $reversedQtyKg, 2));
-                    $lot->confirmed_quantity_kg = max(0, round($lot->confirmed_quantity_kg - $reversedQtyKg, 2));
-                    $lot->save();
-                }
-            } elseif ($posting->fpo_collective_listing_id) {
-                $collective = FpoCollectiveListing::where('id', $posting->fpo_collective_listing_id)->lockForUpdate()->first();
-                if ($collective) {
-                    $collective->available_quantity_kg = max(0, round($collective->available_quantity_kg - $reversedQtyKg, 2));
-                    $collective->total_aggregated_quantity_kg = max(0, round($collective->total_aggregated_quantity_kg - $reversedQtyKg, 2));
-                    $collective->save();
-                }
-            }
+            // Revert stock from source via centralized ProduceInventoryService
+            app(ProduceInventoryService::class)->reverseIntakeStock(
+                $posting->produce_lot_id,
+                $posting->fpo_collective_listing_id,
+                $reversedQtyKg
+            );
 
             $posting->update([
                 'status' => FpoInventoryPosting::STATUS_REVERSED,

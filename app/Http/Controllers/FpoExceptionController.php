@@ -35,27 +35,7 @@ class FpoExceptionController extends Controller
 
         $org = $user->primaryFpoOrganization();
         if (! $org) {
-            $org = FpoOrganization::firstOrCreate(
-                ['slug' => 'saurashtra-kisan-producer-co'],
-                [
-                    'name' => 'Saurashtra Kisan Producer Company Ltd',
-                    'organization_type' => 'Farmer Producer Company (FPC)',
-                    'registration_number' => 'U01100GJ2023PTC140221',
-                    'district' => 'Rajkot',
-                    'state' => 'Gujarat',
-                    'pincode' => '360311',
-                    'authorized_representative_name' => $user->name,
-                    'contact_email' => $user->email,
-                    'contact_phone' => '9876543250',
-                    'verification_status' => FpoOrganization::STATUS_APPROVED,
-                    'verified_at' => now(),
-                ]
-            );
-
-            FpoMember::firstOrCreate(
-                ['fpo_organization_id' => $org->id, 'user_id' => $user->id],
-                ['role_in_fpo' => 'admin', 'is_primary' => true]
-            );
+            abort(403, 'You are not assigned to an active FPO organization.');
         }
 
         return [$user, $org];
@@ -125,6 +105,13 @@ class FpoExceptionController extends Controller
 
         [$currentUser, $organization] = $this->getFpoContext();
 
+        if (! $user->isAdmin() && ! $user->fpoOrganizations()
+            ->where('fpo_organizations.id', $organization->id)
+            ->wherePivotIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::QA_ROLES)
+            ->exists()) {
+            abort(403, 'Unauthorized FPO role to log operational exceptions.');
+        }
+
         $validated = $request->validate([
             'fpo_gate_entry_id' => 'nullable|exists:fpo_gate_entries,id',
             'exception_type' => 'required|string|in:weight_discrepancy,quality_failure,missing_sample,stock_mismatch,quantity_mismatch,unauthorized_exit',
@@ -134,6 +121,12 @@ class FpoExceptionController extends Controller
         ]);
 
         $gateEntryId = $validated['fpo_gate_entry_id'] ?? $entry?->id;
+        if ($gateEntryId !== null) {
+            $targetEntry = FpoGateEntry::findOrFail($gateEntryId);
+            if (! $user->isAdmin() && (int) $targetEntry->fpo_organization_id !== (int) $organization->id) {
+                abort(403, 'Gate entry does not belong to your FPO organization.');
+            }
+        }
         $exceptionNumber = 'EXC-'.date('Ymd').'-'.rand(1000, 9999);
 
         $exception = DB::transaction(function () use ($organization, $gateEntryId, $validated, $exceptionNumber, $user) {
@@ -176,6 +169,21 @@ class FpoExceptionController extends Controller
         $user = Auth::user();
         if (! $user) {
             abort(401, 'Unauthenticated');
+        }
+
+        [$currentUser, $organization] = $this->getFpoContext();
+
+        if (! $user->isAdmin()) {
+            if ((int) $exception->fpo_organization_id !== (int) $organization?->id) {
+                abort(403, 'Exception does not belong to your FPO organization.');
+            }
+
+            if (! $user->fpoOrganizations()
+                ->where('fpo_organizations.id', $exception->fpo_organization_id)
+                ->wherePivotIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::OPERATOR_ROLES)
+                ->exists()) {
+                abort(403, 'Unauthorized FPO role to resolve operational exceptions.');
+            }
         }
 
         $validated = $request->validate([

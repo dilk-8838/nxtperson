@@ -109,12 +109,12 @@
                     <div>
                         <h3 class="font-bold text-white text-base">Quotation Accepted &amp; Purchase Order Active</h3>
                         <p class="text-xs text-emerald-300 mt-0.5">
-                            Order <strong>#{{ $quotation->purchaseOrder->order_number }}</strong> was generated on {{ $quotation->purchaseOrder->created_at->format('d M Y, h:i A') }}.
+                            Order <strong>#{{ $quotation->purchaseOrder->po_number }}</strong> was generated on {{ $quotation->purchaseOrder->created_at->format('d M Y, h:i A') }}.
                         </p>
                     </div>
                 </div>
                 <a href="{{ route('orders.show', $quotation->purchaseOrder->id) }}" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition">
-                    View PO #{{ $quotation->purchaseOrder->order_number }} &rarr;
+                    View PO #{{ $quotation->purchaseOrder->po_number }} &rarr;
                 </a>
             </div>
         @endif

@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\SupplierMember;
 use App\Models\SupplierOrganization;
 use App\Models\User;
+use App\Services\OrganizationMembershipService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -20,8 +21,16 @@ class SupplierDashboardController extends Controller
     protected function getSupplierUser(): User
     {
         $user = Auth::user();
-        if ($user && $user->isSupplier()) {
+        if ($user) {
+            if (! $user->isSupplier() && ! $user->isAdmin()) {
+                abort(403, 'Supplier account required.');
+            }
+
             return $user;
+        }
+
+        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+            abort(401, 'Authentication required.');
         }
 
         $user = User::firstOrCreate(
@@ -78,9 +87,23 @@ class SupplierDashboardController extends Controller
     }
 
     /**
-     * Supplier Business Dashboard.
+     * Supplier Business Dashboard (DASH-007).
      */
-    public function index()
+    public function index(Request $request)
+    {
+        return $this->renderOperationsDashboard($request, 'supplier');
+    }
+
+    /**
+     * Dedicated Distributor Operations Centre (DASH-005).
+     * Reuses Supplier backend, organization, models and permissions verbatim.
+     */
+    public function distributorIndex(Request $request)
+    {
+        return $this->renderOperationsDashboard($request, 'distributor');
+    }
+
+    protected function renderOperationsDashboard(Request $request, string $mode)
     {
         $user = $this->getSupplierUser();
         $organization = $this->getOrCreateSupplierOrg($user);
@@ -90,13 +113,13 @@ class SupplierDashboardController extends Controller
             ->orderBy('id', 'asc')
             ->get();
 
-        // Real product catalog stats
-        $catalogCount = Product::count();
+        $catalogCount = \App\Models\Product::where('supplier_organization_id', $organization->id)->count();
         $distributorNetworkCount = Distributor::count();
-
         $notifications = $user->notifications()->take(6)->get();
+        $dashboard = app(\App\Services\Dashboard\SupplierMetricsProvider::class)->viewData($user, $organization, $request, $mode);
 
         return view('pages.supplier-dashboard', compact(
+            'dashboard',
             'user',
             'organization',
             'teamMembers',
@@ -171,18 +194,36 @@ class SupplierDashboardController extends Controller
             ]
         );
 
-        SupplierMember::updateOrCreate(
-            ['supplier_organization_id' => $organization->id, 'user_id' => $memberUser->id],
-            ['role_in_org' => $validated['role_in_org'], 'is_primary_contact' => false]
-        );
+        $existingMember = SupplierMember::where('supplier_organization_id', $organization->id)
+            ->where('user_id', $memberUser->id)
+            ->first();
+
+        if ($existingMember) {
+            $message = $existingMember->status !== SupplierMember::STATUS_ACTIVE
+                ? 'This user already has an inactive or suspended membership record in this organization. Use the member status action to explicitly reactivate or update their role.'
+                : 'This user is already an active member of this organization. Use the member status action to update their role or status.';
+
+            return redirect()->back()
+                ->withErrors(['email' => $message])
+                ->with('warning', $message);
+        }
+
+        SupplierMember::create([
+            'supplier_organization_id' => $organization->id,
+            'user_id' => $memberUser->id,
+            'role_in_org' => $validated['role_in_org'],
+            'status' => SupplierMember::STATUS_ACTIVE,
+            'is_primary_contact' => false,
+            'deactivated_at' => null,
+        ]);
 
         return redirect()->back()->with('role_message', "Team member '{$validated['name']}' added to supplier organization.");
     }
 
     /**
-     * Remove authorized team member from supplier business.
+     * Deactivate (never physically delete) an authorized team member from supplier business.
      */
-    public function removeMember(Request $request, SupplierMember $member)
+    public function removeMember(Request $request, SupplierMember $member, OrganizationMembershipService $service)
     {
         $user = $this->getSupplierUser();
         $organization = $this->getOrCreateSupplierOrg($user);
@@ -196,11 +237,41 @@ class SupplierDashboardController extends Controller
         }
 
         if ($member->is_primary_contact) {
-            return redirect()->back()->with('warning', 'Primary contact cannot be removed. Reassign primary contact first.');
+            return redirect()->back()->with('warning', 'Primary contact cannot be deactivated. Reassign primary contact first.');
         }
 
-        $member->delete();
+        $service->updateSupplierMembership($member, null, SupplierMember::STATUS_INACTIVE, Auth::user());
 
-        return redirect()->back()->with('role_message', 'Team member removed from organization.');
+        return redirect()->back()->with('role_message', 'Team member deactivated from organization. Historical records preserved.');
+    }
+
+    /**
+     * Explicitly deactivate, suspend, reactivate, or update role for a supplier team member.
+     */
+    public function updateMemberStatus(Request $request, SupplierMember $member, OrganizationMembershipService $service)
+    {
+        $user = $this->getSupplierUser();
+        $organization = $this->getOrCreateSupplierOrg($user);
+
+        if ($user->id) {
+            $this->authorize('manageMembers', $organization);
+        }
+
+        if ($member->supplier_organization_id !== $organization->id) {
+            abort(403, 'Unauthorized action on another organization.');
+        }
+
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:'.implode(',', SupplierMember::ALLOWED_STATUSES)],
+            'role_in_org' => ['nullable', 'string', 'in:'.implode(',', SupplierMember::ALLOWED_ROLES)],
+        ]);
+
+        if ($member->is_primary_contact && $validated['status'] !== SupplierMember::STATUS_ACTIVE) {
+            return redirect()->back()->with('warning', 'Primary contact cannot be deactivated. Reassign primary contact first.');
+        }
+
+        $service->updateSupplierMembership($member, $validated['role_in_org'] ?? null, $validated['status'], Auth::user());
+
+        return redirect()->back()->with('role_message', "Team member status updated to {$validated['status']}.");
     }
 }

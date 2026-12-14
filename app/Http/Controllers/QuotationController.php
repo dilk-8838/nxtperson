@@ -2,9 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\FpoCollectiveListing;
-use App\Models\ProduceLot;
-use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderStatusLog;
 use App\Models\Quotation;
@@ -12,6 +9,7 @@ use App\Models\Rfq;
 use App\Models\User;
 use App\Notifications\QuotationReceivedNotification;
 use App\Notifications\QuotationStatusNotification;
+use App\Services\ProduceInventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -237,107 +235,40 @@ class QuotationController extends Controller
 
             $orderQty = (float) $lockedQuote->quoted_quantity;
 
-            // 2. Stock Commitment & Concurrency-Safe Stock Validation
-            if ($lockedQuote->produce_lot_id) {
-                $lockedLot = ProduceLot::where('id', $lockedQuote->produce_lot_id)->lockForUpdate()->firstOrFail();
-                if ($lockedLot->available_quantity_kg < $orderQty) {
-                    throw ValidationException::withMessages([
-                        'quotation' => "Produce Lot #{$lockedLot->lot_number} does not have sufficient available stock ({$lockedLot->available_quantity_kg} kg available, {$orderQty} kg required).",
-                    ]);
-                }
-
-                $lockedLot->available_quantity_kg -= $orderQty;
-                $lockedLot->reserved_quantity_kg += $orderQty;
-                if ($lockedLot->available_quantity_kg <= 0.001) {
-                    $lockedLot->available_quantity_kg = 0;
-                    $lockedLot->status = ProduceLot::STATUS_SOLD_OUT;
-                } else {
-                    $lockedLot->status = ProduceLot::STATUS_PARTIALLY_SOLD;
-                }
-                $lockedLot->save();
-            } elseif ($lockedQuote->product_id) {
-                $lockedProduct = Product::where('id', $lockedQuote->product_id)->lockForUpdate()->firstOrFail();
-                if ($lockedProduct->stock_quantity < $orderQty) {
-                    throw ValidationException::withMessages([
-                        'quotation' => "Product '{$lockedProduct->name}' does not have sufficient inventory ({$lockedProduct->stock_quantity} available, {$orderQty} requested).",
-                    ]);
-                }
-
-                $lockedProduct->stock_quantity -= $orderQty;
-                if ($lockedProduct->stock_quantity <= 0) {
-                    $lockedProduct->stock_quantity = 0;
-                    $lockedProduct->is_available = false;
-                }
-                $lockedProduct->save();
-            } elseif ($lockedQuote->fpo_collective_listing_id) {
-                $lockedFpoListing = FpoCollectiveListing::where('id', $lockedQuote->fpo_collective_listing_id)->lockForUpdate()->firstOrFail();
-                if ($lockedFpoListing->available_quantity_kg < $orderQty) {
-                    throw ValidationException::withMessages([
-                        'quotation' => "FPO Bulk Listing #{$lockedFpoListing->listing_number} does not have sufficient available volume ({$lockedFpoListing->available_quantity_kg} kg available, {$orderQty} kg required).",
-                    ]);
-                }
-
-                $lockedFpoListing->available_quantity_kg -= $orderQty;
-                $lockedFpoListing->reserved_quantity_kg += $orderQty;
-                if ($lockedFpoListing->available_quantity_kg <= 0.001) {
-                    $lockedFpoListing->available_quantity_kg = 0;
-                    $lockedFpoListing->status = FpoCollectiveListing::STATUS_SOLD_OUT;
-                } else {
-                    $lockedFpoListing->status = FpoCollectiveListing::STATUS_PARTIALLY_SOLD;
-                }
-                $lockedFpoListing->save();
-            }
-
             // 3. Mark all other competing pending quotations on this RFQ as Declined
             Quotation::where('rfq_id', $lockedRfq->id)
                 ->where('id', '!=', $lockedQuote->id)
                 ->where('status', Quotation::STATUS_PENDING)
                 ->update(['status' => Quotation::STATUS_DECLINED]);
 
-            // 6. Generate Persisted Purchase Order
-            $poNumber = 'PO-'.date('Ymd').'-'.rand(1000, 9999);
-            $subtotal = round($orderQty * (float) $lockedQuote->unit_price, 2);
+            // 6. Delegate Purchase Order creation, stock reservation & frozen snapshots to PurchaseOrderLifecycleService
+            $buyer = $lockedRfq->buyer ?? $user;
 
-            $po = PurchaseOrder::create([
-                'po_number' => $poNumber,
+            return app(\App\Services\PurchaseOrderLifecycleService::class)->createDirectOrder($buyer, [
                 'quotation_id' => $lockedQuote->id,
                 'rfq_id' => $lockedRfq->id,
-                'buyer_id' => $lockedRfq->buyer_id,
+                'error_key' => 'quotation',
                 'seller_user_id' => $lockedQuote->seller_user_id,
                 'seller_type' => $lockedQuote->seller_type,
                 'supplier_organization_id' => $lockedQuote->supplier_organization_id,
                 'fpo_organization_id' => $lockedQuote->fpo_organization_id,
-                'item_type' => $lockedRfq->item_type,
+                'tax_amount' => (float) ($lockedQuote->tax_amount ?? 0),
+                'additional_charges' => (float) ($lockedQuote->additional_charges ?? 0),
+                'delivery_address' => $lockedRfq->delivery_address ?: "{$lockedRfq->delivery_district}, Gujarat",
+                'delivery_district' => $lockedRfq->delivery_district,
+                'estimated_delivery_date' => $lockedQuote->estimated_delivery_date,
+                'payment_terms' => 'Standard Commercial Terms (Payment due within 15 days of verified delivery)',
+                'notes' => "Generated from accepted Quotation #{$lockedQuote->quotation_number} under RFQ #{$lockedRfq->rfq_number}.",
+            ], [[
+                'item_type' => $lockedRfq->item_type ?? 'produce',
                 'produce_lot_id' => $lockedQuote->produce_lot_id,
                 'product_id' => $lockedQuote->product_id,
                 'fpo_collective_listing_id' => $lockedQuote->fpo_collective_listing_id,
                 'item_description' => $lockedRfq->title,
-                'quantity' => $orderQty,
-                'unit' => $lockedQuote->unit,
-                'unit_price' => $lockedQuote->unit_price,
-                'subtotal' => $subtotal,
-                'additional_charges' => $lockedQuote->additional_charges,
-                'tax_amount' => $lockedQuote->tax_amount,
-                'total_amount' => $lockedQuote->total_amount,
-                'delivery_address' => $lockedRfq->delivery_address ?: "{$lockedRfq->delivery_district}, Gujarat",
-                'delivery_district' => $lockedRfq->delivery_district,
-                'estimated_delivery_date' => $lockedQuote->estimated_delivery_date,
-                'status' => PurchaseOrder::STATUS_CONFIRMED,
-                'payment_status' => PurchaseOrder::PAYMENT_UNPAID,
-                'payment_terms' => 'Standard Commercial Terms (Payment due within 15 days of verified delivery)',
-                'notes' => "Generated from accepted Quotation #{$lockedQuote->quotation_number} under RFQ #{$lockedRfq->rfq_number}.",
-            ]);
-
-            // Audit log
-            PurchaseOrderStatusLog::create([
-                'purchase_order_id' => $po->id,
-                'from_status' => 'created',
-                'to_status' => PurchaseOrder::STATUS_CONFIRMED,
-                'actor_id' => $user->id,
-                'notes' => "Purchase order created upon accepting Quotation #{$lockedQuote->quotation_number}.",
-            ]);
-
-            return $po;
+                'ordered_quantity' => $orderQty,
+                'unit' => $lockedQuote->unit ?? 'kg',
+                'unit_price' => (float) $lockedQuote->unit_price,
+            ]]);
         });
 
         // Notifications

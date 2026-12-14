@@ -1,47 +1,38 @@
 @php
     $currentLocale = app()->getLocale();
     $authUser = \Illuminate\Support\Facades\Auth::user();
+    $operationalContext = $authUser ? $authUser->operationalContext() : session('demo_role', 'farmer');
+    $myDashboardUrl = $authUser ? $authUser->authorizedDashboardUrl() : route('home');
     // Prioritize actual authenticated user role, fallback to demo session role
     $currentRole = $authUser ? $authUser->role : session('demo_role', 'farmer');
 
     $roleLabels = [
         'farmer' => ['label' => 'Farmer Mode', 'icon' => 'leaf', 'color' => 'bg-emerald-100 text-emerald-800 border-emerald-300'],
         'supplier' => ['label' => 'Supplier Mode', 'icon' => 'store', 'color' => 'bg-amber-100 text-amber-800 border-amber-300'],
-        'distributor' => ['label' => 'Supplier Mode', 'icon' => 'store', 'color' => 'bg-amber-100 text-amber-800 border-amber-300'],
-        'buyer' => ['label' => 'Buyer Mode', 'icon' => 'shopping-cart', 'color' => 'bg-blue-100 text-blue-800 border-blue-300'],
+        'distributor' => ['label' => 'Distributor Mode', 'icon' => 'store', 'color' => 'bg-amber-100 text-amber-800 border-amber-300'],
+        'buyer' => ['label' => 'Buyer / Exporter', 'icon' => 'shopping-cart', 'color' => 'bg-blue-100 text-blue-800 border-blue-300'],
         'fpo' => ['label' => 'FPO / Coop Mode', 'icon' => 'users', 'color' => 'bg-teal-100 text-teal-800 border-teal-300'],
         'cooperative' => ['label' => 'FPO / Coop Mode', 'icon' => 'users', 'color' => 'bg-teal-100 text-teal-800 border-teal-300'],
+        'logistics' => ['label' => 'Logistics', 'icon' => 'truck', 'color' => 'bg-sky-100 text-sky-800 border-sky-300'],
+        'warehouse' => ['label' => 'Warehouse', 'icon' => 'building', 'color' => 'bg-indigo-100 text-indigo-800 border-indigo-300'],
+        'finance' => ['label' => 'Finance', 'icon' => 'landmark', 'color' => 'bg-emerald-100 text-emerald-800 border-emerald-300'],
         'admin' => ['label' => 'Admin Mode', 'icon' => 'shield-check', 'color' => 'bg-purple-100 text-purple-800 border-purple-300'],
     ];
     $navItems = config('navigation.items', []);
 
-    // Role-aware single primary header CTA
-    if ($currentRole === 'admin') {
-        $ctaRoute = route('admin.index');
-        $ctaLabel = __('messages.nav.admin_dashboard') ?: 'Admin Dashboard';
-        $ctaIcon = 'shield-check';
-        $ctaAriaLabel = 'Admin Dashboard';
-    } elseif ($currentRole === 'fpo' || $currentRole === 'cooperative') {
-        $ctaRoute = route('fpo.dashboard');
-        $ctaLabel = 'FPO Portal';
-        $ctaIcon = 'users';
-        $ctaAriaLabel = 'FPO Cooperative Dashboard';
-    } elseif ($currentRole === 'supplier' || $currentRole === 'distributor') {
-        $ctaRoute = route('supplier.dashboard');
-        $ctaLabel = 'Supplier Portal';
-        $ctaIcon = 'store';
-        $ctaAriaLabel = 'Supplier Business Dashboard';
-    } elseif ($currentRole === 'buyer') {
-        $ctaRoute = route('buyer.marketplace');
-        $ctaLabel = __('messages.nav.buy_produce') ?: 'Buy Produce';
-        $ctaIcon = 'shopping-cart';
-        $ctaAriaLabel = 'Buy Agricultural Produce';
-    } else {
-        $ctaRoute = route('farmer.sell.create');
-        $ctaLabel = __('messages.nav.sell_produce') ?: 'Sell Produce';
-        $ctaIcon = 'camera';
-        $ctaAriaLabel = 'Sell Your Produce';
-    }
+    // Role-specific primary header CTA (mapped strictly to existing authorized routes)
+    $ctaConfig = match ($operationalContext) {
+        'admin' => [route('admin.index'), 'Admin Console', 'shield-check', 'Admin Console'],
+        'fpo', 'cooperative' => [route('fpo.collective.index'), 'Manage Aggregation', 'users', 'Manage FPO Aggregation'],
+        'supplier' => [route('supplier.products.index'), 'Manage Products', 'store', 'Manage Supplier Products'],
+        'distributor' => [route('distributor.dashboard'), 'Manage Distribution', 'store', 'Manage Distribution'],
+        'logistics' => [route('logistics.dashboard'), 'Manage Shipments', 'truck', 'Manage Logistics & Shipments'],
+        'warehouse' => [$myDashboardUrl, 'Manage Inventory', 'building', 'Manage Warehouse Inventory'],
+        'finance' => [route('invoices.index'), 'Financial Operations', 'landmark', 'Financial Operations'],
+        'buyer' => [route('buyer.marketplace'), __('messages.nav.buy_produce') ?: 'Buy Produce', 'shopping-cart', 'Buy Agricultural Produce'],
+        default => [route('farmer.sell.create'), __('messages.nav.sell_produce') ?: 'Sell Produce', 'camera', 'Sell Your Produce'],
+    };
+    [$ctaRoute, $ctaLabel, $ctaIcon, $ctaAriaLabel] = $ctaConfig;
 @endphp
 
 <header id="main-header" class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
@@ -59,6 +50,7 @@
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                @if(config('app.demo_mode', false) && ! app()->environment('production'))
                 <!-- Role Switcher Form -->
                 <form action="{{ route('demo.switch-role') }}" method="POST" class="hidden sm:flex items-center gap-1.5">
                     @csrf
@@ -68,9 +60,12 @@
                         <option value="supplier" {{ in_array($currentRole, ['supplier', 'distributor']) ? 'selected' : '' }}>Supplier (Kisan Seva)</option>
                         <option value="buyer" {{ $currentRole === 'buyer' ? 'selected' : '' }}>Buyer (Adani Agri)</option>
                         <option value="fpo" {{ in_array($currentRole, ['fpo', 'cooperative']) ? 'selected' : '' }}>FPO (Saurashtra Kisan)</option>
-                        <option value="admin" {{ $currentRole === 'admin' ? 'selected' : '' }}>Admin (Dr. Alok)</option>
+                        @if(config('app.demo_admin_enabled', false) || session('preview_admin_authorized') || ($authUser && $authUser->hasRole('admin')))
+                            <option value="admin" {{ $currentRole === 'admin' ? 'selected' : '' }}>Admin (Dr. Alok)</option>
+                        @endif
                     </select>
                 </form>
+                @endif
 
                 <!-- Language Switcher -->
                 <div class="flex items-center gap-1 border-slate-700 sm:border-l sm:pl-2.5 text-[11px] shrink-0 font-medium">
@@ -85,26 +80,59 @@
     </div>
 
     <!-- Main Navigation Bar with relative container for full-width mega menu positioning -->
-    <div class="w-full max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-4 xl:px-6 relative">
-        <div class="flex items-center justify-between h-16 sm:h-20 gap-1.5 sm:gap-3 min-w-0">
-            <!-- Brand Logo (Reference-styled) -->
-            <a href="{{ route('home') }}" class="flex items-center gap-1.5 sm:gap-2 group shrink-0 min-w-0 focus:outline-hidden focus:ring-2 focus:ring-[#0c365b] rounded-lg p-0.5" aria-label="NxtPerson Home">
+    <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+            <!-- Region 1: Brand Logo (fixed, never shrinks) -->
+            <a href="{{ route('home') }}" class="flex items-center gap-2 group shrink-0 focus:outline-hidden focus:ring-2 focus:ring-[#0c365b] rounded-lg p-0.5" aria-label="NxtPerson Home">
                 <x-logo size="md" />
-                <span class="text-[9px] sm:text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 hidden 2xl:inline-block shrink-0">AgriTech</span>
                 <span class="sr-only">NxtPerson</span>
             </a>
 
-            <!-- Desktop Agritech Navigation Menu (Clean 5 items) -->
-            <nav class="hidden xl:flex items-center gap-1 xl:gap-1.5 text-sm xl:text-[14.5px] font-semibold text-slate-700 shrink-0" aria-label="Main Navigation">
-                @foreach($navItems as $item)
+            <!-- Region 2: Primary Navigation (5 direct + compact More menu on all desktop widths >=1280px) -->
+            @php
+                $moreItemIds = ['media', 'career', 'contact-us'];
+                $primaryNavItems = array_values(array_filter($navItems, fn ($i) => ! in_array($i['id'] ?? '', $moreItemIds, true)));
+                $moreNavItems = array_values(array_filter($navItems, fn ($i) => in_array($i['id'] ?? '', $moreItemIds, true)));
+            @endphp
+            <nav class="hidden xl:flex flex-1 items-center justify-center gap-1 font-semibold text-slate-700 shrink-0" aria-label="Main Navigation">
+                @foreach($primaryNavItems as $item)
                     <x-mega-menu :item="$item" />
                 @endforeach
+
+                @if(count($moreNavItems) > 0)
+                    <details id="nav-more-dropdown" class="relative shrink-0">
+                        <summary class="list-none inline-flex items-center gap-1 px-2.5 py-1.5 text-[13px] font-semibold rounded-xl text-stone-700 hover:text-emerald-800 hover:bg-stone-50 transition-all whitespace-nowrap cursor-pointer select-none focus:outline-hidden focus:ring-2 focus:ring-emerald-600">
+                            <span>More</span>
+                            <svg class="w-3.5 h-3.5 text-stone-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+                            </svg>
+                        </summary>
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-200/90 z-50 overflow-hidden py-1.5">
+                            @foreach($moreNavItems as $item)
+                                @php
+                                    $moreLabel = isset($item['label_key']) && \Illuminate\Support\Facades\Lang::has($item['label_key'])
+                                        ? __($item['label_key'])
+                                        : ($item['default_label'] ?? $item['id']);
+                                    $moreHref = isset($item['route']) ? route($item['route']) : '/';
+                                @endphp
+                                <a href="{{ $moreHref }}"
+                                   id="nav-link-{{ $item['id'] ?? 'item' }}"
+                                   class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 transition-colors">
+                                    @if(!empty($item['icon']))
+                                        <x-icon :name="$item['icon']" class="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                                    @endif
+                                    <span>{{ $moreLabel }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </details>
+                @endif
             </nav>
 
-            <!-- Actions & Active Persona Controls -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Region 3: Right-Side Action Controls (never shrinks, never overlaps nav) -->
+            <div class="flex items-center gap-2 shrink-0">
                 <!-- Multi-Role Notification Bell & Dropdown Menu -->
-                <div class="relative inline-block" id="notification-dropdown-container">
+                <div class="relative hidden sm:inline-block" id="notification-dropdown-container">
                     <button type="button" 
                             id="notification-bell-btn" 
                             class="relative p-1.5 sm:p-2 rounded-full text-slate-700 hover:text-[#0c365b] hover:bg-slate-100 transition-colors shrink-0 focus:outline-hidden focus:ring-2 focus:ring-[#0c365b] cursor-pointer" 
@@ -160,35 +188,83 @@
                     </div>
                 </div>
 
+                <!-- Auth / Compact Account Dropdown -->
                 @if($authUser)
-                    <!-- Authenticated User Profile Link -->
-                    <a href="{{ route('profile.show') }}" 
-                       id="nav-profile-btn" 
-                       class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 xl:px-3.5 xl:py-2 text-xs xl:text-sm font-semibold rounded-full bg-slate-100 hover:bg-slate-200 text-[#0c365b] border border-slate-200 transition-all whitespace-nowrap shrink-0" 
-                       title="View & Edit Account Profile">
-                        <x-icon name="user" class="w-3.5 h-3.5 text-[#0c365b]" />
-                        <span class="max-w-[100px] xl:max-w-[130px] truncate">{{ $authUser->name }}</span>
+                    <details id="nav-account-dropdown" class="relative hidden md:block shrink-0 max-w-full">
+                        <summary class="list-none inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold rounded-full bg-slate-100 hover:bg-slate-200 text-[#0c365b] border border-slate-200 transition-all whitespace-nowrap cursor-pointer select-none focus:outline-hidden focus:ring-2 focus:ring-[#0c365b]">
+                            <x-icon name="user" class="w-3.5 h-3.5 text-[#0c365b] shrink-0" />
+                            <span class="max-w-[100px] xl:max-w-[120px] truncate">{{ $authUser->name }}</span>
+                            <svg class="w-3 h-3 text-slate-500 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+                            </svg>
+                        </summary>
+                        <div class="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-2xl border border-slate-200/90 z-50 overflow-hidden py-1.5">
+                            <div class="px-3.5 py-2 border-b border-slate-100">
+                                <p class="text-xs font-bold text-slate-900 truncate">{{ $authUser->name }}</p>
+                                <p class="text-[11px] font-semibold text-emerald-700">{{ $authUser->operationalRoleLabel() }}</p>
+                            </div>
+                            <a href="{{ $myDashboardUrl }}"
+                               id="nav-my-dashboard-link"
+                               class="flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-[#0c365b] hover:bg-emerald-50 hover:text-emerald-900 transition-colors">
+                                <x-icon name="home" class="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                                <span>My Dashboard</span>
+                            </a>
+                            <a href="{{ route('profile.show') }}"
+                               id="nav-profile-btn"
+                               class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                                <x-icon name="user" class="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                <span>Profile &amp; Settings</span>
+                            </a>
+                            @if(in_array($authUser->role, ['buyer', 'admin'], true))
+                                <a href="{{ route('enterprise.index') }}"
+                                   class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                                    <x-icon name="building" class="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                    <span>Enterprise Portal</span>
+                                </a>
+                            @endif
+                            <a href="{{ route('disputes.index') }}"
+                               class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                                <x-icon name="shield-check" class="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                <span>Disputes &amp; Mediation</span>
+                            </a>
+                            @if($authUser->role === 'admin')
+                                <a href="{{ route('admin.enterprise.index') }}"
+                                   class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-50 transition-colors">
+                                    <x-icon name="shield-check" class="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                                    <span>Admin Ops</span>
+                                </a>
+                            @endif
+                            <div class="mt-1 pt-1 border-t border-slate-100 px-2">
+                                <form action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button type="submit"
+                                            id="nav-logout-btn"
+                                            class="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-bold rounded-xl text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer">
+                                        <span>Logout</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </details>
+                @else
+                    <a href="{{ route('login') }}" 
+                       id="nav-login-btn" 
+                       class="hidden md:inline-flex items-center justify-center h-9 px-3.5 text-xs font-semibold rounded-full border border-slate-300 text-[#0c365b] hover:bg-slate-50 hover:border-slate-400 transition-all whitespace-nowrap shrink-0">
+                        Login
+                    </a>
+                    <a href="{{ route('register') }}" 
+                       id="nav-register-btn" 
+                       class="hidden sm:inline-flex items-center justify-center h-9 px-3.5 text-xs font-semibold rounded-full border border-emerald-300 text-emerald-800 hover:bg-emerald-50 hover:border-emerald-500 transition-all whitespace-nowrap shrink-0">
+                        Register
                     </a>
                 @endif
-
-                <!-- Auth Navigation Buttons -->
-                <a href="{{ route('login') }}" 
-                   id="nav-login-btn" 
-                   class="hidden md:inline-flex items-center justify-center px-3 py-1.5 xl:px-4 xl:py-2 text-xs xl:text-sm font-semibold rounded-full border border-slate-300 text-[#0c365b] hover:bg-slate-50 hover:border-slate-400 transition-all whitespace-nowrap shrink-0">
-                    Login
-                </a>
-                <a href="{{ route('register') }}" 
-                   id="nav-register-btn" 
-                   class="hidden md:inline-flex items-center justify-center px-3 py-1.5 xl:px-4 xl:py-2 text-xs xl:text-sm font-semibold rounded-full border border-emerald-300 text-emerald-800 hover:bg-emerald-50 hover:border-emerald-500 transition-all whitespace-nowrap shrink-0">
-                    Register
-                </a>
 
                 <!-- Single Primary Header CTA (Sell Produce / Persona CTA) -->
                 <a href="{{ $ctaRoute }}" 
                    id="header-primary-cta" 
-                   class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 xl:px-4 xl:py-2 text-xs xl:text-sm font-bold rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white shadow-xs hover:shadow-md transition-all whitespace-nowrap shrink-0 group" 
+                   class="inline-flex items-center justify-center gap-1.5 h-9 px-3 sm:px-3.5 text-xs font-bold rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white shadow-xs hover:shadow-md transition-all whitespace-nowrap shrink-0 group" 
                    aria-label="{{ $ctaAriaLabel }}">
-                    <x-icon :name="$ctaIcon" class="w-4 h-4 shrink-0" />
+                    <x-icon :name="$ctaIcon" class="w-3.5 h-3.5 shrink-0" />
                     <span>{{ $ctaLabel }}</span>
                     <span class="hidden sm:inline group-hover:translate-x-0.5 transition-transform">→</span>
                 </a>

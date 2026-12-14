@@ -11,6 +11,7 @@ use App\Models\ProduceReservation;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderStatusLog;
 use App\Models\Quotation;
 use App\Models\Rating;
 use App\Models\Rfq;
@@ -18,6 +19,7 @@ use App\Models\User;
 use App\Notifications\AdminReservationAlertNotification;
 use App\Notifications\FarmerProduceInterestNotification;
 use App\Notifications\FarmerReservationReceivedNotification;
+use App\Services\ProduceInventoryService;
 use App\Services\Rating\ReputationCalculationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -252,18 +254,13 @@ class BuyerMarketplaceController extends Controller
             $pricePerKg = (float) ($lockedLot->buyer_sale_price_per_kg ?: 0);
             $totalPrice = round($requestedKg * $pricePerKg, 2);
 
-            // Deduct available, increment reserved
-            $lockedLot->available_quantity_kg -= $requestedKg;
-            $lockedLot->reserved_quantity_kg += $requestedKg;
-
-            if ($lockedLot->available_quantity_kg <= 0.001) {
-                $lockedLot->available_quantity_kg = 0;
-                $lockedLot->status = ProduceLot::STATUS_SOLD_OUT;
-            } else {
-                $lockedLot->status = ProduceLot::STATUS_PARTIALLY_SOLD;
-            }
-
-            $lockedLot->save();
+            // Delegate stock reservation mutation to centralized ProduceInventoryService
+            app(ProduceInventoryService::class)->reserveStock(
+                $lockedLot->id,
+                null,
+                null,
+                $requestedKg
+            );
 
             $resNumber = 'RES-'.strtoupper(substr($lockedLot->crop_slug, 0, 3)).'-'.date('Ymd').'-'.rand(1000, 9999);
 
@@ -278,9 +275,9 @@ class BuyerMarketplaceController extends Controller
                 'notes' => $validated['notes'] ?? null,
             ]);
 
-            // Persist unified PurchaseOrder linked to this reservation
+            // Persist unified PurchaseOrder linked to this reservation in pending_confirmation
             $poNumber = 'PO-'.date('Ymd').'-'.rand(1000, 9999);
-            PurchaseOrder::create([
+            $po = PurchaseOrder::create([
                 'po_number' => $poNumber,
                 'produce_reservation_id' => $reservation->id,
                 'buyer_id' => $buyer->id,
@@ -298,10 +295,19 @@ class BuyerMarketplaceController extends Controller
                 'total_amount' => $totalPrice,
                 'delivery_address' => "{$lockedLot->district}, Gujarat",
                 'delivery_district' => $lockedLot->district,
-                'status' => PurchaseOrder::STATUS_CONFIRMED,
+                'status' => PurchaseOrder::STATUS_PENDING_CONFIRMATION,
+                'expires_at' => now()->addDays(7),
                 'payment_status' => PurchaseOrder::PAYMENT_UNPAID,
                 'payment_terms' => 'APMC Mandi Direct Settlement (Due upon verified delivery)',
                 'notes' => $validated['notes'] ?? null,
+            ]);
+
+            PurchaseOrderStatusLog::create([
+                'purchase_order_id' => $po->id,
+                'from_status' => 'created',
+                'to_status' => PurchaseOrder::STATUS_PENDING_CONFIRMATION,
+                'actor_id' => $buyer->id,
+                'notes' => "Stock reserved (#{$reservation->reservation_number}); Purchase Order awaiting seller confirmation.",
             ]);
 
             return $reservation;
@@ -358,6 +364,10 @@ class BuyerMarketplaceController extends Controller
     {
         $buyer = $this->getBuyerUser();
 
+        if (! $buyer->isAdmin() && $buyer->operationalContext() !== 'buyer') {
+            return redirect()->to($buyer->authorizedDashboardUrl());
+        }
+
         // 1. Purchase Orders of Buyer
         $purchaseOrders = PurchaseOrder::where('buyer_id', $buyer->id)
             ->orderBy('created_at', 'desc')
@@ -400,7 +410,7 @@ class BuyerMarketplaceController extends Controller
             ->sum('total_amount');
         $growthPercent = $prev30DaysCost > 0
             ? round((($last30DaysCost - $prev30DaysCost) / $prev30DaysCost) * 100, 1)
-            : ($last30DaysCost > 0 ? 18.4 : 0.0);
+            : null;
 
         // 3.5 Pending Inspection: Reservations in requested state + POs in processing
         $pendingInspectionCount = ProduceReservation::where('buyer_id', $buyer->id)
@@ -417,9 +427,9 @@ class BuyerMarketplaceController extends Controller
             ->whereYear('created_at', now()->year)
             ->sum('quantity');
 
-        // 3.7 Average Supplier Quality: Computed from verified ratings or baseline 4.8
+        // 3.7 Average Supplier Quality: Computed strictly from verified ratings (no hardcoded fallback)
         $avgRating = Rating::avg('overall_rating');
-        $avgQualityScore = $avgRating ? round((float) $avgRating, 1) : 4.8;
+        $avgQualityScore = $avgRating !== null ? round((float) $avgRating, 1) : null;
 
         // 4. Monthly Procurement Trend (Last 6 Months)
         $monthlyTrend = [];
@@ -522,7 +532,10 @@ class BuyerMarketplaceController extends Controller
         $reputationService = app(ReputationCalculationService::class);
         $buyerReputation = $reputationService->getReputation(User::class, $buyer->id);
 
+        $dashboard = app(\App\Services\Dashboard\BuyerMetricsProvider::class)->viewData($buyer, $request);
+
         return view('pages.buyer-dashboard', compact(
+            'dashboard',
             'buyer',
             'purchaseOrders',
             'reservations',

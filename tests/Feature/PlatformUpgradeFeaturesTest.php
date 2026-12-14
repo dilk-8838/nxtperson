@@ -24,7 +24,9 @@ class PlatformUpgradeFeaturesTest extends TestCase
 
     public function test_satellite_mapping_page_renders_cleanly(): void
     {
-        $response = $this->get(route('satellite.index'));
+        $parcel = LandParcel::first();
+        $farmer = $parcel?->farmer ?? User::factory()->create(['role' => 'farmer']);
+        $response = $this->actingAs($farmer)->get(route('satellite.index'));
 
         $response->assertOk();
         $response->assertSee('Satellite Land Mapping', false);
@@ -33,7 +35,6 @@ class PlatformUpgradeFeaturesTest extends TestCase
         $response->assertSee('Sentinel-2');
 
         // Verify parcels from database are passed and listed
-        $parcel = LandParcel::first();
         if ($parcel) {
             $response->assertSee($parcel->parcel_code);
             $response->assertSee($parcel->farm_name);
@@ -48,7 +49,8 @@ class PlatformUpgradeFeaturesTest extends TestCase
         $parcel = LandParcel::first();
         $this->assertNotNull($parcel);
 
-        $response = $this->get(route('api.parcels.data', $parcel->id));
+        $farmer = $parcel->farmer ?? User::factory()->create(['role' => 'farmer']);
+        $response = $this->actingAs($farmer)->get(route('api.parcels.data', $parcel->id));
 
         $response->assertOk();
         $response->assertHeader('content-type', 'application/json');
@@ -111,8 +113,11 @@ class PlatformUpgradeFeaturesTest extends TestCase
         $this->assertNotNull($request);
         $this->assertStringStartsWith('STR-', $request->request_number);
 
-        // Test the detail lifecycle tracking view
-        $detailResponse = $this->get(route('soil.show', $request->id));
+        // Test the detail lifecycle tracking view via the returned signed tracking URL
+        $signedUrl = $response->headers->get('Location');
+        $this->assertNotNull($signedUrl);
+        $this->assertStringContainsString('signature=', $signedUrl);
+        $detailResponse = $this->get($signedUrl);
         $detailResponse->assertOk();
         $detailResponse->assertSee($request->request_number);
         $detailResponse->assertSee('Govindbhai Patel');
@@ -146,26 +151,30 @@ class PlatformUpgradeFeaturesTest extends TestCase
 
         $response->assertOk();
 
-        // 1. Overall Growth
-        $response->assertSee('+18.4%');
-        // 2. Total Sales
-        $response->assertSee('₹0.00');
-        // 3. Total Cost
-        $response->assertSee('₹1,930,500.00');
-        // 4. Active Orders
-        $response->assertSee('Active Procurement Contracts');
-        // 5. Pending Inspection
-        $response->assertSee('Pending Inspection');
-        // 6. Monthly Procurement
-        $response->assertSee('₹792,000.00');
-        // 7. Average Supplier Quality
-        $response->assertSee('4.8 / 5.0');
+        $expectedMonthly = \App\Models\PurchaseOrder::where('buyer_id', $buyer->id)
+            ->whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->sum('total_amount');
 
-        // Other required dashboard sections
+        // Real DB-backed financial & operational metrics (NOT CA APPROVED notice preserved)
+        $response->assertSee('Total Committed Cost');
+        $response->assertSee('₹1,930,500.00');
+        $response->assertSee('Monthly Procurement');
+        $response->assertSee('₹'.number_format((float) $expectedMonthly, 2));
+        $response->assertSee('Active Purchase Orders');
+        $response->assertSee('Pending Inspection');
+        $response->assertSee('NOT CA APPROVED');
+
+        // Honest unavailable-data states replace fabricated +18.4% growth, hardcoded 0.00 sales & 4.8 rating fallback
+        $response->assertDontSee('+18.4%');
+        $response->assertSee('Insufficient prior data');
+        $response->assertSee('Unavailable (buyer ledger not modeled)');
+        $response->assertDontSee('4.8 / 5.0');
+        $response->assertSee('No ratings yet');
+
+        // Restored functional sections
         $response->assertSee('Schedule a Meeting');
         $response->assertSee('Consignment Tracking');
-        $response->assertSee('Quotations Breakdown');
-        $response->assertSee('Deliveries Overview');
 
         $this->assertNoEmojis($response->getContent());
     }
@@ -251,8 +260,9 @@ class PlatformUpgradeFeaturesTest extends TestCase
             route('mandi.index'),
         ];
 
+        $farmer = User::factory()->create(['role' => 'farmer']);
         foreach ($routes as $url) {
-            $response = $this->get($url);
+            $response = $this->actingAs($farmer)->get($url);
             $response->assertOk();
             $this->assertNoEmojis($response->getContent(), "Found emoji in output of: {$url}");
         }

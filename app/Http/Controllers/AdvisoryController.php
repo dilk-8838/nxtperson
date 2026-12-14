@@ -7,6 +7,9 @@ use App\Models\Crop;
 use App\Services\Advisory\CropAdvisoryEngineInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 class AdvisoryController extends Controller
@@ -24,7 +27,10 @@ class AdvisoryController extends Controller
     public function index()
     {
         $crops = Crop::where('is_active', true)->orderBy('en_name')->get();
-        $recentAdvisories = Advisory::orderBy('created_at', 'desc')->take(6)->get();
+        $user = Auth::user();
+        $recentAdvisories = $user
+            ? Advisory::where('farmer_phone', $user->phone)->orderBy('created_at', 'desc')->take(6)->get()
+            : collect();
 
         return view('pages.advisory-hub', compact('crops', 'recentAdvisories'));
     }
@@ -96,6 +102,7 @@ class AdvisoryController extends Controller
         $advisory = Advisory::create([
             'ticket_number' => $ticketNumber,
             'crop_slug' => $cropSlug,
+            'farmer_id' => $user?->id,
             'farmer_name' => $farmerName,
             'farmer_phone' => $farmerPhone,
             'farmer_district' => $farmerDistrict,
@@ -112,27 +119,101 @@ class AdvisoryController extends Controller
             'is_demonstration' => true,
         ]);
 
-        return redirect()->route('advisory.show', $advisory->ticket_number)
-            ->with('success', "Advisory ticket #{$advisory->ticket_number} created successfully. Simulated AI diagnosis generated.");
+        $signedUrl = app(\App\Services\TrackingTokenService::class)->issueSignedUrl(
+            'advisory.show',
+            ['ticket' => $advisory->ticket_number],
+            (int) ($advisory->tracking_token_generation ?? 1),
+            now()->addDays(30)
+        );
+
+        return redirect($signedUrl)
+            ->with('tracking_url', $signedUrl)
+            ->with('success', "Advisory ticket #{$advisory->ticket_number} created successfully. Save this private signed tracking link.");
     }
 
     /**
      * Display a specific advisory ticket and diagnostic report.
      */
-    public function show(string $ticketNumber)
+    public function show(Request $request, string $ticketNumber)
     {
         $advisory = Advisory::where('ticket_number', $ticketNumber)->firstOrFail();
+
+        $hasValidToken = app(\App\Services\TrackingTokenService::class)->isValidRequest(
+            $request,
+            'advisory',
+            $advisory->ticket_number,
+            (int) ($advisory->tracking_token_generation ?? 1)
+        );
+
+        if (! $hasValidToken) {
+            $user = Auth::user();
+            $isOwner = $user && (
+                ($advisory->farmer_id !== null && (int) $advisory->farmer_id === (int) $user->id)
+                || ($user->phone && $advisory->farmer_phone === $user->phone)
+            );
+            $isScopedStaff = $user && $this->isAssignedOfficerOrOrgAdmin($user, $advisory->assigned_officer_id, $advisory->organization_type, $advisory->organization_id);
+            $isAdmin = $user && $user->isAdmin();
+
+            if (! $isOwner && ! $isScopedStaff && ! $isAdmin) {
+                abort(403, 'A valid signed tracking token or authorized account is required to view this advisory.');
+            }
+
+            if ($isAdmin) {
+                Log::info('audit.advisory.admin_view', [
+                    'admin_id' => $user->id,
+                    'advisory_id' => $advisory->id,
+                    'ticket_number' => $advisory->ticket_number,
+                ]);
+            }
+        }
+
         $crop = Crop::where('slug', $advisory->crop_slug)->first();
 
         return view('pages.advisory-detail', compact('advisory', 'crop'));
     }
 
+    protected function isAssignedOfficerOrOrgAdmin(\App\Models\User $user, ?int $assignedOfficerId, ?string $orgType, ?int $orgId): bool
+    {
+        if ($assignedOfficerId !== null && (int) $assignedOfficerId === (int) $user->id) {
+            return true;
+        }
+
+        if ($orgId === null || $orgType === null) {
+            return false;
+        }
+
+        return match ($orgType) {
+            'fpo' => $user->fpoOrganizations()->where('fpo_organizations.id', $orgId)->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])->exists(),
+            'buyer' => $user->buyerOrganizations()->where('buyer_organizations.id', $orgId)->wherePivotIn('role_in_org', ['owner', 'admin'])->exists(),
+            'supplier' => $user->supplierOrganizations()->where('supplier_organizations.id', $orgId)->wherePivotIn('role_in_org', ['owner', 'admin'])->exists(),
+            default => false,
+        };
+    }
+
     /**
      * Escalate an advisory ticket to an agronomist.
      */
-    public function escalate(string $ticketNumber)
+    public function escalate(Request $request, string $ticketNumber)
     {
+        $user = Auth::user() ?? abort(401, 'Authentication required to escalate an advisory.');
         $advisory = Advisory::where('ticket_number', $ticketNumber)->firstOrFail();
+
+        $isOwner = ($advisory->farmer_id !== null && (int) $advisory->farmer_id === (int) $user->id)
+            || ($user->phone && $advisory->farmer_phone === $user->phone);
+        $isScopedStaff = $this->isAssignedOfficerOrOrgAdmin($user, $advisory->assigned_officer_id, $advisory->organization_type, $advisory->organization_id);
+        $isAdmin = $user->isAdmin();
+
+        if (! $isOwner && ! $isScopedStaff && ! $isAdmin) {
+            abort(403, 'You are not authorized to escalate this advisory ticket.');
+        }
+
+        if ($isAdmin) {
+            Log::info('audit.advisory.admin_escalate', [
+                'admin_id' => $user->id,
+                'advisory_id' => $advisory->id,
+                'ticket_number' => $advisory->ticket_number,
+            ]);
+        }
 
         $agronomists = [
             'cotton' => 'Demonstration Agronomic Consultant (Cotton & Pest Management)',
@@ -162,18 +243,15 @@ class AdvisoryController extends Controller
      */
     public function history()
     {
-        $user = Auth::user();
+        $user = Auth::user() ?? abort(401, 'Authentication required.');
 
-        // If authenticated farmer, query by name/phone or all recent demo tickets
-        if ($user) {
-            $advisories = Advisory::where(function ($q) use ($user) {
-                $q->where('farmer_phone', $user->phone)
-                    ->orWhere('farmer_name', $user->name);
-            })->orWhere('is_demonstration', true)
+        if ($user->isAdmin()) {
+            Log::info('audit.advisory.admin_history', ['admin_id' => $user->id]);
+            $advisories = Advisory::orderBy('created_at', 'desc')->paginate(12);
+        } else {
+            $advisories = Advisory::where('farmer_phone', $user->phone)
                 ->orderBy('created_at', 'desc')
                 ->paginate(12);
-        } else {
-            $advisories = Advisory::orderBy('created_at', 'desc')->paginate(12);
         }
 
         return view('pages.advisory-history', compact('advisories'));

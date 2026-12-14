@@ -12,8 +12,11 @@
     $isActive = false;
     if ($itemId === 'home') {
         $isActive = request()->routeIs('home');
-    } elseif ($itemId === 'solutions') {
+    } elseif ($itemId === 'about-us') {
+        $isActive = request()->routeIs('about*');
+    } elseif ($itemId === 'industry-service' || $itemId === 'solutions') {
         $isActive = request()->routeIs(
+            'services.*',
             'solutions.*',
             'advisory.*',
             'farmer.advisory*',
@@ -24,13 +27,12 @@
             'satellite.*',
             'soil.*',
             'mandi.*',
-            'crops.*',
-            'ecosystem.*'
+            'crops.*'
         );
-    } elseif ($itemId === 'marketplace') {
+    } elseif ($itemId === 'products' || $itemId === 'marketplace' || $itemId === 'agri-products') {
         $isActive = request()->routeIs(
-            'marketplace.*',
             'products.*',
+            'marketplace.*',
             'manufacturers.*',
             'distributors.*',
             'farmer.sell.*',
@@ -41,40 +43,40 @@
             'fpo.*',
             'supplier.*'
         );
-    } elseif ($itemId === 'about-us') {
-        $isActive = request()->routeIs('about');
+    } elseif ($itemId === 'partner-network') {
+        $isActive = request()->routeIs('partner-network.*', 'ecosystem.*');
+    } elseif ($itemId === 'media') {
+        $isActive = request()->routeIs('media.*');
+    } elseif ($itemId === 'career') {
+        $isActive = request()->routeIs('careers.*');
+    } elseif ($itemId === 'contact-us') {
+        $isActive = request()->routeIs('contact.*');
     }
 @endphp
 
 @if(!$isMega)
     <!-- Direct Navigation Link -->
-    <a href="{{ isset($item['route']) ? route($item['route']) : '/' }}" 
-       class="inline-flex items-center gap-1.5 px-2.5 py-1.5 lg:px-2.5 lg:py-2 xl:px-3 xl:py-2 text-sm xl:text-[14.5px] font-semibold rounded-xl transition-all whitespace-nowrap {{ $isActive ? 'text-emerald-900 bg-emerald-50/90 font-bold shadow-2xs' : 'text-stone-700 hover:text-emerald-800 hover:bg-stone-50' }}"
+    @php
+        $linkUrl = ($itemId === 'home' && \Illuminate\Support\Facades\Auth::check())
+            ? \Illuminate\Support\Facades\Auth::user()->authorizedDashboardUrl()
+            : (isset($item['route']) ? route($item['route']) : '/');
+    @endphp
+    <a href="{{ $linkUrl }}" 
+       class="inline-flex items-center gap-1 px-2.5 py-1.5 text-[13px] font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 {{ $isActive ? 'text-emerald-900 bg-emerald-50/90 font-bold shadow-2xs' : 'text-stone-700 hover:text-emerald-800 hover:bg-stone-50' }}"
        id="nav-link-{{ $itemId }}">
-        @if(!empty($item['icon']))
-            <x-icon :name="$item['icon']" class="w-4 h-4 text-emerald-700" />
-        @endif
         <span>{{ $label }}</span>
     </a>
 @else
     <!-- Mega Menu Dropdown Item -->
-    <div class="mega-menu-item static" data-menu-id="{{ $itemId }}">
+    <div class="mega-menu-item static shrink-0" data-menu-id="{{ $itemId }}">
         <button type="button" 
-                class="mega-menu-trigger inline-flex items-center gap-1.5 px-2.5 py-1.5 lg:px-2.5 lg:py-2 xl:px-3 xl:py-2 text-sm xl:text-[14.5px] font-semibold rounded-xl text-stone-700 hover:text-emerald-800 hover:bg-stone-50 transition-all cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-emerald-600 whitespace-nowrap {{ $isActive ? 'text-emerald-900 bg-emerald-50/90 font-bold' : '' }}" 
+                class="mega-menu-trigger inline-flex items-center gap-1 px-2.5 py-1.5 text-[13px] font-semibold rounded-xl text-stone-700 hover:text-emerald-800 hover:bg-stone-50 transition-all cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-emerald-600 whitespace-nowrap shrink-0 {{ $isActive ? 'text-emerald-900 bg-emerald-50/90 font-bold' : '' }}" 
                 id="menu-btn-{{ $itemId }}"
                 aria-expanded="false" 
                 aria-haspopup="true"
                 aria-controls="mega-panel-{{ $itemId }}">
-            @if(!empty($item['icon']))
-                <x-icon :name="$item['icon']" class="w-4 h-4 text-emerald-700" />
-            @endif
             <span>{{ $label }}</span>
-            @if(!empty($item['badge']))
-                <span class="hidden 2xl:inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                    {{ $item['badge'] }}
-                </span>
-            @endif
-            <svg class="chevron-icon w-4 h-4 text-stone-400 group-hover:text-emerald-700 transition-transform duration-200 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+            <svg class="chevron-icon w-3.5 h-3.5 text-stone-400 group-hover:text-emerald-700 transition-transform duration-200 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                 <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.25a.75.75 0 01-1.06 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
             </svg>
         </button>
@@ -92,7 +94,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-stretch">
                 <!-- Columns Area -->
-                <div class="md:col-span-8 lg:col-span-9 grid grid-cols-1 {{ $gridClass }} gap-6">
+                <div class="{{ !empty($item['featured']) ? 'md:col-span-8 lg:col-span-9' : 'md:col-span-12' }} grid grid-cols-1 {{ $gridClass }} gap-6">
                     @foreach($item['columns'] ?? [] as $col)
                         @php
                             $colTitle = isset($col['title_key']) && \Illuminate\Support\Facades\Lang::has($col['title_key'])

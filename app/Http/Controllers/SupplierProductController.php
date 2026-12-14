@@ -10,6 +10,7 @@ use App\Models\SupplierOrganization;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class SupplierProductController extends Controller
@@ -20,7 +21,17 @@ class SupplierProductController extends Controller
     protected function getSupplierContext(): array
     {
         $user = Auth::user();
-        if (! $user || ! $user->isSupplier()) {
+        $isDemoAllowed = ! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false);
+
+        if ($user) {
+            if (! $user->isSupplier() && ! $user->isAdmin()) {
+                abort(403, 'Supplier account required.');
+            }
+        } else {
+            if (! $isDemoAllowed) {
+                abort(401, 'Authentication required.');
+            }
+
             $user = User::firstOrCreate(
                 ['email' => 'supplier.agritech@demo.nxtperson.farm'],
                 [
@@ -38,6 +49,10 @@ class SupplierProductController extends Controller
 
         $org = $user->primarySupplierOrganization();
         if (! $org) {
+            if (! $isDemoAllowed || Auth::check()) {
+                abort(403, 'No active supplier organization membership.');
+            }
+
             $org = SupplierOrganization::firstOrCreate(
                 ['slug' => 'agritech-inputs-gujarat'],
                 [
@@ -159,10 +174,11 @@ class SupplierProductController extends Controller
         $imageUrl = null;
         if ($request->hasFile('image') && $request->file('image')->isValid()) {
             $uploaded = $request->file('image');
-            $filename = 'prod_'.time().'_'.Str::random(12).'.'.$uploaded->getClientOriginalExtension();
+            $ext = $uploaded->extension() ?: 'jpg';
+            $filename = 'prod_'.time().'_'.Str::random(12).'.'.$ext;
             $targetDir = public_path('uploads/products');
             if (! file_exists($targetDir)) {
-                @mkdir($targetDir, 0777, true);
+                @mkdir($targetDir, 0755, true);
             }
             $uploaded->move($targetDir, $filename);
             $imageUrl = '/uploads/products/'.$filename;
@@ -205,6 +221,7 @@ class SupplierProductController extends Controller
     public function edit(Product $product)
     {
         [$user, $organization] = $this->getSupplierContext();
+        Gate::forUser($user)->authorize('update', $product);
 
         if ($product->supplier_organization_id !== $organization->id && ! $user->isAdmin()) {
             abort(403, 'Unauthorized access to modify another supplier\'s product.');
@@ -222,6 +239,7 @@ class SupplierProductController extends Controller
     public function update(Request $request, Product $product)
     {
         [$user, $organization] = $this->getSupplierContext();
+        Gate::forUser($user)->authorize('update', $product);
 
         if ($product->supplier_organization_id !== $organization->id && ! $user->isAdmin()) {
             abort(403, 'Unauthorized access to modify another supplier\'s product.');
@@ -247,10 +265,11 @@ class SupplierProductController extends Controller
 
         if ($request->hasFile('image') && $request->file('image')->isValid()) {
             $uploaded = $request->file('image');
-            $filename = 'prod_'.time().'_'.Str::random(12).'.'.$uploaded->getClientOriginalExtension();
+            $ext = $uploaded->extension() ?: 'jpg';
+            $filename = 'prod_'.time().'_'.Str::random(12).'.'.$ext;
             $targetDir = public_path('uploads/products');
             if (! file_exists($targetDir)) {
-                @mkdir($targetDir, 0777, true);
+                @mkdir($targetDir, 0755, true);
             }
             $uploaded->move($targetDir, $filename);
             $product->image_url = '/uploads/products/'.$filename;
@@ -282,6 +301,7 @@ class SupplierProductController extends Controller
     public function updateStock(Request $request, Product $product)
     {
         [$user, $organization] = $this->getSupplierContext();
+        Gate::forUser($user)->authorize('update', $product);
 
         if ($product->supplier_organization_id !== $organization->id && ! $user->isAdmin()) {
             abort(403, 'Unauthorized.');
@@ -305,6 +325,7 @@ class SupplierProductController extends Controller
     public function destroy(Product $product)
     {
         [$user, $organization] = $this->getSupplierContext();
+        Gate::forUser($user)->authorize('delete', $product);
 
         if ($product->supplier_organization_id !== $organization->id && ! $user->isAdmin()) {
             abort(403, 'Unauthorized.');

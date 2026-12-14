@@ -69,7 +69,7 @@
             @php
                 $brands = [
                     ['name' => 'Gujarat State Fertilizers & Chemicals (GSFC)', 'type' => 'fertilizer', 'type_label' => 'Fertilizers', 'hq' => 'Vadodara, Gujarat', 'products' => 'Sardar Urea, DAP, Ammonium Sulphate, Bio-fertilizers', 'icon' => 'flask', 'dealers' => '1,420+ Authorized Dealers'],
-                    ['name' => 'Gujarat Narmada Valley Fertilizers (GNFC)', 'type' => 'fertilizer', 'type_label' => 'Fertilizers', 'hq' => 'Bharuch, Gujarat', 'products' => 'Narmada Urea, Neem-Coated Formulations', 'icon' => '<x-icon name="flask" class="w-4 h-4 inline-block" />️', 'dealers' => '980+ Authorized Dealers'],
+                    ['name' => 'Gujarat Narmada Valley Fertilizers (GNFC)', 'type' => 'fertilizer', 'type_label' => 'Fertilizers', 'hq' => 'Bharuch, Gujarat', 'products' => 'Narmada Urea, Neem-Coated Formulations', 'icon' => 'flask', 'dealers' => '980+ Authorized Dealers'],
                     ['name' => 'Gujarat State Seed Corporation (GSSC - Gurjari)', 'type' => 'seeds', 'type_label' => 'Seeds', 'hq' => 'Gandhinagar, Gujarat', 'products' => 'Certified Shankar-6 Cotton, GW-496 Wheat, Paddy Seeds', 'icon' => 'leaf', 'dealers' => '2,100+ Distribution Outlets'],
                     ['name' => 'Charotar Agro Bio-Tech Labs', 'type' => 'seeds', 'type_label' => 'Seeds', 'hq' => 'Anand, Gujarat', 'products' => 'Tissue Culture Grand Naine Banana Plantlets', 'icon' => 'leaf', 'dealers' => '340+ Distribution Outlets'],
                     ['name' => 'Saurashtra Bio-Formulations & Pests Ltd', 'type' => 'crop-protection', 'type_label' => 'Crop Protection', 'hq' => 'Rajkot, Gujarat', 'products' => 'NeemAzal Bio-Pesticides, Trichoderma, Pheromone Lures', 'icon' => 'shield-check', 'dealers' => '620+ Crop Clinics'],
@@ -86,7 +86,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <div class="h-12 w-12 rounded-2xl bg-stone-100 flex items-center justify-center text-2xl">
-                                {{ $b['icon'] }}
+                                <x-icon :name="$b['icon']" class="w-6 h-6 text-emerald-700" />
                             </div>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 {{ $b['type_label'] }}

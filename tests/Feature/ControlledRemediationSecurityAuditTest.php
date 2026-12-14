@@ -520,7 +520,7 @@ class ControlledRemediationSecurityAuditTest extends TestCase
         session(['demo_role' => 'buyer', 'custom_key' => 'secret_val']);
 
         $response = $this->post(route('logout'));
-        $response->assertRedirect(route('home'));
+        $response->assertRedirect(route('login'));
         $this->assertGuest();
 
         // Protected commercial routes can no longer be accessed

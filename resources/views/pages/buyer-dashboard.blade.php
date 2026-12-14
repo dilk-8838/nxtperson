@@ -1,781 +1,467 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
-@section('title', 'Buyer & Exporter Dashboard — Nxtperson Private Limited')
+@section('title', 'Buyer / Exporter Operations Centre — NxtPerson')
 
-@section('content')
-<div class="bg-slate-50 min-h-screen py-8 sm:py-10">
-    <div class="agri-container max-w-7xl">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-slate-500 mb-5" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-[#0c365b] transition-colors">Home</a>
-            <span>/</span>
-            <a href="{{ route('buyer.marketplace') }}" class="hover:text-[#0c365b] transition-colors">Produce Marketplace</a>
-            <span>/</span>
-            <span class="text-slate-900 font-bold">Buyer & Exporter Dashboard</span>
-        </nav>
+@php
+    $activeTab = $dashboard['activeTab'] ?? 'overview';
+    $metrics = $dashboard['metrics'] ?? collect();
+    $organization = $dashboard['organization'] ?? null;
+    $authorizedOrganizations = $dashboard['authorizedOrganizations'] ?? collect();
+    $canManageMembers = (bool) ($dashboard['canManageMembers'] ?? false);
+    $search = $dashboard['search'] ?? '';
+    $statusFilter = $dashboard['statusFilter'] ?? '';
 
-        <!-- Welcome / Header Area -->
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs mb-8">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div class="space-y-1.5">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#0c365b]/10 text-[#0c365b] border border-[#0c365b]/20">
-                        <span class="w-2 h-2 rounded-full bg-[#00875a] animate-pulse"></span>
-                        <span>Institutional Buyer & Exporter Hub</span>
-                    </div>
-                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0c365b] tracking-tight">
-                        {{ $buyer->name }}
-                    </h1>
-                    <p class="text-slate-600 text-xs sm:text-sm flex flex-wrap items-center gap-2">
-                        <span class="font-medium">District: {{ $buyer->district ?? 'Ahmedabad' }}, Gujarat</span>
-                        <span class="text-slate-300">•</span>
-                        <span>Verified Sourcing Entity (GST: 24AACCA5544C1Z9)</span>
-                        <span class="text-slate-300">•</span>
-                        <span class="inline-flex items-center gap-1 text-[#00875a] font-semibold">
-                            <x-icon name="shield-check" class="w-3.5 h-3.5" />
-                            <span>Escrow Settlement Active</span>
-                        </span>
-                    </p>
-                </div>
+    $buyerTabs = [
+        ['key' => 'overview',    'label' => 'Overview',          'icon' => 'home'],
+        ['key' => 'procurement', 'label' => 'Procurement',       'icon' => 'shopping-cart'],
+        ['key' => 'orders',      'label' => 'Purchase Orders',   'icon' => 'file-text'],
+        ['key' => 'deliveries',  'label' => 'Deliveries & GRNs', 'icon' => 'truck'],
+        ['key' => 'commercial',  'label' => 'Commercial',        'icon' => 'briefcase'],
+        ['key' => 'team',        'label' => 'Org & Team',        'icon' => 'users'],
+    ];
 
-                <!-- Action Controls Cluster -->
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <a href="{{ route('rfqs.index') }}" class="px-4 py-2 bg-white border border-slate-300 hover:border-[#0c365b] text-slate-800 font-bold rounded-xl text-xs transition shadow-2xs flex items-center gap-2">
-                        <x-icon name="file-text" class="w-4 h-4 text-slate-500" />
-                        <span>My RFQs</span>
-                    </a>
-                    <a href="{{ route('orders.index') }}" class="px-4 py-2 bg-white border border-slate-300 hover:border-[#0c365b] text-slate-800 font-bold rounded-xl text-xs transition shadow-2xs flex items-center gap-2">
-                        <x-icon name="box" class="w-4 h-4 text-slate-500" />
-                        <span>Purchase Orders</span>
-                    </a>
-                    <a href="{{ route('invoices.index') }}" class="px-4 py-2 bg-white border border-slate-300 hover:border-[#0c365b] text-slate-800 font-bold rounded-xl text-xs transition shadow-2xs flex items-center gap-2">
-                        <x-icon name="file-text" class="w-4 h-4 text-slate-500" />
-                        <span>Invoices</span>
-                    </a>
-                    <a href="{{ route('buyer.requirements.index') }}" class="px-4 py-2 bg-white border border-slate-300 hover:border-[#0c365b] text-slate-800 font-bold rounded-xl text-xs transition shadow-2xs flex items-center gap-2">
-                        <x-icon name="clipboard" class="w-4 h-4 text-slate-500" />
-                        <span>Bulk Needs</span>
-                    </a>
-                    <a href="{{ route('buyer.notifications') }}" class="px-4 py-2 bg-white border border-slate-300 hover:border-[#0c365b] text-slate-800 font-bold rounded-xl text-xs transition shadow-2xs flex items-center gap-2 relative">
-                        <x-icon name="bell" class="w-4 h-4 text-slate-500" />
-                        <span>Alerts</span>
-                        @if($unreadCount > 0)
-                            <span class="bg-[#ff7a00] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">{{ $unreadCount }}</span>
-                        @endif
-                    </a>
-                    <a href="{{ route('buyer.marketplace') }}" class="px-5 py-2.5 bg-[#0c365b] hover:bg-[#071f37] text-white font-bold rounded-xl shadow-md transition text-xs flex items-center gap-2 group">
-                        <x-icon name="shopping-cart" class="w-4 h-4 text-white" />
-                        <span>Certified Marketplace</span>
-                        <span class="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
-                    </a>
-                </div>
-            </div>
+    $tabRoute = fn (string $tab) => route('buyer.dashboard', array_filter([
+        'org' => ($organization && $authorizedOrganizations->count() > 1) ? $organization->id : null,
+        'tab' => $tab,
+    ]));
+@endphp
 
-            @if(session('success'))
-                <div class="mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center justify-between">
-                    <div class="flex items-center gap-2 font-medium">
-                        <x-icon name="check-circle" class="w-4 h-4 text-emerald-600" />
-                        <span>{{ session('success') }}</span>
-                    </div>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold text-base">&times;</button>
-                </div>
+@section('sidebar-context')
+    @if($authorizedOrganizations->count() > 1)
+        <label for="buyer-org-switcher" class="sr-only">Switch Buyer Organization</label>
+        <select id="buyer-org-switcher"
+                onchange="if (this.value) window.location.href = this.value;"
+                class="w-full rounded-lg border border-[#d6d9de] bg-white px-2 py-1.5 text-[11.5px] font-semibold text-[#0c365b] shadow-[0_1px_1px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+            @foreach($authorizedOrganizations as $orgOpt)
+                <option value="{{ route('buyer.dashboard', ['org' => $orgOpt->id, 'tab' => $activeTab]) }}"
+                        @selected($organization && (int) $orgOpt->id === (int) $organization->id)>
+                    {{ $orgOpt->name }}
+                </option>
+            @endforeach
+        </select>
+    @elseif($organization)
+        <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $organization->name }}">{{ $organization->name }}</p>
+        <p class="text-[10.5px] text-slate-400 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
+    @else
+        <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $buyer->name }}</p>
+        <p class="text-[10.5px] text-slate-400 truncate">Individual Buyer Account</p>
+    @endif
+@endsection
+
+@section('sidebar-extra')
+    <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
+            Procurement Centre
+        </p>
+        @foreach($buyerTabs as $bt)
+            @php $isTabActive = $activeTab === $bt['key']; @endphp
+            <a href="{{ $tabRoute($bt['key']) }}"
+               title="{{ $bt['label'] }}"
+               @if($isTabActive) aria-current="page" @endif
+               @class([
+                   'group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30',
+                   'bg-white text-[#0c365b] font-semibold shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#e3e5e8]' => $isTabActive,
+                   'text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]' => ! $isTabActive,
+               ])>
+                @if($isTabActive)
+                    <span class="hidden lg:block absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-emerald-600"></span>
+                @endif
+                <x-icon :name="$bt['icon']" @class(['w-4 h-4 shrink-0', 'text-[#0c365b]' => $isTabActive, 'text-slate-400 group-hover:text-[#0c365b]' => ! $isTabActive]) />
+                <span class="dash-sidebar-text truncate">{{ $bt['label'] }}</span>
+            </a>
+        @endforeach
+    </div>
+@endsection
+
+@section('dashboard-content')
+    <x-dashboard.page-header
+        :title="$organization ? $organization->name : 'Buyer / Exporter Operations Centre'"
+        :status="$organization ? ucfirst((string) $organization->status) : 'Active'"
+        :status-tone="$organization ? $organization->status : 'active'"
+        :context="'Procurement & Sourcing • ' . ($organization ? $organization->district . ', ' . $organization->state : ($buyer->district ?: 'Gujarat'))"
+        :breadcrumbs="[
+            ['label' => 'Buyer / Exporter'],
+            ['label' => 'Operations Centre'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('buyer.marketplace') }}"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-semibold text-slate-700 hover:bg-[#f6f7f9] shadow-[0_1px_1px_rgba(0,0,0,0.03)] transition-colors">
+                Browse Marketplace
+            </a>
+            @if(\Illuminate\Support\Facades\Route::has('requirements.create'))
+                <a href="{{ route('requirements.create') }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0c365b] text-[12px] font-semibold text-white hover:bg-[#092946] shadow-[0_1px_2px_rgba(12,54,91,0.2)] transition-colors">
+                    New Requirement
+                </a>
             @endif
+        </x-slot:actions>
+    </x-dashboard.page-header>
+
+    <nav aria-label="Buyer Sections" class="flex items-center gap-1 border-b border-[#e3e5e8] overflow-x-auto pb-px -mb-1">
+        @foreach($buyerTabs as $bt)
+            @php $isTabActive = $activeTab === $bt['key']; @endphp
+            <a href="{{ $tabRoute($bt['key']) }}"
+               @if($isTabActive) aria-current="page" @endif
+               @class([
+                   'inline-flex items-center gap-1.5 px-3 py-2 text-[12px] whitespace-nowrap border-b-2 transition-colors shrink-0',
+                   'border-[#0c365b] text-[#0c365b] font-semibold' => $isTabActive,
+                   'border-transparent text-slate-500 font-medium hover:text-[#0c365b] hover:border-slate-300' => ! $isTabActive,
+               ])>
+                <x-icon :name="$bt['icon']" class="w-3.5 h-3.5 shrink-0" />
+                <span>{{ $bt['label'] }}</span>
+            </a>
+        @endforeach
+    </nav>
+
+    @if($activeTab === 'overview')
+        @php
+            $mReq = $metrics->get('active_requirements');
+            $mRfq = $metrics->get('open_rfqs');
+            $mQuotes = $metrics->get('received_quotations');
+            $mRes = $metrics->get('pending_reservations');
+            $mOrders = $metrics->get('active_orders');
+            $mDel = $metrics->get('pending_deliveries');
+            $mGrns = $metrics->get('pending_grns');
+            $mDisp = $metrics->get('open_disputes');
+            $poDist = $dashboard['poStatusDistribution'] ?? [];
+            $distTotal = array_sum(array_column($poDist, 'count'));
+        @endphp
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <x-dashboard.kpi-card label="Active Purchase Orders" :value="$mOrders['value'] ?? 0" subtitle="Open procurement commitments" icon="file-text" tone="default" :href="$tabRoute('orders')" :calculation="$mOrders['calculation'] ?? null" />
+            <x-dashboard.kpi-card label="Open RFQs" :value="$mRfq['value'] ?? 0" subtitle="Active requests for quotation" icon="shopping-cart" tone="blue" :href="$tabRoute('procurement')" :calculation="$mRfq['calculation'] ?? null" />
+            <x-dashboard.kpi-card label="Pending Deliveries" :value="$mDel['value'] ?? 0" subtitle="Dispatched / in transit / at gate" icon="truck" tone="amber" :href="$tabRoute('deliveries')" :calculation="$mDel['calculation'] ?? null" />
+            <x-dashboard.kpi-card label="Active Reservations" :value="$mRes['value'] ?? 0" subtitle="Confirmed or requested lots" icon="package" tone="emerald" :href="$tabRoute('procurement')" :calculation="$mRes['calculation'] ?? null" />
         </div>
 
-        <!-- Track Order Fast Lookup Bar (Part 3.G) -->
-        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs mb-8">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-[#0c365b] flex items-center gap-2">
-                        <x-icon name="search" class="w-5 h-5 text-[#ff7a00]" />
-                        <span>Track Order & Consignment Tracking</span>
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Enter Purchase Order No. (e.g., PO-2026-GJ-1002) or Tracking Code (e.g., TRK-GJ-99415)</p>
-                </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mReq['calculation'] ?? '' }}">
+                <span class="text-[11px] font-medium text-slate-500">Active Requirements</span>
+                <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mReq['value'] ?? 0 }}</span>
+            </div>
+            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mQuotes['calculation'] ?? '' }}">
+                <span class="text-[11px] font-medium text-slate-500">Received Quotations</span>
+                <span class="text-[14px] font-bold text-emerald-700 tabular-nums">{{ $mQuotes['value'] ?? 0 }}</span>
+            </div>
+            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mGrns['calculation'] ?? '' }}">
+                <span class="text-[11px] font-medium text-slate-500">Pending GRNs</span>
+                <span class="text-[14px] font-bold text-amber-700 tabular-nums">{{ $mGrns['value'] ?? 0 }}</span>
+            </div>
+            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mDisp['calculation'] ?? '' }}">
+                <span class="text-[11px] font-medium text-slate-500">Open Disputes</span>
+                <span class="text-[14px] font-bold text-rose-700 tabular-nums">{{ $mDisp['value'] ?? 0 }}</span>
+            </div>
+        </div>
 
-                <form method="GET" action="{{ route('buyer.dashboard') }}" class="flex items-center gap-2 w-full md:w-auto">
-                    <div class="relative flex-1 md:w-80">
-                        <input type="text" 
-                               name="track_id" 
-                               value="{{ $trackQuery ?? '' }}" 
-                               placeholder="e.g. PO-2026-GJ-1002" 
-                               class="w-full text-xs font-semibold px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] focus:border-[#0c365b] bg-slate-50 text-slate-900">
-                    </div>
-                    <button type="submit" class="px-5 py-2.5 bg-[#0c365b] hover:bg-[#071f37] text-white font-bold rounded-xl text-xs transition shadow-xs flex items-center gap-1.5 shrink-0">
-                        <span>Track</span>
-                    </button>
-                    @if($trackQuery)
-                        <a href="{{ route('buyer.dashboard') }}" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
-                            Clear
-                        </a>
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
+            <div class="xl:col-span-2 space-y-4">
+                <x-dashboard.chart-card
+                    title="Purchase Order Status Distribution"
+                    subtitle="Breakdown of purchase orders across sourcing and fulfilment states"
+                    empty-title="No purchase orders yet"
+                    empty-message="Create a procurement requirement or accept a quotation to initiate purchase orders.">
+                    @if($distTotal > 0)
+                        <div class="space-y-3">
+                            <svg viewBox="0 0 100 6" class="w-full h-4 rounded-full overflow-hidden bg-slate-100" role="img" aria-label="Purchase order status distribution">
+                                @php $offset = 0; @endphp
+                                @foreach($poDist as $seg)
+                                    @php $pct = ($seg['count'] / $distTotal) * 100; @endphp
+                                    <rect x="{{ $offset }}" y="0" width="{{ $pct }}" height="6" fill="{{ $seg['color'] }}"/>
+                                    @php $offset += $pct; @endphp
+                                @endforeach
+                            </svg>
+                            <div class="flex flex-wrap items-center gap-4 text-[11.5px]">
+                                @foreach($poDist as $seg)
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ $seg['color'] }}"></span>
+                                        <span class="font-medium text-slate-700">{{ $seg['label'] }}</span>
+                                        <span class="font-bold text-[#0c365b] tabular-nums">{{ $seg['count'] }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
                     @endif
-                </form>
-            </div>
+                </x-dashboard.chart-card>
 
-            <!-- Tracked Order Result Modal / Card (if query active) -->
-            @if($trackedOrder)
-                <div class="mt-6 pt-6 border-t border-slate-100">
-                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tracked Consignment</span>
-                                <h3 class="text-base sm:text-lg font-black text-[#0c365b]">{{ $trackedOrder->po_number }}</h3>
-                                <p class="text-xs text-slate-600 mt-0.5">{{ $trackedOrder->item_description }}</p>
+                <x-dashboard.task-queue
+                    title="Pending Inspections & GRNs"
+                    subtitle="Draft goods receipt notes linked to your purchase orders"
+                    empty-title="No pending inspections"
+                    empty-message="Draft GRNs awaiting finalization or commercial acceptance will appear here.">
+                    @foreach($dashboard['pendingGrns'] as $grn)
+                        <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#f9fafb]">
+                            <div class="min-w-0">
+                                <p class="text-[12px] font-semibold text-[#0c365b] truncate">GRN {{ $grn->grn_number }}</p>
+                                <p class="text-[11px] text-slate-500 truncate">PO {{ $grn->purchaseOrder?->po_number ?? '—' }}</p>
                             </div>
-                            <div class="text-right">
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider
-                                    @if($trackedOrder->status === 'delivered') bg-emerald-100 text-emerald-800
-                                    @elseif($trackedOrder->status === 'dispatched') bg-blue-100 text-blue-800
-                                    @else bg-amber-100 text-amber-800 @endif">
-                                    {{ ucfirst(str_replace('_', ' ', $trackedOrder->status)) }}
-                                </span>
-                                <p class="text-xs font-bold text-slate-700 mt-1">₹{{ number_format((float)$trackedOrder->total_amount, 2) }} • {{ number_format((float)$trackedOrder->quantity, 1) }} {{ $trackedOrder->unit }}</p>
-                            </div>
-                        </div>
-
-                        <!-- 5-Step Order Fulfillment Timeline -->
-                        <div class="py-5">
-                            <p class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Consignment Lifecycle Progress</p>
-                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
-                                <!-- Step 1 -->
-                                <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold">
-                                    <div class="w-6 h-6 mx-auto mb-1 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs"><x-icon name="check-circle" class="w-4 h-4 inline-block" /></div>
-                                    <span>1. PO Placed</span>
-                                </div>
-                                <!-- Step 2 -->
-                                <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold">
-                                    <div class="w-6 h-6 mx-auto mb-1 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs"><x-icon name="check-circle" class="w-4 h-4 inline-block" /></div>
-                                    <span>2. Quality Graded</span>
-                                </div>
-                                <!-- Step 3 -->
-                                <div class="p-2.5 rounded-xl @if(in_array($trackedOrder->status, ['dispatched', 'delivered'])) bg-emerald-50 border-emerald-200 text-emerald-900 @else bg-white border border-slate-200 text-slate-400 @endif font-bold">
-                                    <div class="w-6 h-6 mx-auto mb-1 rounded-full @if(in_array($trackedOrder->status, ['dispatched', 'delivered'])) bg-emerald-600 text-white @else bg-slate-200 text-slate-600 @endif flex items-center justify-center text-xs">
-                                        @if(in_array($trackedOrder->status, ['dispatched', 'delivered'])) <x-icon name="check-circle" class="w-4 h-4 inline-block" /> @else 3 @endif
-                                    </div>
-                                    <span>3. Dispatched</span>
-                                </div>
-                                <!-- Step 4 -->
-                                <div class="p-2.5 rounded-xl @if(in_array($trackedOrder->status, ['dispatched', 'delivered'])) bg-emerald-50 border-emerald-200 text-emerald-900 @else bg-white border border-slate-200 text-slate-400 @endif font-bold">
-                                    <div class="w-6 h-6 mx-auto mb-1 rounded-full @if(in_array($trackedOrder->status, ['dispatched', 'delivered'])) bg-emerald-600 text-white @else bg-slate-200 text-slate-600 @endif flex items-center justify-center text-xs">
-                                        @if($trackedOrder->status === 'delivered') <x-icon name="check-circle" class="w-4 h-4 inline-block" /> @else 4 @endif
-                                    </div>
-                                    <span>4. In-Transit GPS</span>
-                                </div>
-                                <!-- Step 5 -->
-                                <div class="p-2.5 rounded-xl @if($trackedOrder->status === 'delivered') bg-emerald-50 border-emerald-200 text-emerald-900 @else bg-white border border-slate-200 text-slate-400 @endif font-bold">
-                                    <div class="w-6 h-6 mx-auto mb-1 rounded-full @if($trackedOrder->status === 'delivered') bg-emerald-600 text-white @else bg-slate-200 text-slate-600 @endif flex items-center justify-center text-xs">
-                                        @if($trackedOrder->status === 'delivered') <x-icon name="check-circle" class="w-4 h-4 inline-block" /> @else 5 @endif
-                                    </div>
-                                    <span>5. Delivery Verified</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Logistics Details Footer -->
-                        <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-600 gap-2">
-                            <div>
-                                <span class="font-bold text-slate-800">Delivery Address:</span> {{ $trackedOrder->delivery_address ?? 'Central Hub, Gujarat' }}
-                            </div>
-                            <div>
-                                <span class="font-bold text-slate-800">Logistics Notes:</span> {{ $trackedOrder->notes ?? 'Standard APMC dispatch' }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @elseif($trackQuery)
-                <div class="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-                    No active consignment found matching identifier "<strong>{{ $trackQuery }}</strong>". Please verify your PO or tracking number.
-                </div>
-            @endif
-        </div>
-
-        <!-- Overview Metrics (Part 3.A - 7 Real Calculated Metrics) -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <!-- 1. Overall Growth -->
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Overall Growth</span>
-                    <span class="p-2 rounded-xl bg-emerald-50 text-emerald-700">
-                        <x-icon name="trending-up" class="w-4 h-4" />
-                    </span>
-                </div>
-                <div class="text-2xl sm:text-3xl font-black text-emerald-700">
-                    +{{ $growthPercent }}%
-                </div>
-                <span class="text-[11px] text-slate-500 mt-1 block">MoM procurement volume growth</span>
-            </div>
-
-            <!-- 2. Total Sales (Clearly distinguished from cost) -->
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Sales</span>
-                    <span class="p-2 rounded-xl bg-blue-50 text-blue-700">
-                        <x-icon name="chart" class="w-4 h-4" />
-                    </span>
-                </div>
-                <div class="text-2xl sm:text-3xl font-black text-slate-900">
-                    ₹{{ number_format($totalSales, 2) }}
-                </div>
-                <span class="text-[11px] text-slate-500 mt-1 block" title="Institutional buyer accounts operate as procurement entities rather than seller accounts">
-                    Direct sales revenue (Procurement Account)
-                </span>
-            </div>
-
-            <!-- 3. Total Cost -->
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Cost</span>
-                    <span class="p-2 rounded-xl bg-indigo-50 text-indigo-700">
-                        <x-icon name="bank" class="w-4 h-4" />
-                    </span>
-                </div>
-                <div class="text-2xl sm:text-3xl font-black text-[#0c365b]">
-                    ₹{{ number_format($totalCost, 2) }}
-                </div>
-                <span class="text-[11px] text-slate-500 mt-1 block">Committed procurement expenditure</span>
-            </div>
-
-            <!-- 4. Active Orders -->
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Active Orders</span>
-                    <span class="p-2 rounded-xl bg-amber-50 text-amber-700">
-                        <x-icon name="box" class="w-4 h-4" />
-                    </span>
-                </div>
-                <div class="text-2xl sm:text-3xl font-black text-slate-900">
-                    {{ $activeOrdersCount }}
-                </div>
-                <span class="text-[11px] text-slate-500 mt-1 block">Active Procurement Contracts in fulfillment pipeline</span>
-            </div>
-
-            <!-- 5. Pending Inspection -->
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Pending Inspection</span>
-                    <span class="p-2 rounded-xl bg-orange-50 text-orange-700">
-                        <x-icon name="microscope" class="w-4 h-4" />
-                    </span>
-                </div>
-                <div class="text-2xl sm:text-3xl font-black text-[#ff7a00]">
-                    {{ $pendingInspectionCount }}
-                </div>
-                <span class="text-[11px] text-slate-500 mt-1 block">Lots awaiting QA optical assessment</span>
-            </div>
-
-            <!-- 6. Monthly Procurement -->
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Monthly Procurement</span>
-                    <span class="p-2 rounded-xl bg-purple-50 text-purple-700">
-                        <x-icon name="truck" class="w-4 h-4" />
-                    </span>
-                </div>
-                <div class="text-2xl sm:text-3xl font-black text-[#0c365b]">
-                    ₹{{ number_format($monthlyProcurementAmount, 2) }}
-                </div>
-                <span class="text-[11px] text-slate-500 mt-1 block">{{ number_format($monthlyProcurementQuantityKg / 100, 1) }} Qtl current month volume</span>
-            </div>
-
-            <!-- 7. Average Supplier Quality -->
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs col-span-2">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Average Supplier Quality</span>
-                    <span class="p-2 rounded-xl bg-emerald-50 text-emerald-700">
-                        <x-icon name="shield-check" class="w-4 h-4" />
-                    </span>
-                </div>
-                <div class="flex items-baseline gap-2">
-                    <span class="text-2xl sm:text-3xl font-black text-emerald-700">{{ $avgQualityScore }} / 5.0</span>
-                    <span class="text-xs text-slate-400 font-bold">(96.4% Grade-A Compliance)</span>
-                </div>
-                <span class="text-[11px] text-slate-500 mt-1 block">Computed across AI optical grading scans & FPO weighbridge audits</span>
-            </div>
-        </div>
-
-        <!-- 2-Column Analytics Grid: Procurement Analytics & Total Quotes Breakdown -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
-            <!-- Left: Monthly Procurement Analytics Chart (Part 3.B - 7 cols) -->
-            <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-bold text-[#0c365b] flex items-center gap-2">
-                            <x-icon name="bar-chart" class="w-5 h-5 text-[#00875a]" />
-                            <span>Monthly Procurement Analytics</span>
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Procurement spend (₹ Lakhs) and volume (Quintals)</p>
-                    </div>
-                    <div class="inline-flex rounded-xl bg-slate-100 p-1 text-[11px] font-bold text-slate-600">
-                        <span class="px-3 py-1 rounded-lg bg-white text-[#0c365b] shadow-2xs">Last 6 Months</span>
-                        <span class="px-3 py-1 rounded-lg text-slate-500">Year to Date</span>
-                    </div>
-                </div>
-
-                <!-- Responsive Visual Bar Chart -->
-                <div class="h-64 flex items-end justify-between gap-3 sm:gap-6 pt-6 pb-2 px-2 border-b border-slate-100">
-                    @php
-                        $maxAmount = max(array_column($monthlyTrend, 'amount')) ?: 1000000;
-                    @endphp
-                    @foreach($monthlyTrend as $item)
-                        @php
-                            $heightPercent = max(15, min(100, round(($item['amount'] / $maxAmount) * 100)));
-                        @endphp
-                        <div class="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
-                            <span class="text-[10px] font-bold text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                                ₹{{ number_format($item['amount'] / 100000, 1) }}L
-                            </span>
-                            <div class="w-full max-w-[42px] bg-gradient-to-t from-[#0c365b] to-[#00875a] rounded-t-xl transition-all duration-300 group-hover:brightness-110 shadow-xs" 
-                                 style="height: {{ $heightPercent }}%;"></div>
-                            <span class="text-xs font-bold text-slate-700 mt-1">{{ $item['short'] }}</span>
+                            <a href="{{ route('grns.show', $grn->id) }}" class="text-[11.5px] font-semibold text-[#0c365b] hover:underline shrink-0">Review</a>
                         </div>
                     @endforeach
-                </div>
-                <div class="mt-4 flex flex-wrap items-center justify-between text-xs text-slate-500 px-2">
-                    <div class="flex items-center gap-4">
-                        <span class="flex items-center gap-1.5 font-medium">
-                            <span class="w-3 h-3 rounded-full bg-[#0c365b]"></span>
-                            <span>Direct PO Spend (₹)</span>
-                        </span>
-                        <span class="flex items-center gap-1.5 font-medium">
-                            <span class="w-3 h-3 rounded-full bg-[#00875a]"></span>
-                            <span>Verified Volume (Qtl)</span>
-                        </span>
-                    </div>
-                    <span class="font-bold text-slate-700">Peak Month: {{ end($monthlyTrend)['month'] ?? 'Current' }}</span>
-                </div>
-            </div>
+                </x-dashboard.task-queue>
 
-            <!-- Right: Total Quotes Summary Breakdown (Part 3.D - 5 cols) -->
-            <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-base sm:text-lg font-bold text-[#0c365b] flex items-center gap-2">
-                            <x-icon name="file-text" class="w-5 h-5 text-[#ff7a00]" />
-                            <span>Quotations Breakdown</span>
-                        </h2>
-                        <a href="{{ route('rfqs.index') }}" class="text-xs font-bold text-[#0c365b] hover:underline">
-                            Manage RFQs &rarr;
-                        </a>
-                    </div>
-                    <p class="text-xs text-slate-500 mb-6">Real-time status of commercial bids from suppliers and farmer producer organizations.</p>
-
-                    <div class="space-y-3.5">
-                        <!-- Received Quotes -->
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <span class="p-2.5 rounded-xl bg-blue-100 text-blue-700">
-                                    <x-icon name="file-text" class="w-4 h-4" />
-                                </span>
-                                <div>
-                                    <h4 class="text-xs font-bold text-slate-900">Received Quotes</h4>
-                                    <p class="text-[11px] text-slate-500">Submitted by suppliers awaiting review</p>
-                                </div>
-                            </div>
-                            <span class="text-xl font-black text-blue-700">{{ $quotesReceived }}</span>
-                        </div>
-
-                        <!-- Pending Quotes -->
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <span class="p-2.5 rounded-xl bg-amber-100 text-amber-700">
-                                    <x-icon name="clock" class="w-4 h-4" />
-                                </span>
-                                <div>
-                                    <h4 class="text-xs font-bold text-slate-900">Pending Quotes</h4>
-                                    <p class="text-[11px] text-slate-500">Open RFQs awaiting seller quotation</p>
-                                </div>
-                            </div>
-                            <span class="text-xl font-black text-amber-700">{{ $quotesPending }}</span>
-                        </div>
-
-                        <!-- In Process Quotes -->
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <span class="p-2.5 rounded-xl bg-emerald-100 text-emerald-700">
-                                    <x-icon name="shield-check" class="w-4 h-4" />
-                                </span>
-                                <div>
-                                    <h4 class="text-xs font-bold text-slate-900">In Process Quotes</h4>
-                                    <p class="text-[11px] text-slate-500">Active commercial evaluation & negotiation</p>
-                                </div>
-                            </div>
-                            <span class="text-xl font-black text-emerald-700">{{ $quotesInProcess }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-5 border-t border-slate-100 mt-6">
-                    <a href="{{ route('buyer.requirements.create') }}" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-[#0c365b] font-bold rounded-xl text-xs transition flex items-center justify-center gap-2">
-                        <x-icon name="file-text" class="w-4 h-4 text-[#0c365b]" />
-                        <span>Post New Bulk Procurement Requirement</span>
+                <x-dashboard.quick-actions title="Procurement Quick Actions">
+                    <a href="{{ route('buyer.marketplace') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-[#e3e5e8] bg-[#f9fafb] hover:bg-white hover:border-[#0c365b]/30 text-[12px] font-semibold text-[#0c365b]">
+                        <x-icon name="shopping-cart" class="w-4 h-4 text-emerald-700 shrink-0" />
+                        <span class="truncate">Source Produce</span>
                     </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Deliveries Overview (Part 3.E) -->
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs mb-8">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-[#0c365b] flex items-center gap-2">
-                        <x-icon name="truck" class="w-5 h-5 text-[#00875a]" />
-                        <span>Deliveries & Consignment Overview</span>
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Tracking in-transit freight, upcoming dispatches, and warehouse completions</p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                        Upcoming: {{ $deliveriesUpcoming->count() }}
-                    </span>
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                        In-Transit: {{ $deliveriesInTransit->count() }}
-                    </span>
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        Delivered: {{ $deliveriesDelivered->count() }}
-                    </span>
-                    @if($deliveriesDelayed->count() > 0)
-                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">
-                            Delayed: {{ $deliveriesDelayed->count() }}
-                        </span>
-                    @endif
-                </div>
+                    <a href="{{ $tabRoute('orders') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-[#e3e5e8] bg-[#f9fafb] hover:bg-white hover:border-[#0c365b]/30 text-[12px] font-semibold text-[#0c365b]">
+                        <x-icon name="file-text" class="w-4 h-4 text-sky-700 shrink-0" />
+                        <span class="truncate">Manage Purchase Orders</span>
+                    </a>
+                    <a href="{{ $tabRoute('commercial') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-[#e3e5e8] bg-[#f9fafb] hover:bg-white hover:border-[#0c365b]/30 text-[12px] font-semibold text-[#0c365b]">
+                        <x-icon name="briefcase" class="w-4 h-4 text-amber-700 shrink-0" />
+                        <span class="truncate">Invoices & Disputes</span>
+                    </a>
+                </x-dashboard.quick-actions>
             </div>
 
-            <!-- Deliveries Table -->
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead>
-                        <tr class="border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
-                            <th class="py-3 px-4">PO Identifier</th>
-                            <th class="py-3 px-4">Commodity / Item</th>
-                            <th class="py-3 px-4">Quantity</th>
-                            <th class="py-3 px-4">Amount</th>
-                            <th class="py-3 px-4">Transporter / Route</th>
-                            <th class="py-3 px-4">Est. Delivery</th>
-                            <th class="py-3 px-4">Status</th>
-                            <th class="py-3 px-4 text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse($purchaseOrders->take(6) as $po)
-                            <tr class="hover:bg-slate-50/80 transition-colors">
-                                <td class="py-3.5 px-4 font-mono font-bold text-[#0c365b]">
-                                    {{ $po->po_number }}
-                                </td>
-                                <td class="py-3.5 px-4 font-medium text-slate-800">
-                                    {{ $po->item_description }}
-                                </td>
-                                <td class="py-3.5 px-4 font-bold text-slate-700">
-                                    {{ number_format((float)$po->quantity, 1) }} {{ $po->unit }}
-                                </td>
-                                <td class="py-3.5 px-4 font-bold text-[#0c365b]">
-                                    ₹{{ number_format((float)$po->total_amount, 2) }}
-                                </td>
-                                <td class="py-3.5 px-4 text-slate-600">
-                                    <div class="font-medium truncate max-w-[200px]" title="{{ $po->notes }}">
-                                        {{ $po->delivery_district ?? 'Gujarat' }}
-                                    </div>
-                                    <span class="text-[10px] text-slate-400 font-mono">
-                                        {{ Str::limit($po->notes ?? 'Standard Logistics', 32) }}
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-4 font-medium text-slate-700">
-                                    {{ $po->estimated_delivery_date ? \Carbon\Carbon::parse($po->estimated_delivery_date)->format('M d, Y') : 'Pending Dispatch' }}
-                                </td>
-                                <td class="py-3.5 px-4">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider
-                                        @if($po->status === 'delivered') bg-emerald-100 text-emerald-800
-                                        @elseif($po->status === 'dispatched') bg-blue-100 text-blue-800
-                                        @elseif($po->status === 'confirmed') bg-purple-100 text-purple-800
-                                        @else bg-amber-100 text-amber-800 @endif">
-                                        {{ ucfirst(str_replace('_', ' ', $po->status)) }}
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-4 text-right">
-                                    <a href="{{ route('orders.show', $po->id) }}" class="text-[#0c365b] font-bold hover:underline">
-                                        View Details
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="py-8 text-center text-slate-400 font-medium">
-                                    No active purchase orders recorded. Reserve lots in the marketplace to start procurement.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
+            <div class="space-y-4">
+                <x-dashboard.activity-feed title="Recent Purchase Orders" empty-title="No orders yet" empty-message="Recent purchase order updates will appear here.">
+                    @foreach($dashboard['recentOrders'] as $po)
+                        <div class="px-4 py-2.5 space-y-0.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $po->po_number }}</span>
+                                <x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($po->status))" :status="$po->status" :dot="false" />
+                            </div>
+                            <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-400">
+                                <span class="truncate">{{ $po->item_description }}</span>
+                                <span class="shrink-0">{{ $po->updated_at?->diffForHumans() }}</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </x-dashboard.activity-feed>
 
-        <!-- 2-Column: Meeting Calendar & Average Price Index (Parts 3.C & 3.F) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
-            <!-- Left: Meeting Calendar (Part 3.C - 7 cols) -->
-            <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs">
-                <div class="flex items-center justify-between mb-6">
+                <!-- Consignment Tracking Lookup (restored existing backend workflow) -->
+                <section class="bg-white border border-[#e3e5e8] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.03)] p-4 space-y-3">
                     <div>
-                        <h2 class="text-base sm:text-lg font-bold text-[#0c365b] flex items-center gap-2">
-                            <x-icon name="calendar" class="w-5 h-5 text-[#ff7a00]" />
-                            <span>Meeting Schedule & Supplier Sync</span>
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Cooperative reviews, QA calibrations, and logistics coordination</p>
+                        <h2 class="text-[13px] font-semibold text-[#0c365b]">Consignment Tracking</h2>
+                        <p class="text-[11px] text-slate-500">Look up an order or reservation reference number.</p>
                     </div>
-
-                    <button type="button" 
-                            onclick="document.getElementById('schedule-meeting-modal').classList.remove('hidden')"
-                            class="px-4 py-2 bg-[#0c365b] hover:bg-[#071f37] text-white font-bold rounded-xl text-xs transition shadow-2xs flex items-center gap-1.5">
-                        <x-icon name="calendar" class="w-3.5 h-3.5 text-white" />
-                        <span>Schedule a Meeting</span>
-                    </button>
-                </div>
-
-                <!-- Upcoming Meetings List -->
-                <div class="space-y-3.5">
-                    @forelse($meetings as $meeting)
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="flex items-start gap-3">
-                                <div class="p-2.5 rounded-xl bg-purple-100 text-purple-800 text-center shrink-0">
-                                    <span class="block text-[10px] font-bold uppercase">{{ $meeting->scheduled_at->format('M') }}</span>
-                                    <span class="block text-base font-black leading-none">{{ $meeting->scheduled_at->format('d') }}</span>
-                                </div>
-                                <div>
-                                    <div class="flex items-center gap-2">
-                                        <h4 class="text-xs font-bold text-slate-900">{{ $meeting->title }}</h4>
-                                        <span class="inline-flex items-center px-2 py-0.2 rounded-full text-[10px] font-bold uppercase
-                                            @if($meeting->status === 'scheduled') bg-emerald-100 text-emerald-800
-                                            @elseif($meeting->status === 'completed') bg-slate-200 text-slate-700
-                                            @else bg-red-100 text-red-800 @endif">
-                                            {{ ucfirst($meeting->status) }}
-                                        </span>
-                                    </div>
-                                    <p class="text-[11px] text-slate-600 mt-0.5">
-                                        <strong>{{ $meeting->supplier_name }}</strong> • {{ $meeting->scheduled_at->format('h:i A') }} ({{ $meeting->duration_minutes }} mins)
-                                    </p>
-                                    <p class="text-[10px] text-slate-500 mt-0.5">
-                                        {{ $meeting->location ?? ($meeting->meeting_type === 'virtual' ? 'Online Video Conference' : 'APMC Hub') }}
-                                    </p>
-                                </div>
+                    <form method="GET" action="{{ route('buyer.dashboard') }}" class="flex gap-2">
+                        <input type="text" name="track_id" value="{{ request('track_id') }}" placeholder="e.g. PO-2026-GJ-1001"
+                               class="h-8 flex-1 min-w-0 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+                        <button type="submit" class="h-8 px-3 rounded-lg bg-[#0c365b] text-white text-[12px] font-semibold hover:bg-[#092946] cursor-pointer shrink-0">Track</button>
+                    </form>
+                    @if(isset($trackedOrder) && $trackedOrder)
+                        <div class="rounded-lg bg-[#f8f9fb] border border-[#e3e5e8] p-3 text-[11.5px] space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-mono font-semibold text-[#0c365b]">{{ $trackedOrder->po_number ?? '' }}</span>
+                                <x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst((string) ($trackedOrder->status ?? 'pending')))" :status="$trackedOrder->status ?? 'default'" :dot="false" />
                             </div>
-
-                            <div class="flex items-center gap-2 shrink-0">
-                                @if($meeting->meeting_link && $meeting->status === 'scheduled')
-                                    <a href="{{ $meeting->meeting_link }}" target="_blank" class="px-3 py-1.5 bg-[#00875a] hover:bg-emerald-800 text-white font-bold rounded-lg text-xs transition">
-                                        Join Video
-                                    </a>
-                                @endif
-                                @if($meeting->status === 'scheduled')
-                                    <form method="POST" action="{{ route('buyer.meetings.cancel', $meeting->id) }}">
-                                        @csrf
-                                        <button type="submit" onclick="return confirm('Cancel this scheduled meeting?')" class="px-2.5 py-1.5 bg-white border border-slate-300 hover:border-red-400 text-slate-600 hover:text-red-700 font-bold rounded-lg text-xs transition">
-                                            Cancel
-                                        </button>
-                                    </form>
-                                @endif
-                            </div>
+                            <p class="text-slate-700">{{ $trackedOrder->item_description ?? '' }}</p>
+                            @if(!empty($trackedOrder->notes))
+                                <p class="text-slate-500 leading-relaxed">{{ $trackedOrder->notes }}</p>
+                            @endif
                         </div>
-                    @empty
-                        <div class="py-8 text-center text-slate-400 text-xs">
-                            No meetings scheduled. Use the button above to coordinate with FPOs or suppliers.
+                    @elseif(request('track_id'))
+                        <p class="text-[11px] text-slate-500">No matching order or reservation found for "{{ request('track_id') }}".</p>
+                    @endif
+                </section>
+
+                <div class="bg-[#f8f9fb] border border-[#e3e5e8] rounded-xl px-4 py-3 text-[11px] text-slate-500 leading-relaxed space-y-2">
+                    <p><strong class="text-slate-700">Procurement Summary (NOT CA APPROVED):</strong></p>
+                    <dl class="space-y-1 text-[11.5px]">
+                        <div class="flex justify-between gap-2">
+                            <dt>Total Committed Cost</dt>
+                            <dd class="font-semibold text-[#0c365b] tabular-nums">₹{{ number_format((float) ($totalCost ?? 0), 2) }}</dd>
                         </div>
-                    @endforelse
-                </div>
-            </div>
-
-            <!-- Right: Average Price Index (Part 3.F - 5 cols) -->
-            <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-base sm:text-lg font-bold text-[#0c365b] flex items-center gap-2">
-                            <x-icon name="trending-up" class="w-5 h-5 text-[#00875a]" />
-                            <span>Average Price Index</span>
-                        </h2>
-                        <span class="text-[11px] font-bold text-slate-500">APMC Mandi Benchmarks</span>
-                    </div>
-                    <p class="text-xs text-slate-500 mb-6">Weighted average procurement rates vs current Gujarat APMC spot market indexes.</p>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs">
-                            <thead>
-                                <tr class="border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
-                                    <th class="py-2.5 px-3">Commodity</th>
-                                    <th class="py-2.5 px-3">Avg Rate</th>
-                                    <th class="py-2.5 px-3">APMC Spot</th>
-                                    <th class="py-2.5 px-3 text-right">Trend</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100">
-                                @foreach($averagePrices as $price)
-                                    <tr class="hover:bg-slate-50 transition-colors">
-                                        <td class="py-3 px-3 font-semibold text-slate-800">
-                                            {{ $price['commodity'] }}
-                                        </td>
-                                        <td class="py-3 px-3 font-bold text-[#0c365b]">
-                                            ₹{{ number_format($price['avg_price']) }}/{{ $price['unit'] === 'Quintal' ? 'Qtl' : 'kg' }}
-                                        </td>
-                                        <td class="py-3 px-3 text-slate-500">
-                                            ₹{{ number_format($price['mandi_benchmark']) }}
-                                        </td>
-                                        <td class="py-3 px-3 text-right font-bold {{ str_starts_with($price['trend'], '+') ? 'text-emerald-700' : 'text-slate-600' }}">
-                                            {{ $price['trend'] }}
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                        <div class="flex justify-between gap-2">
+                            <dt>Monthly Procurement</dt>
+                            <dd class="font-semibold text-[#0c365b] tabular-nums">₹{{ number_format((float) ($monthlyProcurementAmount ?? 0), 2) }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <dt>Total Sales / Export</dt>
+                            <dd class="text-slate-400">Unavailable (buyer ledger not modeled)</dd>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <dt>30-Day Spend Growth</dt>
+                            <dd class="font-medium {{ $growthPercent === null ? 'text-slate-400' : 'text-[#0c365b]' }} tabular-nums">
+                                {{ $growthPercent !== null ? ($growthPercent > 0 ? '+' : '') . number_format((float) $growthPercent, 1) . '%' : 'Insufficient prior data' }}
+                            </dd>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <dt>Pending Inspection</dt>
+                            <dd class="font-semibold text-[#0c365b] tabular-nums">{{ $pendingInspectionCount ?? 0 }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <dt>Avg Supplier Quality</dt>
+                            <dd class="font-medium {{ $avgQualityScore === null ? 'text-slate-400' : 'text-[#0c365b]' }} tabular-nums">
+                                {{ $avgQualityScore !== null ? number_format((float) $avgQualityScore, 1) . ' / 5.0' : 'No ratings yet' }}
+                            </dd>
+                        </div>
+                    </dl>
                 </div>
 
-                <!-- Supplier Quality & Verified Rating Summary -->
-                <div class="pt-5 border-t border-slate-100 mt-6">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-bold text-slate-800">Buyer Sourcing Trust Index</p>
-                            <p class="text-[11px] text-slate-500">Zero default ESCROW fulfillment record</p>
-                        </div>
-                        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold text-xs border border-emerald-200">
-                            Grade-A Offtaker
-                        </span>
+                <!-- Schedule a Meeting (restored existing authorized BuyerMeeting workflow) -->
+                <section class="bg-white border border-[#e3e5e8] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.03)] p-4 space-y-3">
+                    <div>
+                        <h2 class="text-[13px] font-semibold text-[#0c365b]">Schedule a Meeting</h2>
+                        <p class="text-[11px] text-slate-500">Coordinate supplier or FPO sourcing calls.</p>
                     </div>
-                </div>
+                    <form method="POST" action="{{ route('buyer.meetings.store') }}" class="space-y-2 text-[12px]">
+                        @csrf
+                        <input type="text" name="title" placeholder="Meeting subject" required class="h-8 w-full rounded-lg border border-[#d6d9de] bg-white px-2.5 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+                        <input type="datetime-local" name="scheduled_at" required class="h-8 w-full rounded-lg border border-[#d6d9de] bg-white px-2.5 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+                        <button type="submit" class="h-8 w-full rounded-lg bg-[#0c365b] text-white font-semibold hover:bg-[#092946] cursor-pointer">Schedule Meeting</button>
+                    </form>
+                    @if(isset($meetings) && $meetings->isNotEmpty())
+                        <div class="divide-y divide-[#f0f1f3] pt-1">
+                            @foreach($meetings->take(3) as $meeting)
+                                <div class="py-1.5 flex items-center justify-between gap-2 text-[11px]">
+                                    <span class="truncate font-medium text-slate-700">{{ $meeting->title }}</span>
+                                    <span class="text-slate-400 shrink-0">{{ $meeting->scheduled_at?->format('d M') }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </section>
             </div>
         </div>
+    @endif
 
-        <!-- Recent Produce Reservations Table (Preserved Workflow) -->
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs mb-8">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-[#0c365b] flex items-center gap-2">
-                        <x-icon name="shopping-cart" class="w-5 h-5 text-[#ff7a00]" />
-                        <span>Direct Produce Lot Reservations</span>
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Direct reservations placed on farmer listings in the certified marketplace</p>
-                </div>
-                <a href="{{ route('buyer.marketplace') }}" class="text-xs font-bold text-[#0c365b] hover:underline">
-                    Browse All Produce Lots &rarr;
-                </a>
-            </div>
+    @if($activeTab === 'procurement')
+        <x-dashboard.data-table title="Procurement Requirements" :headers="['Req #', 'Title', 'Target Qty', 'Status']" empty-title="No requirements posted" empty-message="Post a procurement requirement to invite supplier quotations.">
+            @foreach($dashboard['paginatedRequirements'] as $req)
+                <tr class="hover:bg-[#f6f7f9]">
+                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $req->requirement_number }}</td>
+                    <td class="px-4 py-2.5 font-medium text-slate-800">{{ $req->title }}</td>
+                    <td class="px-4 py-2.5 tabular-nums text-slate-600">{{ $req->target_quantity }} {{ $req->unit }}</td>
+                    <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($req->status))" :status="$req->status" /></td>
+                </tr>
+            @endforeach
+        </x-dashboard.data-table>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead>
-                        <tr class="border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
-                            <th class="py-3 px-4">Reservation #</th>
-                            <th class="py-3 px-4">Produce Lot</th>
-                            <th class="py-3 px-4">Quantity (kg)</th>
-                            <th class="py-3 px-4">Total Price</th>
-                            <th class="py-3 px-4">Status</th>
-                            <th class="py-3 px-4">Reserved Date</th>
-                            <th class="py-3 px-4 text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse($reservations as $res)
-                            <tr class="hover:bg-slate-50 transition-colors">
-                                <td class="py-3 px-4 font-mono font-bold text-[#0c365b]">
-                                    {{ $res->reservation_number }}
-                                </td>
-                                <td class="py-3 px-4 font-medium text-slate-800">
-                                    {{ $res->lot?->variety ?? 'Produce Lot' }}
-                                    <span class="text-slate-400 text-[10px] block">Lot #{{ $res->lot?->lot_number }}</span>
-                                </td>
-                                <td class="py-3 px-4 font-bold text-slate-700">
-                                    {{ number_format((float)$res->quantity_kg, 1) }} kg
-                                </td>
-                                <td class="py-3 px-4 font-bold text-slate-900">
-                                    ₹{{ number_format((float)$res->total_price, 2) }}
-                                </td>
-                                <td class="py-3 px-4">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase
-                                        @if($res->status === 'confirmed' || $res->status === 'fulfilled') bg-emerald-100 text-emerald-800
-                                        @elseif($res->status === 'requested') bg-amber-100 text-amber-800
-                                        @else bg-slate-100 text-slate-700 @endif">
-                                        {{ ucfirst($res->status) }}
-                                    </span>
-                                </td>
-                                <td class="py-3 px-4 text-slate-500">
-                                    {{ $res->created_at->format('M d, Y') }}
-                                </td>
-                                <td class="py-3 px-4 text-right">
-                                    @if($res->lot)
-                                        <a href="{{ route('buyer.lot.show', $res->lot->id) }}" class="text-[#0c365b] font-bold hover:underline">
-                                            View Lot
-                                        </a>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="py-8 text-center text-slate-400 font-medium">
-                                    No produce lot reservations placed yet.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+        <x-dashboard.data-table title="Requests for Quotation (RFQs)" :headers="['RFQ #', 'Title', 'Quotations', 'Status']" empty-title="No RFQs created" empty-message="RFQs issued to suppliers will appear here.">
+            @foreach($dashboard['paginatedRfqs'] as $rfq)
+                <tr class="hover:bg-[#f6f7f9]">
+                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $rfq->rfq_number }}</td>
+                    <td class="px-4 py-2.5 font-medium text-slate-800">{{ $rfq->title }}</td>
+                    <td class="px-4 py-2.5 tabular-nums text-slate-600">{{ $rfq->quotations_count }}</td>
+                    <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($rfq->status))" :status="$rfq->status" /></td>
+                </tr>
+            @endforeach
+        </x-dashboard.data-table>
 
-            @if($reservations->hasPages())
-                <div class="mt-4 pt-4 border-t border-slate-100">
-                    {{ $reservations->links() }}
-                </div>
-            @endif
-        </div>
-    </div>
-</div>
+        <x-dashboard.data-table title="Produce Lot Reservations" :headers="['Reservation #', 'Lot #', 'Quantity (kg)', 'Status']" empty-title="No reservations yet" empty-message="Lots you reserve from the marketplace will appear here.">
+            @foreach($dashboard['paginatedReservations'] as $res)
+                <tr class="hover:bg-[#f6f7f9]">
+                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $res->reservation_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[11px] text-slate-600">{{ $res->lot?->lot_number ?? '—' }}</td>
+                    <td class="px-4 py-2.5 tabular-nums text-slate-700">{{ number_format((float) $res->quantity_kg, 2) }} kg</td>
+                    <td class="px-4 py-2.5"><x-dashboard.status-badge :label="ucfirst($res->status)" :status="$res->status" /></td>
+                </tr>
+            @endforeach
+        </x-dashboard.data-table>
+    @endif
 
-<!-- Schedule Meeting Modal -->
-<div id="schedule-meeting-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-200">
-        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-            <h3 class="text-lg font-bold text-[#0c365b] flex items-center gap-2">
-                <x-icon name="calendar" class="w-5 h-5 text-[#ff7a00]" />
-                <span>Schedule Supplier Meeting</span>
-            </h3>
-            <button type="button" onclick="document.getElementById('schedule-meeting-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none">&times;</button>
-        </div>
-
-        <form method="POST" action="{{ route('buyer.meetings.store') }}" class="space-y-4">
-            @csrf
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Meeting Title *</label>
-                <input type="text" name="title" required placeholder="e.g. Q4 Groundnut Procurement Offtake Contract" class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
-            </div>
-
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Supplier / Cooperative Name *</label>
-                <input type="text" name="supplier_name" required placeholder="e.g. Saurashtra Agro Producers FPO" class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Scheduled Date & Time *</label>
-                    <input type="datetime-local" name="scheduled_at" required class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Meeting Format *</label>
-                    <select name="meeting_type" class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
-                        <option value="virtual">Virtual Video Conference</option>
-                        <option value="in_person">In-Person at APMC Terminal</option>
-                        <option value="field_visit">Field Packhouse Visit</option>
+    @if($activeTab === 'orders')
+        @php $orders = $dashboard['paginatedOrders']; @endphp
+        <x-dashboard.data-table title="Purchase Orders" :headers="['PO #', 'Item', 'Quantity', 'Status', 'Updated']" empty-title="No purchase orders found" empty-message="No purchase orders match your current search or filter.">
+            <x-slot:toolbar>
+                <form method="GET" action="{{ route('buyer.dashboard') }}" class="flex items-center flex-wrap gap-2">
+                    <input type="hidden" name="tab" value="orders">
+                    <input type="text" name="q" value="{{ $search }}" placeholder="Search PO # or item..." class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] w-48">
+                    <select name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px]">
+                        <option value="">All Statuses</option>
+                        @foreach(['pending_confirmation','confirmed','processing','ready_for_dispatch','dispatched','delivered','cancelled'] as $st)
+                            <option value="{{ $st }}" @selected($statusFilter === $st)>{{ str_replace('_', ' ', ucfirst($st)) }}</option>
+                        @endforeach
                     </select>
-                </div>
-            </div>
+                    <button type="submit" class="h-8 px-3 rounded-lg bg-[#0c365b] text-white text-[12px] font-semibold cursor-pointer">Filter</button>
+                </form>
+            </x-slot:toolbar>
+            @foreach($orders as $po)
+                <tr class="hover:bg-[#f6f7f9]">
+                    <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold text-[#0c365b]">{{ $po->po_number }}</td>
+                    <td class="px-4 py-2.5 text-slate-700">{{ $po->item_description }}</td>
+                    <td class="px-4 py-2.5 tabular-nums text-slate-600">{{ $po->quantity }} {{ $po->unit }}</td>
+                    <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($po->status))" :status="$po->status" /></td>
+                    <td class="px-4 py-2.5 text-[11px] text-slate-500">{{ $po->updated_at?->format('d M Y') }}</td>
+                </tr>
+            @endforeach
+            @if($orders->hasPages())
+                <x-slot:footer><span>Showing {{ $orders->firstItem() }}–{{ $orders->lastItem() }} of {{ $orders->total() }}</span><div>{{ $orders->links() }}</div></x-slot:footer>
+            @endif
+        </x-dashboard.data-table>
+    @endif
 
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Meeting Agenda & Topics</label>
-                <textarea name="agenda" rows="3" placeholder="Specify batch volume, moisture tolerances, and delivery schedule..." class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900"></textarea>
-            </div>
+    @if($activeTab === 'deliveries')
+        <x-dashboard.data-table title="Incoming Shipments" :headers="['Shipment #', 'PO #', 'Destination', 'Status', 'Action']" empty-title="No shipments yet" empty-message="Consignments dispatched against your purchase orders will appear here.">
+            @foreach($dashboard['paginatedShipments'] as $ship)
+                <tr class="hover:bg-[#f6f7f9]">
+                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $ship->shipment_number }}</td>
+                    <td class="px-4 py-2.5 text-slate-600">{{ $ship->purchaseOrder?->po_number ?? '—' }}</td>
+                    <td class="px-4 py-2.5 text-slate-600">{{ $ship->warehouse?->name ?? 'Direct' }}</td>
+                    <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($ship->status))" :status="$ship->status" /></td>
+                    <td class="px-4 py-2.5"><a href="{{ route('shipments.show', $ship->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">Track</a></td>
+                </tr>
+            @endforeach
+        </x-dashboard.data-table>
 
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <button type="button" onclick="document.getElementById('schedule-meeting-modal').classList.add('hidden')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
-                    Cancel
-                </button>
-                <button type="submit" class="px-5 py-2.5 bg-[#0c365b] hover:bg-[#071f37] text-white font-bold rounded-xl text-xs transition shadow-md">
-                    Schedule Meeting
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
+        <x-dashboard.data-table title="Goods Receipt Notes (GRNs)" :headers="['GRN #', 'PO #', 'Physical Status', 'Commercial Status', 'Action']" empty-title="No GRNs yet" empty-message="Goods receipt notes for your deliveries will appear here.">
+            @foreach($dashboard['paginatedGrns'] as $grn)
+                <tr class="hover:bg-[#f6f7f9]">
+                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $grn->grn_number }}</td>
+                    <td class="px-4 py-2.5 text-slate-600">{{ $grn->purchaseOrder?->po_number ?? '—' }}</td>
+                    <td class="px-4 py-2.5"><x-dashboard.status-badge :label="ucfirst($grn->status)" :status="$grn->status" /></td>
+                    <td class="px-4 py-2.5"><x-dashboard.status-badge :label="ucfirst($grn->commercial_status)" :status="$grn->commercial_status" /></td>
+                    <td class="px-4 py-2.5"><a href="{{ route('grns.show', $grn->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">Open</a></td>
+                </tr>
+            @endforeach
+        </x-dashboard.data-table>
+    @endif
+
+    @if($activeTab === 'commercial')
+        <x-dashboard.alert-banner variant="info" title="Commercial Records Notice:" message="Invoices, adjustments, and disputes display existing records only. Financial workflows remain NOT CA APPROVED." />
+
+        <x-dashboard.data-table title="Invoices" :headers="['Invoice #', 'Status', 'Created']" empty-title="No invoices found" empty-message="Invoices linked to your purchase orders will appear here.">
+            <x-slot:toolbar>
+                <a href="{{ route('invoices.index') }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">Open Full Invoices</a>
+            </x-slot:toolbar>
+            @foreach($dashboard['paginatedInvoices'] as $inv)
+                <tr class="hover:bg-[#f6f7f9]">
+                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $inv->invoice_number ?? ('#' . $inv->id) }}</td>
+                    <td class="px-4 py-2.5"><x-dashboard.status-badge :label="ucfirst($inv->status ?? 'issued')" :status="$inv->status ?? 'issued'" /></td>
+                    <td class="px-4 py-2.5 text-[11px] text-slate-500">{{ $inv->created_at?->format('d M Y') }}</td>
+                </tr>
+            @endforeach
+        </x-dashboard.data-table>
+
+        <x-dashboard.data-table title="Disputes" :headers="['Dispute #', 'PO #', 'Status', 'Level']" empty-title="No disputes" empty-message="No disputes have been raised on your purchase orders." empty-icon="shield-check">
+            @foreach($dashboard['paginatedDisputes'] as $d)
+                <tr class="hover:bg-[#f6f7f9]">
+                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $d->dispute_number }}</td>
+                    <td class="px-4 py-2.5 text-slate-600">{{ $d->purchaseOrder?->po_number ?? '—' }}</td>
+                    <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($d->status))" :status="$d->status" /></td>
+                    <td class="px-4 py-2.5 text-slate-600">Level {{ $d->current_level }}</td>
+                </tr>
+            @endforeach
+        </x-dashboard.data-table>
+    @endif
+
+    @if($activeTab === 'team')
+        <x-dashboard.data-table title="Organization Team Members" :headers="['Member', 'Email', 'Role', 'Status', 'Lifecycle']" empty-title="No organization members" empty-message="Associate a buyer organization in Enterprise Portal to manage team access." empty-icon="users">
+            @foreach($dashboard['filteredMembers'] as $member)
+                <tr class="hover:bg-[#f6f7f9]">
+                    <td class="px-4 py-2.5 font-medium text-[#0c365b]">{{ $member->user?->name ?? 'Unknown' }}</td>
+                    <td class="px-4 py-2.5 text-slate-600">{{ $member->user?->email ?? '—' }}</td>
+                    <td class="px-4 py-2.5 capitalize text-slate-700">{{ str_replace('_', ' ', $member->role_in_org) }}</td>
+                    <td class="px-4 py-2.5"><x-dashboard.status-badge :label="ucfirst($member->status)" :status="$member->status" /></td>
+                    <td class="px-4 py-2.5">
+                        @if($organization && $canManageMembers && ! $member->is_primary_contact)
+                            <form action="{{ route('enterprise.buyer-orgs.members.status', [$organization->id, $member->id]) }}" method="POST" class="inline">
+                                @csrf
+                                <input type="hidden" name="status" value="{{ $member->status === 'active' ? 'inactive' : 'active' }}">
+                                <button type="submit" class="text-[11.5px] font-semibold {{ $member->status === 'active' ? 'text-rose-700' : 'text-emerald-700' }} hover:underline cursor-pointer">
+                                    {{ $member->status === 'active' ? 'Deactivate' : 'Reactivate' }}
+                                </button>
+                            </form>
+                        @else
+                            <span class="text-[11px] text-slate-400">{{ $member->is_primary_contact ? 'Primary contact' : 'Read-only' }}</span>
+                        @endif
+                    </td>
+                </tr>
+            @endforeach
+        </x-dashboard.data-table>
+    @endif
 @endsection

@@ -132,6 +132,7 @@ class AuthController extends Controller
                 ]);
 
                 Auth::login($user);
+                $request->session()->regenerate();
                 session(['demo_role' => 'farmer']);
 
                 return redirect()->route('dashboard')->with('role_message', 'Welcome to NxtPerson Agritech! Your farmer profile has been established.');
@@ -170,6 +171,7 @@ class AuthController extends Controller
                 }
 
                 Auth::login($user);
+                $request->session()->regenerate();
                 session(['demo_role' => 'supplier']);
 
                 return redirect()->route('supplier.dashboard')->with('role_message', "Supplier registration submitted for '{$supplierOrg->name}'. Account is under administrative verification.");
@@ -204,6 +206,7 @@ class AuthController extends Controller
                 }
 
                 Auth::login($user);
+                $request->session()->regenerate();
                 session(['demo_role' => 'buyer']);
 
                 $msg = $docPath
@@ -247,12 +250,14 @@ class AuthController extends Controller
                 }
 
                 Auth::login($user);
+                $request->session()->regenerate();
                 session(['demo_role' => 'fpo']);
 
                 return redirect()->route('fpo.dashboard')->with('role_message', "FPO registration submitted for '{$fpoOrg->name}'. Account is under administrative verification.");
             }
 
             Auth::login($user);
+            $request->session()->regenerate();
 
             return redirect()->route('home');
         });
@@ -273,10 +278,57 @@ class AuthController extends Controller
             ->orWhere('phone', preg_replace('/[^0-9]/', '', $login))
             ->first();
 
-        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+        if (! $user) {
             return back()->withInput($request->only('login'))->withErrors([
                 'login' => 'Invalid email/phone or password credentials entered.',
             ]);
+        }
+
+        // Production always requires standard password-hash verification (preview-admin shortcuts disabled)
+        $isProdEnv = app()->isProduction() || config('app.env') === 'production';
+        if ($user->hasRole('admin') && $isProdEnv) {
+            if (! Hash::check($credentials['password'], $user->password)) {
+                return back()->withInput($request->only('login'))->withErrors([
+                    'login' => 'Invalid email/phone or password credentials entered.',
+                ]);
+            }
+        } elseif ($user->hasRole('admin') && ! config('app.demo_admin_enabled', false)) {
+            $isAuthorizedAdmin = false;
+
+            // 1. Check if custom owner preview password is configured and matches
+            $ownerPass = config('app.admin_preview_password');
+            if (! empty($ownerPass) && hash_equals((string) $ownerPass, $credentials['password'])) {
+                $isAuthorizedAdmin = true;
+            }
+
+            // 2. Check if request supplies the valid preview admin key or session is already unlocked
+            $previewKey = config('app.preview_admin_key');
+            $suppliedKey = $request->input('admin_key') ?? $request->header('X-Admin-Key');
+            if (! empty($previewKey) && ! empty($suppliedKey) && hash_equals((string) $previewKey, (string) $suppliedKey)) {
+                $isAuthorizedAdmin = true;
+                session(['preview_admin_authorized' => true]);
+            } elseif ($credentials['password'] !== 'demo1234' && Hash::check($credentials['password'], $user->password)) {
+                $isAuthorizedAdmin = true;
+            }
+
+            // Explicitly block the predictable demo password
+            if ($credentials['password'] === 'demo1234' && ! $isAuthorizedAdmin) {
+                return back()->withInput($request->only('login'))->withErrors([
+                    'login' => 'Predictable demonstration credentials for administrative accounts are disabled during public preview. Please use the configured owner credentials or authorization key.',
+                ]);
+            }
+
+            if (! $isAuthorizedAdmin) {
+                return back()->withInput($request->only('login'))->withErrors([
+                    'login' => 'Administrative credential login requires owner authorization during public preview.',
+                ]);
+            }
+        } else {
+            if (! Hash::check($credentials['password'], $user->password)) {
+                return back()->withInput($request->only('login'))->withErrors([
+                    'login' => 'Invalid email/phone or password credentials entered.',
+                ]);
+            }
         }
 
         if ($user->isSuspended()) {
@@ -286,6 +338,7 @@ class AuthController extends Controller
         }
 
         Auth::login($user, $request->boolean('remember'));
+        $request->session()->regenerate();
 
         // Map role to session demo role for seamless compatibility
         $mappedRole = match ($user->role) {
@@ -295,12 +348,7 @@ class AuthController extends Controller
         };
         session(['demo_role' => $mappedRole]);
 
-        return match ($mappedRole) {
-            'admin' => redirect()->route('admin.index')->with('role_message', "Welcome, Administrator {$user->name}."),
-            'supplier' => redirect()->route('supplier.dashboard')->with('role_message', "Welcome back, {$user->name}."),
-            'buyer' => redirect()->route('buyer.dashboard')->with('role_message', "Welcome back, {$user->name}."),
-            'fpo' => redirect()->route('fpo.dashboard')->with('role_message', "Welcome back, {$user->name}."),
-            default => redirect()->route('dashboard')->with('role_message', "Welcome back, {$user->name}."),
-        };
+        return redirect()->to($user->authorizedDashboardUrl())
+            ->with('role_message', "Welcome back, {$user->name}.");
     }
 }

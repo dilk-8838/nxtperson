@@ -55,6 +55,34 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Demo Admin Role Switching Protection
+    |--------------------------------------------------------------------------
+    |
+    | When false (default), switching to the administrator account via public demo
+    | switcher endpoints is forbidden. When true, switching to admin is permitted.
+    | Can also be unlocked during preview sessions with PREVIEW_ADMIN_KEY.
+    |
+    */
+
+    'demo_admin_enabled' => (bool) env('DEMO_ADMIN_ENABLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Preview Admin Passkey & Owner Password
+    |--------------------------------------------------------------------------
+    |
+    | Optional secret key and secure password used by authorized demonstrators
+    | and project owners to authenticate the administrator account during public
+    | client previews without exposing predictable demo credentials to visitors.
+    |
+    */
+
+    'preview_admin_key' => env('PREVIEW_ADMIN_KEY', null),
+
+    'admin_preview_password' => env('ADMIN_PREVIEW_PASSWORD', null),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
     |

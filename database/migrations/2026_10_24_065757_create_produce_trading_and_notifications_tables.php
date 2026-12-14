@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -119,6 +120,12 @@ return new class extends Migration
         Schema::dropIfExists('produce_grading_assessments');
         Schema::dropIfExists('produce_lot_images');
         Schema::dropIfExists('produce_lots');
-        Schema::dropIfExists('notifications');
+        if (
+            Schema::hasTable('notifications')
+            && DB::table('notifications')->count() === 0
+            && ! DB::table('migrations')->where('migration', 'like', '%notifications_table%')->exists()
+        ) {
+            Schema::dropIfExists('notifications');
+        }
     }
 };

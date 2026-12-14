@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\LandParcel;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -46,7 +48,11 @@ class RemainingServicePagesTest extends TestCase
      */
     public function test_satellite_page_loads_with_interactive_vegetative_analysis(): void
     {
-        $response = $this->get('/satellite');
+        $this->get('/satellite')->assertRedirect(route('login'));
+
+        $parcel = LandParcel::first();
+        $farmer = $parcel?->farmer ?? User::factory()->create(['role' => 'farmer']);
+        $response = $this->actingAs($farmer)->get('/satellite');
 
         $response->assertStatus(200);
         $response->assertSee('Satellite Field Health');

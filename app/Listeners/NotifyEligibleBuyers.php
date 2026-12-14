@@ -6,11 +6,14 @@ use App\Events\ProduceInventoryPublished;
 use App\Models\ProduceLot;
 use App\Models\User;
 use App\Notifications\ProduceAvailableNotification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 
 class NotifyEligibleBuyers
 {
     /**
-     * Handle the event.
+     * Handle the event without N+1 per-buyer queries.
      */
     public function handle(ProduceInventoryPublished $event): void
     {
@@ -21,28 +24,31 @@ class NotifyEligibleBuyers
             return;
         }
 
-        // Query eligible buyer accounts
-        $buyers = User::where('role', 'buyer')->get();
+        $alreadyNotifiedIds = DB::table('notifications')
+            ->where('notifiable_type', User::class)
+            ->where(function ($query): void {
+                $query->where('type', ProduceAvailableNotification::class)
+                    ->orWhere('data', 'like', '%"type":"produce_stock_available"%');
+            })
+            ->where('data', 'like', '%"lot_id":'.$lot->id.'%')
+            ->pluck('notifiable_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
 
-        foreach ($buyers as $buyer) {
-            // Targeting: If buyer has a specific district preference, honor it; otherwise default to all active buyers
-            if ($buyer->district && $lot->district && strtolower($buyer->district) !== strtolower($lot->district)) {
-                // If the application doesn't restrict to same district only, all commercial buyers can procure interstate/interdistrict
-                // But we ensure buyer is an active buyer account
-            }
+        $notification = new ProduceAvailableNotification($lot);
 
-            // Deduplication check: Avoid multiple alerts for the same produce lot publication
-            $alreadyNotified = $buyer->notifications()
-                ->where('data->lot_id', $lot->id)
-                ->where(function ($q) {
-                    $q->where('data->type', 'produce_stock_available')
-                        ->orWhere('type', ProduceAvailableNotification::class);
-                })
-                ->exists();
-
-            if (! $alreadyNotified) {
-                $buyer->notify(new ProduceAvailableNotification($lot));
-            }
-        }
+        User::where('role', 'buyer')
+            ->when(! empty($alreadyNotifiedIds), fn ($q) => $q->whereNotIn('id', $alreadyNotifiedIds))
+            ->orderBy('id')
+            ->chunkById(100, function ($buyersChunk) use ($notification, $lot): void {
+                try {
+                    Notification::send($buyersChunk, $notification);
+                } catch (\Throwable $e) {
+                    Log::warning('NotifyEligibleBuyers batch send failed', [
+                        'lot_id' => $lot->id,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            });
     }
 }

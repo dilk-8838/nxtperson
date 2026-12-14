@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\SupplierMember;
 use App\Models\Product;
 use App\Models\User;
 
@@ -36,6 +37,10 @@ class ProductPolicy
      */
     public function update(User $user, Product $product): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
@@ -52,6 +57,10 @@ class ProductPolicy
      */
     public function delete(User $user, Product $product): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
@@ -60,9 +69,10 @@ class ProductPolicy
             return false;
         }
 
-        // Only owner or manager in supplier organization can delete
-        return $user->supplierMembers()
+        // Only active owner or manager in supplier organization can delete
+        return $user->supplierMemberships()
             ->where('supplier_organization_id', $product->supplier_organization_id)
+            ->where('status', SupplierMember::STATUS_ACTIVE)
             ->whereIn('role_in_org', ['owner', 'manager'])
             ->exists();
     }

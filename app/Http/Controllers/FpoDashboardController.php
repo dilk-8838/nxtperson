@@ -8,6 +8,7 @@ use App\Models\FpoMember;
 use App\Models\FpoOrganization;
 use App\Models\User;
 use App\Notifications\FpoFarmerMembershipNotification;
+use App\Services\OrganizationMembershipService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -21,8 +22,16 @@ class FpoDashboardController extends Controller
     protected function getFpoUser(): User
     {
         $user = Auth::user();
-        if ($user && $user->isFpo()) {
+        if ($user) {
+            if (! $user->isFpo() && ! $user->isAdmin()) {
+                abort(403, 'FPO account required.');
+            }
+
             return $user;
+        }
+
+        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+            abort(401, 'Authentication required.');
         }
 
         $user = User::firstOrCreate(
@@ -312,5 +321,35 @@ class FpoDashboardController extends Controller
         }
 
         return redirect()->back()->with('role_message', "Membership status for {$membership->farmerUser->name} updated to {$validated['status']}.");
+    }
+
+    /**
+     * Explicitly deactivate, suspend, or reactivate an FPO staff/leadership member.
+     */
+    public function updateStaffMemberStatus(Request $request, FpoMember $member, OrganizationMembershipService $service)
+    {
+        $user = $this->getFpoUser();
+        $organization = $this->getOrCreateFpoOrg($user);
+
+        if ($user->id) {
+            $this->authorize('manageMembers', $organization);
+        }
+
+        if ($member->fpo_organization_id !== $organization->id) {
+            abort(403, 'Unauthorized action on another organization.');
+        }
+
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:'.implode(',', FpoMember::ALLOWED_STATUSES)],
+            'role_in_fpo' => ['nullable', 'string', 'in:'.implode(',', FpoMember::ALLOWED_ROLES)],
+        ]);
+
+        if ($member->is_primary && $validated['status'] !== FpoMember::STATUS_ACTIVE) {
+            return redirect()->back()->with('warning', 'Primary FPO contact cannot be deactivated. Reassign primary contact first.');
+        }
+
+        $service->updateFpoMembership($member, $validated['role_in_fpo'] ?? null, $validated['status'], Auth::user());
+
+        return redirect()->back()->with('role_message', "Staff member status updated to {$validated['status']}.");
     }
 }

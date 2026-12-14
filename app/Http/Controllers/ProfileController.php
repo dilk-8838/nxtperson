@@ -24,6 +24,10 @@ class ProfileController extends Controller
             return $user;
         }
 
+        if (! config('app.demo_mode', false) || app()->environment('production')) {
+            abort(401, 'Authentication required.');
+        }
+
         $demoRole = session('demo_role', 'farmer');
 
         return match ($demoRole) {
@@ -145,6 +149,8 @@ class ProfileController extends Controller
             'pincode' => $validated['pincode'] ?? null,
         ]);
 
+        $reverificationTriggered = false;
+
         // 2. Update Role Specific Information
         if ($user->isFarmer()) {
             $farmer = $user->farmerProfile ?? new FarmerProfile(['user_id' => $user->id]);
@@ -170,7 +176,11 @@ class ProfileController extends Controller
         } elseif ($user->isSupplier()) {
             $org = $user->primarySupplierOrganization();
             if ($org) {
-                $org->update([
+                $identityChanged = (isset($validated['business_name']) && $validated['business_name'] !== $org->name)
+                    || (isset($validated['gst_number']) && $validated['gst_number'] !== $org->gst_number)
+                    || (isset($validated['license_number']) && $validated['license_number'] !== $org->license_number);
+
+                $orgData = [
                     'name' => $validated['business_name'] ?? $org->name,
                     'category' => $validated['business_category'] ?? $org->category,
                     'gst_number' => $validated['gst_number'] ?? $org->gst_number,
@@ -180,10 +190,26 @@ class ProfileController extends Controller
                     'district' => $user->district,
                     'state' => $user->state,
                     'pincode' => $user->pincode,
-                ]);
+                ];
+
+                if ($identityChanged) {
+                    $orgData['verification_status'] = SupplierOrganization::STATUS_PENDING;
+                    $orgData['verified_at'] = null;
+                    $orgData['verified_by'] = null;
+                    $reverificationTriggered = true;
+                }
+
+                $org->update($orgData);
             }
         } elseif ($user->isBuyer()) {
             $buyer = $user->buyerProfile ?? new BuyerProfile(['user_id' => $user->id]);
+            $identityChanged = $buyer->exists && (
+                (isset($validated['company_name']) && $validated['company_name'] !== $buyer->company_name)
+                || (isset($validated['gst_number']) && $validated['gst_number'] !== $buyer->gst_number)
+                || (isset($validated['pan_number']) && $validated['pan_number'] !== $buyer->pan_number)
+                || (isset($validated['trade_license']) && $validated['trade_license'] !== $buyer->trade_license)
+            );
+
             $buyer->company_name = $validated['company_name'] ?? $buyer->company_name ?? ($user->name.' Procurement');
             $buyer->buyer_type = $validated['buyer_type'] ?? $buyer->buyer_type ?? 'processor';
             $buyer->gst_number = $validated['gst_number'] ?? $buyer->gst_number;
@@ -196,11 +222,22 @@ class ProfileController extends Controller
             $buyer->district = $user->district;
             $buyer->state = $user->state;
             $buyer->pincode = $user->pincode;
+
+            if ($identityChanged) {
+                $buyer->verification_status = BuyerProfile::STATUS_PENDING;
+                $buyer->verified_at = null;
+                $buyer->verified_by = null;
+                $reverificationTriggered = true;
+            }
+
             $buyer->save();
         } elseif ($user->isFpo()) {
             $fpo = $user->primaryFpoOrganization();
             if ($fpo) {
-                $fpo->update([
+                $identityChanged = (isset($validated['fpo_name']) && $validated['fpo_name'] !== $fpo->name)
+                    || (isset($validated['registration_number']) && $validated['registration_number'] !== $fpo->registration_number);
+
+                $fpoData = [
                     'name' => $validated['fpo_name'] ?? $fpo->name,
                     'organization_type' => $validated['organization_type'] ?? $fpo->organization_type,
                     'registration_number' => $validated['registration_number'] ?? $fpo->registration_number,
@@ -210,11 +247,24 @@ class ProfileController extends Controller
                     'district' => $user->district,
                     'state' => $user->state,
                     'pincode' => $user->pincode,
-                ]);
+                ];
+
+                if ($identityChanged) {
+                    $fpoData['verification_status'] = FpoOrganization::STATUS_PENDING;
+                    $fpoData['verified_at'] = null;
+                    $fpoData['verified_by'] = null;
+                    $reverificationTriggered = true;
+                }
+
+                $fpo->update($fpoData);
             }
         }
 
-        return redirect()->back()->with('success', 'Profile and account details updated successfully.');
+        $message = $reverificationTriggered
+            ? 'Profile updated. Because legal/business identity details changed, your account has been queued for re-verification.'
+            : 'Profile and account details updated successfully.';
+
+        return redirect()->back()->with('success', $message);
     }
 
     /**

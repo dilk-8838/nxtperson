@@ -2,7 +2,10 @@
 .DS_Store
 .env
 .env.backup
+.env.backup*
 .env.production
+/database/*.sqlite*
+/public/uploads/
 .phpactor.json
 .phpunit.result.cache
 /.codex
@@ -14,6 +17,7 @@
 /.zed
 /auth.json
 /node_modules
+/FRONTEND MANUS/
 /public/build
 /public/fonts-manifest.dev.json
 /public/hot
@@ -25,3 +29,6 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# SQLite migration runtime locks
+/storage/framework/sqlite-mig-*.lock

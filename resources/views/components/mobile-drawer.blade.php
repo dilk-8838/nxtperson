@@ -32,7 +32,17 @@
         </a>
 
         @if(\Illuminate\Support\Facades\Auth::check())
-            <!-- Direct Mobile Profile Link -->
+            <!-- Direct Mobile Dashboard, Profile & Enterprise Shortcuts -->
+            <a href="{{ \Illuminate\Support\Facades\Auth::user()->authorizedDashboardUrl() }}"
+               id="mobile-drawer-dashboard-link"
+               class="flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 transition-colors border border-emerald-200/80">
+                <div class="flex items-center gap-2.5">
+                    <x-icon name="home" class="w-4 h-4 text-emerald-700" />
+                    <span>My Dashboard</span>
+                </div>
+                <span class="text-emerald-700">→</span>
+            </a>
+
             <a href="{{ route('profile.show') }}" 
                class="flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-slate-800 bg-slate-50 hover:bg-slate-100 transition-colors border border-slate-200/80 {{ request()->routeIs('profile.*') ? 'bg-emerald-50 text-emerald-900 font-extrabold' : '' }}">
                 <div class="flex items-center gap-2.5">
@@ -41,23 +51,52 @@
                 </div>
                 <span class="text-stone-400">→</span>
             </a>
+
+            <div class="grid grid-cols-2 gap-2">
+                <a href="{{ route('enterprise.index') }}"
+                   class="flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-bold text-[#0c365b] bg-slate-100 hover:bg-slate-200 transition-colors">
+                    Enterprise Portal
+                </a>
+                <a href="{{ route('disputes.index') }}"
+                   class="flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-bold text-[#0c365b] bg-slate-100 hover:bg-slate-200 transition-colors">
+                    Disputes &amp; Mediation
+                </a>
+            </div>
+            @if($currentRole === 'admin')
+                <a href="{{ route('admin.enterprise.index') }}"
+                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors">
+                    <span>Admin Enterprise Operations</span>
+                    <span>→</span>
+                </a>
+            @endif
         @endif
 
-        <!-- Direct Mobile Auth Links (Login & Register) -->
-        <div class="grid grid-cols-2 gap-2 pt-1 pb-1">
-            <a href="{{ route('login') }}" 
-               id="mobile-drawer-login-btn"
-               class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-[#0c365b] bg-white hover:bg-slate-50 transition-colors shadow-2xs">
-                <x-icon name="user" class="w-3.5 h-3.5 text-[#0c365b]" />
-                <span>Login</span>
-            </a>
-            <a href="{{ route('register') }}" 
-               id="mobile-drawer-register-btn"
-               class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#0c365b] hover:bg-[#071f37] text-white transition-colors shadow-2xs">
-                <x-icon name="user" class="w-3.5 h-3.5 text-white" />
-                <span>Register</span>
-            </a>
-        </div>
+        <!-- Direct Mobile Auth Links (Logout or Login & Register) -->
+        @if(\Illuminate\Support\Facades\Auth::check())
+            <form action="{{ route('logout') }}" method="POST" class="pt-1 pb-1">
+                @csrf
+                <button type="submit"
+                        id="mobile-drawer-logout-btn"
+                        class="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 transition-colors shadow-2xs cursor-pointer">
+                    <span>Logout</span>
+                </button>
+            </form>
+        @else
+            <div class="grid grid-cols-2 gap-2 pt-1 pb-1">
+                <a href="{{ route('login') }}" 
+                   id="mobile-drawer-login-btn"
+                   class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-[#0c365b] bg-white hover:bg-slate-50 transition-colors shadow-2xs">
+                    <x-icon name="user" class="w-3.5 h-3.5 text-[#0c365b]" />
+                    <span>Login</span>
+                </a>
+                <a href="{{ route('register') }}" 
+                   id="mobile-drawer-register-btn"
+                   class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#0c365b] hover:bg-[#071f37] text-white transition-colors shadow-2xs">
+                    <x-icon name="user" class="w-3.5 h-3.5 text-white" />
+                    <span>Register</span>
+                </a>
+            </div>
+        @endif
         @foreach($items as $item)
             @php
                 $label = isset($item['label_key']) && \Illuminate\Support\Facades\Lang::has($item['label_key']) 
@@ -70,8 +109,11 @@
                 $isActive = false;
                 if ($itemId === 'home') {
                     $isActive = request()->routeIs('home');
-                } elseif ($itemId === 'solutions') {
+                } elseif ($itemId === 'about-us') {
+                    $isActive = request()->routeIs('about*');
+                } elseif ($itemId === 'industry-service' || $itemId === 'solutions') {
                     $isActive = request()->routeIs(
+                        'services.*',
                         'solutions.*',
                         'advisory.*',
                         'farmer.advisory*',
@@ -82,13 +124,12 @@
                         'satellite.*',
                         'soil.*',
                         'mandi.*',
-                        'crops.*',
-                        'ecosystem.*'
+                        'crops.*'
                     );
-                } elseif ($itemId === 'marketplace' || $itemId === 'agri-products' || $itemId === 'manufacturers') {
+                } elseif ($itemId === 'products' || $itemId === 'marketplace' || $itemId === 'agri-products' || $itemId === 'manufacturers') {
                     $isActive = request()->routeIs(
-                        'marketplace.*',
                         'products.*',
+                        'marketplace.*',
                         'manufacturers.*',
                         'distributors.*',
                         'farmer.sell.*',
@@ -99,14 +140,25 @@
                         'fpo.*',
                         'supplier.*'
                     );
-                } elseif ($itemId === 'about-us') {
-                    $isActive = request()->routeIs('about');
+                } elseif ($itemId === 'partner-network') {
+                    $isActive = request()->routeIs('partner-network.*', 'ecosystem.*');
+                } elseif ($itemId === 'media') {
+                    $isActive = request()->routeIs('media.*');
+                } elseif ($itemId === 'career') {
+                    $isActive = request()->routeIs('careers.*');
+                } elseif ($itemId === 'contact-us') {
+                    $isActive = request()->routeIs('contact.*');
                 }
             @endphp
 
             @if(!$isMega)
                 <!-- Direct Mobile Link -->
-                <a href="{{ isset($item['route']) ? route($item['route']) : '/' }}" 
+                @php
+                    $mobileLinkUrl = ($itemId === 'home' && \Illuminate\Support\Facades\Auth::check())
+                        ? \Illuminate\Support\Facades\Auth::user()->authorizedDashboardUrl()
+                        : (isset($item['route']) ? route($item['route']) : '/');
+                @endphp
+                <a href="{{ $mobileLinkUrl }}" 
                    class="flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-stone-800 hover:bg-emerald-50 hover:text-emerald-900 transition-colors {{ $isActive ? 'bg-emerald-50 text-emerald-900 font-extrabold' : '' }}">
                     <div class="flex items-center gap-2.5">
                         @if(!empty($item['icon']))
@@ -211,6 +263,7 @@
                 <span>{{ $roleLabels[$currentRole]['label'] ?? 'Farmer' }}</span>
             </span>
         </div>
+        @if(config('app.demo_mode', false) && ! app()->environment('production'))
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-center text-xs">
             <form action="{{ route('demo.switch-role') }}" method="POST">
                 @csrf
@@ -253,6 +306,7 @@
                 </button>
             </form>
         </div>
+        @endif
 
 
     </div>

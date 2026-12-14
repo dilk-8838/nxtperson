@@ -570,7 +570,7 @@ CODE;
 
             // Wait for worker to complete UPDATE, calculate new balance, and finish
             $timeout = microtime(true) + 5;
-            while (str_starts_with(trim(file_get_contents($statusFile)), 'ATTEMPTING_UPDATE')) {
+            while (! str_starts_with(trim(file_get_contents($statusFile)), 'OVERPAYMENT_REJECTED') && ! str_starts_with(trim(file_get_contents($statusFile)), 'PAYMENT_ACCEPTED')) {
                 $this->assertLessThan($timeout, microtime(true), 'Timeout waiting for worker to finish after Connection 1 commit');
                 usleep(5000);
             }

@@ -12,15 +12,16 @@ use App\Notifications\BuyerReservationStatusNotification;
 use App\Notifications\FarmerLotStatusUpdatedNotification;
 use App\Notifications\FarmerReservationStatusNotification;
 use App\Services\Pricing\ProducePricingServiceInterface;
+use App\Services\ProduceInventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class AdminProduceController extends Controller
 {
     public function __construct(
-        protected ProducePricingServiceInterface $pricingService
+        protected ProducePricingServiceInterface $pricingService,
+        protected ProduceInventoryService $inventoryService
     ) {}
 
     /**
@@ -161,11 +162,7 @@ class AdminProduceController extends Controller
 
         $confirmedKg = (float) $validated['confirmed_quantity_kg'];
 
-        $lot->update([
-            'confirmed_quantity_kg' => $confirmedKg,
-            'status' => ProduceLot::STATUS_PURCHASE_CONFIRMED,
-            'admin_notes' => $validated['admin_notes'] ?? $lot->admin_notes,
-        ]);
+        $lot = $this->inventoryService->confirmPurchaseQuantity($lot, $confirmedKg, $validated['admin_notes'] ?? null);
 
         // Notify owning farmer
         if ($lot->farmer) {
@@ -189,26 +186,7 @@ class AdminProduceController extends Controller
             'buyer_sale_price_per_kg' => 'required|numeric|min:0.5',
         ]);
 
-        // Guard: Lot must have confirmed procurement
-        if (! in_array($lot->status, [ProduceLot::STATUS_PURCHASE_CONFIRMED, ProduceLot::STATUS_APPROVED_FOR_PROCUREMENT])) {
-            throw ValidationException::withMessages([
-                'status' => 'Lot must have approved procurement and confirmed purchase before stock publication.',
-            ]);
-        }
-
-        DB::transaction(function () use ($lot, $validated) {
-            $confirmedKg = (float) ($lot->confirmed_quantity_kg ?: $lot->quantity_in_kg);
-
-            $lot->update([
-                'confirmed_quantity_kg' => $confirmedKg,
-                'available_quantity_kg' => $confirmedKg,
-                'reserved_quantity_kg' => 0,
-                'sold_quantity_kg' => 0,
-                'buyer_sale_price_per_kg' => $validated['buyer_sale_price_per_kg'],
-                'status' => ProduceLot::STATUS_INVENTORY_AVAILABLE,
-                'published_at' => now(),
-            ]);
-        });
+        $lot = $this->inventoryService->publishProduceLot($lot, (float) $validated['buyer_sale_price_per_kg']);
 
         // Notify owning farmer that produce lot is live
         if ($lot->farmer) {
@@ -276,26 +254,7 @@ class AdminProduceController extends Controller
 
         $newStatus = $validated['status'];
 
-        DB::transaction(function () use ($reservation, $newStatus) {
-            $lot = ProduceLot::where('id', $reservation->produce_lot_id)->lockForUpdate()->firstOrFail();
-
-            if ($reservation->status === 'confirmed' && $newStatus === 'cancelled') {
-                // Restore reserved quantity to available
-                $lot->reserved_quantity_kg = max(0, $lot->reserved_quantity_kg - $reservation->quantity_kg);
-                $lot->available_quantity_kg += $reservation->quantity_kg;
-                if ($lot->status === ProduceLot::STATUS_SOLD_OUT && $lot->available_quantity_kg > 0) {
-                    $lot->status = ProduceLot::STATUS_PARTIALLY_SOLD;
-                }
-                $lot->save();
-            } elseif ($reservation->status === 'confirmed' && $newStatus === 'fulfilled') {
-                // Move from reserved to sold
-                $lot->reserved_quantity_kg = max(0, $lot->reserved_quantity_kg - $reservation->quantity_kg);
-                $lot->sold_quantity_kg += $reservation->quantity_kg;
-                $lot->save();
-            }
-
-            $reservation->update(['status' => $newStatus]);
-        });
+        $reservation = $this->inventoryService->transitionReservationStatus($reservation, $newStatus);
 
         // Notify the buyer
         if ($reservation->buyer) {

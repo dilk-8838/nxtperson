@@ -43,35 +43,7 @@ class FpoGateEntryController extends Controller
 
         $org = $user->primaryFpoOrganization();
         if (! $org) {
-            $org = FpoOrganization::firstOrCreate(
-                ['slug' => 'saurashtra-kisan-producer-co'],
-                [
-                    'name' => 'Saurashtra Kisan Producer Company Ltd',
-                    'organization_type' => 'Farmer Producer Company (FPC)',
-                    'registration_number' => 'U01100GJ2023PTC140221',
-                    'incorporation_year' => 2023,
-                    'description' => 'FPO aggregating smallholders across Rajkot and Gondal.',
-                    'registered_address' => 'Station Road, APMC Compound, Gondal',
-                    'village' => 'Gondal',
-                    'taluka' => 'Gondal',
-                    'district' => 'Rajkot',
-                    'state' => 'Gujarat',
-                    'pincode' => '360311',
-                    'authorized_representative_name' => $user->name,
-                    'contact_email' => $user->email,
-                    'contact_phone' => $user->phone ?? '9876543250',
-                    'bank_name' => 'State Bank of India',
-                    'bank_account_number' => '38992010992',
-                    'ifsc_code' => 'SBIN0000382',
-                    'verification_status' => FpoOrganization::STATUS_APPROVED,
-                    'verified_at' => now(),
-                ]
-            );
-
-            FpoMember::firstOrCreate(
-                ['fpo_organization_id' => $org->id, 'user_id' => $user->id],
-                ['role_in_fpo' => 'admin', 'is_primary' => true]
-            );
+            abort(403, 'You are not assigned to an active FPO organization.');
         }
 
         return [$user, $org];

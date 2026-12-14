@@ -96,8 +96,13 @@
 
                     <!-- Map Footer Info -->
                     <div class="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                        <span>Center: {{ $selectedParcel->center_latitude }}, {{ $selectedParcel->center_longitude }}</span>
-                        <span>Imagery Date: {{ $selectedParcel->imagery_date->format('M d, Y') }} (Cloud: {{ $selectedParcel->cloud_coverage_percentage }}%)</span>
+                        @if($selectedParcel)
+                            <span>Center: {{ $selectedParcel->center_latitude }}, {{ $selectedParcel->center_longitude }}</span>
+                            <span>Imagery Date: {{ $selectedParcel->imagery_date?->format('M d, Y') ?? 'N/A' }} (Cloud: {{ $selectedParcel->cloud_coverage_percentage ?? 0 }}%)</span>
+                        @else
+                            <span>No enrolled land parcel selected</span>
+                            <span>Sentinel-2</span>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -105,6 +110,7 @@
             <!-- Right: Selected-Land Information Panel (5 cols) -->
             <div class="lg:col-span-5 space-y-6">
                 <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                    @if($selectedParcel)
                     <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
                         <div>
                             <span class="text-[11px] font-mono font-bold text-[#00875a] uppercase">Cadastral Record</span>
@@ -189,6 +195,11 @@
                             </div>
                         </div>
                     </div>
+                    @else
+                        <div class="py-8 text-center text-sm text-slate-500">
+                            No land parcels enrolled for this account yet.
+                        </div>
+                    @endif
 
                     <!-- Satellite Mapping Actions -->
                     <div class="pt-5 border-t border-slate-100 mt-6 space-y-2.5">
@@ -299,9 +310,9 @@
             shadowUrl: "{{ asset('vendor/leaflet/images/marker-shadow.png') }}"
         });
 
-        const parcelGeoJson = @json($selectedParcel->boundary_geojson);
-        const centerLat = {{ (float) $selectedParcel->center_latitude }};
-        const centerLon = {{ (float) $selectedParcel->center_longitude }};
+        const parcelGeoJson = @json($selectedParcel?->boundary_geojson);
+        const centerLat = {{ (float) ($selectedParcel?->center_latitude ?? 22.3039) }};
+        const centerLon = {{ (float) ($selectedParcel?->center_longitude ?? 70.8022) }};
         const tileUrl = "{{ $tileUrl }}";
         const tileAttribution = "{!! addslashes($tileAttribution) !!}";
 
@@ -345,9 +356,9 @@
 
             polygonLayer.bindPopup(`
                 <div class="text-xs p-1">
-                    <strong class="text-[#0c365b] block font-bold">{{ $selectedParcel->parcel_code }}</strong>
-                    <span>{{ $selectedParcel->crop_name }}</span><br>
-                    <span>{{ $selectedParcel->area_acres }} Acres • {{ $selectedParcel->district }}</span>
+                    <strong class="text-[#0c365b] block font-bold">{{ $selectedParcel?->parcel_code ?? '' }}</strong>
+                    <span>{{ $selectedParcel?->crop_name ?? '' }}</span><br>
+                    <span>{{ $selectedParcel?->area_acres ?? '' }} Acres • {{ $selectedParcel?->district ?? '' }}</span>
                 </div>
             `);
 
@@ -370,8 +381,8 @@
         const centerMarker = L.marker([centerLat, centerLon]).addTo(map);
         centerMarker.bindPopup(`
             <div class="text-xs p-1">
-                <strong class="text-[#0c365b] block font-bold">{{ $selectedParcel->farm_name }}</strong>
-                <span class="text-slate-600 block text-[11px]">{{ $selectedParcel->crop_name }} • {{ $selectedParcel->area_acres }} Acres</span>
+                <strong class="text-[#0c365b] block font-bold">{{ $selectedParcel?->farm_name ?? 'Enrolled Parcel' }}</strong>
+                <span class="text-slate-600 block text-[11px]">{{ $selectedParcel?->crop_name ?? '' }} • {{ $selectedParcel?->area_acres ?? '' }} Acres</span>
                 <span class="text-[10px] text-slate-500 font-mono">Lat ${centerLat.toFixed(6)}, Lon ${centerLon.toFixed(6)}</span>
             </div>
         `);

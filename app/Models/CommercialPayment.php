@@ -34,8 +34,11 @@ class CommercialPayment extends Model
 
     protected $fillable = [
         'payment_number',
+        'transaction_type',
+        'is_advance',
         'invoice_id',
         'purchase_order_id',
+        'parent_payment_id',
         'payer_user_id',
         'recipient_user_id',
         'amount',

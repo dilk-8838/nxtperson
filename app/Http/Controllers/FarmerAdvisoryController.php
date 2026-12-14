@@ -58,9 +58,8 @@ class FarmerAdvisoryController extends Controller
 
         $selectedCrop = $request->query('crop', $myCrops[0] ?? 'cotton');
 
-        // Past advisory tickets for this farmer
+        // Past advisory tickets for this farmer only
         $pastTickets = Advisory::where('farmer_phone', $user->phone)
-            ->orWhere('farmer_district', $user->district ?? 'Rajkot')
             ->orderBy('created_at', 'desc')
             ->take(5)
             ->get();

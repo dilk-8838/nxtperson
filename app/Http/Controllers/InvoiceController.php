@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommercialPayment;
+use App\Models\GoodsReceiptNote;
 use App\Models\Invoice;
+use App\Models\PaymentAllocation;
 use App\Models\PurchaseOrder;
 use App\Models\User;
 use App\Notifications\InvoiceGeneratedNotification;
+use App\Services\FinancialReconciliationService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -78,7 +82,7 @@ class InvoiceController extends Controller
     /**
      * View detailed commercial invoice with offline payment breakdown.
      */
-    public function show(Invoice $invoice)
+    public function show(Invoice $invoice, FinancialReconciliationService $finance)
     {
         $this->authorize('view', $invoice);
 
@@ -90,11 +94,40 @@ class InvoiceController extends Controller
             'fpoOrganization',
             'payments.verifier',
             'payments.payer',
+            'adjustments',
+            'allocations.payment',
         ]);
 
         $user = $this->getActiveUser();
+        $reconciliationSummary = $invoice->purchaseOrder
+            ? $finance->getOrderReconciliationSummary($invoice->purchaseOrder)
+            : null;
 
-        return view('pages.invoice-detail', compact('invoice', 'user'));
+        $allocatablePayments = collect();
+        if ($invoice->buyer_id) {
+            $candidates = CommercialPayment::where('payer_user_id', $invoice->buyer_id)
+                ->where('status', CommercialPayment::STATUS_VERIFIED)
+                ->where('amount', '>', 0)
+                ->whereNull('invoice_id')
+                ->get();
+
+            foreach ($candidates as $cand) {
+                $totalPaise = Invoice::parseMoneyToPaise((string) $cand->amount) ?? 0;
+                $refundedPaise = (int) round(
+                    abs((float) CommercialPayment::where('parent_payment_id', $cand->id)
+                        ->where('status', CommercialPayment::STATUS_VERIFIED)
+                        ->sum('amount')) * 100
+                );
+                $usedPaise = (int) PaymentAllocation::where('commercial_payment_id', $cand->id)->sum('allocated_amount_paise');
+                $remainingPaise = max(0, $totalPaise - $refundedPaise - $usedPaise);
+                if ($remainingPaise > 0) {
+                    $cand->remaining_unallocated_paise = $remainingPaise;
+                    $allocatablePayments->push($cand);
+                }
+            }
+        }
+
+        return view('pages.invoice-detail', compact('invoice', 'user', 'reconciliationSummary', 'allocatablePayments'));
     }
 
     /**
@@ -126,10 +159,32 @@ class InvoiceController extends Controller
     {
         $this->authorize('generate', [Invoice::class, $order]);
 
-        if ($order->status === PurchaseOrder::STATUS_CANCELLED) {
+        if (in_array($order->status, [
+            PurchaseOrder::STATUS_CANCELLED,
+            PurchaseOrder::STATUS_PENDING_CONFIRMATION,
+            PurchaseOrder::STATUS_REJECTED,
+            PurchaseOrder::STATUS_EXPIRED,
+        ], true)) {
             throw ValidationException::withMessages([
-                'order' => 'Cannot generate an invoice for a cancelled purchase order.',
+                'order' => 'Invoices cannot be generated for unconfirmed, cancelled, rejected, or expired purchase orders.',
             ]);
+        }
+
+        $isStructuredOrder = $order->warehouse_id !== null
+            || $order->buyer_organization_id !== null
+            || $order->items()->exists();
+
+        if ($isStructuredOrder) {
+            $hasAcceptedGrn = $order->goodsReceiptNotes()
+                ->where('status', GoodsReceiptNote::STATUS_FINALIZED)
+                ->where('commercial_status', GoodsReceiptNote::COMMERCIAL_ACCEPTED)
+                ->exists();
+
+            if (! $hasAcceptedGrn) {
+                throw ValidationException::withMessages([
+                    'order' => 'Structured warehouse Purchase Orders require a finalized and commercially accepted GRN before invoicing.',
+                ]);
+            }
         }
 
         try {

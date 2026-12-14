@@ -25,13 +25,8 @@
                             <h1 class="text-xl sm:text-2xl font-black text-[#0c365b] tracking-tight">
                                 {{ $user->name }}
                             </h1>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider
-                                @if($user->role === 'farmer') bg-emerald-100 text-emerald-800
-                                @elseif($user->role === 'supplier') bg-amber-100 text-amber-800
-                                @elseif($user->role === 'buyer') bg-blue-100 text-blue-800
-                                @elseif($user->role === 'fpo') bg-teal-100 text-teal-800
-                                @else bg-purple-100 text-purple-800 @endif">
-                                {{ ucfirst($user->role) }}
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider {{ $user->operationalBadgeClasses() }}">
+                                {{ $user->operationalRoleLabel() }}
                             </span>
 
                             @if($verificationStatus === 'verified' || $verificationStatus === 'approved')
@@ -61,29 +56,13 @@
                     </div>
                 </div>
 
-                <!-- Role Dashboard Return Button -->
+                <!-- Operational Role Dashboard Return Button -->
                 <div class="self-start sm:self-auto">
-                    @if($user->role === 'farmer')
-                        <a href="{{ route('dashboard') }}" class="px-4 py-2.5 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1.5">
-                            <span>Farmer Portal &rarr;</span>
-                        </a>
-                    @elseif($user->role === 'supplier')
-                        <a href="{{ route('supplier.dashboard') }}" class="px-4 py-2.5 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1.5">
-                            <span>Supplier Portal &rarr;</span>
-                        </a>
-                    @elseif($user->role === 'buyer')
-                        <a href="{{ route('buyer.dashboard') }}" class="px-4 py-2.5 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1.5">
-                            <span>Buyer Dashboard &rarr;</span>
-                        </a>
-                    @elseif($user->role === 'fpo')
-                        <a href="{{ route('fpo.dashboard') }}" class="px-4 py-2.5 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1.5">
-                            <span>FPO Portal &rarr;</span>
-                        </a>
-                    @elseif($user->role === 'admin')
-                        <a href="{{ route('admin.index') }}" class="px-4 py-2.5 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1.5">
-                            <span>Admin Portal &rarr;</span>
-                        </a>
-                    @endif
+                    <a href="{{ $user->authorizedDashboardUrl() }}"
+                       id="profile-dashboard-btn"
+                       class="px-4 py-2.5 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1.5">
+                        <span>{{ $user->operationalDashboardName() }} &rarr;</span>
+                    </a>
                 </div>
             </div>
 

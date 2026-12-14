@@ -166,9 +166,18 @@ class FarmerShopController extends Controller
             $quantity = 1;
         }
 
+        if (! $product->is_available || (float) $product->stock_quantity <= 0) {
+            return back()->with('warning', "{$product->name} is currently out of stock.");
+        }
+
         $cartItem = FarmerCartItem::where('user_id', $user->id)
             ->where('product_id', $product->id)
             ->first();
+
+        $totalRequested = $quantity + ($cartItem ? (int) $cartItem->quantity : 0);
+        if ($totalRequested > (float) $product->stock_quantity) {
+            return back()->with('warning', "Only {$product->stock_quantity} unit(s) of {$product->name} are available in stock.");
+        }
 
         if ($cartItem) {
             $cartItem->increment('quantity', $quantity);
@@ -240,9 +249,24 @@ class FarmerShopController extends Controller
             $createdOrders = [];
 
             foreach ($cartItems as $item) {
+                $lockedProduct = Product::where('id', $item->product_id)->lockForUpdate()->firstOrFail();
+
+                if (! $lockedProduct->is_available || (float) $lockedProduct->stock_quantity < $item->quantity) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'cart' => ["Insufficient stock for '{$lockedProduct->name}'."],
+                    ]);
+                }
+
+                $lockedProduct->stock_quantity = max(0, round((float) $lockedProduct->stock_quantity - (float) $item->quantity, 2));
+                if ($lockedProduct->stock_quantity <= 0) {
+                    $lockedProduct->stock_quantity = 0;
+                    $lockedProduct->is_available = false;
+                }
+                $lockedProduct->save();
+
                 $poNumber = 'PO-INPUT-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -4));
 
-                $unitPrice = (float) $item->product->unit_price;
+                $unitPrice = (float) $lockedProduct->unit_price;
                 if ($unitPrice <= 0) {
                     $unitPrice = 450.00;
                 }
@@ -251,7 +275,7 @@ class FarmerShopController extends Controller
                 $taxAmount = $subtotal * 0.05; // 5% GST standard agri input estimate
                 $totalAmount = $subtotal + $taxAmount;
 
-                $sellerUserId = $item->product->supplierOrganization?->members()->first()?->user_id
+                $sellerUserId = $lockedProduct->supplierOrganization?->supplierMembers()->first()?->user_id
                     ?? User::where('role', 'supplier')->value('id')
                     ?? User::first()->id;
 
@@ -260,12 +284,12 @@ class FarmerShopController extends Controller
                     'buyer_id' => $user->id,
                     'seller_user_id' => $sellerUserId,
                     'seller_type' => 'supplier',
-                    'supplier_organization_id' => $item->product->supplier_organization_id,
-                    'item_type' => 'input_product',
-                    'product_id' => $item->product->id,
-                    'item_description' => "{$item->product->name} ({$item->product->brand_name})",
+                    'supplier_organization_id' => $lockedProduct->supplier_organization_id,
+                    'item_type' => 'product',
+                    'product_id' => $lockedProduct->id,
+                    'item_description' => "{$lockedProduct->name} ({$lockedProduct->brand_name})",
                     'quantity' => $item->quantity,
-                    'unit' => $item->product->unit ?? 'Unit',
+                    'unit' => $lockedProduct->unit ?? 'Unit',
                     'unit_price' => $unitPrice,
                     'subtotal' => $subtotal,
                     'tax_amount' => $taxAmount,
@@ -289,10 +313,15 @@ class FarmerShopController extends Controller
 
             return redirect()->route('farmer.my-farm')
                 ->with('success', "Order placed successfully! Purchase Order(s): {$poList}. Your local dealer has received your order request.");
-        } catch (\Throwable $e) {
+        } catch (\Illuminate\Validation\ValidationException $e) {
             DB::rollBack();
 
-            return back()->with('warning', 'Could not complete order: '.$e->getMessage());
+            throw $e;
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            \Illuminate\Support\Facades\Log::error('FarmerShop checkout failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
+
+            return back()->with('warning', 'Could not complete your order right now. Please verify product availability and try again.');
         }
     }
 }

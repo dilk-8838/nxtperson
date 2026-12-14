@@ -26,6 +26,10 @@ class PurchaseOrder extends Model
 
     public const STATUS_CANCELLED = 'cancelled';
 
+    public const STATUS_REJECTED = 'rejected';
+
+    public const STATUS_EXPIRED = 'expired';
+
     public const PAYMENT_UNPAID = 'unpaid';
 
     public const PAYMENT_PENDING = 'payment_pending';
@@ -42,16 +46,23 @@ class PurchaseOrder extends Model
         'rfq_id',
         'produce_reservation_id',
         'buyer_id',
+        'buyer_organization_id',
         'seller_user_id',
         'seller_type',
         'supplier_organization_id',
         'fpo_organization_id',
+        'warehouse_id',
+        'dispatch_warehouse_id',
+        'quality_spec_id',
+        'quality_spec_snapshot',
+        'conversion_rules_snapshot',
         'item_type',
         'produce_lot_id',
         'product_id',
         'fpo_collective_listing_id',
         'item_description',
         'quantity',
+        'dispatched_quantity',
         'unit',
         'unit_price',
         'subtotal',
@@ -62,9 +73,15 @@ class PurchaseOrder extends Model
         'delivery_district',
         'estimated_delivery_date',
         'actual_delivery_date',
+        'seller_accepted_at',
+        'seller_rejected_at',
+        'seller_rejection_reason',
+        'expires_at',
+        'reminder_sent_at',
         'status',
         'payment_status',
         'payment_terms',
+        'advance_percentage',
         'cancellation_reason',
         'notes',
     ];
@@ -73,14 +90,57 @@ class PurchaseOrder extends Model
     {
         return [
             'quantity' => 'decimal:2',
+            'dispatched_quantity' => 'decimal:2',
             'unit_price' => 'decimal:2',
             'subtotal' => 'decimal:2',
             'additional_charges' => 'decimal:2',
             'tax_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
+            'advance_percentage' => 'decimal:2',
+            'quality_spec_snapshot' => 'array',
+            'conversion_rules_snapshot' => 'array',
             'estimated_delivery_date' => 'date',
             'actual_delivery_date' => 'date',
+            'seller_accepted_at' => 'datetime',
+            'seller_rejected_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'reminder_sent_at' => 'datetime',
         ];
+    }
+
+    public function buyerOrganization(): BelongsTo
+    {
+        return $this->belongsTo(BuyerOrganization::class, 'buyer_organization_id');
+    }
+
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class, 'warehouse_id');
+    }
+
+    public function qualitySpec(): BelongsTo
+    {
+        return $this->belongsTo(CommodityQualitySpec::class, 'quality_spec_id');
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(PurchaseOrderItem::class, 'purchase_order_id');
+    }
+
+    public function returns(): HasMany
+    {
+        return $this->hasMany(PurchaseOrderReturn::class, 'purchase_order_id');
+    }
+
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class, 'purchase_order_id');
+    }
+
+    public function goodsReceiptNotes(): HasMany
+    {
+        return $this->hasMany(GoodsReceiptNote::class, 'purchase_order_id');
     }
 
     public function buyer(): BelongsTo
@@ -116,6 +176,11 @@ class PurchaseOrder extends Model
     public function fpoOrganization(): BelongsTo
     {
         return $this->belongsTo(FpoOrganization::class, 'fpo_organization_id');
+    }
+
+    public function dispatchWarehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class, 'dispatch_warehouse_id');
     }
 
     public function produceLot(): BelongsTo
@@ -171,6 +236,8 @@ class PurchaseOrder extends Model
             self::STATUS_DISPATCHED => 'bg-cyan-100 text-cyan-800 border-cyan-300 font-bold',
             self::STATUS_DELIVERED => 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold',
             self::STATUS_CANCELLED => 'bg-red-100 text-red-800 border-red-300',
+            self::STATUS_REJECTED => 'bg-rose-100 text-rose-800 border-rose-300',
+            self::STATUS_EXPIRED => 'bg-stone-200 text-stone-700 border-stone-300',
             default => 'bg-slate-100 text-slate-800 border-slate-300',
         };
     }
@@ -185,6 +252,8 @@ class PurchaseOrder extends Model
             self::STATUS_DISPATCHED => 'In Transit / Dispatched',
             self::STATUS_DELIVERED => 'Delivered & Completed',
             self::STATUS_CANCELLED => 'Cancelled',
+            self::STATUS_REJECTED => 'Rejected by Seller',
+            self::STATUS_EXPIRED => 'Expired (SLA Timeout)',
             default => ucfirst(str_replace('_', ' ', $this->status)),
         };
     }

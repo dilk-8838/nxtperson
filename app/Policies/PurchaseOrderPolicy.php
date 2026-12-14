@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\BuyerMember;
 use App\Models\PurchaseOrder;
 use App\Models\User;
 
@@ -12,24 +13,80 @@ class PurchaseOrderPolicy
      */
     public function view(User $user, PurchaseOrder $po): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
 
-        if ($po->buyer_id === $user->id || $po->seller_user_id === $user->id) {
+        if ($po->buyer_organization_id === null && (int) $po->buyer_id === (int) $user->id) {
             return true;
         }
 
+        if ((int) $po->seller_user_id === (int) $user->id) {
+            return true;
+        }
+
+        if ($po->buyer_organization_id) {
+            if ($po->buyerOrganization?->hasActiveMember($user)) {
+                return true;
+            }
+        }
+
         if ($po->supplier_organization_id) {
-            if ($user->supplierOrganizations()->where('supplier_organizations.id', $po->supplier_organization_id)->exists()) {
+            if ($user->supplierOrganizations()
+                ->where('supplier_organizations.id', $po->supplier_organization_id)
+                ->wherePivotIn('role_in_org', ['owner', 'manager', 'sales_rep'])
+                ->exists()) {
                 return true;
             }
         }
 
         if ($po->fpo_organization_id) {
-            if ($user->fpoOrganizations()->where('fpo_organizations.id', $po->fpo_organization_id)->exists()) {
+            if ($user->fpoOrganizations()
+                ->where('fpo_organizations.id', $po->fpo_organization_id)
+                ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director', 'staff'])
+                ->exists()) {
                 return true;
             }
+        }
+
+        return false;
+    }
+
+    /**
+     * Determine whether the user is an authorized seller party for commercial/write operations.
+     * Direct seller_user_id ownership grants read access only, not organizational approval/dispatch authority.
+     */
+    public function isAuthorizedSellerOperator(User $user, PurchaseOrder $po): bool
+    {
+        return $this->isSeller($user, $po);
+    }
+
+    /**
+     * Determine whether the user can initiate or escalate a dispute on this purchase order.
+     */
+    public function participateInDispute(User $user, PurchaseOrder $po): bool
+    {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if ($this->isBuyer($user, $po) || $this->isSeller($user, $po)) {
+            return true;
+        }
+
+        if ($po->supplier_organization_id) {
+            return $user->supplierOrganizations()
+                ->where('supplier_organizations.id', $po->supplier_organization_id)
+                ->wherePivotIn('role_in_org', ['owner', 'manager', 'sales_rep'])
+                ->exists();
         }
 
         return false;
@@ -37,22 +94,25 @@ class PurchaseOrderPolicy
 
     /**
      * Determine whether the user is an authorized seller party for this order.
+     * On organizational orders, direct seller_user_id ownership grants read access only.
      */
     protected function isSeller(User $user, PurchaseOrder $po): bool
     {
-        if ($po->seller_user_id === $user->id) {
-            return true;
+        if ($po->supplier_organization_id) {
+            return $user->supplierOrganizations()
+                ->where('supplier_organizations.id', $po->supplier_organization_id)
+                ->wherePivotIn('role_in_org', ['owner', 'manager'])
+                ->exists();
         }
 
-        if ($po->supplier_organization_id && $user->supplierOrganizations()->where('supplier_organizations.id', $po->supplier_organization_id)->exists()) {
-            return true;
+        if ($po->fpo_organization_id) {
+            return $user->fpoOrganizations()
+                ->where('fpo_organizations.id', $po->fpo_organization_id)
+                ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])
+                ->exists();
         }
 
-        if ($po->fpo_organization_id && $user->fpoOrganizations()->where('fpo_organizations.id', $po->fpo_organization_id)->exists()) {
-            return true;
-        }
-
-        return false;
+        return $po->seller_user_id === $user->id;
     }
 
     /**
@@ -60,7 +120,20 @@ class PurchaseOrderPolicy
      */
     protected function isBuyer(User $user, PurchaseOrder $po): bool
     {
-        return $po->buyer_id === $user->id;
+        if ($user->isSuspended()) {
+            return false;
+        }
+
+        if ($po->buyer_organization_id) {
+            return $po->buyerOrganization?->hasActiveMember($user, [
+                BuyerMember::ROLE_OWNER,
+                BuyerMember::ROLE_ADMIN,
+                BuyerMember::ROLE_MANAGER,
+                BuyerMember::ROLE_PROCUREMENT_OFFICER,
+            ]) ?? false;
+        }
+
+        return (int) $po->buyer_id === (int) $user->id;
     }
 
     /**
@@ -73,6 +146,10 @@ class PurchaseOrderPolicy
      */
     public function updateStatus(User $user, PurchaseOrder $po, ?string $targetStatus = null): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
@@ -87,7 +164,7 @@ class PurchaseOrderPolicy
         // If target status is provided, validate specific transition capability
         if ($targetStatus !== null) {
             return match ($targetStatus) {
-                PurchaseOrder::STATUS_CONFIRMED => $isSeller || $isBuyer,
+                PurchaseOrder::STATUS_CONFIRMED => $isSeller,
                 PurchaseOrder::STATUS_PROCESSING,
                 PurchaseOrder::STATUS_READY_FOR_DISPATCH,
                 PurchaseOrder::STATUS_DISPATCHED => $isSeller,
@@ -98,7 +175,7 @@ class PurchaseOrderPolicy
 
         // If no target status specified, evaluate based on current order status
         return match ($po->status) {
-            PurchaseOrder::STATUS_PENDING_CONFIRMATION => $isSeller || $isBuyer,
+            PurchaseOrder::STATUS_PENDING_CONFIRMATION => $isSeller,
             PurchaseOrder::STATUS_CONFIRMED,
             PurchaseOrder::STATUS_PROCESSING,
             PurchaseOrder::STATUS_READY_FOR_DISPATCH => $isSeller,
@@ -107,15 +184,25 @@ class PurchaseOrderPolicy
         };
     }
 
+    public function reject(User $user, PurchaseOrder $po): bool
+    {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
+        return $po->status === PurchaseOrder::STATUS_PENDING_CONFIRMATION
+            && ($user->isAdmin() || $this->isSeller($user, $po));
+    }
+
     /**
      * Determine whether the user can cancel the purchase order.
      */
     public function cancel(User $user, PurchaseOrder $po): bool
     {
-        if (! $po->canBeCancelled()) {
+        if ($user->isSuspended() || ! $po->canBeCancelled()) {
             return false;
         }
 
-        return $user->isAdmin() || $po->buyer_id === $user->id || $po->seller_user_id === $user->id;
+        return $user->isAdmin() || $this->isBuyer($user, $po) || $this->isSeller($user, $po);
     }
 }

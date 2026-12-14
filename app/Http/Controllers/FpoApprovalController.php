@@ -74,10 +74,17 @@ class FpoApprovalController extends Controller
             $acceptedKg = (float) ($validated['accepted_quantity'] ?? 0);
             $rejectedKg = (float) ($validated['rejected_quantity'] ?? 0);
             $quarantinedKg = (float) ($validated['quarantined_quantity'] ?? 0);
+            $totalSplitKg = round($acceptedKg + $rejectedKg + $quarantinedKg, 2);
 
-            if (($acceptedKg + $rejectedKg + $quarantinedKg) <= 0) {
+            if ($totalSplitKg <= 0) {
                 throw ValidationException::withMessages([
                     'accepted_quantity' => 'For partial acceptance, please specify the accepted and rejected quantities.',
+                ]);
+            }
+
+            if ($totalSplitKg > $totalMeasuredKg + 0.01) {
+                throw ValidationException::withMessages([
+                    'accepted_quantity' => "Accepted + Rejected + Quarantined ({$totalSplitKg} kg) cannot exceed measured net weight ({$totalMeasuredKg} kg).",
                 ]);
             }
         }

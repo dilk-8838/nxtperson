@@ -294,6 +294,10 @@ class FpoWeightmentController extends Controller
 
         $this->authorize('update', $entry);
 
+        if ((int) $weightment->fpo_gate_entry_id !== (int) $entry->id) {
+            abort(404);
+        }
+
         $validated = $request->validate([
             'resolution_reason' => 'required|string|max:500',
         ]);
@@ -347,6 +351,10 @@ class FpoWeightmentController extends Controller
         }
 
         $this->authorize('view', $entry);
+
+        if ((int) $weightment->fpo_gate_entry_id !== (int) $entry->id) {
+            abort(404);
+        }
 
         $entry->load(['fpoOrganization', 'farmer', 'sourceProduceLot', 'purchaseOrder']);
         $weightment->load(['gateEntryItem', 'originalWeightment', 'resolver', 'creator']);

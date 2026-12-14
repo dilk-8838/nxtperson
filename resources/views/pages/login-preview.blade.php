@@ -11,13 +11,21 @@
                     <x-icon name="crop" class="w-4 h-4 inline-block" />
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">{{ __('messages.nav.login') }}</h1>
-                <p class="text-xs sm:text-sm text-stone-500 mt-1">Gujarat Farmer Mobile Authentication • Demonstration Mode</p>
+                <p class="text-xs sm:text-sm text-stone-500 mt-1">
+                    @if(! app()->isProduction() && config('app.demo_mode', false))
+                        Gujarat Farmer Mobile Authentication • Demonstration Mode
+                    @else
+                        Secure Account Sign In • NxtPerson AgriTech
+                    @endif
+                </p>
             </div>
 
+            @if(! app()->isProduction() && config('app.demo_mode', false))
             <!-- Prominent Demonstration Notice -->
             <x-alert variant="amber" title="Demonstration Onboarding Policy:" class="mb-6">
                 Mobile authentication below uses a simulated demonstration engine. <strong>No commercial SMS gateway is connected and no carrier text messages are dispatched.</strong> Use simulated OTP: <code class="bg-amber-200 px-1.5 py-0.5 rounded font-mono font-bold">123456</code>.
             </x-alert>
+            @endif
 
             @if(session('otp_sent'))
                 <x-alert variant="emerald" title="Simulated OTP Dispatched:" class="mb-6">
@@ -35,6 +43,29 @@
                 </x-alert>
             @endif
 
+            <!-- Standard Email / Phone & Password Login Form -->
+            <form action="{{ route('login.submit') }}" method="POST" class="space-y-4 mb-6">
+                @csrf
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
+                        Email or Mobile Number
+                    </label>
+                    <input type="text" name="login" value="{{ old('login') }}" required autocomplete="username" placeholder="Enter email or 10-digit mobile number" class="w-full rounded-xl border border-stone-300 bg-white py-2.5 px-3 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:outline-hidden">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
+                        Password
+                    </label>
+                    <input type="password" name="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full rounded-xl border border-stone-300 bg-white py-2.5 px-3 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:outline-hidden">
+                </div>
+
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition-all">
+                    Sign In
+                </button>
+            </form>
+
+            @if(! app()->isProduction() && config('app.demo_mode', false))
             <!-- 2-Step Simulated OTP Form -->
             <form action="{{ route('demo.verify-otp') }}" method="POST" class="space-y-4">
                 @csrf
@@ -84,6 +115,7 @@
                             <x-icon name="building" class="w-4 h-4 inline-block" /> Distributor (Anand)
                         </button>
                     </form>
+                    @if(config('app.demo_admin_enabled', false) || session('preview_admin_authorized') || (\Illuminate\Support\Facades\Auth::check() && \Illuminate\Support\Facades\Auth::user()->hasRole('admin')))
                     <form action="{{ route('demo.switch-role') }}" method="POST">
                         @csrf
                         <input type="hidden" name="role" value="admin">
@@ -91,8 +123,33 @@
                             <x-icon name="shield-check" class="w-4 h-4 inline-block" /> Admin (Lead)
                         </button>
                     </form>
+                    @else
+                    <form action="{{ route('demo.switch-role') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="role" value="buyer">
+                        <button type="submit" class="w-full py-2 px-1 rounded-lg border border-blue-300 bg-blue-50 text-blue-900 text-xs font-bold hover:bg-blue-100 transition-colors">
+                            <x-icon name="shopping-cart" class="w-4 h-4 inline-block" /> Buyer (Adani)
+                        </button>
+                    </form>
+                    @endif
                 </div>
+
+                @if(!empty(config('app.preview_admin_key')) && !session('preview_admin_authorized'))
+                <details class="mt-4 pt-3 border-t border-stone-200 text-left">
+                    <summary class="text-[11px] font-semibold text-stone-500 cursor-pointer hover:text-stone-700">
+                        Authorized Demonstrator Access (Unlock Admin Persona)
+                    </summary>
+                    <form action="{{ route('demo.admin-unlock') }}" method="POST" class="mt-2.5 flex gap-2">
+                        @csrf
+                        <input type="password" name="admin_key" placeholder="Enter preview passkey" class="text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white focus:ring-1 focus:ring-emerald-600 focus:outline-hidden flex-1">
+                        <button type="submit" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-900 text-white transition-colors">
+                            Unlock
+                        </button>
+                    </form>
+                </details>
+                @endif
             </div>
+            @endif
         </div>
     </div>
 </div>

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\SupplierMember;
 use App\Models\SupplierOrganization;
 use App\Models\User;
 
@@ -12,6 +13,10 @@ class SupplierOrganizationPolicy
      */
     public function view(User $user, SupplierOrganization $supplier): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
@@ -24,12 +29,17 @@ class SupplierOrganizationPolicy
      */
     public function update(User $user, SupplierOrganization $supplier): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
 
         return $supplier->supplierMembers()
             ->where('user_id', $user->id)
+            ->where('status', SupplierMember::STATUS_ACTIVE)
             ->whereIn('role_in_org', ['owner', 'manager'])
             ->exists();
     }
@@ -39,12 +49,17 @@ class SupplierOrganizationPolicy
      */
     public function manageMembers(User $user, SupplierOrganization $supplier): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
 
         return $supplier->supplierMembers()
             ->where('user_id', $user->id)
+            ->where('status', SupplierMember::STATUS_ACTIVE)
             ->where('role_in_org', 'owner')
             ->exists();
     }

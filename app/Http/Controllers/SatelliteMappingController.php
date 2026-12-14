@@ -7,6 +7,7 @@ use App\Services\Satellite\SatelliteProviderInterface;
 use App\Services\Satellite\SentinelHubProvider;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class SatelliteMappingController extends Controller
 {
@@ -22,7 +23,10 @@ class SatelliteMappingController extends Controller
      */
     public function index(Request $request)
     {
-        $parcels = LandParcel::orderBy('id', 'asc')->get();
+        $user = Auth::user() ?? abort(401);
+        $parcels = $user->isAdmin()
+            ? LandParcel::orderBy('id', 'asc')->get()
+            : LandParcel::where('farmer_id', $user->id)->orderBy('id', 'asc')->get();
 
         $selectedCode = $request->query('parcel');
         $selectedParcel = $selectedCode
@@ -51,6 +55,11 @@ class SatelliteMappingController extends Controller
      */
     public function parcelData(LandParcel $parcel): JsonResponse
     {
+        $user = Auth::user() ?? abort(401);
+        if (! $user->isAdmin() && (int) $parcel->farmer_id !== (int) $user->id) {
+            abort(403, 'Unauthorized access to land parcel telemetry.');
+        }
+
         $telemetry = $this->provider->getParcelTelemetry($parcel);
 
         return response()->json([

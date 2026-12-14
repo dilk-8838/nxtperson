@@ -77,7 +77,7 @@
                 @csrf
                 <button type="submit" 
                         class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-bold transition-all {{ $isLiked ? 'text-red-600 bg-red-50/50 border-red-200' : 'text-stone-700' }}">
-                    <span>{{ $isLiked ? '<x-icon name="star" class="w-4 h-4 inline-block" />️' : '<x-icon name="star" class="w-4 h-4 inline-block" />' }}</span>
+                    <span><x-icon name="star" class="w-4 h-4 inline-block {{ $isLiked ? 'text-amber-500' : '' }}" /></span>
                     <span>{{ $post->likes_count }}</span>
                     <span>{{ __('messages.farmer_app.like') }}</span>
                 </button>

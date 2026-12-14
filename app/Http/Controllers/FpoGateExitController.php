@@ -8,6 +8,8 @@ use App\Models\FpoMember;
 use App\Models\FpoOperationAuditLog;
 use App\Models\FpoOrganization;
 use App\Models\PurchaseOrder;
+use App\Models\Shipment;
+use App\Services\PurchaseOrderLifecycleService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -37,28 +39,7 @@ class FpoGateExitController extends Controller
 
         $org = $user->primaryFpoOrganization();
         if (! $org) {
-            $org = FpoOrganization::firstOrCreate(
-                ['slug' => 'saurashtra-kisan-producer-co'],
-                [
-                    'name' => 'Saurashtra Kisan Producer Company Ltd',
-                    'organization_type' => 'Farmer Producer Company (FPC)',
-                    'registration_number' => 'U01100GJ2023PTC140221',
-                    'incorporation_year' => 2023,
-                    'district' => 'Rajkot',
-                    'state' => 'Gujarat',
-                    'pincode' => '360311',
-                    'authorized_representative_name' => $user->name,
-                    'contact_email' => $user->email,
-                    'contact_phone' => '9876543250',
-                    'verification_status' => FpoOrganization::STATUS_APPROVED,
-                    'verified_at' => now(),
-                ]
-            );
-
-            FpoMember::firstOrCreate(
-                ['fpo_organization_id' => $org->id, 'user_id' => $user->id],
-                ['role_in_fpo' => 'admin', 'is_primary' => true]
-            );
+            abort(403, 'You are not assigned to an active FPO organization.');
         }
 
         return [$user, $org];
@@ -75,6 +56,13 @@ class FpoGateExitController extends Controller
         }
 
         [$currentUser, $organization] = $this->getFpoContext();
+
+        if (! $user->isAdmin() && ! $user->fpoOrganizations()
+            ->where('fpo_organizations.id', $organization->id)
+            ->wherePivotIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::OPERATOR_ROLES)
+            ->exists()) {
+            abort(403, 'Unauthorized FPO role for gate exit authorization.');
+        }
 
         $query = FpoGateExit::with(['fpoOrganization', 'gateEntry', 'purchaseOrder.buyer', 'authorizer', 'recorder'])
             ->orderBy('id', 'desc');
@@ -124,6 +112,13 @@ class FpoGateExitController extends Controller
 
         [$currentUser, $organization] = $this->getFpoContext();
 
+        if (! $user->isAdmin() && ! $user->fpoOrganizations()
+            ->where('fpo_organizations.id', $organization->id)
+            ->wherePivotIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::OPERATOR_ROLES)
+            ->exists()) {
+            abort(403, 'Unauthorized FPO role for gate exit authorization.');
+        }
+
         $gateEntryId = $request->input('gate_entry_id');
         $gateEntry = $gateEntryId ? FpoGateEntry::find($gateEntryId) : null;
 
@@ -153,6 +148,13 @@ class FpoGateExitController extends Controller
 
         [$currentUser, $organization] = $this->getFpoContext();
 
+        if (! $user->isAdmin() && ! $user->fpoOrganizations()
+            ->where('fpo_organizations.id', $organization->id)
+            ->wherePivotIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::OPERATOR_ROLES)
+            ->exists()) {
+            abort(403, 'Unauthorized FPO role for gate exit authorization.');
+        }
+
         $validated = $request->validate([
             'movement_type' => 'required|string|in:order_dispatch,transfer,return_rejected,empty_exit',
             'fpo_gate_entry_id' => 'nullable|exists:fpo_gate_entries,id',
@@ -175,24 +177,37 @@ class FpoGateExitController extends Controller
             }
 
             $order = PurchaseOrder::findOrFail($validated['purchase_order_id']);
+            if (! $user->isAdmin() && (int) $order->fpo_organization_id !== (int) $organization->id) {
+                abort(403, 'Purchase Order does not belong to your FPO organization.');
+            }
 
-            // Disallow dispatch of cancelled order
-            if ($order->status === PurchaseOrder::STATUS_CANCELLED) {
+            // Disallow dispatch of unconfirmed, rejected, expired, or cancelled order
+            if (in_array($order->status, [
+                PurchaseOrder::STATUS_CANCELLED,
+                PurchaseOrder::STATUS_PENDING_CONFIRMATION,
+                PurchaseOrder::STATUS_REJECTED,
+                PurchaseOrder::STATUS_EXPIRED,
+            ], true)) {
                 throw ValidationException::withMessages([
-                    'purchase_order_id' => 'Cannot dispatch a cancelled purchase order.',
+                    'purchase_order_id' => 'Cannot authorize gate exit for an unconfirmed, rejected, expired, or cancelled purchase order.',
                 ]);
             }
 
-            // Check if quantity does not exceed outstanding quantity
-            $alreadyDispatched = FpoGateExit::where('purchase_order_id', $order->id)
+            $inventoryService = app(\App\Services\ProduceInventoryService::class);
+            $orderCanonicalKg = $inventoryService->toCanonicalKg((float) $order->quantity, (string) ($order->unit ?? 'kg'));
+            $alreadyDispatchedKg = (float) FpoGateExit::where('purchase_order_id', $order->id)
                 ->whereIn('status', [FpoGateExit::STATUS_AUTHORIZED, FpoGateExit::STATUS_EXITED])
-                ->sum('dispatched_quantity');
+                ->get(['dispatched_quantity', 'unit'])
+                ->sum(fn (FpoGateExit $exit): float => $inventoryService->toCanonicalKg(
+                    (float) $exit->dispatched_quantity,
+                    (string) ($exit->unit ?? $order->unit ?? 'kg')
+                ));
+            $requestedKg = $inventoryService->toCanonicalKg((float) $validated['dispatched_quantity'], (string) $validated['unit']);
+            $remainingKg = max(0.0, round($orderCanonicalKg - $alreadyDispatchedKg, 4));
 
-            $remainingAuthorized = max(0, (float) $order->quantity - $alreadyDispatched);
-
-            if ((float) $validated['dispatched_quantity'] > ($remainingAuthorized + 0.01)) {
+            if ($requestedKg > ($remainingKg + 0.01)) {
                 throw ValidationException::withMessages([
-                    'dispatched_quantity' => "Dispatched quantity ({$validated['dispatched_quantity']} {$validated['unit']}) exceeds remaining authorized order volume ({$remainingAuthorized} {$order->unit}).",
+                    'dispatched_quantity' => "Dispatched quantity ({$requestedKg} kg) exceeds remaining authorized order volume ({$remainingKg} kg).",
                 ]);
             }
         }
@@ -200,6 +215,9 @@ class FpoGateExitController extends Controller
         // Gate Entry checks if attached
         if (! empty($validated['fpo_gate_entry_id'])) {
             $gateEntry = FpoGateEntry::findOrFail($validated['fpo_gate_entry_id']);
+            if (! $user->isAdmin() && (int) $gateEntry->fpo_organization_id !== (int) $organization->id) {
+                abort(403, 'Gate entry does not belong to your FPO organization.');
+            }
 
             // If entry is vehicle delivery, cannot exit if already exited
             if ($gateEntry->status === FpoGateEntry::STATUS_EXITED) {
@@ -298,11 +316,21 @@ class FpoGateExitController extends Controller
                 }
             }
 
-            // Update attached purchase order status to dispatched (In Transit)
+            // Update attached purchase order status only when structured lifecycle prerequisites are satisfied
             if ($exit->purchase_order_id) {
-                $order = PurchaseOrder::find($exit->purchase_order_id);
-                if ($order && in_array($order->status, [PurchaseOrder::STATUS_READY_FOR_DISPATCH, PurchaseOrder::STATUS_PROCESSING])) {
-                    $order->update(['status' => PurchaseOrder::STATUS_DISPATCHED]);
+                $order = PurchaseOrder::where('id', $exit->purchase_order_id)->lockForUpdate()->first();
+                if ($order) {
+                    $isStructuredOrder = app(PurchaseOrderLifecycleService::class)->isStructuredOrder($order);
+
+                    if ($isStructuredOrder) {
+                        if (! $order->shipments()->exists()) {
+                            throw ValidationException::withMessages([
+                                'purchase_order_id' => 'Structured Purchase Orders cannot be dispatched via FPO gate exit without an authoritative Shipment and physical outbound ledger record.',
+                            ]);
+                        }
+                    } elseif (in_array($order->status, [PurchaseOrder::STATUS_READY_FOR_DISPATCH, PurchaseOrder::STATUS_PROCESSING], true)) {
+                        $order->update(['status' => PurchaseOrder::STATUS_DISPATCHED]);
+                    }
                 }
             }
 
@@ -346,14 +374,23 @@ class FpoGateExitController extends Controller
                 'handover_notes' => $validated['handover_notes'] ?? "Handover confirmed by {$user->name}.",
             ]);
 
-            // Note: Does NOT automatically mark order as delivered unless explicitly verified
+            // Note: Structured orders require arrived Shipment + finalized GRN before delivery confirmation
             if ($exit->purchase_order_id) {
-                $order = PurchaseOrder::find($exit->purchase_order_id);
-                if ($order && $order->status === PurchaseOrder::STATUS_DISPATCHED) {
-                    $order->update([
-                        'status' => PurchaseOrder::STATUS_DELIVERED,
-                        'actual_delivery_date' => now()->toDateString(),
-                    ]);
+                $order = PurchaseOrder::where('id', $exit->purchase_order_id)->lockForUpdate()->first();
+                if ($order) {
+                    $isStructuredOrder = app(PurchaseOrderLifecycleService::class)->isStructuredOrder($order);
+
+                    if ($isStructuredOrder) {
+                        app(PurchaseOrderLifecycleService::class)
+                            ->assertEligibleForFullDelivery($order, 'purchase_order_id');
+                    }
+
+                    if ($order->status === PurchaseOrder::STATUS_DISPATCHED) {
+                        $order->update([
+                            'status' => PurchaseOrder::STATUS_DELIVERED,
+                            'actual_delivery_date' => now()->toDateString(),
+                        ]);
+                    }
                 }
             }
 

@@ -73,14 +73,14 @@ class FpoOrganization extends Model
     public function authorizedUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'fpo_members')
-            ->withPivot(['role_in_fpo', 'is_primary'])
+            ->withPivot(['role_in_fpo', 'status', 'is_primary', 'deactivated_at'])
             ->withTimestamps();
     }
 
     public function primaryContact(): ?User
     {
-        return $this->authorizedUsers()->wherePivot('is_primary', true)->first()
-            ?? $this->authorizedUsers()->first();
+        return $this->authorizedUsers()->wherePivot('status', FpoMember::STATUS_ACTIVE)->wherePivot('is_primary', true)->first()
+            ?? $this->authorizedUsers()->wherePivot('status', FpoMember::STATUS_ACTIVE)->first();
     }
 
     /**
@@ -150,7 +150,10 @@ class FpoOrganization extends Model
      */
     public function hasStaffMember(User $user): bool
     {
-        return $this->fpoMembers()->where('user_id', $user->id)->exists();
+        return $this->fpoMembers()
+            ->where('user_id', $user->id)
+            ->where('status', FpoMember::STATUS_ACTIVE)
+            ->exists();
     }
 
     /**

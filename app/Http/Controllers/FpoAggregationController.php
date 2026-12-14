@@ -10,9 +10,11 @@ use App\Models\FpoOrganization;
 use App\Models\ProduceLot;
 use App\Models\User;
 use App\Notifications\FpoProduceAggregatedNotification;
+use App\Services\ProduceInventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class FpoAggregationController extends Controller
@@ -23,7 +25,17 @@ class FpoAggregationController extends Controller
     protected function getFpoContext(): array
     {
         $user = Auth::user();
-        if (! $user || ! $user->isFpo()) {
+        $isDemoAllowed = ! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false);
+
+        if ($user) {
+            if (! $user->isFpo() && ! $user->isAdmin()) {
+                abort(403, 'FPO account required.');
+            }
+        } else {
+            if (! $isDemoAllowed) {
+                abort(401, 'Authentication required.');
+            }
+
             $user = User::firstOrCreate(
                 ['email' => 'fpo.saurashtra@demo.nxtperson.farm'],
                 [
@@ -41,6 +53,10 @@ class FpoAggregationController extends Controller
 
         $org = $user->primaryFpoOrganization();
         if (! $org) {
+            if (! $isDemoAllowed || Auth::check()) {
+                abort(403, 'No active FPO organization membership.');
+            }
+
             $org = FpoOrganization::firstOrCreate(
                 ['slug' => 'saurashtra-kisan-producer-co'],
                 [
@@ -81,6 +97,7 @@ class FpoAggregationController extends Controller
     public function index(Request $request)
     {
         [$user, $organization] = $this->getFpoContext();
+        Gate::forUser($user)->authorize('view', $organization);
 
         $query = FpoCollectiveListing::with(['crop', 'memberAggregations.farmer'])
             ->where('fpo_organization_id', $organization->id)
@@ -113,6 +130,7 @@ class FpoAggregationController extends Controller
     public function create()
     {
         [$user, $organization] = $this->getFpoContext();
+        Gate::forUser($user)->authorize('update', $organization);
 
         // Fetch active member farmers belonging strictly to this FPO
         $activeMemberUserIds = $organization->farmerMemberships()
@@ -144,6 +162,7 @@ class FpoAggregationController extends Controller
     public function store(Request $request)
     {
         [$user, $organization] = $this->getFpoContext();
+        Gate::forUser($user)->authorize('update', $organization);
 
         $validated = $request->validate([
             'crop_slug' => 'required|string|exists:crops,slug',
@@ -180,42 +199,22 @@ class FpoAggregationController extends Controller
             $totalPooledKg = 0;
             $aggregationRecords = [];
 
-            // 1. Process each member contribution with row locking and stock verification
+            // 1. Process each member contribution with row locking and stock verification via ProduceInventoryService
+            $inventoryService = app(ProduceInventoryService::class);
             foreach ($validated['contributions'] as $contrib) {
                 $produceLotId = (int) $contrib['produce_lot_id'];
                 $commitKg = (float) $contrib['quantity_kg'];
 
-                $lockedLot = ProduceLot::where('id', $produceLotId)->lockForUpdate()->firstOrFail();
+                $previewLot = ProduceLot::findOrFail($produceLotId);
 
                 // Validate membership
-                if (! in_array($lockedLot->farmer_id, $activeMemberUserIds)) {
+                if (! in_array($previewLot->farmer_id, $activeMemberUserIds)) {
                     throw ValidationException::withMessages([
-                        'contributions' => "Farmer for Lot #{$lockedLot->lot_number} is not an active member of {$organization->name}.",
+                        'contributions' => "Farmer for Lot #{$previewLot->lot_number} is not an active member of {$organization->name}.",
                     ]);
                 }
 
-                // Check available quantity
-                $effectiveAvailableKg = ($lockedLot->available_quantity_kg > 0)
-                    ? $lockedLot->available_quantity_kg
-                    : ($lockedLot->quantity_in_kg - ($lockedLot->reserved_quantity_kg + $lockedLot->sold_quantity_kg + $lockedLot->aggregated_quantity_kg));
-
-                if ($effectiveAvailableKg < $commitKg) {
-                    throw ValidationException::withMessages([
-                        'contributions' => "Lot #{$lockedLot->lot_number} only has ".number_format($effectiveAvailableKg, 1).' kg uncommitted stock. Cannot aggregate '.number_format($commitKg, 1).' kg.',
-                    ]);
-                }
-
-                // Deduct from available, add to aggregated & reserved
-                if ($lockedLot->available_quantity_kg > 0) {
-                    $lockedLot->available_quantity_kg = max(0, $lockedLot->available_quantity_kg - $commitKg);
-                    if ($lockedLot->available_quantity_kg <= 0.001) {
-                        $lockedLot->available_quantity_kg = 0;
-                    }
-                }
-
-                $lockedLot->aggregated_quantity_kg += $commitKg;
-                $lockedLot->reserved_quantity_kg += $commitKg;
-                $lockedLot->save();
+                $lockedLot = $inventoryService->commitLotToCollective($produceLotId, $commitKg);
 
                 $totalPooledKg += $commitKg;
                 $aggregationRecords[] = [
@@ -280,6 +279,7 @@ class FpoAggregationController extends Controller
     public function show(FpoCollectiveListing $listing)
     {
         [$user, $organization] = $this->getFpoContext();
+        Gate::forUser($user)->authorize('view', $organization);
 
         if ($listing->fpo_organization_id !== $organization->id && ! $user->isAdmin()) {
             abort(403, 'Unauthorized access to another FPO\'s private collective listing.');
@@ -303,6 +303,7 @@ class FpoAggregationController extends Controller
     public function withdraw(FpoCollectiveListing $listing)
     {
         [$user, $organization] = $this->getFpoContext();
+        Gate::forUser($user)->authorize('update', $organization);
 
         if ($listing->fpo_organization_id !== $organization->id && ! $user->isAdmin()) {
             abort(403, 'Unauthorized.');
@@ -312,33 +313,7 @@ class FpoAggregationController extends Controller
             return redirect()->back()->with('error', 'Listing is already inactive.');
         }
 
-        DB::transaction(function () use ($listing) {
-            $lockedListing = FpoCollectiveListing::where('id', $listing->id)->lockForUpdate()->firstOrFail();
-
-            // Release member aggregations
-            foreach ($lockedListing->memberAggregations as $agg) {
-                if ($agg->status === FpoMemberAggregation::STATUS_POOLED) {
-                    $lot = ProduceLot::where('id', $agg->produce_lot_id)->lockForUpdate()->first();
-                    if ($lot) {
-                        $releasedKg = (float) $agg->committed_quantity_kg;
-                        $lot->aggregated_quantity_kg = max(0, $lot->aggregated_quantity_kg - $releasedKg);
-                        $lot->reserved_quantity_kg = max(0, $lot->reserved_quantity_kg - $releasedKg);
-                        $lot->available_quantity_kg += $releasedKg;
-                        if (in_array($lot->status, [ProduceLot::STATUS_PARTIALLY_SOLD, ProduceLot::STATUS_SOLD_OUT]) && $lot->available_quantity_kg > 0) {
-                            $lot->status = ProduceLot::STATUS_INVENTORY_AVAILABLE;
-                        }
-                        $lot->save();
-                    }
-
-                    $agg->status = FpoMemberAggregation::STATUS_RELEASED;
-                    $agg->save();
-                }
-            }
-
-            $lockedListing->available_quantity_kg = 0;
-            $lockedListing->status = FpoCollectiveListing::STATUS_WITHDRAWN;
-            $lockedListing->save();
-        });
+        app(ProduceInventoryService::class)->withdrawCollectiveListing($listing);
 
         return redirect()->route('fpo.collective.show', $listing->id)
             ->with('success', "Collective listing #{$listing->listing_number} has been withdrawn and member stock has been released.");

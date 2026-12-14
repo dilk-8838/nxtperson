@@ -70,7 +70,7 @@
                     ['key' => 'entered', 'label' => 'Vehicle Entered', 'icon' => 'truck'],
                     ['key' => 'weighed', 'label' => 'Gross & Net Weighed', 'icon' => 'scale'],
                     ['key' => 'testing', 'label' => 'Testing & Inspection', 'icon' => 'microscope'],
-                    ['key' => 'approval', 'label' => 'Quality Sign-Off', 'icon' => '<x-icon name="file-text" class="w-4 h-4 inline-block" />️'],
+                    ['key' => 'approval', 'label' => 'Quality Sign-Off', 'icon' => 'file-text'],
                     ['key' => 'inventory', 'label' => 'Inventory Posted', 'icon' => 'box'],
                     ['key' => 'exited', 'label' => 'Exit & Handover', 'icon' => 'shield-check'],
                 ];
@@ -94,12 +94,18 @@
                         $isCurrent = $i === $currentStageIndex;
                     @endphp
                     <div class="p-3 rounded-xl border text-center transition {{ $isCurrent ? 'bg-emerald-950/60 border-emerald-500 shadow-md shadow-emerald-950' : ($isCompleted ? 'bg-slate-900/50 border-emerald-500/40 text-emerald-300' : 'bg-slate-900/30 border-slate-800 text-slate-500') }}">
-                        <div class="text-xl mb-1">{{ $stage['icon'] }}</div>
+                        <div class="text-xl mb-1 flex justify-center"><x-icon :name="$stage['icon']" class="w-5 h-5" /></div>
                         <div class="text-xs font-bold {{ $isCurrent ? 'text-emerald-400' : ($isCompleted ? 'text-emerald-300' : 'text-slate-400') }}">
                             {{ $stage['label'] }}
                         </div>
                         <div class="text-[10px] mt-0.5 font-medium {{ $isCurrent ? 'text-emerald-300' : ($isCompleted ? 'text-emerald-400/80' : 'text-slate-600') }}">
-                            {{ $isCurrent ? '● Active Stage' : ($isCompleted ? '<x-icon name="check-circle" class="w-4 h-4 inline-block" /> Completed' : 'Pending') }}
+                            @if($isCurrent)
+                                ● Active Stage
+                            @elseif($isCompleted)
+                                <x-icon name="check-circle" class="w-4 h-4 inline-block" /> Completed
+                            @else
+                                Pending
+                            @endif
                         </div>
                     </div>
                 @endforeach

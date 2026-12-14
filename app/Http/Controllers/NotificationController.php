@@ -9,79 +9,11 @@ use Illuminate\Support\Facades\Auth;
 class NotificationController extends Controller
 {
     /**
-     * Resolve the active authenticated user, with fallback to demo user perspective.
+     * Resolve the active authenticated user.
      */
     protected function getActiveUser(): User
     {
-        $user = Auth::user();
-        if ($user) {
-            return $user;
-        }
-
-        $demoRole = session('demo_role', 'farmer');
-
-        return match ($demoRole) {
-            'admin' => User::firstOrCreate(
-                ['email' => 'admin@demo.nxtperson.farm'],
-                [
-                    'name' => 'Agronomic Systems Administrator (Demo Admin)',
-                    'phone' => '9876543230',
-                    'role' => 'admin',
-                    'district' => 'Gandhinagar',
-                    'state' => 'Gujarat',
-                    'pincode' => '382010',
-                    'password' => bcrypt('demo1234'),
-                ]
-            ),
-            'buyer' => User::firstOrCreate(
-                ['email' => 'buyer.procurement@demo.nxtperson.farm'],
-                [
-                    'name' => 'Adani Agri Fresh / Saurashtra Agro (Demo Buyer)',
-                    'phone' => '9876543240',
-                    'role' => 'buyer',
-                    'district' => 'Ahmedabad',
-                    'state' => 'Gujarat',
-                    'pincode' => '380001',
-                    'password' => bcrypt('demo1234'),
-                ]
-            ),
-            'supplier', 'distributor' => User::firstOrCreate(
-                ['email' => 'supplier.agritech@demo.nxtperson.farm'],
-                [
-                    'name' => 'AgriTech Inputs Gujarat (Demo Supplier)',
-                    'phone' => '9876543220',
-                    'role' => 'supplier',
-                    'district' => 'Anand',
-                    'state' => 'Gujarat',
-                    'pincode' => '388001',
-                    'password' => bcrypt('demo1234'),
-                ]
-            ),
-            'fpo', 'cooperative' => User::firstOrCreate(
-                ['email' => 'fpo.saurashtra@demo.nxtperson.farm'],
-                [
-                    'name' => 'Saurashtra Kisan Producer Co. (Demo FPO)',
-                    'phone' => '9876543250',
-                    'role' => 'fpo',
-                    'district' => 'Rajkot',
-                    'state' => 'Gujarat',
-                    'pincode' => '360001',
-                    'password' => bcrypt('demo1234'),
-                ]
-            ),
-            default => User::firstOrCreate(
-                ['phone' => '9876543210'],
-                [
-                    'name' => 'Suresh Patel (Demo Farmer)',
-                    'email' => 'suresh.patel@demo.nxtperson.farm',
-                    'role' => 'farmer',
-                    'district' => 'Rajkot',
-                    'state' => 'Gujarat',
-                    'pincode' => '360001',
-                    'password' => bcrypt('demo1234'),
-                ]
-            ),
-        };
+        return Auth::user() ?? abort(401, 'Authentication required.');
     }
 
     /**
@@ -113,7 +45,10 @@ class NotificationController extends Controller
     public function poll(Request $request)
     {
         $user = $this->getActiveUser();
-        $since = $request->input('since');
+        $validated = $request->validate([
+            'since' => ['nullable', 'date'],
+        ]);
+        $since = $validated['since'] ?? null;
 
         $query = $user->unreadNotifications()->orderBy('created_at', 'desc');
 

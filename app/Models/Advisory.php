@@ -12,6 +12,7 @@ class Advisory extends Model
     protected $fillable = [
         'ticket_number',
         'crop_slug',
+        'farmer_id',
         'farmer_name',
         'farmer_phone',
         'farmer_district',
@@ -24,8 +25,12 @@ class Advisory extends Model
         'ai_confidence',
         'status',
         'assigned_agronomist',
+        'assigned_officer_id',
+        'organization_type',
+        'organization_id',
         'agronomist_notes',
         'is_demonstration',
+        'tracking_token_generation',
     ];
 
     protected function casts(): array

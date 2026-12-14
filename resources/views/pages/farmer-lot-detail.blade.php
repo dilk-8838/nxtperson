@@ -386,7 +386,7 @@
                     @endphp
                     <div class="p-3 rounded-2xl border text-xs {{ $isCurrent ? 'bg-emerald-50 border-emerald-500 font-bold text-emerald-950 shadow-xs' : ($isCompleted ? 'bg-stone-50 border-emerald-300 text-stone-800' : 'bg-stone-50/50 border-stone-200 text-stone-400') }}">
                         <div class="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-xs font-bold mb-1.5 {{ $isCompleted ? 'bg-emerald-600 text-white' : 'bg-stone-200 text-stone-500' }}">
-                            {{ $isCompleted ? '<x-icon name="check-circle" class="w-4 h-4 inline-block" />' : $idx + 1 }}
+                            @if($isCompleted)<x-icon name="check-circle" class="w-4 h-4 inline-block" />@else{{ $idx + 1 }}@endif
                         </div>
                         <div class="font-bold text-[11px] leading-tight">{{ $stg['label'] }}</div>
                         <div class="text-[10px] text-stone-500 mt-1 leading-snug hidden sm:block">{{ $stg['desc'] }}</div>

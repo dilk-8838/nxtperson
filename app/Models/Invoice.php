@@ -31,7 +31,9 @@ class Invoice extends Model
 
     protected $fillable = [
         'invoice_number',
+        'document_type',
         'purchase_order_id',
+        'goods_receipt_note_id',
         'buyer_id',
         'seller_user_id',
         'seller_type',
@@ -98,6 +100,16 @@ class Invoice extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(CommercialPayment::class);
+    }
+
+    public function adjustments(): HasMany
+    {
+        return $this->hasMany(InvoiceAdjustment::class, 'invoice_id');
+    }
+
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(PaymentAllocation::class, 'invoice_id');
     }
 
     public function isPaid(): bool
@@ -168,6 +180,32 @@ class Invoice extends Model
         return $paise;
     }
 
+    public function netAdjustmentsPaise(): int
+    {
+        $net = 0;
+        $adjustments = $this->adjustments()
+            ->where('status', 'applied')
+            ->get(['adjustment_type', 'amount_paise']);
+
+        foreach ($adjustments as $adj) {
+            if (in_array($adj->adjustment_type, InvoiceAdjustment::ZERO_IMPACT_TYPES, true)) {
+                continue;
+            }
+            if (in_array($adj->adjustment_type, InvoiceAdjustment::REDUCING_TYPES, true)) {
+                $net -= (int) $adj->amount_paise;
+            } else {
+                $net += (int) $adj->amount_paise;
+            }
+        }
+
+        return $net;
+    }
+
+    public function adjustedTotalPaise(): int
+    {
+        return max(0, $this->totalAmountPaise() + $this->netAdjustmentsPaise());
+    }
+
     public function totalVerifiedPaidPaise(): int
     {
         $verifiedPayments = $this->payments()
@@ -177,8 +215,10 @@ class Invoice extends Model
         $paidPaise = 0;
         foreach ($verifiedPayments as $payment) {
             try {
-                $amountStr = (string) $payment->amount;
-                $amountPaise = self::parseMoneyToPaise($amountStr);
+                $amountStr = trim((string) $payment->amount);
+                $isNegative = str_starts_with($amountStr, '-');
+                $unsignedStr = $isNegative ? ltrim(substr($amountStr, 1)) : $amountStr;
+                $amountPaise = self::parseMoneyToPaise($unsignedStr);
             } catch (\Throwable $e) {
                 throw new \UnexpectedValueException(
                     "Verified payment #{$payment->payment_number} on Invoice #{$this->invoice_number} has an invalid or malformed payment amount.",
@@ -192,20 +232,33 @@ class Invoice extends Model
                 );
             }
 
-            if ($amountPaise > 0) {
-                if ($paidPaise > PHP_INT_MAX - $amountPaise) {
-                    throw new \OverflowException('Total verified payments exceed integer representation limit.');
-                }
-                $paidPaise += $amountPaise;
+            $signedPaise = $isNegative ? -$amountPaise : $amountPaise;
+            if ($signedPaise > 0) {
+                $outboundAllocatedPaise = (int) PaymentAllocation::where('commercial_payment_id', $payment->id)
+                    ->where('invoice_id', '!=', $this->id)
+                    ->sum('allocated_amount_paise');
+                $signedPaise = max(0, $signedPaise - $outboundAllocatedPaise);
             }
+            if ($signedPaise > 0 && $paidPaise > PHP_INT_MAX - $signedPaise) {
+                throw new \OverflowException('Total verified payments exceed integer representation limit.');
+            }
+
+            $paidPaise += $signedPaise;
         }
 
-        return $paidPaise;
+        $allocatedPaise = (int) $this->allocations()
+            ->whereHas('payment', function ($q): void {
+                $q->where('status', CommercialPayment::STATUS_VERIFIED)
+                    ->whereNull('invoice_id');
+            })
+            ->sum('allocated_amount_paise');
+
+        return max(0, $paidPaise + $allocatedPaise);
     }
 
     public function balanceDuePaise(): int
     {
-        return max(0, $this->totalAmountPaise() - $this->totalVerifiedPaidPaise());
+        return max(0, $this->adjustedTotalPaise() - $this->totalVerifiedPaidPaise());
     }
 
     public function totalVerifiedPaid(): float

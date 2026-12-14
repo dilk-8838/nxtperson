@@ -543,6 +543,14 @@ class BatchTwoMarketplaceAndTradingTest extends TestCase
         $this->assertNotNull($po);
         $this->assertEquals(120200.00, (float) $po->total_amount);
         $this->assertEquals(2000, (float) $po->quantity);
+        $this->assertEquals(PurchaseOrder::STATUS_PENDING_CONFIRMATION, $po->status);
+
+        // Seller must explicitly accept the generated Purchase Order
+        $this->actingAs($farmer)
+            ->post(route('orders.accept', $po->id))
+            ->assertRedirect();
+
+        $po->refresh();
         $this->assertEquals(PurchaseOrder::STATUS_CONFIRMED, $po->status);
 
         // Check stock was decremented safely

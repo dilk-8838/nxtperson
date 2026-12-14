@@ -28,7 +28,11 @@
     <!-- Styles & Scripts via Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-full flex flex-col bg-white text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 pb-16 lg:pb-0 overflow-x-hidden">
+@php
+    $__showFarmerMobileDock = trim($__env->yieldContent('hide_mobile_dock')) !== 'true'
+        && (! auth()->check() || auth()->user()->operationalContext() === 'farmer');
+@endphp
+<body class="min-h-full flex flex-col bg-white text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 {{ $__showFarmerMobileDock ? 'pb-16 lg:pb-0' : '' }} overflow-x-hidden">
 
     <!-- Navbar Component -->
     @include('components.navbar')
@@ -44,6 +48,16 @@
             </div>
         </div>
     @endif
+    @if(session('notice'))
+        <div class="bg-amber-600 text-white text-xs sm:text-sm py-2 px-4 shadow-sm border-b border-amber-700 animate-fadeIn">
+            <div class="agri-container flex items-center justify-between">
+                <span class="flex items-center gap-2 font-medium">
+                    <span class="text-base"><x-icon name="info" class="w-5 h-5 inline-block" /></span> {{ session('notice') }}
+                </span>
+                <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-amber-200 hover:text-white text-base font-bold">✕</button>
+            </div>
+        </div>
+    @endif
 
     <!-- Main Content Canvas -->
     <main class="flex-grow">
@@ -56,8 +70,9 @@
     <!-- Footer Component -->
     @include('components.footer')
 
-    <!-- Mobile Bottom Navigation Dock (Fixed for screens <= 768px) -->
-    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 py-1.5 px-3 flex justify-around items-center shadow-lg text-[10px] font-medium text-stone-600">
+    @if($__showFarmerMobileDock)
+    <!-- Mobile Bottom Navigation Dock (Farmer & Public contexts only — NAV-004) -->
+    <nav aria-label="Farmer Quick Navigation" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 py-1.5 px-3 flex justify-around items-center shadow-lg text-[10px] font-medium text-stone-600">
         <a href="{{ route('home') }}" class="flex flex-col items-center gap-0.5 p-1 touch-target justify-center {{ request()->routeIs('home') ? 'text-emerald-800 font-bold' : 'hover:text-emerald-700' }}">
             <span class="text-lg"><x-icon name="crop" class="w-5 h-5 inline-block" /></span>
             <span>Home</span>
@@ -79,6 +94,7 @@
             <span>NDVI</span>
         </a>
     </nav>
+    @endif
 
     <!-- Micro JS for Interactive Elements & PWA Registration -->
     <script>

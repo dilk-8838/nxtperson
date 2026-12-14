@@ -29,6 +29,9 @@ class SoilTestRequest extends Model
     protected $fillable = [
         'request_number',
         'farmer_id',
+        'assigned_officer_id',
+        'organization_type',
+        'organization_id',
         'farmer_name',
         'phone',
         'email',

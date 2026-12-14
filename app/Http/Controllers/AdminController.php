@@ -20,7 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class AdminController extends Controller
 {
@@ -620,7 +620,7 @@ class AdminController extends Controller
      * Securely stream verification documents without public exposure.
      * Accessible only by authorized administrators or the respective profile owner.
      */
-    public function streamVerificationDocument(Request $request, string $type, int $id): BinaryFileResponse
+    public function streamVerificationDocument(Request $request, string $type, int $id): Response
     {
         $user = Auth::user();
         if (! $user) {
@@ -640,9 +640,9 @@ class AdminController extends Controller
         if ($user->isAdmin()) {
             $isAuthorized = true;
         } elseif ($type === 'supplier') {
-            $isAuthorized = $target->supplierMembers()->where('user_id', $user->id)->exists();
+            $isAuthorized = $target->hasMember($user);
         } elseif ($type === 'fpo') {
-            $isAuthorized = $target->fpoMembers()->where('user_id', $user->id)->exists();
+            $isAuthorized = $target->hasStaffMember($user);
         } elseif ($type === 'buyer' || $type === 'farmer') {
             $isAuthorized = ($target->user_id === $user->id);
         }
@@ -660,12 +660,10 @@ class AdminController extends Controller
             abort(404, 'Verification document file could not be located in secure storage.');
         }
 
-        $fullPath = $disk->path($target->document_path);
         $mime = $disk->mimeType($target->document_path) ?? 'application/octet-stream';
 
-        return response()->file($fullPath, [
+        return $disk->response($target->document_path, basename($target->document_path), [
             'Content-Type' => $mime,
-            'Content-Disposition' => 'inline; filename="'.basename($fullPath).'"',
         ]);
     }
 }

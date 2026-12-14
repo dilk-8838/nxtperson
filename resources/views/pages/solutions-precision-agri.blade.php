@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Precision Agriculture with IoT & Smart Irrigation - Nxtperson')
+@section('title', 'Precision Agriculture & Smart Irrigation - Nxtperson')
 @section('meta_description', 'Nxtperson\'s precision agriculture vision combining satellite remote sensing, micro-weather analytics, and planned IoT smart irrigation sensors to optimize water usage and field health.')
 
 @section('content')
@@ -34,7 +34,7 @@
                         Strategic Solution Pillar 2
                     </span>
                     <h1 class="text-3xl sm:text-5xl font-black text-stone-900 tracking-tight leading-tight">
-                        Precision Agriculture & Smart Irrigation
+                        Precision Agriculture &amp; Smart Irrigation
                     </h1>
                     <p class="text-lg sm:text-xl font-bold text-emerald-900">
                         Up to 30% Water Savings & Real-Time Micro-Climate Telemetry
