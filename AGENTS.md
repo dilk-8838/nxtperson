@@ -1,3 +1,22 @@
+<nxtperson-project-context>
+# NxtPerson Private Limited — Project Agent Entry Point
+
+- **Purpose:** Multi-vertical web platform (1. IT & Technology Service, 2. Agriculture & Agritech, 3. Packaging & Paper Products).
+- **Stack:** Laravel 13, PHP 8.3+, Blade, Tailwind CSS v4, Vite v8, SQLite.
+- **Required Reading Order (Progressive):**
+  1. `docs/ai-context/START-HERE.md`
+  2. `docs/nxtperson-agent-context/checkpoint.md`
+  3. `docs/planning/master-development-plan.md` (when planning/executing next tasks)
+  4. `docs/nxtperson-agent-context/business-decisions.md` (when touching business/finance/distributor rules)
+- **Safety Boundaries:**
+  - Production readiness is **NO-GO**; do **not** deploy, force-push, rewrite Git history, or alter repository visibility.
+  - Never mutate `database/database.sqlite` or existing review DBs via SQL, migrations, seeders, or tests. Always use isolated disposable SQLite (`:memory:` via `phpunit.xml` or temp file).
+  - Never change approved financial rules (integer paise, accepted-only canonical kg, separation of duties, append-only audit) or legal policies without explicit owner approval.
+  - Do not commit `.env`, `*.sqlite*`, backups, credentials, or private client documents.
+- **Verification Commands:** `.\scripts\verify-project.ps1` (focused) or `.\scripts\verify-project.ps1 -FullSuite` (full PHPUnit at 512M memory). Frontend build: `npm run build`.
+- **Handover Rule:** Update `docs/nxtperson-agent-context/checkpoint.md` and `docs/nxtperson-agent-context/client-feedback-register.md` after verified milestone changes.
+</nxtperson-project-context>
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
