@@ -58,6 +58,11 @@ class FpoDashboardController extends Controller
     {
         $org = $user->primaryFpoOrganization();
         if (! $org) {
+            $isDemoAllowed = ! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false);
+            if (! $isDemoAllowed || Auth::check()) {
+                abort(403, 'No active FPO organization membership.');
+            }
+
             $org = FpoOrganization::firstOrCreate(
                 ['slug' => 'saurashtra-kisan-producer-co'],
                 [

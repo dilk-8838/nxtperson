@@ -89,6 +89,14 @@ class SupplierDirectoryController extends Controller
             return redirect()->route('login')->with('error', 'Please sign in to send an enquiry.');
         }
 
+        if ($user->isSuspended()) {
+            abort(403, 'Your account is suspended and cannot submit enquiries.');
+        }
+
+        if (! $supplierOrganization->isApproved()) {
+            abort(404);
+        }
+
         $validated = $request->validate([
             'subject' => ['required', 'string', 'max:200'],
             'message' => ['required', 'string', 'min:10', 'max:2000'],
@@ -96,6 +104,17 @@ class SupplierDirectoryController extends Controller
             'target_quantity' => ['nullable', 'numeric', 'min:0.01'],
             'target_unit' => ['nullable', 'string', 'max:30'],
         ]);
+
+        if (! empty($validated['product_id'])) {
+            $belongsToSupplier = \App\Models\Product::where('id', $validated['product_id'])
+                ->where('supplier_organization_id', $supplierOrganization->id)
+                ->exists();
+            if (! $belongsToSupplier) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'product_id' => 'The selected product does not belong to this supplier organization.',
+                ]);
+            }
+        }
 
         $enquiryNumber = 'ENQ-'.date('Ymd').'-'.strtoupper(Str::random(6));
 
@@ -111,8 +130,8 @@ class SupplierDirectoryController extends Controller
             'status' => SupplierEnquiry::STATUS_OPEN,
         ]);
 
-        // Dispatch notification to supplier team members
-        foreach ($supplierOrganization->users as $member) {
+        // Dispatch notification to active supplier team members only
+        foreach ($supplierOrganization->users()->wherePivot('status', \App\Models\SupplierMember::STATUS_ACTIVE)->get() as $member) {
             $member->notify(new SupplierEnquiryNotification($enquiry));
         }
 

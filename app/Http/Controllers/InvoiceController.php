@@ -41,25 +41,46 @@ class InvoiceController extends Controller
         $query = Invoice::with(['purchaseOrder', 'buyer', 'sellerUser', 'supplierOrganization', 'fpoOrganization'])
             ->orderBy('id', 'desc');
 
-        if (! $user->isAdmin()) {
-            if ($user->isBuyer()) {
-                $query->where('buyer_id', $user->id);
-            } elseif ($user->isSupplier()) {
-                $supplierOrgIds = $user->supplierOrganizations()->pluck('supplier_organizations.id');
-                $query->where(function ($q) use ($user, $supplierOrgIds) {
-                    $q->where('seller_user_id', $user->id)
-                        ->orWhereIn('supplier_organization_id', $supplierOrgIds);
+        if ($user->isSuspended()) {
+            $query->whereRaw('1 = 0');
+        } elseif (! $user->isAdmin()) {
+            $buyerOrgIds = $user->buyerOrganizations()
+                ->where('buyer_organizations.status', \App\Models\BuyerOrganization::STATUS_ACTIVE)
+                ->pluck('buyer_organizations.id');
+            $supplierOrgIds = $user->supplierOrganizations()
+                ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
+                ->wherePivotIn('role_in_org', ['owner', 'manager', 'sales_rep'])
+                ->pluck('supplier_organizations.id');
+            $fpoOrgIds = $user->fpoOrganizations()
+                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
+                ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director', 'staff'])
+                ->pluck('fpo_organizations.id');
+
+            $query->where(function ($q) use ($user, $buyerOrgIds, $supplierOrgIds, $fpoOrgIds) {
+                $q->where(function ($personalBuyer) use ($user) {
+                    $personalBuyer->where('buyer_id', $user->id)
+                        ->where(function ($poScope) {
+                            $poScope->whereNull('purchase_order_id')
+                                ->orWhereHas('purchaseOrder', fn ($po) => $po->whereNull('buyer_organization_id'));
+                        });
+                })->orWhere(function ($personalSeller) use ($user) {
+                    $personalSeller->where('seller_user_id', $user->id)
+                        ->whereNull('supplier_organization_id')
+                        ->whereNull('fpo_organization_id');
                 });
-            } elseif ($user->isFpo()) {
-                $fpoOrgIds = $user->fpoOrganizations()->pluck('fpo_organizations.id');
-                $query->where(function ($q) use ($user, $fpoOrgIds) {
-                    $q->where('seller_user_id', $user->id)
-                        ->orWhereIn('fpo_organization_id', $fpoOrgIds);
-                });
-            } else {
-                // Farmer
-                $query->where('seller_user_id', $user->id);
-            }
+
+                if ($buyerOrgIds->isNotEmpty()) {
+                    $q->orWhereHas('purchaseOrder', fn ($po) => $po->whereIn('buyer_organization_id', $buyerOrgIds));
+                }
+
+                if ($supplierOrgIds->isNotEmpty()) {
+                    $q->orWhereIn('supplier_organization_id', $supplierOrgIds);
+                }
+
+                if ($fpoOrgIds->isNotEmpty()) {
+                    $q->orWhereIn('fpo_organization_id', $fpoOrgIds);
+                }
+            });
         }
 
         if ($request->filled('status')) {
@@ -105,19 +126,37 @@ class InvoiceController extends Controller
 
         $allocatablePayments = collect();
         if ($invoice->buyer_id) {
-            $candidates = CommercialPayment::where('payer_user_id', $invoice->buyer_id)
+            $buyerOrgId = $invoice->purchaseOrder?->buyer_organization_id;
+            $candidatesQuery = CommercialPayment::where('payer_user_id', $invoice->buyer_id)
                 ->where('status', CommercialPayment::STATUS_VERIFIED)
                 ->where('amount', '>', 0)
                 ->whereNull('invoice_id')
-                ->get();
+                ->whereHas('purchaseOrder', function ($poQuery) use ($buyerOrgId, $invoice): void {
+                    if ($buyerOrgId !== null) {
+                        $poQuery->where('buyer_organization_id', $buyerOrgId);
+                    } else {
+                        $poQuery->whereNull('buyer_organization_id');
+                    }
+
+                    if ($invoice->supplier_organization_id) {
+                        $poQuery->where('supplier_organization_id', $invoice->supplier_organization_id);
+                    } elseif ($invoice->fpo_organization_id) {
+                        $poQuery->where('fpo_organization_id', $invoice->fpo_organization_id);
+                    } elseif ($invoice->seller_user_id) {
+                        $poQuery->whereNull('supplier_organization_id')
+                            ->whereNull('fpo_organization_id')
+                            ->where('seller_user_id', $invoice->seller_user_id);
+                    }
+                });
+
+            $candidates = $candidatesQuery->get();
 
             foreach ($candidates as $cand) {
                 $totalPaise = Invoice::parseMoneyToPaise((string) $cand->amount) ?? 0;
-                $refundedPaise = (int) round(
-                    abs((float) CommercialPayment::where('parent_payment_id', $cand->id)
-                        ->where('status', CommercialPayment::STATUS_VERIFIED)
-                        ->sum('amount')) * 100
-                );
+                $refundedPaise = CommercialPayment::where('parent_payment_id', $cand->id)
+                    ->where('status', CommercialPayment::STATUS_VERIFIED)
+                    ->get()
+                    ->sum(fn ($refund): int => Invoice::parseMoneyToPaise(ltrim(trim((string) $refund->amount), '-')) ?? 0);
                 $usedPaise = (int) PaymentAllocation::where('commercial_payment_id', $cand->id)->sum('allocated_amount_paise');
                 $remainingPaise = max(0, $totalPaise - $refundedPaise - $usedPaise);
                 if ($remainingPaise > 0) {

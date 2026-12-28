@@ -29,7 +29,7 @@ class SupplierOrganizationPolicy
      */
     public function update(User $user, SupplierOrganization $supplier): bool
     {
-        if ($user->isSuspended()) {
+        if ($user->isSuspended() || $supplier->verification_status === SupplierOrganization::STATUS_SUSPENDED) {
             return false;
         }
 
@@ -49,7 +49,7 @@ class SupplierOrganizationPolicy
      */
     public function manageMembers(User $user, SupplierOrganization $supplier): bool
     {
-        if ($user->isSuspended()) {
+        if ($user->isSuspended() || $supplier->verification_status === SupplierOrganization::STATUS_SUSPENDED) {
             return false;
         }
 

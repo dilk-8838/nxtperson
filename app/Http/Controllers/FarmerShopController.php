@@ -27,6 +27,10 @@ class FarmerShopController extends Controller
             return $user;
         }
 
+        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+            abort(401, 'Authentication required.');
+        }
+
         return User::firstOrCreate(
             ['email' => 'suresh.patel@demo.nxtperson.farm'],
             [

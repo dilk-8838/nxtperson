@@ -1,5 +1,10 @@
+@php
+    $__themeOverride = trim($__env->yieldContent('theme'));
+    $__activeTheme = \App\Support\VerticalTheme::resolve(request(), $__themeOverride !== '' ? $__themeOverride : null);
+    $__activeThemeMeta = \App\Support\VerticalTheme::meta($__activeTheme);
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full" data-theme="{{ $__activeTheme }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -20,7 +25,7 @@
 
     <!-- Progressive Web App Meta & Manifest -->
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <meta name="theme-color" content="#071f37">
+    <meta name="theme-color" content="{{ $__activeThemeMeta['theme_color'] }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="NxtPerson">
@@ -32,7 +37,7 @@
     $__showFarmerMobileDock = trim($__env->yieldContent('hide_mobile_dock')) !== 'true'
         && (! auth()->check() || auth()->user()->operationalContext() === 'farmer');
 @endphp
-<body class="min-h-full flex flex-col bg-white text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 {{ $__showFarmerMobileDock ? 'pb-16 lg:pb-0' : '' }} overflow-x-hidden">
+<body data-theme="{{ $__activeTheme }}" class="min-h-full flex flex-col theme-canvas selection:bg-emerald-100 selection:text-emerald-900 {{ $__showFarmerMobileDock ? 'pb-16 lg:pb-0' : '' }} overflow-x-hidden">
 
     <!-- Navbar Component -->
     @include('components.navbar')

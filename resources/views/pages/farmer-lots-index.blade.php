@@ -1,39 +1,28 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'My Produce Lots & Grading Tracker — Nxtperson Private Limited')
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-6xl">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('dashboard') }}" class="hover:text-emerald-800">Farmer Portal</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">Produce Lots & Grading Tracker</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">My Produce Lots</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Grading Tracker</p>
+@endsection
 
-        <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-            <div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#00875a]/15 text-[#00875a] border border-[#00875a]/30">
-                    <span class="w-2 h-2 rounded-full bg-[#00875a] animate-pulse"></span>
-                    Farm-Gate Optical Quality Assurance
-                </span>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight mt-2">
-                    My Produce Lots
-                </h1>
-                <p class="text-slate-600 text-sm mt-0.5">
-                    Track quality grading results, indicative APMC valuations, and sales status across your harvest submissions.
-                </p>
-            </div>
-            <a href="{{ route('farmer.sell.create') }}" class="px-6 py-3 bg-[#0c365b] hover:bg-[#071f37] text-white font-bold rounded-full shadow-md shadow-[#0c365b]/20 transition-all text-sm flex items-center justify-center gap-2 hover:shadow-lg shrink-0">
-                <span><x-icon name="camera" class="w-4 h-4 inline-block" /></span>
+@section('dashboard-content')
+<div class="space-y-5">
+    <x-dashboard.page-header
+        title="My Produce Lots"
+        context="Track quality grading results, indicative APMC valuations, and sales status across your harvest submissions."
+        :breadcrumbs="[
+            ['label' => 'Farmer Portal', 'url' => route('dashboard')],
+            ['label' => 'Produce Lots & Grading Tracker'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('farmer.sell.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0c365b] hover:bg-[#071f37] text-white font-semibold text-[12px]">
+                <x-icon name="camera" class="w-3.5 h-3.5" />
                 <span>Sell New Harvest Lot</span>
-                <span>→</span>
             </a>
-        </div>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         <!-- KPI Metrics -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -175,6 +164,5 @@
                 </div>
             @endif
         </div>
-    </div>
 </div>
 @endsection

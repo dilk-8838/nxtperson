@@ -33,6 +33,10 @@ class ProduceLotController extends Controller
             return $user;
         }
 
+        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+            abort(401, 'Authentication required.');
+        }
+
         // In demo mode, resolve demo farmer
         return User::firstOrCreate(
             ['phone' => '9876543210'],
@@ -196,28 +200,35 @@ class ProduceLotController extends Controller
                 }
             }
 
-            // 3. Execute Modular AI Quality Assessment
+            // 3. Execute Modular AI Quality Assessment (skip fake persistence when unavailable in production)
             $assessmentResult = $this->gradingService->assess($lot, $storedImagePaths);
 
-            ProduceGradingAssessment::create([
-                'produce_lot_id' => $lot->id,
-                'grade' => $assessmentResult['grade'],
-                'observed_defects' => $assessmentResult['observed_defects'],
-                'assessment_explanation' => $assessmentResult['assessment_explanation'],
-                'confidence_score' => $assessmentResult['confidence_score'],
-                'manual_verification_required' => $assessmentResult['manual_verification_required'],
-                'grading_method' => $assessmentResult['grading_method'],
-                'engine_version' => $assessmentResult['engine_version'],
-                'assessed_by' => null,
-                'is_admin_override' => false,
-                'is_demonstration' => true,
-            ]);
+            if ($assessmentResult['is_available'] ?? true) {
+                ProduceGradingAssessment::create([
+                    'produce_lot_id' => $lot->id,
+                    'grade' => $assessmentResult['grade'],
+                    'observed_defects' => $assessmentResult['observed_defects'],
+                    'assessment_explanation' => $assessmentResult['assessment_explanation'],
+                    'confidence_score' => $assessmentResult['confidence_score'],
+                    'manual_verification_required' => $assessmentResult['manual_verification_required'],
+                    'grading_method' => $assessmentResult['grading_method'],
+                    'engine_version' => $assessmentResult['engine_version'],
+                    'assessed_by' => null,
+                    'is_admin_override' => false,
+                    'is_demonstration' => (bool) ($assessmentResult['is_demonstration'] ?? true),
+                ]);
 
-            // Update lot approved_grade suggested by engine
-            $lot->update([
-                'approved_grade' => $assessmentResult['grade'],
-                'status' => ProduceLot::STATUS_ASSESSED,
-            ]);
+                // Update lot approved_grade suggested by engine
+                $lot->update([
+                    'approved_grade' => $assessmentResult['grade'],
+                    'status' => ProduceLot::STATUS_ASSESSED,
+                ]);
+            } else {
+                $lot->update([
+                    'approved_grade' => null,
+                    'status' => ProduceLot::STATUS_SUBMITTED,
+                ]);
+            }
 
             // Notify administrators about new harvest lot requiring verification
             $admins = User::where('role', 'admin')->get();
@@ -225,8 +236,12 @@ class ProduceLotController extends Controller
                 $admin->notify(new AdminNewLotSubmittedNotification($lot));
             }
 
+            $flashMessage = ($assessmentResult['is_available'] ?? true)
+                ? "Produce Lot #{$lot->lot_number} successfully registered. Simulated quality assessment completed ({$assessmentResult['grade']} Grade)."
+                : "Produce Lot #{$lot->lot_number} successfully registered and queued for physical warehouse QA inspection.";
+
             return redirect()->route('farmer.lots.show', $lot->id)
-                ->with('success', "Produce Lot #{$lot->lot_number} successfully registered. Simulated quality assessment completed ({$assessmentResult['grade']} Grade).");
+                ->with('success', $flashMessage);
         });
     }
 

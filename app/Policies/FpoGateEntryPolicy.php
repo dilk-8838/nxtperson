@@ -15,8 +15,13 @@ class FpoGateEntryPolicy
 
     protected function hasOrgRole(User $user, int $fpoOrganizationId, array $roles): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         return $user->fpoOrganizations()
             ->where('fpo_organizations.id', $fpoOrganizationId)
+            ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
             ->wherePivotIn('role_in_fpo', $roles)
             ->exists();
     }
@@ -54,6 +59,10 @@ class FpoGateEntryPolicy
      */
     public function create(User $user): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
@@ -63,6 +72,7 @@ class FpoGateEntryPolicy
         }
 
         return $user->fpoOrganizations()
+            ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
             ->wherePivotIn('role_in_fpo', self::OPERATOR_ROLES)
             ->exists();
     }
@@ -72,6 +82,10 @@ class FpoGateEntryPolicy
      */
     public function update(User $user, FpoGateEntry $entry): bool
     {
+        if (! $user->isActive()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }

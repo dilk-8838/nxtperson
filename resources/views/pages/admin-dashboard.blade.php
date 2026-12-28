@@ -1,360 +1,326 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
-@section('title', 'Admin Command Center - Agronomic Triage & Catalog Oversight • NxtPerson')
+@section('title', 'Admin Command Center — Agronomic Triage & Catalog Oversight • NxtPerson')
 
-@section('content')
-<div class="py-8 sm:py-10 bg-stone-50 min-h-screen">
-    <div class="agri-container">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-6" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-700 transition-colors">Home</a>
-            <span>/</span>
-            <span class="text-stone-400">Operations</span>
-            <span>/</span>
-            <span class="text-purple-800 font-semibold">Admin Command Center</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Admin Console</p>
+    <p class="text-[10.5px] text-slate-400 truncate">Platform Oversight</p>
+@endsection
 
-        <!-- Flash Messages -->
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-emerald-600 text-lg"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span>
-                    <span>{{ session('success') }}</span>
-                </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
-
-        <!-- Demonstration Notice Banner -->
-        <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0"><x-icon name="shield-check" class="w-6 h-6 inline-block" /></span>
-            <div class="text-xs sm:text-sm text-amber-900">
-                <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
-                You are currently viewing the administrative triage console. You have full access to review farmer advisories, update expert escalation statuses, and manage the live product and distributor databases.
-            </div>
-        </div>
-
-        <!-- Header -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-            <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0c365b]/10 text-[#0c365b] text-xs font-bold mb-2">
-                    <span><x-icon name="star" class="w-4 h-4 inline-block" /></span> Administrator Authority • Gujarat State Region
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
-                    Agronomic Operations & Platform Oversight
-                </h1>
-                <p class="text-slate-600 text-xs sm:text-sm mt-1">
-                    Manage farmer diagnostic queues, university agronomist escalations, input catalogues, and taluka stockists.
-                </p>
-            </div>
-
-            <!-- Admin Sub-Navigation Buttons (Reference Pill Style) -->
-            <div class="flex items-center gap-2 flex-wrap">
-                <a href="{{ route('admin.index') }}" class="px-4 py-2 rounded-full bg-[#0c365b] text-white font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span><x-icon name="bar-chart" class="w-4 h-4 inline-block" /></span> Overview
-                </a>
-                <a href="{{ route('admin.suppliers') }}" class="px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#0c365b] text-slate-700 hover:text-[#0c365b] font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span><x-icon name="building" class="w-4 h-4 inline-block" /></span> Suppliers
-                    @if(($stats['pending_suppliers_count'] ?? 0) > 0)
-                        <span class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">{{ $stats['pending_suppliers_count'] }}</span>
-                    @endif
-                </a>
-                <a href="{{ route('admin.fpos') }}" class="px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#0c365b] text-slate-700 hover:text-[#0c365b] font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span><x-icon name="handshake" class="w-4 h-4 inline-block" /></span> FPOs
-                    @if(($stats['pending_fpos_count'] ?? 0) > 0)
-                        <span class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">{{ $stats['pending_fpos_count'] }}</span>
-                    @endif
-                </a>
-                <a href="{{ route('admin.buyers') }}" class="px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#0c365b] text-slate-700 hover:text-[#0c365b] font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span> Buyers
-                    @if(($stats['pending_buyers_count'] ?? 0) > 0)
-                        <span class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">{{ $stats['pending_buyers_count'] }}</span>
-                    @endif
-                </a>
-                <a href="{{ route('admin.users') }}" class="px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#0c365b] text-slate-700 hover:text-[#0c365b] font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span><x-icon name="users" class="w-4 h-4 inline-block" /></span> Users
-                </a>
-                <a href="{{ route('admin.produce.index') }}" class="px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#0c365b] text-slate-700 hover:text-[#0c365b] font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span> Quality & Lots
-                </a>
-                <a href="{{ route('admin.products') }}" class="px-4 py-2 rounded-full bg-white border border-slate-300 hover:border-[#0c365b] text-slate-700 hover:text-[#0c365b] font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span><x-icon name="box" class="w-4 h-4 inline-block" /></span> Catalog
-                </a>
-                <a href="{{ route('admin.gate-operations.index') }}" class="px-4 py-2 rounded-full bg-emerald-50 border border-emerald-300 hover:border-emerald-600 text-emerald-800 hover:text-emerald-950 font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span><x-icon name="truck" class="w-4 h-4 inline-block" /></span> Gate Operations
-                </a>
-                <a href="{{ route('admin.ratings.index') }}" class="px-4 py-2 rounded-full bg-emerald-50 border border-emerald-300 hover:border-emerald-600 text-emerald-800 hover:text-emerald-950 font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span><x-icon name="shield-check" class="w-4 h-4 inline-block" /></span> Rating Moderation
-                </a>
-            </div>
-        </div>
-
-        <!-- 6 Metrics KPI Grid for All Roles -->
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-8">
-            <div class="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-xs">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Enrolled Farmers</div>
-                <div class="text-2xl font-black text-stone-900">{{ $stats['farmers_count'] }}</div>
-                <div class="text-[10px] text-emerald-700 mt-1 font-semibold">Active Profiles</div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-xs">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Suppliers</div>
-                <div class="text-2xl font-black text-stone-900">{{ $stats['suppliers_count'] ?? 0 }}</div>
-                <div class="text-[10px] text-amber-700 mt-1 font-semibold">{{ $stats['pending_suppliers_count'] ?? 0 }} Pending Review</div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-xs">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">FPOs & Coops</div>
-                <div class="text-2xl font-black text-stone-900">{{ $stats['fpos_count'] ?? 0 }}</div>
-                <div class="text-[10px] text-teal-700 mt-1 font-semibold">{{ $stats['pending_fpos_count'] ?? 0 }} Pending Review</div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-xs">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Buyer Enterprises</div>
-                <div class="text-2xl font-black text-stone-900">{{ $stats['buyers_count'] ?? 0 }}</div>
-                <div class="text-[10px] text-blue-700 mt-1 font-semibold">Verified Corporate</div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-xs">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Total Advisories</div>
-                <div class="text-2xl font-black text-stone-900">{{ $stats['advisories_count'] }}</div>
-                <div class="text-[10px] text-amber-800 mt-1 font-semibold">{{ $stats['escalated_advisories_count'] }} Escalated</div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-xs">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Input Catalog</div>
-                <div class="text-2xl font-black text-stone-900">{{ $stats['products_count'] }}</div>
-                <div class="text-[10px] text-stone-500 mt-1 font-medium">{{ $stats['distributors_count'] }} Dealerships</div>
-            </div>
-        </div>
-
-        @if(($stats['pending_suppliers_count'] ?? 0) > 0 || ($stats['pending_fpos_count'] ?? 0) > 0 || ($stats['pending_buyers_count'] ?? 0) > 0)
-            <!-- Pending Organization Approvals Direct Triage Banner -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                @if(($stats['pending_suppliers_count'] ?? 0) > 0)
-                    <div class="bg-amber-50/80 border border-amber-300 rounded-3xl p-5 flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <span class="text-3xl"><x-icon name="building" class="w-8 h-8 inline-block" /></span>
-                            <div>
-                                <h3 class="font-bold text-sm text-amber-950">Supplier Verification Queue</h3>
-                                <p class="text-xs text-amber-800 mt-0.5">{{ $stats['pending_suppliers_count'] }} new supplier application(s) awaiting dealer license review.</p>
-                            </div>
-                        </div>
-                        <a href="{{ route('admin.suppliers', ['status' => 'pending']) }}" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shrink-0 shadow-xs">
-                            Review Suppliers &rarr;
-                        </a>
-                    </div>
-                @endif
-
-                @if(($stats['pending_fpos_count'] ?? 0) > 0)
-                    <div class="bg-teal-50/80 border border-teal-300 rounded-3xl p-5 flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <span class="text-3xl"><x-icon name="handshake" class="w-8 h-8 inline-block" /></span>
-                            <div>
-                                <h3 class="font-bold text-sm text-teal-950">FPO Society Verification Queue</h3>
-                                <p class="text-xs text-teal-800 mt-0.5">{{ $stats['pending_fpos_count'] }} new FPO/cooperative application(s) awaiting CIN verification.</p>
-                            </div>
-                        </div>
-                        <a href="{{ route('admin.fpos', ['status' => 'pending']) }}" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shrink-0 shadow-xs">
-                            Review FPOs &rarr;
-                        </a>
-                    </div>
-                @endif
-
-                @if(($stats['pending_buyers_count'] ?? 0) > 0)
-                    <div class="bg-blue-50/80 border border-blue-300 rounded-3xl p-5 flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <span class="text-3xl"><x-icon name="shopping-cart" class="w-8 h-8 inline-block" /></span>
-                            <div>
-                                <h3 class="font-bold text-sm text-blue-950">Buyer Verification Queue</h3>
-                                <p class="text-xs text-blue-800 mt-0.5">{{ $stats['pending_buyers_count'] }} new institutional buyer application(s) awaiting trade review.</p>
-                            </div>
-                        </div>
-                        <a href="{{ route('admin.buyers', ['status' => 'pending']) }}" class="px-4 py-2 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-xs shrink-0 shadow-xs">
-                            Review Buyers &rarr;
-                        </a>
-                    </div>
-                @endif
-            </div>
-        @endif
-
-        <!-- Advisory Review & Escalation Triage Queue -->
-        <div class="bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 shadow-xs mb-8">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div>
-                    <h2 class="text-lg font-bold text-stone-900 flex items-center gap-2">
-                        <span><x-icon name="microscope" class="w-4 h-4 inline-block" /></span> Farmer Crop Advisory Triage Queue
-                    </h2>
-                    <p class="text-xs text-stone-500 mt-0.5">
-                        Review AI diagnostic evaluations, assign agronomist recommendations, and resolve escalation tickets.
-                    </p>
-                </div>
-                <span class="text-xs font-semibold text-stone-500">
-                    Showing latest {{ $recentAdvisories->count() }} submissions
-                </span>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-stone-600">
-                    <thead class="bg-stone-50 text-stone-700 font-bold uppercase text-[10px] tracking-wider border-b border-stone-200">
-                        <tr>
-                            <th class="py-3 px-3">Ticket #</th>
-                            <th class="py-3 px-3">Farmer & Location</th>
-                            <th class="py-3 px-3">Crop & Issue</th>
-                            <th class="py-3 px-3">AI Diagnosis</th>
-                            <th class="py-3 px-3">Status</th>
-                            <th class="py-3 px-3 text-right">Triage Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-stone-100">
-                        @forelse($recentAdvisories as $adv)
-                            <tr class="hover:bg-stone-50/80 transition-colors">
-                                <td class="py-3 px-3 font-mono font-bold text-stone-900 whitespace-nowrap">
-                                    <a href="{{ route('advisory.show', $adv->ticket_number) }}" class="text-purple-700 hover:underline">
-                                        {{ $adv->ticket_number }}
-                                    </a>
-                                    <div class="text-[10px] text-stone-400 font-normal">
-                                        {{ $adv->created_at->format('d M, H:i') }}
-                                    </div>
-                                </td>
-                                <td class="py-3 px-3 whitespace-nowrap">
-                                    <div class="font-bold text-stone-900">{{ $adv->farmer_name }}</div>
-                                    <div class="text-[10px] text-stone-500"><x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $adv->farmer_district }} ({{ $adv->farmer_phone }})</div>
-                                </td>
-                                <td class="py-3 px-3">
-                                    <div class="font-semibold text-stone-800">{{ $adv->crop->en_name ?? 'Field Crop' }}</div>
-                                    <div class="text-[11px] text-stone-500 max-w-xs truncate" title="{{ $adv->issue_description }}">
-                                        {{ $adv->issue_description }}
-                                    </div>
-                                </td>
-                                <td class="py-3 px-3">
-                                    @if($adv->ai_diagnosis_title)
-                                        <div class="font-bold text-emerald-900">{{ $adv->ai_diagnosis_title }}</div>
-                                        <div class="text-[10px] text-emerald-700 font-mono">{{ $adv->ai_confidence }}% AI confidence</div>
-                                    @else
-                                        <span class="text-stone-400 italic">Processing</span>
-                                    @endif
-                                </td>
-                                <td class="py-3 px-3 whitespace-nowrap">
-                                    @if($adv->status === 'escalated')
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                                            <x-icon name="info" class="w-4 h-4 inline-block" /> Escalated
-                                        </span>
-                                    @elseif($adv->status === 'resolved')
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                            <x-icon name="check-circle" class="w-4 h-4 inline-block" /> Resolved
-                                        </span>
-                                    @else
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
-                                            AI Analyzed
-                                        </span>
-                                    @endif
-                                </td>
-                                <td class="py-3 px-3 text-right whitespace-nowrap">
-                                    <!-- In-line Quick Triage Modal / Form -->
-                                    <button type="button" onclick="document.getElementById('triage-modal-{{ $adv->id }}').classList.remove('hidden')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-purple-100 hover:text-purple-900 text-stone-700 font-bold text-xs transition-colors">
-                                        Update Status <x-icon name="file-text" class="w-4 h-4 inline-block" />️
-                                    </button>
-
-                                    <!-- Modal -->
-                                    <div id="triage-modal-{{ $adv->id }}" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 text-left">
-                                        <div class="bg-white rounded-3xl border border-stone-200 p-6 max-w-lg w-full shadow-2xl space-y-4">
-                                            <div class="flex items-center justify-between pb-3 border-b border-stone-100">
-                                                <h3 class="font-bold text-stone-900 text-sm">
-                                                    Triage Ticket: <span class="font-mono text-purple-700">{{ $adv->ticket_number }}</span>
-                                                </h3>
-                                                <button type="button" onclick="document.getElementById('triage-modal-{{ $adv->id }}').classList.add('hidden')" class="text-stone-400 hover:text-stone-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-                                            </div>
-
-                                            <div class="text-xs text-stone-600 bg-stone-50 p-3 rounded-xl border border-stone-200/60">
-                                                <p><strong class="text-stone-800">Farmer:</strong> {{ $adv->farmer_name }} ({{ $adv->farmer_district }})</p>
-                                                <p><strong class="text-stone-800">Crop:</strong> {{ $adv->crop->en_name ?? 'Crop' }}</p>
-                                                <p><strong class="text-stone-800">Diagnosed Issue:</strong> {{ $adv->ai_diagnosis_title ?? 'Under Review' }}</p>
-                                            </div>
-
-                                            <form action="{{ route('admin.advisories.status', $adv->id) }}" method="POST" class="space-y-3">
-                                                @csrf
-                                                <div>
-                                                    <label class="block text-xs font-bold text-stone-700 mb-1">Update Status</label>
-                                                    <select name="status" class="w-full text-xs rounded-xl border border-stone-300 p-2 focus:ring-2 focus:ring-purple-600">
-                                                        <option value="ai_analyzed" {{ $adv->status === 'ai_analyzed' ? 'selected' : '' }}>AI Analyzed</option>
-                                                        <option value="escalated" {{ $adv->status === 'escalated' ? 'selected' : '' }}>Escalated to University Agronomist</option>
-                                                        <option value="resolved" {{ $adv->status === 'resolved' ? 'selected' : '' }}>Resolved (Remedy Dispatched)</option>
-                                                    </select>
-                                                </div>
-
-                                                <div>
-                                                    <label class="block text-xs font-bold text-stone-700 mb-1">Agronomist Recommendation / Response Notes</label>
-                                                    <textarea name="agronomist_notes" rows="3" placeholder="Enter expert guidance, chemical dosages, or irrigation instructions to provide to farmer..." class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">{{ $adv->agronomist_notes }}</textarea>
-                                                </div>
-
-                                                <div class="flex items-center justify-end gap-2 pt-2">
-                                                    <button type="button" onclick="document.getElementById('triage-modal-{{ $adv->id }}').classList.add('hidden')" class="px-3 py-1.5 rounded-xl border border-stone-300 text-stone-700 text-xs font-semibold hover:bg-stone-100">
-                                                        Cancel
-                                                    </button>
-                                                    <button type="submit" class="px-4 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs shadow-xs">
-                                                        Save Changes
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="py-8 text-center text-stone-400">
-                                    No advisory tickets found in database.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="mt-4 pt-3 border-t border-stone-100">
-                {{ $recentAdvisories->links() }}
-            </div>
-        </div>
-
-        <!-- Management Quick Shortcuts -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="text-2xl"><x-icon name="box" class="w-6 h-6 inline-block" /></span>
-                        <h3 class="text-base font-bold text-stone-900">Certified Products Catalog Management</h3>
-                    </div>
-                    <p class="text-xs text-stone-500 mb-4">
-                        Add, edit, or archive certified inputs, bio-nutrients, seed cultivars, and pest control treatments.
-                    </p>
-                </div>
-                <div class="pt-4 border-t border-stone-100 flex items-center justify-between">
-                    <span class="text-xs text-stone-600 font-medium">{{ $stats['products_count'] }} Formulations Active</span>
-                    <a href="{{ route('admin.products') }}" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors">
-                        Manage Catalog →
-                    </a>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="text-2xl"><x-icon name="building" class="w-6 h-6 inline-block" /></span>
-                        <h3 class="text-base font-bold text-stone-900">Gujarat Distributor Network Oversight</h3>
-                    </div>
-                    <p class="text-xs text-stone-500 mb-4">
-                        Register new taluka stockists, update 6-digit postal codes, and maintain authorized category credentials.
-                    </p>
-                </div>
-                <div class="pt-4 border-t border-stone-100 flex items-center justify-between">
-                    <span class="text-xs text-stone-600 font-medium">{{ $stats['distributors_count'] }} Verified Centers</span>
-                    <a href="{{ route('admin.distributors') }}" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors">
-                        Manage Stockists →
-                    </a>
-                </div>
-            </div>
-        </div>
+@section('sidebar-extra')
+    <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
+            Triage &amp; Operations
+        </p>
+        <a href="{{ route('admin.index') }}" aria-current="page" class="group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] bg-white text-[#0c365b] font-semibold shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#e3e5e8]">
+            <span class="hidden lg:block absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#0c365b]" aria-hidden="true"></span>
+            <x-icon name="bar-chart" class="w-4 h-4 shrink-0 text-[#0c365b]" />
+            <span class="dash-sidebar-text truncate">Overview</span>
+        </a>
+        <a href="{{ route('admin.suppliers') }}" class="group flex items-center justify-between px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
+            <span class="flex items-center gap-2.5 min-w-0"><x-icon name="building" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" /><span class="dash-sidebar-text truncate">Suppliers</span></span>
+            @if(($stats['pending_suppliers_count'] ?? 0) > 0)<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold tabular-nums">{{ $stats['pending_suppliers_count'] }}</span>@endif
+        </a>
+        <a href="{{ route('admin.fpos') }}" class="group flex items-center justify-between px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
+            <span class="flex items-center gap-2.5 min-w-0"><x-icon name="handshake" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" /><span class="dash-sidebar-text truncate">FPOs</span></span>
+            @if(($stats['pending_fpos_count'] ?? 0) > 0)<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold tabular-nums">{{ $stats['pending_fpos_count'] }}</span>@endif
+        </a>
+        <a href="{{ route('admin.buyers') }}" class="group flex items-center justify-between px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
+            <span class="flex items-center gap-2.5 min-w-0"><x-icon name="shopping-cart" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" /><span class="dash-sidebar-text truncate">Buyers</span></span>
+            @if(($stats['pending_buyers_count'] ?? 0) > 0)<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold tabular-nums">{{ $stats['pending_buyers_count'] }}</span>@endif
+        </a>
+        <a href="{{ route('admin.produce.index') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
+            <x-icon name="crop" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" />
+            <span class="dash-sidebar-text truncate">Quality &amp; Lots</span>
+        </a>
+        <a href="{{ route('admin.gate-operations.index') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
+            <x-icon name="truck" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" />
+            <span class="dash-sidebar-text truncate">Gate Operations</span>
+        </a>
     </div>
-</div>
+
+    <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
+            Oversight &amp; Governance
+        </p>
+        <a href="{{ route('admin.users') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
+            <x-icon name="users" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" />
+            <span class="dash-sidebar-text truncate">Users</span>
+        </a>
+        <a href="{{ route('admin.products') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
+            <x-icon name="box" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" />
+            <span class="dash-sidebar-text truncate">Catalog</span>
+        </a>
+        <a href="{{ route('admin.distributors') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
+            <x-icon name="map-pin" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" />
+            <span class="dash-sidebar-text truncate">Distributors</span>
+        </a>
+        <a href="{{ route('admin.ratings.index') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
+            <x-icon name="shield-check" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" />
+            <span class="dash-sidebar-text truncate">Rating Moderation</span>
+        </a>
+        <a href="{{ route('policies.index') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-amber-800 font-medium hover:bg-amber-50">
+            <x-icon name="file-text" class="w-4 h-4 shrink-0 text-amber-600" />
+            <span class="dash-sidebar-text truncate">Policy Drafts</span>
+        </a>
+    </div>
+@endsection
+
+@section('dashboard-content')
+    <x-dashboard.page-header
+        title="Admin Command Center"
+        status="Admin Authority"
+        status-tone="active"
+        :breadcrumbs="[
+            ['label' => 'Operations'],
+            ['label' => 'Admin Command Center'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('admin.enterprise.index') }}"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-semibold text-slate-700 hover:bg-[#f6f7f9] shadow-[0_1px_1px_rgba(0,0,0,0.03)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+                Enterprise Ops
+            </a>
+            <a href="{{ route('disputes.index') }}"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0c365b] text-[12px] font-semibold text-white hover:bg-[#092946] shadow-[0_1px_2px_rgba(12,54,91,0.2)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/40">
+                Disputes
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
+    <p class="text-[12px] text-slate-600 -mt-2">Agronomic Operations & Platform Oversight — verification queues, agronomic triage, and catalog management.</p>
+
+    @if(config('app.demo_mode', false) && ! app()->isProduction())
+        <x-dashboard.alert-banner
+            variant="warning"
+            :title="__('messages.simulated_tag') . ':'"
+            message="You are viewing the administrative triage console in demonstration mode." />
+    @endif
+
+    {{-- Mobile/Tablet sub-navigation strip (desktop uses sidebar) --}}
+    <nav aria-label="Admin Sections" class="lg:hidden flex items-center gap-1.5 overflow-x-auto pb-1">
+        <a href="{{ route('admin.suppliers') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
+            Suppliers
+            @if(($stats['pending_suppliers_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] tabular-nums">{{ $stats['pending_suppliers_count'] }}</span>@endif
+        </a>
+        <a href="{{ route('admin.fpos') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
+            FPOs
+            @if(($stats['pending_fpos_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] tabular-nums">{{ $stats['pending_fpos_count'] }}</span>@endif
+        </a>
+        <a href="{{ route('admin.buyers') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
+            Buyers
+            @if(($stats['pending_buyers_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] tabular-nums">{{ $stats['pending_buyers_count'] }}</span>@endif
+        </a>
+        <a href="{{ route('admin.users') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Users</a>
+        <a href="{{ route('admin.produce.index') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Quality &amp; Lots</a>
+        <a href="{{ route('admin.products') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Catalog</a>
+        <a href="{{ route('admin.gate-operations.index') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Gate Ops</a>
+        <a href="{{ route('admin.ratings.index') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Ratings</a>
+        <a href="{{ route('admin.distributors') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Distributors</a>
+        <a href="{{ route('policies.index') }}" class="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11.5px] font-semibold text-amber-900 whitespace-nowrap shrink-0">Policy Drafts</a>
+    </nav>
+
+    {{-- TASK-FIRST PRIORITY: Pending Verification Queues --}}
+    @php
+        $pendingSuppliers = $stats['pending_suppliers_count'] ?? 0;
+        $pendingFpos = $stats['pending_fpos_count'] ?? 0;
+        $pendingBuyers = $stats['pending_buyers_count'] ?? 0;
+    @endphp
+    @if($pendingSuppliers > 0 || $pendingFpos > 0 || $pendingBuyers > 0)
+        <section aria-label="Pending verification queues" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            @if($pendingSuppliers > 0)
+                <div class="bg-amber-50/90 border border-amber-300 rounded-xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 class="font-semibold text-[13px] text-amber-950">Supplier Verification Queue</h2>
+                        <p class="text-[11.5px] text-amber-800 mt-0.5 tabular-nums">{{ $pendingSuppliers }} application(s) awaiting dealer license review.</p>
+                    </div>
+                    <a href="{{ route('admin.suppliers', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[11.5px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700/40">
+                        Review
+                    </a>
+                </div>
+            @endif
+            @if($pendingFpos > 0)
+                <div class="bg-teal-50/90 border border-teal-300 rounded-xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 class="font-semibold text-[13px] text-teal-950">FPO Verification Queue</h2>
+                        <p class="text-[11.5px] text-teal-800 mt-0.5 tabular-nums">{{ $pendingFpos }} application(s) awaiting CIN verification.</p>
+                    </div>
+                    <a href="{{ route('admin.fpos', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold text-[11.5px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700/40">
+                        Review
+                    </a>
+                </div>
+            @endif
+            @if($pendingBuyers > 0)
+                <div class="bg-blue-50/90 border border-blue-300 rounded-xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 class="font-semibold text-[13px] text-blue-950">Buyer Verification Queue</h2>
+                        <p class="text-[11.5px] text-blue-800 mt-0.5 tabular-nums">{{ $pendingBuyers }} application(s) awaiting trade review.</p>
+                    </div>
+                    <a href="{{ route('admin.buyers', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold text-[11.5px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/40">
+                        Review
+                    </a>
+                </div>
+            @endif
+        </section>
+    @endif
+
+    {{-- Operational Queue KPIs (3 cols) + Network Counts (3 cols) --}}
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+        <x-dashboard.kpi-card label="Suppliers" :value="$stats['suppliers_count'] ?? 0" :subtitle="$pendingSuppliers . ' pending review'" icon="building" tone="amber" :href="route('admin.suppliers')" />
+        <x-dashboard.kpi-card label="FPOs &amp; Coops" :value="$stats['fpos_count'] ?? 0" :subtitle="$pendingFpos . ' pending review'" icon="handshake" tone="emerald" :href="route('admin.fpos')" />
+        <x-dashboard.kpi-card label="Buyer Enterprises" :value="$stats['buyers_count'] ?? 0" :subtitle="$pendingBuyers . ' pending review'" icon="shopping-cart" tone="blue" :href="route('admin.buyers')" />
+        <x-dashboard.kpi-card label="Enrolled Farmers" :value="$stats['farmers_count'] ?? 0" subtitle="Active profiles" icon="users" tone="default" :href="route('admin.users')" />
+        <x-dashboard.kpi-card label="Total Advisories" :value="$stats['advisories_count'] ?? 0" :subtitle="($stats['escalated_advisories_count'] ?? 0) . ' escalated'" icon="microscope" tone="amber" />
+        <x-dashboard.kpi-card label="Input Catalog" :value="$stats['products_count'] ?? 0" :subtitle="($stats['distributors_count'] ?? 0) . ' dealerships'" icon="box" tone="default" :href="route('admin.products')" />
+    </div>
+
+    {{-- Farmer Crop Advisory Triage Queue --}}
+    <x-dashboard.data-table
+        title="Farmer Crop Advisory Triage Queue"
+        subtitle="Review diagnostic evaluations, assign agronomist recommendations, and resolve escalation tickets."
+        :headers="['Ticket #', 'Farmer & Location', 'Crop & Issue', 'AI Diagnosis', 'Status', 'Triage Action']"
+        empty-title="No advisory tickets found"
+        empty-message="Farmer advisory submissions will appear here for review."
+        empty-icon="microscope">
+        @foreach($recentAdvisories as $adv)
+            <tr class="hover:bg-[#f6f7f9]">
+                <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold whitespace-nowrap">
+                    <a href="{{ route('advisory.show', $adv->ticket_number) }}" class="text-[#0c365b] hover:underline">{{ $adv->ticket_number }}</a>
+                    <div class="text-[10.5px] text-slate-400 font-normal tabular-nums">{{ $adv->created_at->format('d M, H:i') }}</div>
+                </td>
+                <td class="px-4 py-2.5 whitespace-nowrap">
+                    <div class="font-medium text-slate-900">{{ $adv->farmer_name }}</div>
+                    <div class="text-[10.5px] text-slate-500">{{ $adv->farmer_district }} ({{ $adv->farmer_phone }})</div>
+                </td>
+                <td class="px-4 py-2.5">
+                    <div class="font-medium text-slate-800">{{ $adv->crop->en_name ?? 'Field Crop' }}</div>
+                    <div class="text-[11px] text-slate-500 max-w-xs truncate" title="{{ $adv->issue_description }}">{{ $adv->issue_description }}</div>
+                </td>
+                <td class="px-4 py-2.5">
+                    @if($adv->ai_diagnosis_title)
+                        <div class="font-medium text-emerald-900">{{ $adv->ai_diagnosis_title }}</div>
+                        <div class="text-[10.5px] text-emerald-700 font-mono tabular-nums">{{ $adv->ai_confidence }}% confidence</div>
+                    @else
+                        <span class="text-slate-400 italic">Processing</span>
+                    @endif
+                </td>
+                <td class="px-4 py-2.5 whitespace-nowrap">
+                    <x-dashboard.status-badge
+                        :label="$adv->status === 'escalated' ? 'Escalated' : ($adv->status === 'resolved' ? 'Resolved' : 'AI Analyzed')"
+                        :status="$adv->status === 'escalated' ? 'warning' : ($adv->status === 'resolved' ? 'active' : 'pending')" />
+                </td>
+                <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                    <button type="button" onclick="openTriageModal('triage-modal-{{ $adv->id }}', this)"
+                            class="px-2.5 py-1 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[#0c365b] font-semibold text-[11.5px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+                        Update Status
+                    </button>
+                </td>
+            </tr>
+        @endforeach
+
+        @if($recentAdvisories->hasPages())
+            <x-slot:footer>
+                <span>Showing {{ $recentAdvisories->firstItem() }}–{{ $recentAdvisories->lastItem() }} of {{ $recentAdvisories->total() }}</span>
+                <div>{{ $recentAdvisories->links() }}</div>
+            </x-slot:footer>
+        @endif
+    </x-dashboard.data-table>
+
+    {{-- Accessible Triage Modals (outside <table> for valid HTML) --}}
+    @foreach($recentAdvisories as $adv)
+        <div id="triage-modal-{{ $adv->id }}" role="dialog" aria-modal="true" aria-labelledby="triage-modal-title-{{ $adv->id }}"
+             onclick="if(event.target === this) closeTriageModal('triage-modal-{{ $adv->id }}')"
+             class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 text-left">
+            <div class="bg-white rounded-2xl border border-[#e3e5e8] p-5 sm:p-6 max-w-lg w-full shadow-2xl space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-[#e3e5e8]">
+                    <h3 id="triage-modal-title-{{ $adv->id }}" class="font-semibold text-[#0c365b] text-[14px]">
+                        Triage Ticket: <span class="font-mono">{{ $adv->ticket_number }}</span>
+                    </h3>
+                    <button type="button" onclick="closeTriageModal('triage-modal-{{ $adv->id }}')" aria-label="Close triage dialog"
+                            class="text-slate-500 hover:text-slate-900 text-2xl leading-none font-bold px-1 rounded cursor-pointer">&times;</button>
+                </div>
+
+                <div class="text-[12px] text-slate-600 bg-[#f8f9fb] p-3 rounded-lg border border-[#e3e5e8] space-y-0.5">
+                    <p><strong class="text-slate-800">Farmer:</strong> {{ $adv->farmer_name }} ({{ $adv->farmer_district }})</p>
+                    <p><strong class="text-slate-800">Crop:</strong> {{ $adv->crop->en_name ?? 'Crop' }}</p>
+                    <p><strong class="text-slate-800">Diagnosed Issue:</strong> {{ $adv->ai_diagnosis_title ?? 'Under Review' }}</p>
+                </div>
+
+                <form action="{{ route('admin.advisories.status', $adv->id) }}" method="POST" class="space-y-3">
+                    @csrf
+                    <div>
+                        <label for="triage-status-{{ $adv->id }}" class="block text-[11.5px] font-semibold text-slate-700 mb-1">Update Status</label>
+                        <select id="triage-status-{{ $adv->id }}" name="status" class="w-full h-9 text-[12px] rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+                            <option value="ai_analyzed" @selected($adv->status === 'ai_analyzed')>AI Analyzed</option>
+                            <option value="escalated" @selected($adv->status === 'escalated')>Escalated to University Agronomist</option>
+                            <option value="resolved" @selected($adv->status === 'resolved')>Resolved (Remedy Dispatched)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="triage-notes-{{ $adv->id }}" class="block text-[11.5px] font-semibold text-slate-700 mb-1">Agronomist Recommendation / Response Notes</label>
+                        <textarea id="triage-notes-{{ $adv->id }}" name="agronomist_notes" rows="3" placeholder="Enter expert guidance, chemical dosages, or irrigation instructions..." class="w-full text-[12px] rounded-lg border border-[#d6d9de] p-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">{{ $adv->agronomist_notes }}</textarea>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeTriageModal('triage-modal-{{ $adv->id }}')" class="h-9 px-3.5 rounded-lg border border-[#d6d9de] text-slate-700 text-[12px] font-semibold hover:bg-[#f6f7f9] cursor-pointer">Cancel</button>
+                        <button type="submit" class="h-9 px-4 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold text-[12px] cursor-pointer">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endforeach
+
+    {{-- Bottom Split: Routine Catalog/Stockists vs Governance/Enterprise --}}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section class="bg-white rounded-xl border border-[#e3e5e8] p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+            <div>
+                <h2 class="text-[14px] font-semibold text-[#0c365b] flex items-center gap-2">
+                    <x-icon name="box" class="w-4 h-4 text-emerald-700" aria-hidden="true" />
+                    <span>Routine Operations &amp; Catalog</span>
+                </h2>
+                <p class="text-[12px] text-slate-500 mt-1">Manage certified inputs, bio-nutrients, seed cultivars, and distributor records.</p>
+            </div>
+            <div class="pt-3 border-t border-[#e3e5e8] flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.products') }}" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-semibold">Manage Catalog</a>
+                <a href="{{ route('admin.distributors') }}" class="px-3.5 py-2 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[#0c365b] text-[12px] font-semibold">Manage Stockists</a>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-xl border border-[#e3e5e8] p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+            <div>
+                <h2 class="text-[14px] font-semibold text-[#0c365b] flex items-center gap-2">
+                    <x-icon name="shield-alert" class="w-4 h-4 text-amber-700" aria-hidden="true" />
+                    <span>Governance &amp; Sensitive Admin</span>
+                </h2>
+                <p class="text-[12px] text-slate-500 mt-1">Enterprise oversight, active disputes, user permissions, and unpublished policy drafts.</p>
+            </div>
+            <div class="pt-3 border-t border-[#e3e5e8] flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.enterprise.index') }}" class="px-3.5 py-2 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white text-[12px] font-semibold">Enterprise Oversight</a>
+                <a href="{{ route('disputes.index') }}" class="px-3.5 py-2 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[#0c365b] text-[12px] font-semibold">Disputes</a>
+                <a href="{{ route('policies.index') }}" class="px-3.5 py-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[12px] font-semibold">Policy Drafts</a>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let _activeTriageTrigger = null;
+        function openTriageModal(id, trigger) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            _activeTriageTrigger = trigger || null;
+            modal.classList.remove('hidden');
+            const firstInput = modal.querySelector('select, textarea, input, button');
+            if (firstInput) firstInput.focus();
+        }
+        function closeTriageModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            if (_activeTriageTrigger) { _activeTriageTrigger.focus(); _activeTriageTrigger = null; }
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('[id^="triage-modal-"]:not(.hidden)').forEach(function (m) {
+                    closeTriageModal(m.id);
+                });
+            }
+        });
+    </script>
 @endsection

@@ -1,47 +1,32 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', "Edit Produce Lot #{$lot->lot_number} — NxtPerson Agritech")
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-3xl">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('farmer.lots.index') }}" class="hover:text-emerald-800">My Produce Lots</a>
-            <span>/</span>
-            <a href="{{ route('farmer.lots.show', $lot->id) }}" class="hover:text-emerald-800">{{ $lot->lot_number }}</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">Edit</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $lot->lot_number }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ $lot->getStatusLabel() }}</p>
+@endsection
 
-        <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-stone-200">
-            <div class="flex items-center justify-between pb-6 border-b border-stone-200 mb-6">
-                <div>
-                    <h1 class="text-2xl font-black text-[#0c365b]">
-                        Edit Produce Listing
-                    </h1>
-                    <p class="text-xs text-stone-500 font-mono mt-0.5">
-                        Lot Reference: <strong class="text-stone-800">{{ $lot->lot_number }}</strong> • Crop: {{ $lot->crop->en_name ?? ucfirst($lot->crop_slug) }}
-                    </p>
-                </div>
-                <span class="px-3 py-1 rounded-full text-xs font-bold border {{ $lot->getStatusBadgeClass() }}">
-                    {{ $lot->getStatusLabel() }}
-                </span>
-            </div>
+@section('dashboard-content')
+<div class="max-w-3xl space-y-5">
+    <x-dashboard.page-header
+        title="Edit Produce Listing"
+        :status="$lot->getStatusLabel()"
+        :status-tone="$lot->status"
+        :context="'Lot Reference: ' . $lot->lot_number . ' • Crop: ' . ($lot->crop->en_name ?? ucfirst($lot->crop_slug))"
+        :breadcrumbs="[
+            ['label' => 'My Produce Lots', 'url' => route('farmer.lots.index')],
+            ['label' => $lot->lot_number, 'url' => route('farmer.lots.show', $lot->id)],
+            ['label' => 'Edit'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('farmer.lots.show', $lot->id) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Back to Lot
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
-            @if($errors->any())
-                <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs">
-                    <strong class="font-bold block mb-1">Please correct the following errors:</strong>
-                    <ul class="list-disc list-inside space-y-0.5">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-[#e3e5e8]">
             <form action="{{ route('farmer.lots.update', $lot->id) }}" method="POST" class="space-y-6">
                 @csrf
                 @method('PUT')
@@ -165,6 +150,5 @@
                 </div>
             </form>
         </div>
-    </div>
 </div>
 @endsection

@@ -150,6 +150,10 @@ class FpoOrganization extends Model
      */
     public function hasStaffMember(User $user): bool
     {
+        if ($this->verification_status === self::STATUS_SUSPENDED) {
+            return false;
+        }
+
         return $this->fpoMembers()
             ->where('user_id', $user->id)
             ->where('status', FpoMember::STATUS_ACTIVE)

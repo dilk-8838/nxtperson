@@ -438,24 +438,6 @@ class OrganizationMembershipService
      */
     protected function runSerializedWrite(callable $callback): mixed
     {
-        if (DB::getDriverName() === 'sqlite' && DB::transactionLevel() === 0) {
-            $pdo = DB::getPdo();
-            $pdo->exec('BEGIN IMMEDIATE');
-
-            try {
-                $result = $callback();
-                $pdo->exec('COMMIT');
-
-                return $result;
-            } catch (Throwable $e) {
-                if ($pdo->inTransaction()) {
-                    $pdo->exec('ROLLBACK');
-                }
-
-                throw $e;
-            }
-        }
-
-        return DB::transaction($callback);
+        return \App\Support\SqliteSerializedWrite::run($callback);
     }
 }

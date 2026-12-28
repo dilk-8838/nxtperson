@@ -1,41 +1,23 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Issue Request for Quotation (RFQ) — NxtPerson Agritech')
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-3xl">
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('rfqs.index') }}" class="hover:text-emerald-800">RFQs</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">Issue RFQ</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Issue RFQ</p>
+    <p class="text-[10.5px] text-slate-400 truncate">Tender Creation</p>
+@endsection
 
-        <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-stone-200">
-            <div class="pb-6 border-b border-stone-200 mb-6">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-[#0c365b] uppercase">
-                    Procurement Tender Creation
-                </span>
-                <h1 class="text-2xl font-black text-[#0c365b] mt-1">
-                    Issue Request for Quotation (RFQ)
-                </h1>
-                <p class="text-xs text-stone-500 mt-0.5">
-                    Specify delivery dates, volume requirements, and invite certified sellers to submit commercial bids.
-                </p>
-            </div>
+@section('dashboard-content')
+<div class="max-w-3xl space-y-5">
+    <x-dashboard.page-header
+        title="Issue Request for Quotation (RFQ)"
+        context="Specify delivery dates, volume requirements, and invite certified sellers to submit commercial bids"
+        :breadcrumbs="[
+            ['label' => 'RFQs', 'url' => route('rfqs.index')],
+            ['label' => 'Issue RFQ'],
+        ]" />
 
-            @if($errors->any())
-                <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs">
-                    <strong class="font-bold block mb-1">Please correct the following errors:</strong>
-                    <ul class="list-disc list-inside space-y-0.5">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+    <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-xs border border-[#e3e5e8]">
 
             <form action="{{ route('rfqs.store') }}" method="POST" class="space-y-6">
                 @csrf
@@ -207,6 +189,5 @@
                 </div>
             </form>
         </div>
-    </div>
 </div>
 @endsection

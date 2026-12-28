@@ -1,49 +1,30 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Review #' . $rating->id . ' Inspection — NxtPerson Admin')
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-5xl space-y-8">
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Review #{{ $rating->id }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ ucfirst(str_replace('_', ' ', $rating->status)) }}</p>
+@endsection
 
-        {{-- Breadcrumb & Back --}}
-        <div>
-            <nav class="flex items-center gap-2 text-xs text-stone-500 mb-2">
-                <a href="{{ route('admin.index') }}" class="hover:text-emerald-800">Admin</a>
-                <span>/</span>
-                <a href="{{ route('admin.ratings.index') }}" class="hover:text-emerald-800">Ratings Oversight</a>
-                <span>/</span>
-                <span class="text-stone-900 font-semibold">Review #{{ $rating->id }}</span>
-            </nav>
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <h1 class="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-                        Rating Record #{{ $rating->id }}
-                    </h1>
-                    <span class="px-3 py-1 rounded-full text-xs font-bold border {{ $rating->getStatusBadgeClass() }}">
-                        {{ ucfirst(str_replace('_', ' ', $rating->status)) }}
-                    </span>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                        <x-icon name="check-circle" class="w-4 h-4 inline-block" /> Verified Transaction
-                    </span>
-                </div>
-
-                <div class="flex items-center gap-3">
-                    <a href="{{ route('admin.ratings.index') }}" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 hover:bg-stone-100 border border-stone-200 transition">
-                        &larr; Back to Moderation List
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        {{-- Flash Messages --}}
-        @if(session('success'))
-            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between">
-                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /> {{ session('success') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
+@section('dashboard-content')
+<div class="space-y-5">
+    <x-dashboard.page-header
+        :title="'Rating Record #' . $rating->id"
+        :status="ucfirst(str_replace('_', ' ', $rating->status))"
+        :status-tone="$rating->status"
+        context="Verified transaction rating inspection, moderation actions, and dispute adjudication."
+        :breadcrumbs="[
+            ['label' => 'Admin', 'url' => route('admin.index')],
+            ['label' => 'Ratings Oversight', 'url' => route('admin.ratings.index')],
+            ['label' => 'Review #' . $rating->id],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('admin.ratings.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Back to Moderation List
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         {{-- 1. Rating Overview & Parties Grid --}}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -330,8 +311,6 @@
                 </div>
             @endif
         </div>
-
-    </div>
 </div>
 @endsection
 

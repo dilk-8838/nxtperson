@@ -168,6 +168,14 @@ class FpoGateExitController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
+        // Always verify purchase order ownership whenever attached, regardless of movement type
+        if (! empty($validated['purchase_order_id'])) {
+            $attachedOrder = PurchaseOrder::findOrFail($validated['purchase_order_id']);
+            if (! $user->isAdmin() && (int) $attachedOrder->fpo_organization_id !== (int) $organization->id) {
+                abort(403, 'Purchase Order does not belong to your FPO organization.');
+            }
+        }
+
         // Purchase Order Dispatch Checks
         if ($validated['movement_type'] === FpoGateExit::MOVEMENT_ORDER_DISPATCH) {
             if (empty($validated['purchase_order_id'])) {

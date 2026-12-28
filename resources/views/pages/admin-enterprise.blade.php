@@ -1,24 +1,27 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Admin Enterprise Oversight — NxtPerson Agritech')
 
-@section('content')
-<div class="bg-slate-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-black text-[#0c365b]">Enterprise Oversight &amp; Governance</h1>
-                <p class="text-xs text-slate-600">Corporate Enquiries, Owner Recovery Requests, Buyer &amp; 3PL Organizations, and Warehouse Operator Continuity.</p>
-            </div>
-            <a href="{{ route('admin.index') }}" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-[#0c365b]">&larr; Admin Dashboard</a>
-        </div>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Enterprise Oversight</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Governance &amp; Recovery</p>
+@endsection
 
-        @if(session('success'))
-            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold">{{ session('success') }}</div>
-        @endif
-        @if($errors->any())
-            <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs">{{ $errors->first() }}</div>
-        @endif
+@section('dashboard-content')
+<div class="space-y-5">
+    <x-dashboard.page-header
+        title="Enterprise Oversight &amp; Governance"
+        context="Corporate Enquiries, Owner Recovery Requests, Buyer &amp; 3PL Organizations, and Warehouse Operator Continuity."
+        :breadcrumbs="[
+            ['label' => 'Admin Portal', 'url' => route('admin.index')],
+            ['label' => 'Enterprise Oversight'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('admin.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Admin Dashboard
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         <div class="bg-white rounded-3xl p-6 border border-slate-200 space-y-4">
             <h2 class="text-lg font-black text-[#0c365b]">Corporate Enquiries ({{ $enquiries->total() }})</h2>
@@ -163,6 +166,5 @@
                 @endforeach
             </div>
         @endif
-    </div>
 </div>
 @endsection

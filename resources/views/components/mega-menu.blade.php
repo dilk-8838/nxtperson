@@ -62,7 +62,7 @@
             : (isset($item['route']) ? route($item['route']) : '/');
     @endphp
     <a href="{{ $linkUrl }}" 
-       class="inline-flex items-center gap-1 px-2.5 py-1.5 text-[13px] font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 {{ $isActive ? 'text-emerald-900 bg-emerald-50/90 font-bold shadow-2xs' : 'text-stone-700 hover:text-emerald-800 hover:bg-stone-50' }}"
+       class="inline-flex items-center gap-1 px-2 py-1.5 text-[13px] font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 {{ $isActive ? 'text-emerald-900 bg-emerald-50/90 font-bold shadow-2xs' : 'text-stone-700 hover:text-emerald-800 hover:bg-stone-50' }}"
        id="nav-link-{{ $itemId }}">
         <span>{{ $label }}</span>
     </a>
@@ -70,7 +70,7 @@
     <!-- Mega Menu Dropdown Item -->
     <div class="mega-menu-item static shrink-0" data-menu-id="{{ $itemId }}">
         <button type="button" 
-                class="mega-menu-trigger inline-flex items-center gap-1 px-2.5 py-1.5 text-[13px] font-semibold rounded-xl text-stone-700 hover:text-emerald-800 hover:bg-stone-50 transition-all cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-emerald-600 whitespace-nowrap shrink-0 {{ $isActive ? 'text-emerald-900 bg-emerald-50/90 font-bold' : '' }}" 
+                class="mega-menu-trigger inline-flex items-center gap-1 px-2 py-1.5 text-[13px] font-semibold rounded-xl text-stone-700 hover:text-emerald-800 hover:bg-stone-50 transition-all cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 whitespace-nowrap shrink-0 {{ $isActive ? 'text-emerald-900 bg-emerald-50/90 font-bold' : '' }}" 
                 id="menu-btn-{{ $itemId }}"
                 aria-expanded="false" 
                 aria-haspopup="true"
@@ -102,12 +102,24 @@
                                 : ($col['default_title'] ?? '');
                         @endphp
                         <div class="space-y-3">
+                            @php
+                                $colRouteUrl = (!empty($col['route']) && \Illuminate\Support\Facades\Route::has($col['route']))
+                                    ? route($col['route'])
+                                    : null;
+                            @endphp
                             <div class="flex items-center gap-2 pb-2 border-b border-stone-100">
                                 @if(!empty($col['icon']))
-                                    <x-icon :name="$col['icon']" class="w-4 h-4 text-emerald-700" />
+                                    <x-icon :name="$col['icon']" class="w-4 h-4 text-emerald-700 shrink-0" />
                                 @endif
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">
-                                    {{ $colTitle }}
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-stone-600">
+                                    @if($colRouteUrl)
+                                        <a href="{{ $colRouteUrl }}" class="hover:text-emerald-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 rounded transition-colors inline-flex items-center gap-1">
+                                            <span>{{ $colTitle }}</span>
+                                            <span aria-hidden="true">→</span>
+                                        </a>
+                                    @else
+                                        {{ $colTitle }}
+                                    @endif
                                 </h3>
                             </div>
 

@@ -1,41 +1,27 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Admin — User Management & Account Governance')
 
-@section('content')
-<div class="bg-slate-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">User Accounts</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Account Governance</p>
+@endsection
 
-        <!-- Breadcrumb & Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
-                    <a href="{{ route('admin.index') }}" class="hover:text-[#0c365b] font-medium">Admin Portal</a>
-                    <span>/</span>
-                    <span class="text-slate-800 font-bold">User Management</span>
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
-                    User Accounts & Account Governance
-                </h1>
-            </div>
-            <a href="{{ route('admin.index') }}" class="text-xs font-bold text-[#0c365b] hover:underline self-start sm:self-auto">
-                ← Return to Admin Overview
+@section('dashboard-content')
+<div class="space-y-5">
+    <x-dashboard.page-header
+        title="User Accounts &amp; Account Governance"
+        context="Manage platform accounts, role assignments, and account status."
+        :breadcrumbs="[
+            ['label' => 'Admin Portal', 'url' => route('admin.index')],
+            ['label' => 'User Management'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('admin.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Return to Admin Overview
             </a>
-        </div>
-
-        @if(session('success'))
-            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center gap-2">
-                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
-        @if(session('warning'))
-            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-semibold flex items-center gap-2">
-                <span><x-icon name="info" class="w-4 h-4 inline-block" /></span>
-                <span>{{ session('warning') }}</span>
-            </div>
-        @endif
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         <!-- Role Filter Tabs -->
         <div class="bg-white rounded-2xl p-2 border border-slate-200/90 shadow-xs flex flex-wrap gap-2">
@@ -168,6 +154,5 @@
                 </div>
             @endif
         </div>
-    </div>
 </div>
 @endsection

@@ -1,44 +1,28 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Admin — Buyer Produce Reservations Management')
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-6xl">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('admin.index') }}" class="hover:text-emerald-800">Admin Portal</a>
-            <span>/</span>
-            <a href="{{ route('admin.produce.index') }}" class="hover:text-emerald-800">Produce Management</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">Buyer Reservations</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Buyer Reservations</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Allocation Ledger</p>
+@endsection
 
-        <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
-                    Buyer Produce Reservations & Allocations
-                </h1>
-                <p class="text-stone-600 text-sm mt-0.5">
-                    Track all institutional buyer orders, allocate warehouse dispatches, and manage inventory holds.
-                </p>
-            </div>
-            <a href="{{ route('admin.produce.index') }}" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-semibold">
-                ← Back to Produce Hub
+@section('dashboard-content')
+<div class="space-y-5">
+    <x-dashboard.page-header
+        title="Buyer Produce Reservations &amp; Allocations"
+        context="Track all institutional buyer orders, allocate warehouse dispatches, and manage inventory holds."
+        :breadcrumbs="[
+            ['label' => 'Admin Portal', 'url' => route('admin.index')],
+            ['label' => 'Produce Management', 'url' => route('admin.produce.index')],
+            ['label' => 'Buyer Reservations'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('admin.produce.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Back to Produce Hub
             </a>
-        </div>
-
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
-                <div class="flex items-center gap-2 font-medium">
-                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> {{ session('success') }}
-                </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         <!-- Reservations Table -->
         <div class="bg-white rounded-3xl shadow-sm border border-stone-200/80 overflow-hidden">
@@ -130,6 +114,5 @@
                 </div>
             @endif
         </div>
-    </div>
 </div>
 @endsection

@@ -1,199 +1,124 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Purchase Orders — NxtPerson Agritech')
 
-@section('content')
-<div class="min-h-screen bg-slate-900 text-slate-100 py-10 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-7xl mx-auto space-y-8">
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Purchase Orders</p>
+    <p class="text-[10.5px] text-slate-400 truncate tabular-nums">{{ number_format($stats['total']) }} total</p>
+@endsection
 
-        {{-- Header & Sub-nav --}}
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-                <h1 class="text-3xl font-extrabold text-white tracking-tight">Purchase Orders</h1>
-                <p class="text-slate-400 text-sm mt-1">
-                    @if($user->isBuyer())
-                        Track your procurement contracts, shipments, and dispatch milestones.
-                    @else
-                        Manage confirmed purchase orders, fulfilment progress, and delivery logs.
-                    @endif
-                </p>
-            </div>
+@section('dashboard-content')
+    <x-dashboard.page-header
+        title="Purchase Orders"
+        :context="$user->isBuyer() ? 'Track your procurement contracts, shipments, and dispatch milestones' : 'Manage confirmed purchase orders, fulfilment progress, and delivery logs'"
+        :breadcrumbs="[
+            ['label' => $user->operationalDashboardName(), 'url' => $user->authorizedDashboardUrl()],
+            ['label' => 'Purchase Orders'],
+        ]">
+        <x-slot:actions>
+            @if($user->isBuyer())
+                <a href="{{ route('rfqs.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                    View RFQs
+                </a>
+                <a href="{{ route('buyer.marketplace') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-[12px] font-semibold text-white">
+                    Browse Marketplace
+                </a>
+            @else
+                <a href="{{ route('rfqs.seller') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                    RFQ Inbox
+                </a>
+            @endif
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
-            <div class="flex items-center gap-3">
-                @if($user->isBuyer())
-                    <a href="{{ route('rfqs.index') }}" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">
-                        View RFQs
-                    </a>
-                    <a href="{{ route('buyer.marketplace') }}" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 transition">
-                        Browse Marketplace &rarr;
-                    </a>
-                @else
-                    <a href="{{ route('rfqs.seller') }}" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">
-                        RFQ Inbox
-                    </a>
-                @endif
-            </div>
-        </div>
-
-        {{-- Flash Messages --}}
-        @if(session('success'))
-            <div class="p-4 rounded-xl bg-emerald-900/40 border border-emerald-700 text-emerald-200 text-sm flex items-center justify-between">
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-        @if(session('error'))
-            <div class="p-4 rounded-xl bg-rose-900/40 border border-rose-700 text-rose-200 text-sm">
-                {{ session('error') }}
-            </div>
-        @endif
-
-        {{-- Metrics Row --}}
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-700/70 p-5">
-                <span class="text-xs uppercase tracking-wider text-slate-400 font-bold block">Total Orders</span>
-                <span class="text-2xl font-extrabold text-white mt-1 block">{{ number_format($stats['total']) }}</span>
-                <span class="text-xs text-slate-400 mt-1 block">All registered contracts</span>
-            </div>
-            <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-700/70 p-5">
-                <span class="text-xs uppercase tracking-wider text-emerald-400 font-bold block">Active Fulfilment</span>
-                <span class="text-2xl font-extrabold text-emerald-300 mt-1 block">{{ number_format($stats['active']) }}</span>
-                <span class="text-xs text-slate-400 mt-1 block">In processing or in transit</span>
-            </div>
-            <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-700/70 p-5">
-                <span class="text-xs uppercase tracking-wider text-sky-400 font-bold block">Completed / Delivered</span>
-                <span class="text-2xl font-extrabold text-sky-300 mt-1 block">{{ number_format($stats['delivered']) }}</span>
-                <span class="text-xs text-slate-400 mt-1 block">Successfully verified</span>
-            </div>
-            <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-700/70 p-5">
-                <span class="text-xs uppercase tracking-wider text-amber-400 font-bold block">Total Trade Volume</span>
-                <span class="text-2xl font-extrabold text-amber-300 mt-1 block">₹{{ number_format((float)$stats['total_volume_rupees'], 2) }}</span>
-                <span class="text-xs text-slate-400 mt-1 block">Contracted order value</span>
-            </div>
-        </div>
-
-        {{-- Filter Tabs --}}
-        <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-800">
-            @php $currentStatus = request('status'); @endphp
-            <a href="{{ route('orders.index') }}" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition {{ !$currentStatus ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white' }}">
-                All ({{ $stats['total'] }})
-            </a>
-            <a href="{{ route('orders.index', ['status' => 'pending_confirmation']) }}" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition {{ $currentStatus === 'pending_confirmation' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white' }}">
-                Pending Confirmation
-            </a>
-            <a href="{{ route('orders.index', ['status' => 'confirmed']) }}" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition {{ $currentStatus === 'confirmed' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white' }}">
-                Confirmed
-            </a>
-            <a href="{{ route('orders.index', ['status' => 'processing']) }}" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition {{ $currentStatus === 'processing' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white' }}">
-                Processing
-            </a>
-            <a href="{{ route('orders.index', ['status' => 'dispatched']) }}" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition {{ $currentStatus === 'dispatched' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white' }}">
-                Dispatched
-            </a>
-            <a href="{{ route('orders.index', ['status' => 'delivered']) }}" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition {{ $currentStatus === 'delivered' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white' }}">
-                Delivered
-            </a>
-            <a href="{{ route('orders.index', ['status' => 'cancelled']) }}" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition {{ $currentStatus === 'cancelled' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white' }}">
-                Cancelled
-            </a>
-        </div>
-
-        {{-- Orders Table / List --}}
-        @if($orders->isEmpty())
-            <div class="bg-slate-800/40 rounded-2xl border border-slate-700 p-12 text-center">
-                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-700/50 flex items-center justify-center text-slate-400 text-2xl font-bold">
-                    <x-icon name="box" class="w-4 h-4 inline-block" />
-                </div>
-                <h3 class="text-lg font-bold text-white mb-1">No Purchase Orders Found</h3>
-                <p class="text-sm text-slate-400 max-w-md mx-auto mb-6">
-                    @if($user->isBuyer())
-                        Accept quotations from your RFQs or reserve produce from the marketplace to generate purchase orders.
-                    @else
-                        Once buyers accept your quotations or make reservations, orders will appear here.
-                    @endif
-                </p>
-                @if($user->isBuyer())
-                    <a href="{{ route('buyer.marketplace') }}" class="inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition">
-                        Explore Marketplace &rarr;
-                    </a>
-                @endif
-            </div>
-        @else
-            <div class="bg-slate-800/60 rounded-2xl border border-slate-700/70 overflow-hidden shadow-2xl">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
-                        <thead>
-                            <tr class="bg-slate-900/80 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-700">
-                                <th class="py-4 px-6 font-semibold">PO Number & Item</th>
-                                <th class="py-4 px-4 font-semibold">Counterparty</th>
-                                <th class="py-4 px-4 font-semibold">Quantity</th>
-                                <th class="py-4 px-4 font-semibold text-emerald-400">Total Value</th>
-                                <th class="py-4 px-4 font-semibold">Order Status</th>
-                                <th class="py-4 px-4 font-semibold">Payment Status</th>
-                                <th class="py-4 px-4 font-semibold">Est. Delivery</th>
-                                <th class="py-4 px-6 font-semibold text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-750">
-                            @foreach($orders as $order)
-                                <tr class="hover:bg-slate-800/40 transition">
-                                    <td class="py-4 px-6">
-                                        <a href="{{ route('orders.show', $order->id) }}" class="font-bold text-white hover:text-emerald-400 transition block">
-                                            #{{ $order->order_number }}
-                                        </a>
-                                        <div class="text-xs text-slate-300 font-medium truncate max-w-xs mt-0.5">
-                                            {{ $order->title }}
-                                        </div>
-                                        <span class="text-[11px] text-slate-500">
-                                            Ordered: {{ $order->created_at->format('d M Y') }}
-                                        </span>
-                                    </td>
-                                    <td class="py-4 px-4 text-xs">
-                                        @if($user->isBuyer())
-                                            <span class="font-semibold text-white block">{{ $order->getSellerDisplayName() }}</span>
-                                            <span class="text-slate-400 capitalize">Seller ({{ $order->seller_type }})</span>
-                                        @else
-                                            <span class="font-semibold text-white block">{{ $order->buyer?->name ?? 'Buyer' }}</span>
-                                            <span class="text-slate-400">{{ $order->buyer?->district ?? 'Client' }}</span>
-                                        @endif
-                                    </td>
-                                    <td class="py-4 px-4 font-medium text-slate-200">
-                                        {{ number_format((float)$order->quantity, 1) }} {{ $order->unit }}
-                                    </td>
-                                    <td class="py-4 px-4 font-bold text-emerald-300">
-                                        ₹{{ number_format((float)$order->total_amount, 2) }}
-                                    </td>
-                                    <td class="py-4 px-4">
-                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold border {{ $order->getStatusBadgeClass() }}">
-                                            {{ $order->getStatusLabel() }}
-                                        </span>
-                                    </td>
-                                    <td class="py-4 px-4">
-                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold border {{ $order->getPaymentStatusBadgeClass() }}">
-                                            {{ ucfirst(str_replace('_', ' ', $order->payment_status)) }}
-                                        </span>
-                                    </td>
-                                    <td class="py-4 px-4 text-xs text-slate-300">
-                                        {{ $order->target_delivery_date?->format('d M Y') ?? '—' }}
-                                    </td>
-                                    <td class="py-4 px-6 text-right">
-                                        <a href="{{ route('orders.show', $order->id) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">
-                                            Details &rarr;
-                                        </a>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                @if($orders->hasPages())
-                    <div class="px-6 py-4 bg-slate-850 border-t border-slate-700">
-                        {{ $orders->links() }}
-                    </div>
-                @endif
-            </div>
-        @endif
-
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <x-dashboard.kpi-card label="Total Orders" :value="number_format($stats['total'])" subtitle="All registered contracts" icon="file-text" tone="default" />
+        <x-dashboard.kpi-card label="Active Fulfilment" :value="number_format($stats['active'])" subtitle="In processing or in transit" icon="package" tone="emerald" />
+        <x-dashboard.kpi-card label="Completed / Delivered" :value="number_format($stats['delivered'])" subtitle="Successfully verified" icon="check-circle" tone="blue" />
+        <x-dashboard.kpi-card label="Total Trade Volume" :value="'₹' . number_format((float) $stats['total_volume_rupees'], 2)" subtitle="Contracted order value" icon="coins" tone="amber" />
     </div>
-</div>
+
+    @php $currentStatus = request('status'); @endphp
+    <nav aria-label="Filter purchase orders by status" class="flex items-center gap-1 border-b border-[#e3e5e8] overflow-x-auto pb-px">
+        @foreach([
+            '' => 'All (' . $stats['total'] . ')',
+            'pending_confirmation' => 'Pending Confirmation',
+            'confirmed' => 'Confirmed',
+            'processing' => 'Processing',
+            'dispatched' => 'Dispatched',
+            'delivered' => 'Delivered',
+            'cancelled' => 'Cancelled',
+        ] as $stKey => $stLabel)
+            @php $isAct = ($stKey === '' && !$currentStatus) || $currentStatus === $stKey; @endphp
+            <a href="{{ $stKey === '' ? route('orders.index') : route('orders.index', ['status' => $stKey]) }}"
+               @if($isAct) aria-current="page" @endif
+               @class([
+                   'px-3 py-2 text-[12px] whitespace-nowrap border-b-2 transition-colors shrink-0',
+                   'border-[#0c365b] text-[#0c365b] font-semibold' => $isAct,
+                   'border-transparent text-slate-500 font-medium hover:text-[#0c365b]' => ! $isAct,
+               ])>
+                {{ $stLabel }}
+            </a>
+        @endforeach
+    </nav>
+
+    <x-dashboard.data-table
+        title="Orders Register"
+        subtitle="Commercial purchase orders accessible to your account."
+        :headers="['PO Number & Item', 'Counterparty', 'Quantity', 'Total Value', 'Order Status', 'Payment Status', 'Target Delivery', 'Action']"
+        empty-title="No Purchase Orders Found"
+        :empty-message="$user->isBuyer() ? 'Accept quotations from your RFQs or reserve produce from the marketplace to generate purchase orders.' : 'Once buyers accept your quotations or make reservations, orders will appear here.'"
+        empty-icon="box">
+        @foreach($orders as $order)
+            <tr class="hover:bg-[#f6f7f9] transition-colors">
+                <td class="px-4 py-2.5">
+                    <a href="{{ route('orders.show', $order->id) }}" class="font-mono text-[11.5px] font-semibold text-[#0c365b] hover:underline block">
+                        #{{ $order->order_number }}
+                    </a>
+                    <div class="text-[11.5px] text-slate-700 font-medium truncate max-w-xs">{{ $order->title }}</div>
+                    <span class="text-[10.5px] text-slate-400 tabular-nums">Ordered: {{ $order->created_at->format('d M Y') }}</span>
+                </td>
+                <td class="px-4 py-2.5 text-[11.5px]">
+                    @if($user->isBuyer())
+                        <span class="font-medium text-slate-900 block">{{ $order->getSellerDisplayName() }}</span>
+                        <span class="text-[10.5px] text-slate-400 capitalize">Seller ({{ $order->seller_type }})</span>
+                    @else
+                        <span class="font-medium text-slate-900 block">{{ $order->buyer?->name ?? 'Buyer' }}</span>
+                        <span class="text-[10.5px] text-slate-400">{{ $order->buyer?->district ?? 'Client' }}</span>
+                    @endif
+                </td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                    {{ number_format((float) $order->quantity, 1) }} {{ $order->unit }}
+                </td>
+                <td class="px-4 py-2.5 font-mono font-semibold tabular-nums text-[#0c365b] whitespace-nowrap">
+                    ₹{{ number_format((float) $order->total_amount, 2) }}
+                </td>
+                <td class="px-4 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-semibold border {{ $order->getStatusBadgeClass() }}">
+                        {{ $order->getStatusLabel() }}
+                    </span>
+                </td>
+                <td class="px-4 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-semibold border {{ $order->getPaymentStatusBadgeClass() }}">
+                        {{ ucfirst(str_replace('_', ' ', $order->payment_status)) }}
+                    </span>
+                </td>
+                <td class="px-4 py-2.5 text-[11.5px] text-slate-600 whitespace-nowrap tabular-nums">
+                    {{ $order->target_delivery_date?->format('d M Y') ?? '—' }}
+                </td>
+                <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                    <a href="{{ route('orders.show', $order->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">
+                        Details &rarr;
+                    </a>
+                </td>
+            </tr>
+        @endforeach
+
+        @if($orders->hasPages())
+            <x-slot:footer>
+                <span>Showing {{ $orders->firstItem() }}–{{ $orders->lastItem() }} of {{ $orders->total() }}</span>
+                <div>{{ $orders->links() }}</div>
+            </x-slot:footer>
+        @endif
+    </x-dashboard.data-table>
 @endsection

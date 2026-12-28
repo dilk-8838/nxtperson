@@ -44,7 +44,11 @@ class PurchaseOrderController extends Controller
         if ($user->isAdmin()) {
             // Admins can see all orders
         } elseif ($user->isBuyer()) {
-            $query->where('buyer_id', $user->id);
+            $buyerOrgIds = $user->buyerOrganizations()->pluck('buyer_organizations.id')->toArray();
+            $query->where(function ($q) use ($user, $buyerOrgIds) {
+                $q->where('buyer_id', $user->id)
+                    ->orWhereIn('buyer_organization_id', $buyerOrgIds);
+            });
         } else {
             // Seller view (Farmer / Supplier / FPO)
             $supplierOrgIds = $user->supplierOrganizations()->pluck('supplier_organizations.id')->toArray();

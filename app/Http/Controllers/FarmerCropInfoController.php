@@ -20,8 +20,16 @@ class FarmerCropInfoController extends Controller
     protected function getFarmerUser(): User
     {
         $user = Auth::user();
-        if ($user && $user->isFarmer()) {
+        if ($user) {
+            if (! $user->isFarmer() && ! $user->isAdmin()) {
+                abort(403, 'Farmer account required.');
+            }
+
             return $user;
+        }
+
+        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+            abort(401, 'Authentication required.');
         }
 
         return User::firstOrCreate(
@@ -74,13 +82,18 @@ class FarmerCropInfoController extends Controller
             $videos = CropVideo::take(3)->get();
         }
 
-        // 4. Mandi Prices for this crop
-        $mandiPrices = MandiPrice::where('crop_slug', $activeSlug)
-            ->orderBy('modal_price', 'desc')
-            ->get();
+        // 4. Mandi Prices for this crop (respect production provider availability)
+        $allMandiPrices = app(\App\Services\Mandi\MandiPriceServiceInterface::class)->getLatestPrices();
+        if (app()->isProduction() && $allMandiPrices->isEmpty()) {
+            $mandiPrices = collect();
+        } else {
+            $mandiPrices = MandiPrice::where('crop_slug', $activeSlug)
+                ->orderBy('modal_price', 'desc')
+                ->get();
 
-        if ($mandiPrices->isEmpty() && ($activeSlug === 'wheat' || $activeSlug === 'grain')) {
-            $mandiPrices = MandiPrice::whereIn('crop_slug', ['wheat', 'grain'])->get();
+            if ($mandiPrices->isEmpty() && ($activeSlug === 'wheat' || $activeSlug === 'grain')) {
+                $mandiPrices = MandiPrice::whereIn('crop_slug', ['wheat', 'grain'])->get();
+            }
         }
 
         // 5. Recommended Agricultural Inputs for this crop

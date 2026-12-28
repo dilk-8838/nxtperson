@@ -32,7 +32,7 @@ class ReturnLifecycleService
         array $data,
         string $idempotencyKey
     ): PurchaseOrderReturn {
-        return DB::transaction(function () use ($order, $grn, $actor, $data, $idempotencyKey): PurchaseOrderReturn {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($order, $grn, $actor, $data, $idempotencyKey): PurchaseOrderReturn {
             $existing = PurchaseOrderReturn::where('idempotency_key', $idempotencyKey)->first();
             if ($existing) {
                 $sameGrn = (int) $existing->goods_receipt_note_id === (int) $grn->id;
@@ -178,7 +178,7 @@ class ReturnLifecycleService
         string $idempotencyKey,
         ?string $notes = null
     ): PurchaseOrderReturn {
-        return DB::transaction(function () use ($return, $quarantineCompartment, $actor, $idempotencyKey, $notes): PurchaseOrderReturn {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($return, $quarantineCompartment, $actor, $idempotencyKey, $notes): PurchaseOrderReturn {
             $lockedReturn = PurchaseOrderReturn::where('id', $return->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedReturn->receipt_idempotency_key === $idempotencyKey) {
@@ -237,7 +237,7 @@ class ReturnLifecycleService
      */
     public function inspectReturn(PurchaseOrderReturn $return, User $qaAnalyst, array $data): PurchaseOrderReturn
     {
-        return DB::transaction(function () use ($return, $qaAnalyst, $data): PurchaseOrderReturn {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($return, $qaAnalyst, $data): PurchaseOrderReturn {
             $lockedReturn = PurchaseOrderReturn::where('id', $return->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedReturn->status !== PurchaseOrderReturn::STATUS_PHYSICALLY_RECEIVED) {
@@ -278,7 +278,7 @@ class ReturnLifecycleService
         User $manager,
         string $idempotencyKey
     ): PurchaseOrderReturn {
-        return DB::transaction(function () use (
+        return \App\Support\SqliteSerializedWrite::run(function () use (
             $return,
             $storageCompartment,
             $rejectedCompartment,

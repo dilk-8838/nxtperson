@@ -8,8 +8,8 @@ return [
     | Official Client-Mandated 8-Item Top-Level Navigation Hierarchy:
     | 1. Home (Direct Link)
     | 2. About Us (Direct Link)
-    | 3. Industry Service (Mega Menu - Agriculture, IT & Technology, Food Packaging)
-    | 4. Products (Mega Menu - IT Products, Food Packaging Products, Agri Inputs)
+    | 3. Industry Service (Mega Menu - IT & Technology, Agriculture, Food Packaging)
+    | 4. Products (Mega Menu - IT Products, Agricultural Products, Food Packaging Products)
     | 5. Partner / Network (Mega Menu - Partners, Investors, Register Business, Centres)
     | 6. Media (Direct Link)
     | 7. Career (Direct Link)
@@ -42,48 +42,9 @@ return [
             'icon' => 'briefcase',
             'columns' => [
                 [
-                    'title_key' => 'messages.nav.agriculture',
-                    'default_title' => 'Agriculture',
-                    'icon' => 'leaf',
-                    'links' => [
-                        [
-                            'default_label' => 'Farmer Services',
-                            'route' => 'services.agriculture.farmer',
-                            'desc' => 'Soil testing, farm tagging, weather alerts, advisory & 9 farmer tools',
-                            'icon' => 'smartphone',
-                            'badge' => 'Farmer App',
-                        ],
-                        [
-                            'default_label' => 'Agripreneur Services',
-                            'route' => 'services.agriculture.agripreneur',
-                            'desc' => 'FPOs, APMCs, sourcing, assaying, AI grading & B2B linkages',
-                            'icon' => 'users',
-                            'badge' => 'Agripreneurs',
-                        ],
-                        [
-                            'default_label' => 'Institutional Buyer Business Services',
-                            'route' => 'services.agriculture.institutional-buyers',
-                            'desc' => 'Complete procurement control, POs, GRN, inventory & shipment tracking',
-                            'icon' => 'truck',
-                            'badge' => 'Procurement',
-                        ],
-                        [
-                            'default_label' => 'Know Your Soil',
-                            'route' => 'soil.index',
-                            'desc' => 'Scientific soil testing, NPK & pH diagnostic reports',
-                            'icon' => 'microscope',
-                        ],
-                        [
-                            'default_label' => 'Mandi Rates & Market Linkages',
-                            'route' => 'mandi.index',
-                            'desc' => 'Live APMC market yard rates across Gujarat and India',
-                            'icon' => 'trending-up',
-                        ],
-                    ],
-                ],
-                [
                     'title_key' => 'messages.nav.it_technology',
                     'default_title' => 'IT & Technology Service',
+                    'route' => 'services.it-technology',
                     'icon' => 'code',
                     'links' => [
                         [
@@ -111,7 +72,7 @@ return [
                             'default_label' => 'Cloud Hosting Services',
                             'route' => 'services.it-technology',
                             'fragment' => 'cloud',
-                            'desc' => 'Cloud deployment, scalability, monitoring & 99.9% uptime',
+                            'desc' => 'Cloud deployment, scalability, monitoring & ongoing infrastructure support',
                             'icon' => 'cloud',
                         ],
                         [
@@ -131,15 +92,51 @@ return [
                     ],
                 ],
                 [
+                    'title_key' => 'messages.nav.agriculture',
+                    'default_title' => 'Agriculture',
+                    'route' => 'services.agriculture',
+                    'icon' => 'leaf',
+                    'links' => [
+                        [
+                            'default_label' => 'Farmer Services',
+                            'route' => 'services.agriculture.farmer',
+                            'desc' => 'Soil testing, farm tagging, weather alerts, advisory & 9 farmer tools',
+                            'icon' => 'smartphone',
+                            'badge' => 'Farmer App',
+                        ],
+                        [
+                            'default_label' => 'Agripreneur Services',
+                            'route' => 'services.agriculture.agripreneur',
+                            'desc' => 'FPOs, APMCs, sourcing, assaying, AI grading & B2B linkages',
+                            'icon' => 'users',
+                            'badge' => 'Agripreneurs',
+                        ],
+                        [
+                            'default_label' => 'Institutional Buyer Business Services',
+                            'route' => 'services.agriculture.institutional-buyers',
+                            'desc' => 'Complete procurement control, POs, GRN, inventory & shipment tracking',
+                            'icon' => 'truck',
+                            'badge' => 'Procurement',
+                        ],
+                        [
+                            'default_label' => 'Mandi Rates & Market Linkages',
+                            'route' => 'mandi.index',
+                            'desc' => 'Live APMC market yard rates across Gujarat and India',
+                            'icon' => 'trending-up',
+                        ],
+                    ],
+                ],
+                [
                     'title_key' => 'messages.nav.food_packaging',
-                    'default_title' => 'Food Packaging & Disposable',
+                    'default_title' => 'Packaging & Paper Products',
+                    'route' => 'services.food-packaging',
                     'icon' => 'package',
                     'links' => [
                         [
                             'default_label' => 'Eco-Friendly Bagasse Tableware',
                             'route' => 'services.food-packaging',
                             'fragment' => 'bagasse',
-                            'desc' => '100% biodegradable sugarcane pulp bowls, plates & meal trays',
+                            'desc' => 'Sugarcane-fibre tableware bowls, plates & meal trays',
                             'icon' => 'leaf',
                             'badge' => 'Eco-Friendly',
                         ],
@@ -224,48 +221,7 @@ return [
                     ],
                 ],
                 [
-                    'default_title' => 'Food Packaging & Disposables',
-                    'icon' => 'package',
-                    'links' => [
-                        [
-                            'default_label' => 'Bagasse Products (Bowls, Plates, Trays)',
-                            'route' => 'products.food-packaging',
-                            'fragment' => 'bagasse',
-                            'desc' => '180ml-500ml bowls, 7"-12" plates, multi-compartment trays',
-                            'icon' => 'leaf',
-                        ],
-                        [
-                            'default_label' => 'Paper Products (Cups, Wrap, Bowls)',
-                            'route' => 'products.food-packaging',
-                            'fragment' => 'paper',
-                            'desc' => 'Hot/cold cups, greaseproof wrapping paper, bowls & tissues',
-                            'icon' => 'file-text',
-                        ],
-                        [
-                            'default_label' => 'Aluminium Foil (Containers & Rolls)',
-                            'route' => 'products.food-packaging',
-                            'fragment' => 'aluminium',
-                            'desc' => '250ml-1000ml foil containers with lids, commercial foil rolls',
-                            'icon' => 'box',
-                        ],
-                        [
-                            'default_label' => 'Plastic Products (Hinged Boxes, Film)',
-                            'route' => 'products.food-packaging',
-                            'fragment' => 'plastic',
-                            'desc' => 'Microwavable boxes, clear cups, cutlery & food-grade cling film',
-                            'icon' => 'archive',
-                        ],
-                        [
-                            'default_label' => 'View Packaging Catalogue',
-                            'route' => 'products.food-packaging',
-                            'desc' => 'Explore all biodegradable & commercial disposable supplies',
-                            'icon' => 'arrow-right',
-                            'badge' => 'Commercial',
-                        ],
-                    ],
-                ],
-                [
-                    'default_title' => 'Agricultural Inputs & Master Directory',
+                    'default_title' => 'Agricultural Products & Master Directory',
                     'icon' => 'store',
                     'links' => [
                         [
@@ -293,6 +249,47 @@ return [
                             'route' => 'distributors.index',
                             'desc' => 'Locate authorized agro dealers and distributors by pincode',
                             'icon' => 'map-pin',
+                        ],
+                    ],
+                ],
+                [
+                    'default_title' => 'Packaging & Paper Products',
+                    'icon' => 'package',
+                    'links' => [
+                        [
+                            'default_label' => 'Bagasse Products (Bowls, Plates, Trays)',
+                            'route' => 'products.food-packaging',
+                            'fragment' => 'bagasse',
+                            'desc' => '180ml-500ml bowls, 7"-12" plates, multi-compartment trays',
+                            'icon' => 'leaf',
+                        ],
+                        [
+                            'default_label' => 'Paper Products (Cups, Wrap, Bowls)',
+                            'route' => 'products.food-packaging',
+                            'fragment' => 'paper',
+                            'desc' => 'Hot/cold cups, greaseproof wrapping paper, bowls & tissues',
+                            'icon' => 'file-text',
+                        ],
+                        [
+                            'default_label' => 'Aluminium Foil (Containers & Rolls)',
+                            'route' => 'products.food-packaging',
+                            'fragment' => 'aluminium',
+                            'desc' => '250ml-1000ml foil containers with lids, commercial foil rolls',
+                            'icon' => 'box',
+                        ],
+                        [
+                            'default_label' => 'Plastic Products (Hinged Boxes, Film)',
+                            'route' => 'products.food-packaging',
+                            'fragment' => 'plastic',
+                            'desc' => 'Microwavable boxes, clear cups, cutlery & commercial cling film',
+                            'icon' => 'archive',
+                        ],
+                        [
+                            'default_label' => 'View Packaging Catalogue',
+                            'route' => 'products.food-packaging',
+                            'desc' => 'Explore all packaging & commercial disposable supplies',
+                            'icon' => 'arrow-right',
+                            'badge' => 'Commercial',
                         ],
                     ],
                 ],

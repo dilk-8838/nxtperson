@@ -107,6 +107,10 @@ class SupplierOrganization extends Model
      */
     public function hasMember(User $user): bool
     {
+        if ($this->verification_status === self::STATUS_SUSPENDED) {
+            return false;
+        }
+
         return $this->supplierMembers()
             ->where('user_id', $user->id)
             ->where('status', SupplierMember::STATUS_ACTIVE)

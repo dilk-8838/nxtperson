@@ -91,8 +91,8 @@
         </x-slot:actions>
     </x-dashboard.page-header>
 
-    <!-- Horizontal Section Tabs -->
-    <nav aria-label="Logistics Sections" class="flex items-center gap-1 border-b border-[#e3e5e8] overflow-x-auto pb-px -mb-1">
+    <!-- Horizontal Section Tabs (mobile/tablet only — desktop uses sidebar) -->
+    <nav aria-label="Logistics Sections" class="lg:hidden flex items-center gap-1 border-b border-[#e3e5e8] overflow-x-auto pb-px -mb-1">
         @foreach($logisticsTabs as $lt)
             @php $isTabActive = $activeTab === $lt['key']; @endphp
             <a href="{{ $tabRoute($lt['key']) }}"
@@ -161,22 +161,22 @@
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mAwaiting['calculation'] ?? '' }}">
+            <a href="{{ route('logistics.dashboard', ['tab' => 'shipments', 'status' => 'dispatch_authorized', 'org' => $organization->id]) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-[#0c365b]/30 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mAwaiting['calculation'] ?? '' }} (links to Dispatch Authorized)">
                 <span class="text-[11px] font-medium text-slate-500">Awaiting Dispatch</span>
                 <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mAwaiting['value'] ?? 0 }}</span>
-            </div>
-            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mEvidence['calculation'] ?? '' }}">
+            </a>
+            <a href="{{ route('logistics.dashboard', ['tab' => 'deliveries', 'status' => 'missing_evidence', 'org' => $organization->id]) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-amber-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mEvidence['calculation'] ?? '' }}">
                 <span class="text-[11px] font-medium text-slate-500">Pending Evidence</span>
                 <span class="text-[14px] font-bold text-amber-700 tabular-nums">{{ $mEvidence['value'] ?? 0 }}</span>
-            </div>
-            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mCancelled['calculation'] ?? '' }}">
+            </a>
+            <a href="{{ $tabRoute('exceptions') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-rose-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mCancelled['calculation'] ?? '' }}">
                 <span class="text-[11px] font-medium text-slate-500">Cancelled</span>
                 <span class="text-[14px] font-bold text-rose-700 tabular-nums">{{ $mCancelled['value'] ?? 0 }}</span>
-            </div>
-            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mStaff['calculation'] ?? '' }}">
+            </a>
+            <a href="{{ $tabRoute('team') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-[#0c365b]/30 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mStaff['calculation'] ?? '' }}">
                 <span class="text-[11px] font-medium text-slate-500">Active Team Members</span>
                 <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mStaff['value'] ?? 0 }}</span>
-            </div>
+            </a>
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
@@ -312,15 +312,20 @@
                     @if($authorizedOrganizations->count() > 1)
                         <input type="hidden" name="org" value="{{ $organization->id }}">
                     @endif
-                    <input type="text" name="q" value="{{ $search }}" placeholder="Search shipment, vehicle, driver..."
+                    <label for="log-shipments-search" class="sr-only">Search shipment, vehicle, or driver</label>
+                    <input id="log-shipments-search" type="text" name="q" value="{{ $search }}" placeholder="Search shipment, vehicle, driver..."
                            class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] w-52 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
-                    <select name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px]">
+                    <label for="log-shipments-status" class="sr-only">Filter shipments by status</label>
+                    <select id="log-shipments-status" name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px]">
                         <option value="">All Statuses</option>
                         @foreach(['draft','dispatch_authorized','dispatched','in_transit','arrived_at_gate','delivered','cancelled'] as $st)
                             <option value="{{ $st }}" @selected($statusFilter === $st)>{{ str_replace('_', ' ', ucfirst($st)) }}</option>
                         @endforeach
                     </select>
                     <button type="submit" class="h-8 px-3 rounded-lg bg-[#0c365b] text-white text-[12px] font-semibold hover:bg-[#092946] cursor-pointer">Filter</button>
+                    @if($search !== '' || $statusFilter !== '')
+                        <a href="{{ $tabRoute('shipments') }}" class="h-8 inline-flex items-center px-2.5 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-medium text-slate-600 hover:bg-[#f6f7f9]">Reset</a>
+                    @endif
                 </form>
             </x-slot:toolbar>
             @foreach($paginatedShipments as $ship)
@@ -361,12 +366,16 @@
                     @if($authorizedOrganizations->count() > 1)
                         <input type="hidden" name="org" value="{{ $organization->id }}">
                     @endif
-                    <select name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px]">
+                    <label for="log-deliveries-status" class="sr-only">Filter deliveries by evidence status</label>
+                    <select id="log-deliveries-status" name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px]">
                         <option value="">All Deliveries</option>
                         <option value="missing_evidence" @selected($statusFilter === 'missing_evidence')>Missing Evidence</option>
                         <option value="with_evidence" @selected($statusFilter === 'with_evidence')>Evidence Attached</option>
                     </select>
                     <button type="submit" class="h-8 px-3 rounded-lg bg-[#0c365b] text-white text-[12px] font-semibold hover:bg-[#092946] cursor-pointer">Filter</button>
+                    @if($statusFilter !== '')
+                        <a href="{{ $tabRoute('deliveries') }}" class="h-8 inline-flex items-center px-2.5 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-medium text-slate-600 hover:bg-[#f6f7f9]">Reset</a>
+                    @endif
                 </form>
             </x-slot:toolbar>
             @foreach($paginatedDeliveries as $ship)
@@ -411,6 +420,12 @@
                     <td class="px-4 py-2.5"><a href="{{ route('shipments.show', $ship->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">Review</a></td>
                 </tr>
             @endforeach
+            @if(method_exists($paginatedExceptions, 'hasPages') && $paginatedExceptions->hasPages())
+                <x-slot:footer>
+                    <span>Showing {{ $paginatedExceptions->firstItem() }}–{{ $paginatedExceptions->lastItem() }} of {{ $paginatedExceptions->total() }}</span>
+                    <div>{{ $paginatedExceptions->links() }}</div>
+                </x-slot:footer>
+            @endif
         </x-dashboard.data-table>
     @endif
 
@@ -433,15 +448,20 @@
                     @if($authorizedOrganizations->count() > 1)
                         <input type="hidden" name="org" value="{{ $organization->id }}">
                     @endif
-                    <input type="text" name="q" value="{{ $search }}" placeholder="Search name, email, role..."
+                    <label for="log-team-search" class="sr-only">Search team member name, email, or role</label>
+                    <input id="log-team-search" type="text" name="q" value="{{ $search }}" placeholder="Search name, email, role..."
                            class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] w-48 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
-                    <select name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px]">
+                    <label for="log-team-status" class="sr-only">Filter team members by status</label>
+                    <select id="log-team-status" name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px]">
                         <option value="">All Statuses</option>
                         <option value="active" @selected($statusFilter === 'active')>Active</option>
                         <option value="inactive" @selected($statusFilter === 'inactive')>Inactive</option>
                         <option value="suspended" @selected($statusFilter === 'suspended')>Suspended</option>
                     </select>
                     <button type="submit" class="h-8 px-3 rounded-lg bg-[#0c365b] text-white text-[12px] font-semibold hover:bg-[#092946] cursor-pointer">Filter</button>
+                    @if($search !== '' || $statusFilter !== '')
+                        <a href="{{ $tabRoute('team') }}" class="h-8 inline-flex items-center px-2.5 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-medium text-slate-600 hover:bg-[#f6f7f9]">Reset</a>
+                    @endif
                 </form>
             </x-slot:toolbar>
             @foreach($filteredMembers as $member)

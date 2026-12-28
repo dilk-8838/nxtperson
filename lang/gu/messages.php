@@ -87,7 +87,7 @@ return [
         'weather' => 'ખેતી હવામાન',
         'satellite' => 'સેટેલાઇટ NDVI',
         'mandi' => 'મંડી બજાર ભાવ',
-        'products' => 'કૃષિ સાધનો',
+        'products' => 'ઉત્પાદનો',
         'distributors' => 'ડીલર શોધો',
         'dashboard' => 'ડેશબોર્ડ',
         'admin' => 'એડમિન પોર્ટલ',

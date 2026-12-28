@@ -6,7 +6,7 @@
 <div class="space-y-6">
 
     <!-- 1. Agri Shop Header Banner -->
-    <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 rounded-3xl p-5 sm:p-7 text-white shadow-md relative overflow-hidden">
+    <div class="bg-[#14532d] rounded-2xl p-5 sm:p-7 text-white border border-[#166534] relative overflow-hidden">
         <div class="relative z-10">
             <div class="inline-flex items-center gap-1.5 bg-emerald-900/60 backdrop-blur-xs text-emerald-200 text-xs font-bold px-3 py-1 rounded-full mb-2">
                 <span><x-icon name="store" class="w-4 h-4 inline-block" /></span> Agricultural Inputs Marketplace
@@ -56,14 +56,19 @@
 
     <!-- 3. Local Agricultural Stores Discovery (Section 6.2) -->
     <div id="stores" class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-xs space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
                 <span class="text-base"><x-icon name="store" class="w-5 h-5 inline-block" /></span>
                 <h2 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
                     {{ __('messages.farmer_app.local_stores') }}
                 </h2>
             </div>
-            <span class="text-xs text-stone-500 font-medium">Verified Regional Input Dealers</span>
+            <div class="flex items-center gap-3">
+                <span class="text-xs text-stone-500 font-medium">Regional Input Dealers</span>
+                <a href="{{ route('distributors.index') }}" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline whitespace-nowrap">
+                    Find Local Agro Stores →
+                </a>
+            </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">

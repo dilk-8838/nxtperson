@@ -88,8 +88,8 @@
                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-semibold text-slate-700 hover:bg-[#f6f7f9] shadow-[0_1px_1px_rgba(0,0,0,0.03)] transition-colors">
                 Browse Marketplace
             </a>
-            @if(\Illuminate\Support\Facades\Route::has('requirements.create'))
-                <a href="{{ route('requirements.create') }}"
+            @if(\Illuminate\Support\Facades\Route::has('buyer.requirements.create'))
+                <a href="{{ route('buyer.requirements.create') }}"
                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0c365b] text-[12px] font-semibold text-white hover:bg-[#092946] shadow-[0_1px_2px_rgba(12,54,91,0.2)] transition-colors">
                     New Requirement
                 </a>
@@ -97,7 +97,7 @@
         </x-slot:actions>
     </x-dashboard.page-header>
 
-    <nav aria-label="Buyer Sections" class="flex items-center gap-1 border-b border-[#e3e5e8] overflow-x-auto pb-px -mb-1">
+    <nav aria-label="Buyer Sections" class="lg:hidden flex items-center gap-1 border-b border-[#e3e5e8] overflow-x-auto pb-px -mb-1">
         @foreach($buyerTabs as $bt)
             @php $isTabActive = $activeTab === $bt['key']; @endphp
             <a href="{{ $tabRoute($bt['key']) }}"
@@ -135,22 +135,22 @@
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mReq['calculation'] ?? '' }}">
+            <a href="{{ $tabRoute('procurement') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-[#0c365b]/30 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mReq['calculation'] ?? '' }}">
                 <span class="text-[11px] font-medium text-slate-500">Active Requirements</span>
                 <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mReq['value'] ?? 0 }}</span>
-            </div>
-            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mQuotes['calculation'] ?? '' }}">
+            </a>
+            <a href="{{ $tabRoute('procurement') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-emerald-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mQuotes['calculation'] ?? '' }}">
                 <span class="text-[11px] font-medium text-slate-500">Received Quotations</span>
                 <span class="text-[14px] font-bold text-emerald-700 tabular-nums">{{ $mQuotes['value'] ?? 0 }}</span>
-            </div>
-            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mGrns['calculation'] ?? '' }}">
+            </a>
+            <a href="{{ $tabRoute('deliveries') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-amber-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mGrns['calculation'] ?? '' }}">
                 <span class="text-[11px] font-medium text-slate-500">Pending GRNs</span>
                 <span class="text-[14px] font-bold text-amber-700 tabular-nums">{{ $mGrns['value'] ?? 0 }}</span>
-            </div>
-            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mDisp['calculation'] ?? '' }}">
+            </a>
+            <a href="{{ $tabRoute('commercial') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-rose-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mDisp['calculation'] ?? '' }}">
                 <span class="text-[11px] font-medium text-slate-500">Open Disputes</span>
                 <span class="text-[14px] font-bold text-rose-700 tabular-nums">{{ $mDisp['value'] ?? 0 }}</span>
-            </div>
+            </a>
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
@@ -238,7 +238,12 @@
                         <p class="text-[11px] text-slate-500">Look up an order or reservation reference number.</p>
                     </div>
                     <form method="GET" action="{{ route('buyer.dashboard') }}" class="flex gap-2">
-                        <input type="text" name="track_id" value="{{ request('track_id') }}" placeholder="e.g. PO-2026-GJ-1001"
+                        <input type="hidden" name="tab" value="overview">
+                        @if($organization && $authorizedOrganizations->count() > 1)
+                            <input type="hidden" name="org" value="{{ $organization->id }}">
+                        @endif
+                        <label for="buyer-track-id" class="sr-only">Order or reservation reference number</label>
+                        <input id="buyer-track-id" type="text" name="track_id" value="{{ request('track_id') }}" placeholder="e.g. PO-2026-GJ-1001"
                                class="h-8 flex-1 min-w-0 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
                         <button type="submit" class="h-8 px-3 rounded-lg bg-[#0c365b] text-white text-[12px] font-semibold hover:bg-[#092946] cursor-pointer shrink-0">Track</button>
                     </form>
@@ -284,7 +289,7 @@
                             <dd class="font-semibold text-[#0c365b] tabular-nums">{{ $pendingInspectionCount ?? 0 }}</dd>
                         </div>
                         <div class="flex justify-between gap-2">
-                            <dt>Avg Supplier Quality</dt>
+                            <dt>Avg Supplier Quality (Platform)</dt>
                             <dd class="font-medium {{ $avgQualityScore === null ? 'text-slate-400' : 'text-[#0c365b]' }} tabular-nums">
                                 {{ $avgQualityScore !== null ? number_format((float) $avgQualityScore, 1) . ' / 5.0' : 'No ratings yet' }}
                             </dd>
@@ -300,8 +305,26 @@
                     </div>
                     <form method="POST" action="{{ route('buyer.meetings.store') }}" class="space-y-2 text-[12px]">
                         @csrf
-                        <input type="text" name="title" placeholder="Meeting subject" required class="h-8 w-full rounded-lg border border-[#d6d9de] bg-white px-2.5 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
-                        <input type="datetime-local" name="scheduled_at" required class="h-8 w-full rounded-lg border border-[#d6d9de] bg-white px-2.5 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+                        <div>
+                            <label for="buyer-meeting-title" class="sr-only">Meeting subject</label>
+                            <input id="buyer-meeting-title" type="text" name="title" placeholder="Meeting subject" required class="h-8 w-full rounded-lg border border-[#d6d9de] bg-white px-2.5 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+                        </div>
+                        <div>
+                            <label for="buyer-meeting-supplier" class="sr-only">Supplier or FPO name</label>
+                            <input id="buyer-meeting-supplier" type="text" name="supplier_name" placeholder="Supplier or FPO name" required class="h-8 w-full rounded-lg border border-[#d6d9de] bg-white px-2.5 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+                        </div>
+                        <div>
+                            <label for="buyer-meeting-type" class="sr-only">Meeting type</label>
+                            <select id="buyer-meeting-type" name="meeting_type" required class="h-8 w-full rounded-lg border border-[#d6d9de] bg-white px-2.5 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+                                <option value="virtual">Virtual Call</option>
+                                <option value="in_person">In Person</option>
+                                <option value="field_visit">Field Visit</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="buyer-meeting-at" class="sr-only">Meeting date and time</label>
+                            <input id="buyer-meeting-at" type="datetime-local" name="scheduled_at" required class="h-8 w-full rounded-lg border border-[#d6d9de] bg-white px-2.5 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+                        </div>
                         <button type="submit" class="h-8 w-full rounded-lg bg-[#0c365b] text-white font-semibold hover:bg-[#092946] cursor-pointer">Schedule Meeting</button>
                     </form>
                     @if(isset($meetings) && $meetings->isNotEmpty())
@@ -360,14 +383,22 @@
             <x-slot:toolbar>
                 <form method="GET" action="{{ route('buyer.dashboard') }}" class="flex items-center flex-wrap gap-2">
                     <input type="hidden" name="tab" value="orders">
-                    <input type="text" name="q" value="{{ $search }}" placeholder="Search PO # or item..." class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] w-48">
-                    <select name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px]">
+                    @if($organization && $authorizedOrganizations->count() > 1)
+                        <input type="hidden" name="org" value="{{ $organization->id }}">
+                    @endif
+                    <label for="buyer-orders-search" class="sr-only">Search PO number or item</label>
+                    <input id="buyer-orders-search" type="text" name="q" value="{{ $search }}" placeholder="Search PO # or item..." class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] w-48 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+                    <label for="buyer-orders-status" class="sr-only">Filter orders by status</label>
+                    <select id="buyer-orders-status" name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                         <option value="">All Statuses</option>
-                        @foreach(['pending_confirmation','confirmed','processing','ready_for_dispatch','dispatched','delivered','cancelled'] as $st)
+                        @foreach(['pending_confirmation','confirmed','processing','ready_for_dispatch','dispatched','delivered','rejected','expired','cancelled'] as $st)
                             <option value="{{ $st }}" @selected($statusFilter === $st)>{{ str_replace('_', ' ', ucfirst($st)) }}</option>
                         @endforeach
                     </select>
                     <button type="submit" class="h-8 px-3 rounded-lg bg-[#0c365b] text-white text-[12px] font-semibold cursor-pointer">Filter</button>
+                    @if($search !== '' || $statusFilter !== '')
+                        <a href="{{ $tabRoute('orders') }}" class="h-8 inline-flex items-center px-2.5 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-medium text-slate-600 hover:bg-[#f6f7f9]">Reset</a>
+                    @endif
                 </form>
             </x-slot:toolbar>
             @foreach($orders as $po)

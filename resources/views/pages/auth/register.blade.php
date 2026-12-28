@@ -3,21 +3,25 @@
 @section('title', 'Create Your Account — NxtPerson Agritech')
 
 @section('content')
-<div class="bg-gradient-to-b from-slate-50 via-white to-slate-50 py-10 sm:py-16">
-    <div class="agri-container max-w-4xl mx-auto px-4 sm:px-6">
-        
-        <!-- Header -->
-        <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-[#00875a] text-xs font-bold uppercase tracking-wider mb-3">
+<div class="bg-[#f4f7fa] pb-12 sm:pb-16 min-h-[75vh]">
+    <!-- Corporate Header Banner -->
+    <section class="relative bg-[#071f37] text-white py-10 sm:py-12 mb-8 sm:mb-10 overflow-hidden border-b border-[#0c365b]">
+        <img src="{{ asset('images/generated/hero-collaboration.webp') }}" alt="" width="1344" height="756" loading="eager" decoding="async" class="absolute inset-0 w-full h-full object-cover object-center opacity-25 pointer-events-none" aria-hidden="true">
+        <div class="absolute inset-0 bg-gradient-to-r from-[#071f37] via-[#071f37]/88 to-[#0c365b]/60 pointer-events-none" aria-hidden="true"></div>
+        <div class="agri-container max-w-4xl mx-auto px-4 sm:px-6 relative text-center">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00875a]/30 border border-[#00875a]/60 text-[#dcfce7] text-xs font-bold uppercase tracking-wider mb-3">
                 Secure Portal Onboarding
             </span>
-            <h1 class="text-2xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
-                Join the NxtPerson Agricultural Ecosystem
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                Join the NxtPerson Ecosystem
             </h1>
-            <p class="text-sm sm:text-base text-slate-600 mt-2">
+            <p class="text-sm sm:text-base text-slate-200 mt-2 max-w-2xl mx-auto">
                 Select your stakeholder category to configure your dedicated portal, business credentials, and role-based permissions.
             </p>
         </div>
+    </section>
+
+    <div class="agri-container max-w-4xl mx-auto px-4 sm:px-6">
 
         @if ($errors->any())
             <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm">
@@ -136,18 +140,33 @@
                             <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                 Account Password <span class="text-red-500">*</span>
                             </label>
-                            <input type="password" name="password" id="password" required minlength="8"
-                                   placeholder="Minimum 8 characters"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] focus:border-transparent outline-none transition-all">
+                            <div class="relative">
+                                <input type="password" name="password" id="password" required minlength="8"
+                                       autocomplete="new-password" aria-describedby="register-pw-hint"
+                                       placeholder="Minimum 8 characters"
+                                       class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 focus-visible:border-[#0c365b] transition-all">
+                                <button type="button" data-toggle-password="password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-[#0c365b] cursor-pointer rounded-r-xl">
+                                    <span class="pw-show"><x-icon name="eye" class="w-4 h-4" /></span>
+                                    <span class="pw-hide hidden"><x-icon name="eye-off" class="w-4 h-4" /></span>
+                                </button>
+                            </div>
+                            <p id="register-pw-hint" class="text-[11px] text-slate-500 mt-1">Minimum 8 characters.</p>
                         </div>
 
                         <div>
                             <label for="password_confirmation" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                 Confirm Password <span class="text-red-500">*</span>
                             </label>
-                            <input type="password" name="password_confirmation" id="password_confirmation" required minlength="8"
-                                   placeholder="Repeat password"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] focus:border-transparent outline-none transition-all">
+                            <div class="relative">
+                                <input type="password" name="password_confirmation" id="password_confirmation" required minlength="8"
+                                       autocomplete="new-password"
+                                       placeholder="Repeat password"
+                                       class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 focus-visible:border-[#0c365b] transition-all">
+                                <button type="button" data-toggle-password="password_confirmation" aria-label="Show confirm password" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-[#0c365b] cursor-pointer rounded-r-xl">
+                                    <span class="pw-show"><x-icon name="eye" class="w-4 h-4" /></span>
+                                    <span class="pw-hide hidden"><x-icon name="eye-off" class="w-4 h-4" /></span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -321,7 +340,7 @@
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 @foreach(['cotton' => 'Raw Cotton', 'groundnut' => 'Groundnut', 'wheat' => 'Wheat', 'cumin' => 'Cumin', 'mustard' => 'Mustard Seed', 'potato' => 'Processing Potato', 'banana' => 'Banana'] as $slug => $cName)
                                     <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 text-xs cursor-pointer hover:bg-slate-50">
-                                        <input type="checkbox" name="procurement_interests[]" value="{{ $slug }}" {{ is_array(old('procurement_interests')) && in_array($slug, old('procurement_interests')) ? 'checked' : 'checked' }} class="rounded text-[#0c365b]">
+                                        <input type="checkbox" name="procurement_interests[]" value="{{ $slug }}" {{ is_array(old('procurement_interests')) ? (in_array($slug, old('procurement_interests'), true) ? 'checked' : '') : 'checked' }} class="rounded text-[#0c365b]">
                                         <span>{{ $cName }}</span>
                                     </label>
                                 @endforeach
@@ -483,9 +502,8 @@
                 }
             });
 
-            // Update banner
+            // Update banner (preserve icon SVG inside #role-banner-icon)
             if (roleMeta[selectedRole]) {
-                bannerIcon.textContent = roleMeta[selectedRole].icon;
                 bannerTitle.textContent = roleMeta[selectedRole].title;
                 bannerDesc.textContent = roleMeta[selectedRole].desc;
             }
@@ -495,6 +513,19 @@
             tab.addEventListener('click', function () {
                 const role = this.getAttribute('data-role');
                 switchRole(role);
+            });
+        });
+
+        document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const input = document.getElementById(btn.dataset.togglePassword);
+                if (!input) return;
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+                btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                btn.querySelector('.pw-show')?.classList.toggle('hidden', show);
+                btn.querySelector('.pw-hide')?.classList.toggle('hidden', !show);
             });
         });
 

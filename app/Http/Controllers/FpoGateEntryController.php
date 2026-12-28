@@ -224,6 +224,12 @@ class FpoGateEntryController extends Controller
         if (! empty($validated['source_produce_lot_id'])) {
             $lot = ProduceLot::findOrFail($validated['source_produce_lot_id']);
 
+            if (! $lot->farmer || $lot->farmer->isSuspended()) {
+                throw ValidationException::withMessages([
+                    'source_produce_lot_id' => "Produce Lot #{$lot->lot_number} belongs to a suspended or invalid farmer account.",
+                ]);
+            }
+
             // Verify member affiliation with this FPO
             $isMember = $organization->memberFarmers()
                 ->where('users.id', $lot->farmer_id)
@@ -235,12 +241,85 @@ class FpoGateEntryController extends Controller
                     'source_produce_lot_id' => "Produce Lot #{$lot->lot_number} belongs to a farmer who is not an active member of {$organization->name}.",
                 ]);
             }
+
+            if (! empty($validated['farmer_user_id']) && (int) $lot->farmer_id !== (int) $validated['farmer_user_id']) {
+                throw ValidationException::withMessages([
+                    'source_produce_lot_id' => "Produce Lot #{$lot->lot_number} does not belong to the selected farmer.",
+                ]);
+            }
+        }
+
+        // Integrity checks: Validate farmer_user_id eligibility & active FPO membership
+        if (! empty($validated['farmer_user_id'])) {
+            $farmerUser = \App\Models\User::findOrFail($validated['farmer_user_id']);
+            if (! $farmerUser->isFarmer() || $farmerUser->isSuspended()) {
+                throw ValidationException::withMessages([
+                    'farmer_user_id' => 'Selected farmer account is invalid or suspended.',
+                ]);
+            }
+
+            $isActiveFarmerMember = $organization->memberFarmers()
+                ->where('users.id', $farmerUser->id)
+                ->wherePivot('status', 'active')
+                ->exists();
+
+            if (! $isActiveFarmerMember && ! $user->isAdmin()) {
+                throw ValidationException::withMessages([
+                    'farmer_user_id' => "Farmer '{$farmerUser->name}' is not an active member of {$organization->name}.",
+                ]);
+            }
+        }
+
+        // Integrity checks: Validate all item produce_lot_id references before persisting
+        $expectedFarmerId = ! empty($validated['farmer_user_id'])
+            ? (int) $validated['farmer_user_id']
+            : (! empty($validated['source_produce_lot_id']) ? (int) $lot->farmer_id : null);
+
+        $isCollectiveAggregation = ! empty($validated['fpo_collective_listing_id'])
+            && empty($validated['farmer_user_id'])
+            && empty($validated['source_produce_lot_id']);
+
+        if (! empty($validated['items'])) {
+            foreach ($validated['items'] as $index => $itemData) {
+                if (empty($itemData['produce_lot_id'])) {
+                    continue;
+                }
+
+                $itemLot = ProduceLot::findOrFail($itemData['produce_lot_id']);
+
+                if (! $isCollectiveAggregation) {
+                    if ($expectedFarmerId === null) {
+                        $expectedFarmerId = (int) $itemLot->farmer_id;
+                    } elseif ((int) $itemLot->farmer_id !== $expectedFarmerId) {
+                        throw ValidationException::withMessages([
+                            "items.{$index}.produce_lot_id" => "Produce Lot #{$itemLot->lot_number} does not belong to the expected farmer.",
+                        ]);
+                    }
+                }
+
+                if (! $itemLot->farmer || $itemLot->farmer->isSuspended()) {
+                    throw ValidationException::withMessages([
+                        "items.{$index}.produce_lot_id" => "Produce Lot #{$itemLot->lot_number} belongs to a suspended or invalid farmer account.",
+                    ]);
+                }
+
+                $isItemMember = $organization->memberFarmers()
+                    ->where('users.id', $itemLot->farmer_id)
+                    ->wherePivot('status', 'active')
+                    ->exists();
+
+                if (! $isItemMember && ! $user->isAdmin()) {
+                    throw ValidationException::withMessages([
+                        "items.{$index}.produce_lot_id" => "Produce Lot #{$itemLot->lot_number} belongs to a farmer who is not an active member of {$organization->name}.",
+                    ]);
+                }
+            }
         }
 
         // Verify FPO collective listing belongs strictly to this FPO
         if (! empty($validated['fpo_collective_listing_id'])) {
             $collective = FpoCollectiveListing::findOrFail($validated['fpo_collective_listing_id']);
-            if ($collective->fpo_organization_id !== $organization->id) {
+            if ((int) $collective->fpo_organization_id !== (int) $organization->id) {
                 throw ValidationException::withMessages([
                     'fpo_collective_listing_id' => 'The selected collective listing belongs to an unrelated FPO.',
                 ]);
@@ -250,7 +329,7 @@ class FpoGateEntryController extends Controller
         // Verify purchase order belongs strictly to this FPO
         if (! empty($validated['purchase_order_id'])) {
             $po = PurchaseOrder::findOrFail($validated['purchase_order_id']);
-            if ($po->fpo_organization_id && $po->fpo_organization_id !== $organization->id) {
+            if ((int) $po->fpo_organization_id !== (int) $organization->id) {
                 throw ValidationException::withMessages([
                     'purchase_order_id' => 'The selected purchase order belongs to an unrelated FPO organization.',
                 ]);
@@ -400,16 +479,80 @@ class FpoGateEntryController extends Controller
             'reason' => 'nullable|string|max:500',
         ]);
 
-        $previousStatus = $entry->status;
         $newStatus = $validated['status'];
 
-        DB::transaction(function () use ($entry, $previousStatus, $newStatus, $validated, $user) {
-            $entry->status = $newStatus;
-            $entry->save();
+        $allowedTransitions = [
+            FpoGateEntry::STATUS_REGISTERED => [
+                FpoGateEntry::STATUS_ENTERED,
+                FpoGateEntry::STATUS_WEIGHED,
+                FpoGateEntry::STATUS_SAMPLING_PENDING,
+                FpoGateEntry::STATUS_ON_HOLD,
+                FpoGateEntry::STATUS_QUARANTINED,
+                FpoGateEntry::STATUS_CANCELLED,
+            ],
+            FpoGateEntry::STATUS_ENTERED => [
+                FpoGateEntry::STATUS_WEIGHED,
+                FpoGateEntry::STATUS_SAMPLING_PENDING,
+                FpoGateEntry::STATUS_ON_HOLD,
+                FpoGateEntry::STATUS_QUARANTINED,
+                FpoGateEntry::STATUS_CANCELLED,
+            ],
+            FpoGateEntry::STATUS_WEIGHED => [
+                FpoGateEntry::STATUS_SAMPLING_PENDING,
+                FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+                FpoGateEntry::STATUS_ON_HOLD,
+                FpoGateEntry::STATUS_QUARANTINED,
+                FpoGateEntry::STATUS_CANCELLED,
+            ],
+            FpoGateEntry::STATUS_SAMPLING_PENDING => [
+                FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+                FpoGateEntry::STATUS_ON_HOLD,
+                FpoGateEntry::STATUS_QUARANTINED,
+                FpoGateEntry::STATUS_CANCELLED,
+            ],
+            FpoGateEntry::STATUS_TESTING_IN_PROGRESS => [
+                FpoGateEntry::STATUS_QUALITY_PENDING_APPROVAL,
+                FpoGateEntry::STATUS_ON_HOLD,
+                FpoGateEntry::STATUS_QUARANTINED,
+                FpoGateEntry::STATUS_CANCELLED,
+            ],
+            FpoGateEntry::STATUS_QUALITY_PENDING_APPROVAL => [
+                FpoGateEntry::STATUS_ON_HOLD,
+                FpoGateEntry::STATUS_QUARANTINED,
+                FpoGateEntry::STATUS_CANCELLED,
+            ],
+            FpoGateEntry::STATUS_ON_HOLD => [
+                FpoGateEntry::STATUS_SAMPLING_PENDING,
+                FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+                FpoGateEntry::STATUS_QUALITY_PENDING_APPROVAL,
+                FpoGateEntry::STATUS_QUARANTINED,
+                FpoGateEntry::STATUS_CANCELLED,
+            ],
+            FpoGateEntry::STATUS_QUARANTINED => [
+                FpoGateEntry::STATUS_SAMPLING_PENDING,
+                FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+                FpoGateEntry::STATUS_QUALITY_PENDING_APPROVAL,
+                FpoGateEntry::STATUS_ON_HOLD,
+                FpoGateEntry::STATUS_CANCELLED,
+            ],
+        ];
+
+        \App\Support\SqliteSerializedWrite::run(function () use ($entry, $newStatus, $allowedTransitions, $validated, $user): void {
+            $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
+            $previousStatus = $lockedEntry->status;
+
+            if (! in_array($newStatus, $allowedTransitions[$previousStatus] ?? [], true)) {
+                throw ValidationException::withMessages([
+                    'status' => "Invalid gate entry status transition from '{$previousStatus}' to '{$newStatus}'.",
+                ]);
+            }
+
+            $lockedEntry->status = $newStatus;
+            $lockedEntry->save();
 
             FpoOperationAuditLog::log(
-                fpoOrgId: $entry->fpo_organization_id,
-                gateEntryId: $entry->id,
+                fpoOrgId: $lockedEntry->fpo_organization_id,
+                gateEntryId: $lockedEntry->id,
                 entityType: 'gate_entry',
                 entityId: $entry->id,
                 action: 'status_changed',

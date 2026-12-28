@@ -1,198 +1,110 @@
 @extends('layouts.app')
 
 @section('title', 'Contact Us - Nxtperson Private Limited')
-@section('meta_description', 'Contact Nxtperson Private Limited: Registered Office in Anand, Head Office in Ahmedabad. Download Farmer App QR code.')
+@section('meta_description', 'Contact Nxtperson Private Limited: Registered Office in Anand, Head Office in Ahmedabad, and direct business enquiry form.')
 
 @section('content')
-<div class="bg-white text-stone-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<div class="bg-white text-slate-900 antialiased">
 
-    <!-- Top Breadcrumb Strip -->
-    <header class="border-b border-stone-100 bg-stone-50/60 py-4">
-        <div class="agri-container">
-            <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
-                <nav class="flex items-center gap-2 text-stone-500" aria-label="Breadcrumb">
-                    <a href="{{ route('home') }}" class="hover:text-emerald-700 transition-colors">Home</a>
-                    <span class="text-stone-300">/</span>
-                    <span class="text-emerald-800 font-semibold">Contact Us</span>
-                </nav>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-200 font-medium">
-                    <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Corporate Offices & Support</span>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Success Flash Message -->
-    @if(session('success'))
-        <div class="agri-container pt-6">
-            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold text-sm flex items-center gap-2">
-                <x-icon name="check-circle" class="w-5 h-5 text-emerald-700 shrink-0" />
-                <span>{{ session('success') }}</span>
-            </div>
-        </div>
-    @endif
-
-    <!-- SECTION 1: HERO -->
-    <section class="py-12 sm:py-16 bg-gradient-to-b from-stone-50/50 via-white to-white border-b border-stone-200">
-        <div class="agri-container">
-            <div class="max-w-4xl space-y-4">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#00875a] bg-emerald-100/70 px-3.5 py-1 rounded-full">
-                    Get in Touch
-                </span>
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0c365b] tracking-tight leading-[1.15]">
+    <!-- Corporate Navy Hero -->
+    <section class="relative bg-[#071f37] text-white overflow-hidden border-b border-[#0c365b]">
+        <img src="{{ asset('images/generated/hero-collaboration.webp') }}" alt="" width="1344" height="756" loading="eager" decoding="async" class="absolute inset-0 w-full h-full object-cover object-right opacity-25 pointer-events-none" aria-hidden="true">
+        <div class="absolute inset-0 bg-gradient-to-r from-[#071f37] via-[#071f37]/92 to-[#0c365b]/55 pointer-events-none" aria-hidden="true"></div>
+        <div class="agri-container relative py-14 sm:py-20">
+            <nav class="flex items-center gap-2 text-xs text-slate-300 mb-6" aria-label="Breadcrumb">
+                <a href="{{ route('home') }}" class="hover:text-white transition-colors">Home</a>
+                <span aria-hidden="true">/</span>
+                <span class="text-white font-semibold">Contact Us</span>
+            </nav>
+            <div class="max-w-3xl space-y-4">
+                <h1 class="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-white tracking-tight leading-[1.08]">
                     Contact Nxtperson Private Limited
                 </h1>
-                <p class="text-base sm:text-lg text-slate-700 leading-relaxed font-normal">
-                    Connect with our corporate office, explore business partnerships, or reach our agricultural and technology customer support teams.
+                <p class="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
+                    Reach our corporate team for partnerships, agricultural procurement, IT solutions, or commercial food packaging enquiries.
                 </p>
             </div>
         </div>
     </section>
 
-    <!-- SECTION 2: OFFICE LOCATIONS & OFFICIAL DETAILS -->
-    <section class="py-16 sm:py-20 bg-white border-b border-stone-200">
-        <div class="agri-container">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                
-                <!-- 1. Registered Office -->
-                <div class="p-8 rounded-3xl bg-stone-50 border border-stone-200/90 shadow-xs space-y-3">
-                    <div class="h-10 w-10 rounded-2xl bg-emerald-100 text-[#00875a] flex items-center justify-center font-black">
-                        <x-icon name="map-pin" class="w-5 h-5" />
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Corporate Incorporation</span>
-                    <h3 class="text-xl font-bold text-[#0c365b]">Registered Office</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        CS 5500, Ode Bazar, Ta. Umreth,<br>
-                        Dist. Anand 388 220, Gujarat, India.
-                    </p>
-                </div>
-
-                <!-- 2. Head Office -->
-                <div class="p-8 rounded-3xl bg-stone-50 border border-stone-200/90 shadow-xs space-y-3">
-                    <div class="h-10 w-10 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-black">
-                        <x-icon name="building" class="w-5 h-5" />
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Executive Headquarters</span>
-                    <h3 class="text-xl font-bold text-[#0c365b]">Head Office</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        38/446, Saragam Apartment, C P Nagar Road,<br>
-                        Sola Road, Naranpura, Ahmadabad,<br>
-                        Gujarat 380063, India.
-                    </p>
-                    <div class="pt-1">
-                        <a href="https://www.google.com/search?kgmid=%2Fg%2F11g81ctb7h" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 hover:underline inline-flex items-center gap-1">
-                            <span>View on Google Maps</span>
-                            <span>→</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 3. Official Email & Social Channels -->
-                <div class="p-8 rounded-3xl bg-stone-50 border border-stone-200/90 shadow-xs space-y-4">
-                    <div class="h-10 w-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-black">
-                        <x-icon name="share" class="w-5 h-5" />
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Direct Communication</span>
-                    <h3 class="text-xl font-bold text-[#0c365b]">Official Contact</h3>
-                    <div>
-                        <span class="text-xs text-slate-500 block">Email Address:</span>
-                        <a href="mailto:info@nxtperson.com" class="text-sm font-bold text-[#0c365b] hover:text-[#00875a]">info@nxtperson.com</a>
-                    </div>
-
-                    <!-- Social Icons -->
-                    <div class="pt-2 space-y-1.5">
-                        <span class="text-xs text-slate-500 block font-bold">Official Social Media Channels:</span>
-                        <div class="flex items-center gap-2">
-                            <span class="h-9 w-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center cursor-default" title="LinkedIn (Official profile pending handle confirmation)">
-                                <x-icon name="briefcase" class="w-4 h-4" />
-                            </span>
-                            <span class="h-9 w-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center cursor-default" title="Instagram (Official profile pending handle confirmation)">
-                                <x-icon name="camera" class="w-4 h-4" />
-                            </span>
-                            <span class="h-9 w-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center cursor-default" title="Facebook (Official profile pending handle confirmation)">
-                                <x-icon name="globe" class="w-4 h-4" />
-                            </span>
-                            <span class="h-9 w-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center cursor-default" title="Twitter / X (Official profile pending handle confirmation)">
-                                <x-icon name="share" class="w-4 h-4" />
-                            </span>
-                            <span class="h-9 w-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center cursor-default" title="YouTube (Official profile pending handle confirmation)">
-                                <x-icon name="film" class="w-4 h-4" />
-                            </span>
-                        </div>
-                        <span class="text-[10px] text-slate-400 block">Official social handles pending confirmation</span>
-                    </div>
-                </div>
-
+    @if(session('success'))
+        <div class="agri-container pt-8">
+            <div class="p-4 rounded-xl bg-[#eaf4e8] border border-[#b6d1b0] text-[#14532d] font-semibold text-sm flex items-center gap-2.5" role="status">
+                <x-icon name="check-circle" class="w-5 h-5 text-[#15803d] shrink-0" />
+                <span>{{ session('success') }}</span>
             </div>
         </div>
-    </section>
+    @endif
 
-    <!-- SECTION 3: SCAN QR CODE TO DOWNLOAD FARMER APP & INTERACTIVE CONTACT FORM -->
-    <section class="py-16 sm:py-20 bg-slate-50">
+    <!-- Asymmetrical Contact Body: Direct Directory (5 cols) + Enquiry Form (7 cols) -->
+    <section class="py-14 sm:py-20 bg-white border-b border-slate-200">
         <div class="agri-container">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                
-                <!-- Left: Scan QR Code Widget -->
-                <div class="lg:col-span-5 bg-white p-8 rounded-3xl border border-slate-200 shadow-md space-y-6 text-center">
-                    <span class="text-xs font-bold uppercase tracking-wider text-[#00875a] bg-emerald-100/70 px-3.5 py-1 rounded-full">
-                        Mobile App Access
-                    </span>
-                    <h3 class="text-2xl font-black text-[#0c365b]">
-                        Scan QR Code
-                    </h3>
-                    <p class="text-xs sm:text-sm text-slate-600">
-                        Scan with your mobile camera to open the Nxtperson Mobile Web App on your smartphone.
-                    </p>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
 
-                    <!-- QR Code Frame Representation -->
-                    <div class="p-6 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 max-w-[220px] mx-auto flex flex-col items-center justify-center">
-                        <svg class="w-36 h-36 text-slate-800" viewBox="0 0 100 100" fill="currentColor">
-                            <!-- QR Pattern Representation -->
-                            <rect x="10" y="10" width="24" height="24" rx="3" fill="#0c365b"/>
-                            <rect x="15" y="15" width="14" height="14" rx="2" fill="#fff"/>
-                            <rect x="18" y="18" width="8" height="8" fill="#00875a"/>
-                            <rect x="66" y="10" width="24" height="24" rx="3" fill="#0c365b"/>
-                            <rect x="71" y="15" width="14" height="14" rx="2" fill="#fff"/>
-                            <rect x="74" y="18" width="8" height="8" fill="#00875a"/>
-                            <rect x="10" y="66" width="24" height="24" rx="3" fill="#0c365b"/>
-                            <rect x="15" y="71" width="14" height="14" rx="2" fill="#fff"/>
-                            <rect x="18" y="74" width="8" height="8" fill="#00875a"/>
-                            <rect x="42" y="12" width="6" height="6" fill="#0c365b"/>
-                            <rect x="52" y="12" width="6" height="14" fill="#0c365b"/>
-                            <rect x="42" y="24" width="6" height="6" fill="#00875a"/>
-                            <rect x="12" y="42" width="14" height="6" fill="#0c365b"/>
-                            <rect x="30" y="42" width="18" height="6" fill="#00875a"/>
-                            <rect x="52" y="42" width="14" height="6" fill="#0c365b"/>
-                            <rect x="70" y="42" width="18" height="6" fill="#00875a"/>
-                            <rect x="42" y="52" width="6" height="18" fill="#0c365b"/>
-                            <rect x="52" y="52" width="14" height="14" rx="2" fill="#00875a"/>
-                            <rect x="70" y="52" width="6" height="6" fill="#0c365b"/>
-                            <rect x="80" y="52" width="8" height="8" fill="#0c365b"/>
-                            <rect x="42" y="74" width="14" height="6" fill="#0c365b"/>
-                            <rect x="60" y="74" width="6" height="14" fill="#00875a"/>
-                            <rect x="70" y="74" width="18" height="14" fill="#0c365b"/>
-                        </svg>
-                        <span class="text-[10px] font-black uppercase text-slate-500 mt-2">Nxtperson Kisan App</span>
+                <!-- Left Column: Verified Offices & Direct Communication -->
+                <div class="lg:col-span-5 space-y-10">
+                    <div class="space-y-2">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">Offices &amp; Direct Contact</h2>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Use the enquiry form for the fastest routing, or write directly to our corporate office.
+                        </p>
                     </div>
 
-                    <div>
-                        <a href="{{ route('download-app') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#ff7a00] hover:bg-orange-600 text-white font-bold text-xs shadow-md transition-all">
-                            <x-icon name="smartphone" class="w-4 h-4 text-white" />
-                            <span>View Web App Page</span>
-                            <span>→</span>
-                        </a>
+                    <div class="divide-y divide-slate-200 border-y border-slate-200">
+                        <div class="py-6 space-y-1.5">
+                            <h3 class="text-base font-extrabold text-[#0c365b]">Registered Office</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                CS 5500, Ode Bazar, Ta. Umreth,<br>
+                                Dist. Anand 388 220, Gujarat, India.
+                            </p>
+                        </div>
+
+                        <div class="py-6 space-y-2">
+                            <h3 class="text-base font-extrabold text-[#0c365b]">Head Office</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                38/446, Saragam Apartment, C P Nagar Road,<br>
+                                Sola Road, Naranpura, Ahmadabad,<br>
+                                Gujarat 380063, India.
+                            </p>
+                            <a href="https://www.google.com/search?kgmid=%2Fg%2F11g81ctb7h"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1.5 text-sm font-bold text-[#00875a] hover:text-[#0c365b] transition-colors">
+                                Open location on Google Maps
+                            </a>
+                        </div>
+
+                        <div class="py-6 space-y-1.5">
+                            <h3 class="text-base font-extrabold text-[#0c365b]">Email</h3>
+                            <a href="mailto:info@nxtperson.com" class="text-base font-bold text-[#00875a] hover:text-[#0c365b] transition-colors">
+                                info@nxtperson.com
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Direct Vertical Shortcuts -->
+                    <div class="space-y-3">
+                        <h3 class="text-sm font-extrabold text-[#0c365b]">Looking for a specific vertical?</h3>
+                        <div class="flex flex-wrap gap-2.5 text-xs font-bold">
+                            <a href="{{ route('services.it-technology') }}" class="min-h-[38px] inline-flex items-center px-4 py-2 rounded-lg bg-[#eff6ff] text-[#102a56] hover:bg-[#dbeafe] transition-colors">IT &amp; Technology</a>
+                            <a href="{{ route('services.agriculture') }}" class="min-h-[38px] inline-flex items-center px-4 py-2 rounded-lg bg-[#eaf4e8] text-[#14532d] hover:bg-[#d4e4d0] transition-colors">Agriculture</a>
+                            <a href="{{ route('services.food-packaging') }}" class="min-h-[38px] inline-flex items-center px-4 py-2 rounded-lg bg-[#fff8ee] text-[#292524] border border-[#e5d5bc] hover:bg-[#efe4d2] transition-colors">Packaging &amp; Paper Products</a>
+                            <a href="{{ route('download-app') }}" class="min-h-[38px] inline-flex items-center px-4 py-2 rounded-lg bg-slate-100 text-[#0c365b] hover:bg-slate-200 transition-colors">Kisan Mobile App</a>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Right: Contact Enquiry Form -->
-                <div class="lg:col-span-7 bg-white p-8 sm:p-10 rounded-3xl border border-slate-200 shadow-md">
-                    <h3 class="text-2xl font-black text-[#0c365b] mb-1">Send a Message</h3>
-                    <p class="text-xs text-slate-500 mb-6">Connect with the Nxtperson corporate and regional teams.</p>
+                <!-- Right Column: Accessible Contact Enquiry Form -->
+                <div class="lg:col-span-7 bg-[#f8fafc] rounded-2xl border border-slate-200 p-6 sm:p-10">
+                    <div class="mb-7 space-y-1">
+                        <h2 class="text-2xl font-extrabold text-[#0c365b]">Send an Enquiry</h2>
+                        <p class="text-sm text-slate-600">Fields marked required are needed so our team can respond accurately.</p>
+                    </div>
 
                     @if($errors->any())
-                        <div class="mb-5 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs">
-                            <ul class="list-disc list-inside space-y-1">
+                        <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 text-sm" role="alert">
+                            <p class="font-bold mb-1">Please check the details below:</p>
+                            <ul class="list-disc list-inside space-y-0.5 text-xs">
                                 @foreach($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
@@ -200,38 +112,60 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('contact.send') }}" method="POST" class="space-y-4">
+                    <form action="{{ route('contact.send') }}" method="POST" class="space-y-5">
                         @csrf
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div>
-                                <label for="contact_name" class="block text-xs font-bold text-[#0c365b] uppercase mb-1">Your Name</label>
-                                <input id="contact_name" type="text" name="name" value="{{ old('name') }}" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                                <label for="contact_name" class="block text-sm font-semibold text-[#0c365b] mb-1.5">Your Name <span class="text-red-600">*</span></label>
+                                <input id="contact_name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name"
+                                       class="w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden">
                             </div>
                             <div>
-                                <label for="contact_email" class="block text-xs font-bold text-[#0c365b] uppercase mb-1">Email Address</label>
-                                <input id="contact_email" type="email" name="email" value="{{ old('email') }}" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label for="contact_phone" class="block text-xs font-bold text-[#0c365b] uppercase mb-1">Phone (Optional)</label>
-                                <input id="contact_phone" type="text" name="phone" value="{{ old('phone') }}" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
-                            </div>
-                            <div>
-                                <label for="contact_subject" class="block text-xs font-bold text-[#0c365b] uppercase mb-1">Subject</label>
-                                <input id="contact_subject" type="text" name="subject" value="{{ old('subject') }}" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                                <label for="contact_email" class="block text-sm font-semibold text-[#0c365b] mb-1.5">Email Address <span class="text-red-600">*</span></label>
+                                <input id="contact_email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email"
+                                       class="w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden">
                             </div>
                         </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label for="contact_phone" class="block text-sm font-semibold text-[#0c365b] mb-1.5">Phone <span class="text-slate-400 font-normal">(optional)</span></label>
+                                <input id="contact_phone" type="tel" name="phone" value="{{ old('phone') }}" autocomplete="tel"
+                                       class="w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden">
+                            </div>
+                            <div>
+                                <label for="contact_subject" class="block text-sm font-semibold text-[#0c365b] mb-1.5">Subject <span class="text-red-600">*</span></label>
+                                <input id="contact_subject" type="text" name="subject" value="{{ old('subject') }}" required
+                                       class="w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden">
+                            </div>
+                        </div>
+
                         <div>
-                            <label for="contact_message" class="block text-xs font-bold text-[#0c365b] uppercase mb-1">Message</label>
-                            <textarea id="contact_message" name="message" rows="4" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">{{ old('message') }}</textarea>
+                            <label for="contact_message" class="block text-sm font-semibold text-[#0c365b] mb-1.5">Message <span class="text-red-600">*</span></label>
+                            <textarea id="contact_message" name="message" rows="5" required
+                                      class="w-full rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden leading-relaxed">{{ old('message') }}</textarea>
                         </div>
-                        <button type="submit" class="w-full py-3.5 rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm shadow-md transition-all">
-                            Send Enquiry &rarr;
+
+                        <button type="submit" class="w-full sm:w-auto min-h-[48px] px-8 py-3 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm transition-colors cursor-pointer">
+                            Send Enquiry
                         </button>
                     </form>
                 </div>
 
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom Corporate Partner Strip -->
+    <section class="py-12 bg-[#f8fafc]">
+        <div class="agri-container flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <h2 class="text-lg font-extrabold text-[#0c365b]">Interested in working or partnering with NxtPerson?</h2>
+                <p class="text-sm text-slate-600">Explore our partner network or submit a career enquiry directly.</p>
+            </div>
+            <div class="flex flex-wrap gap-3 shrink-0">
+                <a href="{{ route('partner-network.index') }}" class="min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#065f46] text-white font-bold text-sm transition-colors">Partner Network</a>
+                <a href="{{ route('careers.index') }}" class="min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#0c365b] border border-slate-300 font-bold text-sm transition-colors">Careers</a>
             </div>
         </div>
     </section>

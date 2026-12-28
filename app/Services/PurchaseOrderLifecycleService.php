@@ -10,6 +10,7 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderStatusLog;
 use App\Models\Shipment;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Notifications\PurchaseOrderStatusNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -45,7 +46,33 @@ class PurchaseOrderLifecycleService
             }
         }
 
-        return DB::transaction(function () use ($buyer, $data, $items): PurchaseOrder {
+        if (! empty($data['warehouse_id'])) {
+            $warehouse = Warehouse::findOrFail($data['warehouse_id']);
+            if ($warehouse->status !== 'active') {
+                throw ValidationException::withMessages([
+                    'warehouse_id' => ['Selected destination warehouse is not active.'],
+                ]);
+            }
+            if (! $buyer->isAdmin()
+                && $warehouse->operator_buyer_org_id !== null
+                && (int) $warehouse->operator_buyer_org_id !== (int) ($data['buyer_organization_id'] ?? 0)
+                && ! $buyer->associatedWarehouses()->where('warehouses.id', $warehouse->id)->exists()) {
+                throw ValidationException::withMessages([
+                    'warehouse_id' => ['Selected warehouse belongs to an unrelated buyer organization.'],
+                ]);
+            }
+        }
+
+        if (! empty($data['dispatch_warehouse_id'])) {
+            $dispatchWarehouse = Warehouse::findOrFail($data['dispatch_warehouse_id']);
+            if ($dispatchWarehouse->status !== 'active') {
+                throw ValidationException::withMessages([
+                    'dispatch_warehouse_id' => ['Selected dispatch warehouse is not active.'],
+                ]);
+            }
+        }
+
+        return \App\Support\SqliteSerializedWrite::run(function () use ($buyer, $data, $items): PurchaseOrder {
             $spec = ! empty($data['quality_spec_id'])
                 ? CommodityQualitySpec::findOrFail($data['quality_spec_id'])
                 : null;
@@ -163,7 +190,7 @@ class PurchaseOrderLifecycleService
      */
     public function acceptOrder(PurchaseOrder $order, User $seller, ?string $notes = null): PurchaseOrder
     {
-        return DB::transaction(function () use ($order, $seller, $notes): PurchaseOrder {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($order, $seller, $notes): PurchaseOrder {
             $updated = PurchaseOrder::where('id', $order->id)
                 ->where('status', PurchaseOrder::STATUS_PENDING_CONFIRMATION)
                 ->update([
@@ -245,7 +272,7 @@ class PurchaseOrderLifecycleService
     ): PurchaseOrder {
         $previousStatus = $order->status;
 
-        DB::transaction(function () use ($order, $actor, $targetStatus, $reason, $allowedFromStatuses, $previousStatus): void {
+        \App\Support\SqliteSerializedWrite::run(function () use ($order, $actor, $targetStatus, $reason, $allowedFromStatuses, $previousStatus): void {
             $updateData = [
                 'status' => $targetStatus,
             ];

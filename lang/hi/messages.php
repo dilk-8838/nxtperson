@@ -87,7 +87,7 @@ return [
         'weather' => 'कृषि मौसम',
         'satellite' => 'सैटेलाइट एनडीवीआई',
         'mandi' => 'मंडी भाव',
-        'products' => 'कृषि इनपुट',
+        'products' => 'उत्पाद',
         'distributors' => 'वितरक खोजें',
         'dashboard' => 'डैशबोर्ड',
         'admin' => 'एडमिन पोर्टल',

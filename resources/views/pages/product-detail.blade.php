@@ -3,209 +3,191 @@
 @section('title', $product->name . ' - Gujarat Input Specification • NxtPerson AgriTech')
 
 @section('content')
-<div class="py-8 sm:py-10 bg-stone-50 min-h-screen">
-    <div class="agri-container">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-6" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-700 transition-colors">Home</a>
-            <span>/</span>
-            <a href="{{ route('products.index') }}" class="hover:text-emerald-700 transition-colors">Agri Products</a>
-            <span>/</span>
-            <span class="text-emerald-800 font-semibold">{{ $product->name }}</span>
+<div class="py-8 sm:py-10 bg-[#fafcf7] min-h-screen">
+    <div class="agri-container space-y-6">
+        {{-- Breadcrumb --}}
+        <nav class="flex items-center gap-2 text-xs text-slate-600" aria-label="Breadcrumb">
+            <a href="{{ route('home') }}" class="hover:text-[#15803d] transition-colors">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ route('products.index') }}" class="hover:text-[#15803d] transition-colors">Agri Products</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-[#14532d] font-bold">{{ $product->name }}</span>
         </nav>
 
-        <!-- No Direct Checkout Policy Notice -->
-        <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0"><x-icon name="handshake" class="w-6 h-6 inline-block" /></span>
+        {{-- No Direct Checkout Policy Banner --}}
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+            <x-icon name="handshake" class="w-5 h-5 text-amber-800 shrink-0 mt-0.5" />
             <div class="text-xs sm:text-sm text-amber-900">
-                <span class="font-bold">No Direct Checkout Policy:</span>
-                NxtPerson is an agritech intelligence and dealer discovery network. Products cannot be purchased directly through this website. Use the distributor directory below to locate stockists in your taluka.
+                <strong class="font-bold">No Direct Checkout Policy:</strong>
+                NxtPerson is an agritech intelligence and dealer discovery network. Products cannot be purchased directly through this website. Use the distributor list to locate stockists in your taluka.
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
-            <!-- Left 2 Cols: Product Details & Usage Instructions -->
-            <div class="lg:col-span-2 space-y-6">
-                <!-- Product Header Card -->
-                <div class="bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 shadow-xs">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                {{ $product->category ? $product->category->name : 'Agri Input' }}
-                            </span>
-                            @if($product->is_featured)
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                                    <x-icon name="star" class="w-4 h-4 inline-block" /> Featured Input
+        {{-- 8/4 SPECIFICATION SHEET LAYOUT --}}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+            <div class="lg:col-span-8 space-y-6">
+                <article class="bg-white rounded-xl border border-[#d4e4d0] p-6 sm:p-8 space-y-6">
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-[#eaf4e8] text-[#14532d] border border-[#b6d1b0]">
+                                    {{ $product->category ? $product->category->name : 'Agri Input' }}
                                 </span>
-                            @endif
-                        </div>
-                        <span class="text-xs text-stone-500 font-medium">
-                            Pack: <strong class="text-stone-800">{{ $product->package_size ?? 'Standard Field Size' }}</strong>
-                        </span>
-                    </div>
-
-                    <div class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-1">
-                        {{ $product->manufacturer ? $product->manufacturer->name : 'Agricultural Input' }}
-                    </div>
-
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight mb-2">
-                        {{ $product->name }}
-                    </h1>
-
-                    @if($product->active_ingredient)
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-stone-100 text-stone-700 text-xs font-mono mb-4">
-                            <span><x-icon name="flask" class="w-4 h-4 inline-block" /> Active Composition:</span>
-                            <span class="font-bold">{{ $product->active_ingredient }}</span>
-                        </div>
-                    @endif
-
-                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 text-xs sm:text-sm text-stone-700 leading-relaxed mb-6">
-                        {{ $product->description }}
-                    </div>
-
-                    <!-- Price Guide & Package Size Box -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/70 mb-6">
-                        <div>
-                            <span class="text-[10px] uppercase font-bold text-emerald-800 tracking-wider block">Price Benchmark</span>
-                            <span class="text-lg font-extrabold text-emerald-950">{{ $product->price_guide ?? 'Inquire with Dealer' }}</span>
-                            <span class="text-[11px] text-emerald-700 block mt-0.5">Subject to local taluka taxes & transport</span>
-                        </div>
-                        <div>
-                            <span class="text-[10px] uppercase font-bold text-emerald-800 tracking-wider block">Demonstration Availability</span>
-                            <span class="text-lg font-extrabold text-emerald-950">{{ $product->distributors->count() }} Stockists</span>
-                            <span class="text-[11px] text-emerald-700 block mt-0.5">Gujarat dealer network directory</span>
-                        </div>
-                    </div>
-
-                    <!-- Usage Instructions -->
-                    @if($product->usage_instructions)
-                        <div class="border-t border-stone-100 pt-5 mb-5">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-800 mb-2 flex items-center gap-1.5">
-                                <span><x-icon name="file-text" class="w-4 h-4 inline-block" /></span> Agronomic Application & Dosage (Educational Reference):
-                            </h3>
-                            <div class="space-y-3">
-                                <p class="text-xs sm:text-sm text-stone-600 bg-stone-50 p-4 rounded-xl border border-stone-200/60 leading-relaxed">
-                                    {{ $product->usage_instructions }}
-                                </p>
-                                <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-xs text-amber-900 leading-relaxed flex items-start gap-2">
-                                    <span class="text-base shrink-0"><x-icon name="info" class="w-5 h-5 inline-block" /></span>
-                                    <span><strong>Agronomic Disclaimer:</strong> Specific dosage, dilution rates, and spraying intervals vary according to soil test results, crop growth stage, and local micro-climate. Always consult your local taluka agricultural extension officer or agronomist before application.</span>
-                                </div>
+                                @if($product->is_featured)
+                                    <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 inline-flex items-center gap-1">
+                                        <x-icon name="star" class="w-3.5 h-3.5" /> Featured Input
+                                    </span>
+                                @endif
                             </div>
+                            <span class="text-xs text-slate-600">Pack: <strong class="text-slate-900">{{ $product->package_size ?? 'Standard Field Size' }}</strong></span>
                         </div>
+
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ $product->manufacturer ? $product->manufacturer->name : 'Agricultural Input' }}</p>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight mt-0.5">{{ $product->name }}</h1>
+                        </div>
+
+                        @if($product->active_ingredient)
+                            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0] text-slate-800 text-xs font-mono">
+                                <x-icon name="flask" class="w-4 h-4 text-[#15803d]" />
+                                <span>Active Composition: <strong>{{ $product->active_ingredient }}</strong></span>
+                            </div>
+                        @endif
+                    </div>
+
+                    <p class="text-sm text-slate-700 leading-relaxed">{{ $product->description }}</p>
+
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#d4e4d0] border border-[#d4e4d0] rounded-lg bg-[#fafcf7] overflow-hidden">
+                        <div class="p-4">
+                            <dt class="text-[10px] uppercase font-bold text-[#14532d] tracking-wider">Price Benchmark</dt>
+                            <dd class="text-lg font-extrabold text-[#14532d] tabular-nums mt-0.5">{{ $product->price_guide ?? 'Inquire with Dealer' }}</dd>
+                            <dd class="text-[11px] text-slate-600 mt-0.5">Subject to local taxes &amp; transport</dd>
+                        </div>
+                        <div class="p-4">
+                            <dt class="text-[10px] uppercase font-bold text-[#14532d] tracking-wider">Listed Availability</dt>
+                            <dd class="text-lg font-extrabold text-[#14532d] tabular-nums mt-0.5">{{ $product->distributors->count() }} Stockists</dd>
+                            <dd class="text-[11px] text-slate-600 mt-0.5">Gujarat dealer directory</dd>
+                        </div>
+                    </dl>
+
+                    @if($product->usage_instructions)
+                        <section class="border-t border-[#d4e4d0] pt-5 space-y-3">
+                            <h2 class="text-sm font-extrabold text-[#0c365b] flex items-center gap-1.5">
+                                <x-icon name="file-text" class="w-4 h-4 text-[#15803d]" />
+                                <span>Agronomic Application &amp; Dosage (Educational Reference)</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-700 bg-[#fafcf7] p-4 rounded-lg border border-[#d4e4d0] leading-relaxed">
+                                {{ $product->usage_instructions }}
+                            </p>
+                            <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed flex items-start gap-2">
+                                <x-icon name="info" class="w-4 h-4 shrink-0 mt-0.5 text-amber-800" />
+                                <span><strong>Agronomic Disclaimer:</strong> Specific dosage, dilution rates, and spraying intervals vary according to soil test results, crop growth stage, and local micro-climate. Consult your local agricultural extension officer or agronomist before application.</span>
+                            </div>
+                        </section>
                     @endif
 
-                    <!-- Safety Guidelines -->
                     @if($product->safety_guidelines)
-                        <div class="border-t border-stone-100 pt-5">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-2 flex items-center gap-1.5">
-                                <span><x-icon name="shield-check" class="w-4 h-4 inline-block" /></span> Safety & Eco-Precaution Guidelines:
-                            </h3>
-                            <p class="text-xs text-amber-950 bg-amber-50/60 p-4 rounded-xl border border-amber-200/70 leading-relaxed">
+                        <section class="border-t border-[#d4e4d0] pt-5 space-y-2.5">
+                            <h2 class="text-sm font-extrabold text-amber-900 flex items-center gap-1.5">
+                                <x-icon name="shield-check" class="w-4 h-4" />
+                                <span>Safety &amp; Eco-Precaution Guidelines</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-amber-950 bg-amber-50/70 p-4 rounded-lg border border-amber-200 leading-relaxed">
                                 {{ $product->safety_guidelines }}
                             </p>
-                        </div>
+                        </section>
                     @endif
-                </div>
+                </article>
 
-                <!-- Verified Product Performance & Farmer Reviews -->
                 <x-verified-rating-summary :reputation="$productReputation" title="Verified Field Performance &amp; Farmer Ratings" entity-type="product" />
 
-                <!-- Associated Gujarat Crops Section -->
                 @if($targetCrops->isNotEmpty())
-                    <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
-                        <div class="flex items-center justify-between mb-4">
-                            <h2 class="text-base font-bold text-stone-900 flex items-center gap-2">
-                                <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span> Relevant Crop Packages of Practice
+                    <section class="bg-white rounded-xl border border-[#d4e4d0] p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-base font-extrabold text-[#14532d] flex items-center gap-2">
+                                <x-icon name="crop" class="w-4 h-4" />
+                                <span>Relevant Crop Packages of Practice</span>
                             </h2>
-                            <span class="text-xs text-stone-500">Target agronomic regimes</span>
+                            <span class="text-xs text-slate-500">Target agronomic regimes</span>
                         </div>
-
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             @foreach($targetCrops as $crop)
-                                <a href="{{ route('crops.show', $crop->slug) }}" class="flex items-center gap-3 p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all group">
-                                    <span class="p-2 rounded-xl bg-white border border-stone-200 text-emerald-700 flex items-center justify-center shrink-0">
+                                <a href="{{ route('crops.show', $crop->slug) }}" class="flex items-center gap-3 p-3 rounded-lg bg-[#fafcf7] hover:bg-[#eaf4e8] border border-[#d4e4d0] hover:border-[#15803d] transition-colors">
+                                    <span class="p-2 rounded-lg bg-white border border-[#d4e4d0] text-[#15803d] shrink-0">
                                         <x-icon :name="$crop->icon ?? 'crop'" class="w-5 h-5" />
                                     </span>
                                     <div class="flex-1 min-w-0">
-                                        <div class="font-bold text-stone-900 group-hover:text-emerald-800 text-xs sm:text-sm">{{ $crop->en_name }}</div>
-                                        <div class="text-[11px] text-stone-500 truncate">{{ $crop->season }} • APMC Rate: {{ $crop->mandi_price }}</div>
+                                        <div class="font-bold text-[#0c365b] text-sm">{{ $crop->en_name }}</div>
+                                        <div class="text-[11px] text-slate-500 truncate">{{ $crop->season }} · Rate: {{ $crop->mandi_price }}</div>
                                     </div>
-                                    <span class="text-stone-400 group-hover:text-emerald-700">→</span>
+                                    <x-icon name="arrow-right" class="w-4 h-4 text-[#15803d]" />
                                 </a>
                             @endforeach
                         </div>
-                    </div>
+                    </section>
                 @endif
             </div>
 
-            <!-- Right Sidebar: Authorized Dealers Carrying This Product -->
-            <div class="space-y-6">
-                <!-- Available In-Stock Stockists -->
-                <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl"><x-icon name="map-pin" class="w-5 h-5 inline-block" /></span>
-                            <h2 class="text-base font-bold text-stone-900">Local Dealers (Demo)</h2>
-                        </div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                            In Stock
-                        </span>
+            {{-- RIGHT STICKY ASIDE: DEALERS & MANUFACTURER --}}
+            <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
+                <div class="bg-white rounded-xl border border-[#d4e4d0] p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-extrabold text-[#14532d] flex items-center gap-2">
+                            <x-icon name="map-pin" class="w-4 h-4 text-[#15803d]" />
+                            <span>Authorized Dealers (Demo)</span>
+                        </h2>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#eaf4e8] text-[#14532d]">Directory</span>
                     </div>
-
-                    <p class="text-xs text-stone-500 mb-4">
-                        Contact these local Gujarat stockists to check real-time batch availability:
+                    <p class="text-[11px] text-slate-600">
+                        Verify contract and NxtPerson verification status in the <a href="{{ route('distributors.index') }}" class="font-bold text-[#14532d] underline">Distributor Directory</a>.
                     </p>
 
-                    <div class="space-y-3">
+                    <div class="divide-y divide-[#d4e4d0] border-y border-[#d4e4d0]">
                         @forelse($product->distributors as $dist)
-                            <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/70 hover:border-emerald-300 transition-colors">
-                                <div class="font-bold text-stone-900 text-xs sm:text-sm mb-0.5">
-                                    {{ $dist->business_name }}
+                            <div class="py-3.5 space-y-2">
+                                <div class="font-bold text-[#0c365b] text-sm">{{ $dist->business_name }}</div>
+                                <div class="text-[11px] text-slate-600">
+                                    {{ $dist->address }}<br>
+                                    {{ $dist->district }} · PIN <strong class="font-mono tabular-nums text-[#14532d]">{{ $dist->pincode }}</strong>
                                 </div>
-                                <div class="text-[11px] text-stone-500 mb-2">
-                                    <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $dist->address }}</span><br>
-                                    <span>District: <strong>{{ $dist->district }}</strong> • Pin: <strong class="font-mono text-emerald-800">{{ $dist->pincode }}</strong></span>
-                                </div>
-
-                                <div class="flex items-center gap-2 pt-2 border-t border-stone-200/50">
-                                    <a href="tel:{{ $dist->phone }}" class="flex-1 text-center py-1.5 px-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] transition-colors">
-                                        <x-icon name="phone" class="w-4 h-4 inline-block" /> Call Dealer
-                                    </a>
-                                    <a href="{{ route('distributors.index', ['search' => $dist->pincode]) }}" class="py-1.5 px-2.5 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 text-stone-700 font-semibold text-[11px] transition-colors">
+                                <div class="flex items-center gap-2">
+                                    @php
+                                        $dealerContactPublic = array_key_exists('contact_public', $dist->getAttributes()) ? (bool) $dist->contact_public : true;
+                                    @endphp
+                                    @if($dealerContactPublic && $dist->phone)
+                                        <a href="tel:{{ $dist->phone }}" class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#14532d] hover:bg-[#0d3b20] text-white font-bold text-xs">
+                                            <x-icon name="phone" class="w-3.5 h-3.5" />
+                                            <span>Call Dealer</span>
+                                        </a>
+                                    @endif
+                                    <a href="{{ route('distributors.index', ['search' => $dist->pincode]) }}" class="{{ ($dealerContactPublic && $dist->phone) ? '' : 'flex-1 ' }}min-h-[44px] inline-flex items-center justify-center px-3.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs">
                                         Details
                                     </a>
                                 </div>
                             </div>
                         @empty
-                            <div class="p-4 rounded-2xl bg-stone-50 text-xs text-stone-500 text-center">
-                                No registered stockists currently associated. Search by district below.
-                            </div>
+                            <p class="py-4 text-xs text-slate-500 text-center">No registered stockists currently associated.</p>
                         @endforelse
                     </div>
 
-                    <div class="mt-4 pt-3 border-t border-stone-100">
-                        <a href="{{ route('distributors.index') }}" class="block text-center w-full py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold transition-colors">
-                            Search All Gujarat Distributors by Pincode →
-                        </a>
-                    </div>
+                    <a href="{{ route('distributors.index') }}" class="min-h-[44px] inline-flex items-center justify-center w-full rounded-lg bg-[#fafcf7] border border-[#b6d1b0] hover:bg-[#eaf4e8] text-[#14532d] text-xs font-bold">
+                        Search All Distributors by Pincode
+                    </a>
                 </div>
 
-                <!-- Manufacturer Profile Card -->
                 @if($product->manufacturer)
-                    <div class="bg-stone-900 text-stone-200 rounded-3xl p-6 shadow-md">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Manufacturer Profile</span>
-                        <h3 class="text-base font-bold text-white mt-1 mb-1">{{ $product->manufacturer->name }}</h3>
-                        <p class="text-xs text-stone-400 mb-3">HQ: {{ $product->manufacturer->hq_location }}</p>
-                        <p class="text-xs text-stone-300 leading-relaxed mb-4">
-                            {{ $product->manufacturer->description }}
-                        </p>
-                        <a href="{{ route('manufacturers.index', ['type' => $product->manufacturer->category]) }}" class="text-xs font-bold text-emerald-300 hover:text-white">
-                            View All {{ $product->manufacturer->name }} Inputs →
+                    <div class="bg-[#0c365b] text-white rounded-xl p-5 space-y-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#86efac]">Manufacturer Profile</span>
+                        <h3 class="text-base font-extrabold">{{ $product->manufacturer->name }}</h3>
+                        <p class="text-xs text-slate-300">HQ: {{ $product->manufacturer->hq_location }}</p>
+                        <p class="text-xs text-slate-200 leading-relaxed pt-1">{{ $product->manufacturer->description }}</p>
+                        <a href="{{ route('manufacturers.index', ['type' => $product->manufacturer->category]) }}" class="inline-flex items-center gap-1 text-xs font-bold text-[#86efac] hover:underline pt-1">
+                            <span>View All {{ $product->manufacturer->name }} Inputs</span>
+                            <x-icon name="arrow-right" class="w-3.5 h-3.5" />
                         </a>
                     </div>
                 @endif
-            </div>
+            </aside>
         </div>
     </div>
 </div>

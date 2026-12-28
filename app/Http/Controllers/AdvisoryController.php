@@ -51,6 +51,15 @@ class AdvisoryController extends Controller
         ]);
 
         $user = Auth::user();
+        $isDemoAllowed = ! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false);
+        if (! $user && ! $isDemoAllowed) {
+            $request->validate([
+                'farmer_name' => 'required|string|max:100',
+                'farmer_phone' => 'required|string|max:20',
+                'farmer_district' => 'nullable|string|max:100',
+            ]);
+        }
+
         $cropSlug = $request->input('crop_slug');
         $symptomKey = $request->input('symptom_key');
 
@@ -94,10 +103,12 @@ class AdvisoryController extends Controller
         // Generate clean ticket number
         $ticketNumber = 'NX-'.strtoupper(substr($cropSlug, 0, 3)).'-'.date('Ymd').'-'.rand(1000, 9999);
 
-        // Farmer identity (from authenticated session or input)
-        $farmerName = $user ? $user->name : ($request->input('farmer_name') ?: 'Suresh Patel (Demo Farmer)');
-        $farmerPhone = $user ? $user->phone : ($request->input('farmer_phone') ?: '9876543210');
+        // Farmer identity (from authenticated session or explicit input; demo defaults only in non-prod demo mode)
+        $farmerName = $user ? $user->name : ($request->input('farmer_name') ?: ($isDemoAllowed ? 'Suresh Patel (Demo Farmer)' : null));
+        $farmerPhone = $user ? $user->phone : ($request->input('farmer_phone') ?: ($isDemoAllowed ? '9876543210' : null));
         $farmerDistrict = $user ? ($user->district ?: 'Rajkot') : ($request->input('farmer_district') ?: 'Rajkot');
+
+        $isAiAvailable = (bool) ($diagnosis['is_available'] ?? true);
 
         $advisory = Advisory::create([
             'ticket_number' => $ticketNumber,
@@ -109,14 +120,14 @@ class AdvisoryController extends Controller
             'issue_description' => $request->input('issue_description'),
             'image_path' => $imagePath,
             'symptom_key' => $symptomKey,
-            'ai_diagnosis_title' => $diagnosis['title'],
+            'ai_diagnosis_title' => $isAiAvailable ? $diagnosis['title'] : 'Pending Agronomist Review (AI Unavailable)',
             'ai_diagnosis_description' => $diagnosis['description'],
-            'ai_recommended_solution' => $diagnosis['solution'],
-            'ai_confidence' => $diagnosis['confidence'] ?? '94% Confidence',
-            'status' => 'ai_analyzed',
+            'ai_recommended_solution' => $isAiAvailable ? $diagnosis['solution'] : 'Automated recommendation unavailable; case queued for authorized agronomist review.',
+            'ai_confidence' => $isAiAvailable ? ($diagnosis['confidence'] ?? '94% Confidence') : 'N/A (Pending Review)',
+            'status' => $isAiAvailable ? 'ai_analyzed' : 'pending_agronomist',
             'assigned_agronomist' => null,
             'agronomist_notes' => null,
-            'is_demonstration' => true,
+            'is_demonstration' => $isAiAvailable ? (bool) ($diagnosis['is_demonstration'] ?? true) : false,
         ]);
 
         $signedUrl = app(\App\Services\TrackingTokenService::class)->issueSignedUrl(
@@ -147,9 +158,13 @@ class AdvisoryController extends Controller
 
         if (! $hasValidToken) {
             $user = Auth::user();
+            if ($user && $user->isSuspended()) {
+                abort(403, 'Your account is suspended.');
+            }
             $isOwner = $user && (
-                ($advisory->farmer_id !== null && (int) $advisory->farmer_id === (int) $user->id)
-                || ($user->phone && $advisory->farmer_phone === $user->phone)
+                $advisory->farmer_id !== null
+                    ? (int) $advisory->farmer_id === (int) $user->id
+                    : ($user->phone && $advisory->farmer_phone === $user->phone)
             );
             $isScopedStaff = $user && $this->isAssignedOfficerOrOrgAdmin($user, $advisory->assigned_officer_id, $advisory->organization_type, $advisory->organization_id);
             $isAdmin = $user && $user->isAdmin();
@@ -174,6 +189,10 @@ class AdvisoryController extends Controller
 
     protected function isAssignedOfficerOrOrgAdmin(\App\Models\User $user, ?int $assignedOfficerId, ?string $orgType, ?int $orgId): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($assignedOfficerId !== null && (int) $assignedOfficerId === (int) $user->id) {
             return true;
         }
@@ -183,9 +202,21 @@ class AdvisoryController extends Controller
         }
 
         return match ($orgType) {
-            'fpo' => $user->fpoOrganizations()->where('fpo_organizations.id', $orgId)->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])->exists(),
-            'buyer' => $user->buyerOrganizations()->where('buyer_organizations.id', $orgId)->wherePivotIn('role_in_org', ['owner', 'admin'])->exists(),
-            'supplier' => $user->supplierOrganizations()->where('supplier_organizations.id', $orgId)->wherePivotIn('role_in_org', ['owner', 'admin'])->exists(),
+            'fpo', 'fpo_organization' => $user->fpoOrganizations()
+                ->where('fpo_organizations.id', $orgId)
+                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
+                ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])
+                ->exists(),
+            'buyer', 'buyer_organization' => $user->buyerOrganizations()
+                ->where('buyer_organizations.id', $orgId)
+                ->where('buyer_organizations.status', \App\Models\BuyerOrganization::STATUS_ACTIVE)
+                ->wherePivotIn('role_in_org', ['owner', 'admin'])
+                ->exists(),
+            'supplier', 'supplier_organization' => $user->supplierOrganizations()
+                ->where('supplier_organizations.id', $orgId)
+                ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
+                ->wherePivotIn('role_in_org', ['owner', 'admin'])
+                ->exists(),
             default => false,
         };
     }
@@ -196,15 +227,25 @@ class AdvisoryController extends Controller
     public function escalate(Request $request, string $ticketNumber)
     {
         $user = Auth::user() ?? abort(401, 'Authentication required to escalate an advisory.');
+        if ($user->isSuspended()) {
+            abort(403, 'Your account is suspended.');
+        }
+
         $advisory = Advisory::where('ticket_number', $ticketNumber)->firstOrFail();
 
-        $isOwner = ($advisory->farmer_id !== null && (int) $advisory->farmer_id === (int) $user->id)
-            || ($user->phone && $advisory->farmer_phone === $user->phone);
+        $isOwner = $advisory->farmer_id !== null
+            ? (int) $advisory->farmer_id === (int) $user->id
+            : ($user->phone && $advisory->farmer_phone === $user->phone);
         $isScopedStaff = $this->isAssignedOfficerOrOrgAdmin($user, $advisory->assigned_officer_id, $advisory->organization_type, $advisory->organization_id);
         $isAdmin = $user->isAdmin();
 
         if (! $isOwner && ! $isScopedStaff && ! $isAdmin) {
             abort(403, 'You are not authorized to escalate this advisory ticket.');
+        }
+
+        if (! in_array($advisory->status, ['ai_analyzed', 'analyzed'], true)) {
+            return redirect()->route('advisory.show', $advisory->ticket_number)
+                ->with('info', 'This advisory ticket has already been escalated or resolved.');
         }
 
         if ($isAdmin) {

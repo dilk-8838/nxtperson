@@ -6,7 +6,7 @@
 <div class="space-y-6">
 
     <!-- 1. Farmer Profile Hero Card -->
-    <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-3xl p-5 sm:p-7 text-white shadow-md relative overflow-hidden">
+    <div class="bg-[#14532d] rounded-2xl p-5 sm:p-7 text-white border border-[#166534] relative overflow-hidden">
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div class="flex items-center gap-4">
                 <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-emerald-700 border-4 border-emerald-500/50 flex items-center justify-center text-2xl sm:text-3xl font-extrabold text-white shadow-md">

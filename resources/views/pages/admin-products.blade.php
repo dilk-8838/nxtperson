@@ -1,65 +1,30 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Product Catalog Management - Admin • NxtPerson AgriTech')
 
-@section('content')
-<div class="py-8 sm:py-10 bg-stone-50 min-h-screen">
-    <div class="agri-container">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-6" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-700 transition-colors">Home</a>
-            <span>/</span>
-            <a href="{{ route('admin.index') }}" class="hover:text-purple-700 transition-colors">Admin Operations</a>
-            <span>/</span>
-            <span class="text-purple-800 font-semibold">Product Catalog Management</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Product Catalog</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Agri Input Formulations</p>
+@endsection
 
-        <!-- Flash Messages -->
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-emerald-600 text-lg"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span>
-                    <span>{{ session('success') }}</span>
-                </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
-
-        @if($errors->any())
-            <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm">
-                <span class="font-bold">Please correct the following errors:</span>
-                <ul class="list-disc list-inside mt-1">
-                    @foreach($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-            <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold mb-2">
-                    <span><x-icon name="box" class="w-4 h-4 inline-block" /></span> Product Catalog CRUD Operations
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
-                    Agri Input Formulations Directory
-                </h1>
-                <p class="text-stone-500 text-xs sm:text-sm mt-1">
-                    Add certified bio-fertilizers, pesticides, hybrid seeds, and link them to crop packages.
-                </p>
-            </div>
-
-            <!-- Action CTA -->
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="document.getElementById('add-product-modal').classList.remove('hidden')" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-xs transition-colors flex items-center gap-1.5">
-                    <span><x-icon name="bolt" class="w-4 h-4 inline-block" /></span> Add New Product
-                </button>
-                <a href="{{ route('admin.index') }}" class="px-4 py-2.5 rounded-xl bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-bold text-xs sm:text-sm shadow-xs transition-colors">
-                    ← Back to Dashboard
-                </a>
-            </div>
-        </div>
+@section('dashboard-content')
+<div class="space-y-5">
+    <x-dashboard.page-header
+        title="Agri Input Formulations Directory"
+        context="Add certified bio-fertilizers, pesticides, hybrid seeds, and link them to crop packages."
+        :breadcrumbs="[
+            ['label' => 'Admin Operations', 'url' => route('admin.index')],
+            ['label' => 'Product Catalog'],
+        ]">
+        <x-slot:actions>
+            <button type="button" onclick="document.getElementById('add-product-modal').classList.remove('hidden')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-[12px] cursor-pointer">
+                <x-icon name="bolt" class="w-3.5 h-3.5" /> Add New Product
+            </button>
+            <a href="{{ route('admin.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Back to Dashboard
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         <!-- Filter Controls -->
         <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs mb-8">
@@ -259,7 +224,6 @@
             </div>
         </div>
     </div>
-</div>
 
 <!-- Add New Product Modal -->
 <div id="add-product-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 text-left overflow-y-auto">

@@ -1,171 +1,227 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
-@section('title', 'GRN #'.$grn->grn_number)
+@section('title', 'GRN #' . $grn->grn_number)
 
-@section('content')
-<div class="bg-slate-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
-        <div class="bg-white rounded-3xl p-6 border border-slate-200 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 class="text-2xl font-black text-[#0c365b]">Goods Receipt Note #{{ $grn->grn_number }}</h1>
-                    <p class="text-xs text-slate-600">PO #{{ $grn->purchaseOrder?->po_number }} &bull; Shipment #{{ $grn->shipment?->shipment_number }} &bull; Warehouse: {{ $grn->warehouse?->name }}</p>
-                </div>
-                <div class="flex gap-2">
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 uppercase">Physical: {{ $grn->status }}</span>
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 uppercase">Commercial: {{ $grn->commercial_status }}</span>
-                </div>
-            </div>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $grn->grn_number }}</p>
+    <p class="text-[10.5px] text-slate-400 truncate">Physical: {{ ucfirst($grn->status) }}</p>
+@endsection
 
-            @if($grn->grn_hash)
-                <div class="p-3 rounded-xl bg-slate-100 text-[11px] font-mono text-slate-700 break-all">
-                    Cryptographic Digest: {{ $grn->grn_hash }}
-                </div>
-            @endif
+@section('dashboard-content')
+    <x-dashboard.page-header
+        :title="'Goods Receipt Note #' . $grn->grn_number"
+        :context="'PO #' . ($grn->purchaseOrder?->po_number ?? '—') . ' • Shipment #' . ($grn->shipment?->shipment_number ?? '—') . ' • Warehouse: ' . ($grn->warehouse?->name ?? '—')"
+        :breadcrumbs="[
+            ['label' => 'GRNs'],
+            ['label' => '#' . $grn->grn_number],
+        ]">
+        <x-slot:actions>
+            <x-dashboard.status-badge :label="'Physical: ' . ucfirst($grn->status)" :status="$grn->status" />
+            <x-dashboard.status-badge :label="'Commercial: ' . ucfirst($grn->commercial_status)" :status="$grn->commercial_status" />
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
-            <div class="space-y-2">
-                <h2 class="text-sm font-bold text-[#0c365b]">Receipt Line Items</h2>
-                @foreach($grn->lineItems as $item)
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex flex-wrap justify-between gap-2">
-                        <span class="font-bold">{{ $item->item_description }}</span>
-                        <span class="font-mono">Rec: {{ $item->received_quantity }} | Acc: {{ $item->accepted_quantity }} | Qua: {{ $item->quarantined_quantity }} | Rej: {{ $item->rejected_quantity }} {{ $item->unit }}</span>
-                    </div>
-                @endforeach
-            </div>
-
-            @if(session('success'))
-                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold">{{ session('success') }}</div>
-            @endif
-            @if($errors->any())
-                <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs">{{ $errors->first() }}</div>
-            @endif
-
-            @if($grn->status === 'draft')
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
-                    @if($grn->shipment && $grn->shipment->items->isNotEmpty())
-                        @can('recordReceiptEvent', $grn)
-                            <form action="{{ route('grns.receipt-events.store', $grn->id) }}" method="POST" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                                @csrf
-                                <h3 class="text-xs font-bold text-[#0c365b]">Record Incremental Physical Receipt</h3>
-                                <input type="hidden" name="idempotency_key" value="grn-{{ $grn->id }}-{{ uniqid() }}">
-                                <select name="shipment_item_id" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                                    @foreach($grn->shipment->items as $si)
-                                        <option value="{{ $si->id }}">{{ $si->item_description }} (Dispatched: {{ $si->dispatched_quantity }} {{ $si->unit }})</option>
-                                    @endforeach
-                                </select>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <input type="number" step="0.01" name="received_quantity" required placeholder="Received" class="rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                                    <input type="number" step="0.01" name="accepted_quantity" required placeholder="Accepted" class="rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                                    <input type="number" step="0.01" name="rejected_quantity" value="0" required placeholder="Rejected" class="rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                                    <input type="number" step="0.01" name="quarantined_quantity" value="0" required placeholder="Quarantined" class="rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                                </div>
-                                <button type="submit" class="px-3 py-2 rounded-xl bg-[#0c365b] text-white text-xs font-bold">Record Unloading Event</button>
-                            </form>
-                        @endcan
-                    @endif
-
-                    @can('recordWeightment', $grn)
-                        <form action="{{ route('grns.weightments.store', $grn->id) }}" method="POST" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                            @csrf
-                            <h3 class="text-xs font-bold text-[#0c365b]">Record Weighbridge Weightment</h3>
-                            <input type="text" name="weighbridge_id" required placeholder="Weighbridge ID" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                            <div class="grid grid-cols-2 gap-2">
-                                <input type="number" step="0.01" name="gross_weight_kg" required placeholder="Gross (kg)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                                <input type="number" step="0.01" name="tare_weight_kg" required placeholder="Tare (kg)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                            </div>
-                            <button type="submit" class="px-3 py-2 rounded-xl bg-[#0c365b] text-white text-xs font-bold">Save Weighment</button>
-                        </form>
-                    @endcan
-
-                    @can('recordQualityTest', $grn)
-                        <form action="{{ route('grns.quality-tests.store', $grn->id) }}" method="POST" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                            @csrf
-                            <h3 class="text-xs font-bold text-[#0c365b]">Record QA Sample &amp; Lab Test</h3>
-                            <div class="grid grid-cols-2 gap-2">
-                                <input type="number" step="0.01" name="moisture_percent" required placeholder="Moisture %" class="rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                                <input type="text" name="assigned_grade" required placeholder="Grade (e.g. A)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                            </div>
-                            <select name="outcome" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                                <option value="passed">Passed</option>
-                                <option value="conditional_deduction">Conditional Deduction</option>
-                                <option value="quarantine">Quarantine</option>
-                                <option value="rejected">Rejected</option>
-                            </select>
-                            <button type="submit" class="px-3 py-2 rounded-xl bg-[#0c365b] text-white text-xs font-bold">Record QA Test</button>
-                        </form>
-                    @endcan
-
-                    @can('finalizePhysical', $grn)
-                        <form action="{{ route('grns.finalize', $grn->id) }}" method="POST" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2 flex flex-col justify-between">
-                            @csrf
-                            <div>
-                                <h3 class="text-xs font-bold text-emerald-900">Finalize Physical GRN</h3>
-                                <p class="text-[11px] text-emerald-700">Locks quantities with SHA-256 digest after weighment &amp; QA.</p>
-                            </div>
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#00875a] text-white text-xs font-bold">Finalize &amp; Lock GRN</button>
-                        </form>
-                    @endcan
-                </div>
-            @elseif($grn->status === 'finalized')
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
-                    @if($grn->commercial_status === 'pending')
-                        @can('commercialDecide', $grn)
-                            <form action="{{ route('grns.commercial-decision', $grn->id) }}" method="POST" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                                @csrf
-                                <h3 class="text-xs font-bold text-[#0c365b]">Buyer Commercial Decision</h3>
-                                <select name="decision" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                                    <option value="accept">Accept GRN Commercially</option>
-                                    <option value="dispute">Dispute GRN</option>
-                                </select>
-                                <input type="text" name="reason" placeholder="Reason (required if disputing)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                                <button type="submit" class="px-3 py-2 rounded-xl bg-[#0c365b] text-white text-xs font-bold">Submit Commercial Decision</button>
-                            </form>
-                        @endcan
-                    @elseif($grn->commercial_status === 'accepted')
-                        @can('generateFromGrn', [\App\Models\InvoiceAdjustment::class, $grn])
-                            <form action="{{ route('grns.invoice.store', $grn->id) }}" method="POST" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
-                                @csrf
-                                <h3 class="text-xs font-bold text-emerald-900">Generate GRN Invoice</h3>
-                                <button type="submit" class="px-4 py-2 rounded-xl bg-[#00875a] text-white text-xs font-bold">Generate Invoice from Accepted GRN</button>
-                            </form>
-                        @endcan
-                    @endif
-
-                    @if($grn->warehouse && $grn->warehouse->compartments->isNotEmpty())
-                        @can('finalizePhysical', $grn)
-                            <form action="{{ route('grns.post-ledger', $grn->id) }}" method="POST" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                                @csrf
-                                <h3 class="text-xs font-bold text-[#0c365b]">Post Stock to Inventory Ledger</h3>
-                                <input type="hidden" name="idempotency_key" value="post-grn-{{ $grn->id }}">
-                                <select name="storage_compartment_id" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                                    @foreach($grn->warehouse->compartments->where('is_quarantine_zone', false) as $comp)
-                                        <option value="{{ $comp->id }}">Storage: {{ $comp->code }} ({{ $comp->name }})</option>
-                                    @endforeach
-                                </select>
-                                <select name="quarantine_compartment_id" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                                    <option value="">No Quarantine Zone</option>
-                                    @foreach($grn->warehouse->compartments->where('is_quarantine_zone', true) as $qcomp)
-                                        <option value="{{ $qcomp->id }}">Quarantine: {{ $qcomp->code }} ({{ $qcomp->name }})</option>
-                                    @endforeach
-                                </select>
-                                <button type="submit" class="px-3 py-2 rounded-xl bg-[#0c365b] text-white text-xs font-bold">Post GRN Stock to Ledger</button>
-                            </form>
-                        @endcan
-                    @endif
-
-                    @can('supersede', $grn)
-                        <form action="{{ route('grns.supersede', $grn->id) }}" method="POST" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
-                            @csrf
-                            <h3 class="text-xs font-bold text-amber-900">Authorized GRN Supersession</h3>
-                            <input type="number" name="replacement_grn_id" required placeholder="Replacement Finalized GRN ID" class="w-full rounded-xl border border-amber-300 px-3 py-2 text-xs bg-white">
-                            <input type="email" name="secondary_authorizer_email" required placeholder="Secondary Authorizer Email" class="w-full rounded-xl border border-amber-300 px-3 py-2 text-xs bg-white">
-                            <input type="text" name="reason" required placeholder="Supersession audit reason" class="w-full rounded-xl border border-amber-300 px-3 py-2 text-xs bg-white">
-                            <button type="submit" class="px-3 py-2 rounded-xl bg-amber-700 text-white text-xs font-bold">Execute Dual-Authorized Supersession</button>
-                        </form>
-                    @endcan
-                </div>
-            @endif
+    @if($grn->grn_hash)
+        <div class="px-4 py-2.5 rounded-xl bg-white border border-[#e3e5e8] text-[11px] font-mono text-slate-600 break-all">
+            <span class="font-semibold text-slate-800 font-sans mr-1.5">Cryptographic Digest (SHA-256):</span>{{ $grn->grn_hash }}
         </div>
-    </div>
-</div>
+    @endif
+
+    <x-dashboard.data-table
+        title="Receipt Line Items"
+        subtitle="Accepted quantities are canonical for ordinary storage inventory; quarantined stock posts separately to the restricted quarantine account."
+        :headers="['Item Description', 'Received', 'Accepted', 'Quarantined', 'Rejected', 'Unit']"
+        empty-title="No receipt line items"
+        empty-message="Record incremental physical receipt events below to populate line items.">
+        @foreach($grn->lineItems as $item)
+            <tr class="hover:bg-[#f6f7f9]">
+                <td class="px-4 py-2.5 font-medium text-[#0c365b]">{{ $item->item_description }}</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-slate-700">{{ $item->received_quantity }}</td>
+                <td class="px-4 py-2.5 font-mono font-semibold tabular-nums text-emerald-700">{{ $item->accepted_quantity }}</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-amber-700">{{ $item->quarantined_quantity }}</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-rose-700">{{ $item->rejected_quantity }}</td>
+                <td class="px-4 py-2.5 text-slate-600">{{ $item->unit }}</td>
+            </tr>
+        @endforeach
+    </x-dashboard.data-table>
+
+    @if($grn->status === 'draft')
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @if($grn->shipment && $grn->shipment->items->isNotEmpty())
+                @can('recordReceiptEvent', $grn)
+                    <form action="{{ route('grns.receipt-events.store', $grn->id) }}" method="POST" class="bg-white rounded-2xl border border-[#e3e5e8] p-4 sm:p-5 space-y-3 text-[12px]">
+                        @csrf
+                        <h2 class="text-[13px] font-semibold text-[#0c365b]">Record Incremental Physical Receipt</h2>
+                        <input type="hidden" name="idempotency_key" value="grn-{{ $grn->id }}-{{ uniqid() }}">
+                        <div>
+                            <label for="grn-si" class="block text-[11px] font-medium text-slate-700 mb-1">Shipment Item</label>
+                            <select id="grn-si" name="shipment_item_id" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                                @foreach($grn->shipment->items as $si)
+                                    <option value="{{ $si->id }}">{{ $si->item_description }} (Dispatched: {{ $si->dispatched_quantity }} {{ $si->unit }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="grn-rec" class="block text-[11px] font-medium text-slate-700 mb-1">Received</label>
+                                <input id="grn-rec" type="number" step="0.01" min="0.01" name="received_quantity" required placeholder="Received" class="w-full h-9 rounded-lg border border-[#d6d9de] px-2.5 tabular-nums">
+                            </div>
+                            <div>
+                                <label for="grn-acc" class="block text-[11px] font-medium text-slate-700 mb-1">Accepted</label>
+                                <input id="grn-acc" type="number" step="0.01" min="0" name="accepted_quantity" required placeholder="Accepted" class="w-full h-9 rounded-lg border border-[#d6d9de] px-2.5 tabular-nums">
+                            </div>
+                            <div>
+                                <label for="grn-rej" class="block text-[11px] font-medium text-slate-700 mb-1">Rejected</label>
+                                <input id="grn-rej" type="number" step="0.01" min="0" name="rejected_quantity" value="0" required placeholder="Rejected" class="w-full h-9 rounded-lg border border-[#d6d9de] px-2.5 tabular-nums">
+                            </div>
+                            <div>
+                                <label for="grn-qua" class="block text-[11px] font-medium text-slate-700 mb-1">Quarantined</label>
+                                <input id="grn-qua" type="number" step="0.01" min="0" name="quarantined_quantity" value="0" required placeholder="Quarantined" class="w-full h-9 rounded-lg border border-[#d6d9de] px-2.5 tabular-nums">
+                            </div>
+                        </div>
+                        <button type="submit" class="h-9 px-4 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold cursor-pointer">Record Unloading Event</button>
+                    </form>
+                @endcan
+            @endif
+
+            @can('recordWeightment', $grn)
+                <form action="{{ route('grns.weightments.store', $grn->id) }}" method="POST" class="bg-white rounded-2xl border border-[#e3e5e8] p-4 sm:p-5 space-y-3 text-[12px]">
+                    @csrf
+                    <h2 class="text-[13px] font-semibold text-[#0c365b]">Record Weighbridge Weightment</h2>
+                    <div>
+                        <label for="grn-wb-id" class="block text-[11px] font-medium text-slate-700 mb-1">Weighbridge ID</label>
+                        <input id="grn-wb-id" type="text" name="weighbridge_id" required placeholder="Weighbridge ID" class="w-full h-9 rounded-lg border border-[#d6d9de] px-2.5">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="grn-gross" class="block text-[11px] font-medium text-slate-700 mb-1">Gross (kg)</label>
+                            <input id="grn-gross" type="number" step="0.01" min="0.1" name="gross_weight_kg" required placeholder="Gross (kg)" class="w-full h-9 rounded-lg border border-[#d6d9de] px-2.5 tabular-nums">
+                        </div>
+                        <div>
+                            <label for="grn-tare" class="block text-[11px] font-medium text-slate-700 mb-1">Tare (kg)</label>
+                            <input id="grn-tare" type="number" step="0.01" min="0" name="tare_weight_kg" required placeholder="Tare (kg)" class="w-full h-9 rounded-lg border border-[#d6d9de] px-2.5 tabular-nums">
+                        </div>
+                    </div>
+                    <button type="submit" class="h-9 px-4 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold cursor-pointer">Save Weighment</button>
+                </form>
+            @endcan
+
+            @can('recordQualityTest', $grn)
+                <form action="{{ route('grns.quality-tests.store', $grn->id) }}" method="POST" class="bg-white rounded-2xl border border-[#e3e5e8] p-4 sm:p-5 space-y-3 text-[12px]">
+                    @csrf
+                    <h2 class="text-[13px] font-semibold text-[#0c365b]">Record QA Sample &amp; Lab Test</h2>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="grn-moisture" class="block text-[11px] font-medium text-slate-700 mb-1">Moisture %</label>
+                            <input id="grn-moisture" type="number" step="0.01" min="0" max="100" name="moisture_percent" required placeholder="Moisture %" class="w-full h-9 rounded-lg border border-[#d6d9de] px-2.5 tabular-nums">
+                        </div>
+                        <div>
+                            <label for="grn-grade" class="block text-[11px] font-medium text-slate-700 mb-1">Assigned Grade</label>
+                            <input id="grn-grade" type="text" name="assigned_grade" required placeholder="e.g. A" class="w-full h-9 rounded-lg border border-[#d6d9de] px-2.5">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="grn-outcome" class="block text-[11px] font-medium text-slate-700 mb-1">QA Outcome</label>
+                        <select id="grn-outcome" name="outcome" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                            <option value="passed">Passed</option>
+                            <option value="conditional_deduction">Conditional Deduction</option>
+                            <option value="quarantine">Quarantine</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="h-9 px-4 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold cursor-pointer">Record QA Test</button>
+                </form>
+            @endcan
+
+            @can('finalizePhysical', $grn)
+                <form action="{{ route('grns.finalize', $grn->id) }}" method="POST" class="bg-emerald-50/70 rounded-2xl border border-emerald-300 p-4 sm:p-5 space-y-3 flex flex-col justify-between text-[12px]">
+                    @csrf
+                    <div>
+                        <h2 class="text-[13px] font-semibold text-emerald-950">Finalize Physical GRN</h2>
+                        <p class="text-[11.5px] text-emerald-800 mt-0.5">Locks quantities with a SHA-256 digest after weighment and QA testing.</p>
+                    </div>
+                    <button type="submit" class="h-9 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer self-start">Finalize &amp; Lock GRN</button>
+                </form>
+            @endcan
+        </div>
+    @elseif($grn->status === 'finalized')
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @if($grn->commercial_status === 'pending')
+                @can('commercialDecide', $grn)
+                    <form action="{{ route('grns.commercial-decision', $grn->id) }}" method="POST" class="bg-white rounded-2xl border border-[#e3e5e8] p-4 sm:p-5 space-y-3 text-[12px]">
+                        @csrf
+                        <h2 class="text-[13px] font-semibold text-[#0c365b]">Buyer Commercial Decision</h2>
+                        <div>
+                            <label for="grn-decision" class="block text-[11px] font-medium text-slate-700 mb-1">Decision</label>
+                            <select id="grn-decision" name="decision" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                                <option value="accept">Accept GRN Commercially</option>
+                                <option value="dispute">Dispute GRN</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="grn-decision-reason" class="block text-[11px] font-medium text-slate-700 mb-1">Reason (required if disputing)</label>
+                            <input id="grn-decision-reason" type="text" name="reason" placeholder="Reason (required if disputing)" class="w-full h-9 rounded-lg border border-[#d6d9de] px-2.5">
+                        </div>
+                        <button type="submit" class="h-9 px-4 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold cursor-pointer">Submit Commercial Decision</button>
+                    </form>
+                @endcan
+            @elseif($grn->commercial_status === 'accepted')
+                @can('generateFromGrn', [\App\Models\InvoiceAdjustment::class, $grn])
+                    <form action="{{ route('grns.invoice.store', $grn->id) }}" method="POST" class="bg-emerald-50/70 rounded-2xl border border-emerald-300 p-4 sm:p-5 space-y-3 text-[12px]">
+                        @csrf
+                        <h2 class="text-[13px] font-semibold text-emerald-950">Generate GRN Invoice</h2>
+                        <button type="submit" class="h-9 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer">Generate Invoice from Accepted GRN</button>
+                    </form>
+                @endcan
+            @endif
+
+            @if($grn->warehouse && $grn->warehouse->compartments->isNotEmpty())
+                @can('finalizePhysical', $grn)
+                    <form action="{{ route('grns.post-ledger', $grn->id) }}" method="POST" class="bg-white rounded-2xl border border-[#e3e5e8] p-4 sm:p-5 space-y-3 text-[12px]">
+                        @csrf
+                        <h2 class="text-[13px] font-semibold text-[#0c365b]">Post Stock to Inventory Ledger</h2>
+                        <input type="hidden" name="idempotency_key" value="post-grn-{{ $grn->id }}">
+                        <div>
+                            <label for="grn-storage-comp" class="block text-[11px] font-medium text-slate-700 mb-1">Storage Compartment</label>
+                            <select id="grn-storage-comp" name="storage_compartment_id" required class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                                @foreach($grn->warehouse->compartments->filter(fn ($c) => !$c->is_quarantine_zone && ($c->status ?? 'active') === 'active') as $comp)
+                                    <option value="{{ $comp->id }}">Storage: {{ $comp->code }} ({{ $comp->name }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="grn-quarantine-comp" class="block text-[11px] font-medium text-slate-700 mb-1">Quarantine Zone (optional)</label>
+                            <select id="grn-quarantine-comp" name="quarantine_compartment_id" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                                <option value="">No Quarantine Zone</option>
+                                @foreach($grn->warehouse->compartments->filter(fn ($c) => $c->is_quarantine_zone && ($c->status ?? 'active') === 'active') as $qcomp)
+                                    <option value="{{ $qcomp->id }}">Quarantine: {{ $qcomp->code }} ({{ $qcomp->name }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <button type="submit" class="h-9 px-4 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold cursor-pointer">Post GRN Stock to Ledger</button>
+                    </form>
+                @endcan
+            @endif
+
+            @can('supersede', $grn)
+                <form action="{{ route('grns.supersede', $grn->id) }}" method="POST" class="bg-amber-50/70 rounded-2xl border border-amber-300 p-4 sm:p-5 space-y-3 text-[12px]">
+                    @csrf
+                    <h2 class="text-[13px] font-semibold text-amber-950">Authorized GRN Supersession</h2>
+                    <div>
+                        <label for="grn-rep-id" class="block text-[11px] font-medium text-amber-900 mb-1">Replacement Finalized GRN ID</label>
+                        <input id="grn-rep-id" type="number" name="replacement_grn_id" required placeholder="Replacement GRN ID" class="w-full h-9 rounded-lg border border-amber-300 bg-white px-2.5 tabular-nums">
+                    </div>
+                    <div>
+                        <label for="grn-sec-email" class="block text-[11px] font-medium text-amber-900 mb-1">Secondary Authorizer Email</label>
+                        <input id="grn-sec-email" type="email" name="secondary_authorizer_email" required placeholder="authorizer@company.com" class="w-full h-9 rounded-lg border border-amber-300 bg-white px-2.5">
+                    </div>
+                    <div>
+                        <label for="grn-sup-reason" class="block text-[11px] font-medium text-amber-900 mb-1">Supersession Audit Reason</label>
+                        <input id="grn-sup-reason" type="text" name="reason" required placeholder="Audit reason" class="w-full h-9 rounded-lg border border-amber-300 bg-white px-2.5">
+                    </div>
+                    <button type="submit" class="h-9 px-4 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold cursor-pointer">Execute Dual-Authorized Supersession</button>
+                </form>
+            @endcan
+        </div>
+    @endif
 @endsection

@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'google_places' => [
+        'enabled' => env('GOOGLE_PLACES_ENABLED', false),
+        'api_key' => env('GOOGLE_PLACES_API_KEY'),
+    ],
+
 ];

@@ -24,8 +24,16 @@ class FarmerDashboardController extends Controller
     protected function getFarmerUser(): User
     {
         $user = Auth::user();
-        if ($user && $user->isFarmer()) {
+        if ($user) {
+            if (! $user->isFarmer() && ! $user->isAdmin()) {
+                abort(403, 'Farmer account required.');
+            }
+
             return $user;
+        }
+
+        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+            abort(401, 'Authentication required.');
         }
 
         // Demo fallback
@@ -114,15 +122,20 @@ class FarmerDashboardController extends Controller
         // 6. Localized Gujarat Agro-Weather Telemetry
         $weather = $this->weatherService->getZoneWeather($district);
 
-        // 7. APMC Mandi Rates for farmer's cultivated crops
+        // 7. APMC Mandi Rates for farmer's cultivated crops (respect production provider availability)
         $cultivatedCrops = $profile->crops_cultivated ?? ['cotton', 'groundnut'];
-        $mandiPrices = MandiPrice::whereIn('crop_slug', $cultivatedCrops)
-            ->orderBy('modal_price', 'desc')
-            ->take(6)
-            ->get();
+        $allMandiPrices = app(\App\Services\Mandi\MandiPriceServiceInterface::class)->getLatestPrices();
+        if (app()->isProduction() && $allMandiPrices->isEmpty()) {
+            $mandiPrices = collect();
+        } else {
+            $mandiPrices = MandiPrice::whereIn('crop_slug', $cultivatedCrops)
+                ->orderBy('modal_price', 'desc')
+                ->take(6)
+                ->get();
 
-        if ($mandiPrices->isEmpty()) {
-            $mandiPrices = MandiPrice::orderBy('modal_price', 'desc')->take(6)->get();
+            if ($mandiPrices->isEmpty()) {
+                $mandiPrices = MandiPrice::orderBy('modal_price', 'desc')->take(6)->get();
+            }
         }
 
         $plots = [

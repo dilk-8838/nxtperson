@@ -1,63 +1,32 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Admin Produce Procurement & Inventory — Nxtperson Private Limited')
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-7xl">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('admin.index') }}" class="hover:text-emerald-800">Admin Portal</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">Produce Procurement & Inventory</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Produce Procurement</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Quality &amp; Inventory Hub</p>
+@endsection
 
-        <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-            <div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#0c365b]/10 text-[#0c365b] border border-[#0c365b]/20">
-                    <span class="w-2 h-2 rounded-full bg-[#0c365b] animate-pulse"></span>
-                    Central Administration & Quality Verification
-                </span>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight mt-2">
-                    Produce Procurement & Inventory Hub
-                </h1>
-                <p class="text-slate-600 text-sm mt-0.5">
-                    Review farmer harvest submissions, override/verify quality grades, confirm company purchases, and publish certified inventory to buyers.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2.5">
-                <a href="{{ route('admin.produce.reservations') }}" class="px-5 py-2.5 bg-white border border-slate-300 hover:border-[#0c365b] text-[#0c365b] font-bold rounded-full text-xs transition-colors shadow-2xs flex items-center gap-1.5">
-                    <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>
-                    <span>Buyer Reservations</span>
-                </a>
-                <a href="{{ route('admin.produce.notifications') }}" class="px-5 py-2.5 bg-white border border-slate-300 hover:border-[#0c365b] text-[#0c365b] font-bold rounded-full text-xs transition-colors shadow-2xs flex items-center gap-1.5">
-                    <span><x-icon name="bell" class="w-4 h-4 inline-block" /></span>
-                    <span>Notification Audit Log</span>
-                </a>
-            </div>
-        </div>
-
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
-                <div class="flex items-center gap-2 font-medium">
-                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> {{ session('success') }}
-                </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
-
-        @if(session('warning'))
-            <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex items-center justify-between">
-                <div class="flex items-center gap-2 font-medium">
-                    <span><x-icon name="info" class="w-4 h-4 inline-block" /></span> {{ session('warning') }}
-                </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-amber-700 hover:text-amber-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
+@section('dashboard-content')
+<div class="space-y-5">
+    <x-dashboard.page-header
+        title="Produce Procurement &amp; Inventory Hub"
+        context="Review farmer harvest submissions, override/verify quality grades, confirm company purchases, and publish certified inventory to buyers."
+        :breadcrumbs="[
+            ['label' => 'Admin Portal', 'url' => route('admin.index')],
+            ['label' => 'Produce Procurement'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('admin.produce.reservations') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-[#0c365b]">
+                <x-icon name="shopping-cart" class="w-3.5 h-3.5" />
+                <span>Buyer Reservations</span>
+            </a>
+            <a href="{{ route('admin.produce.notifications') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-[#0c365b]">
+                <x-icon name="bell" class="w-3.5 h-3.5" />
+                <span>Notification Audit Log</span>
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         <!-- KPI Metrics -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -227,6 +196,5 @@
                 </div>
             @endif
         </div>
-    </div>
 </div>
 @endsection

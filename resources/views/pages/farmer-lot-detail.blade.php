@@ -1,27 +1,29 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', "Produce Lot #{$lot->lot_number} — Quality Assessment & Valuation")
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-5xl">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('farmer.lots.index') }}" class="hover:text-emerald-800">Farmer Produce Lots</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">{{ $lot->lot_number }}</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $lot->lot_number }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ $lot->getStatusLabel() }}</p>
+@endsection
 
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
-                <div class="flex items-center gap-2 font-medium">
-                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> {{ session('success') }}
-                </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
+@section('dashboard-content')
+<div class="max-w-5xl space-y-5">
+    <x-dashboard.page-header
+        :title="($lot->crop->en_name ?? ucfirst($lot->crop_slug)) . ' — ' . $lot->variety"
+        :status="$lot->getStatusLabel()"
+        :status-tone="$lot->status"
+        :context="'Lot Reference: ' . $lot->lot_number . ' • Submitted ' . $lot->created_at->diffForHumans()"
+        :breadcrumbs="[
+            ['label' => 'Farmer Produce Lots', 'url' => route('farmer.lots.index')],
+            ['label' => $lot->lot_number],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('farmer.lots.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; My Lots
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         <!-- Lot Header Card -->
         <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/80 mb-6">
@@ -121,7 +123,7 @@
                             <span><x-icon name="microscope" class="w-4 h-4 inline-block" /></span> AI Quality Grading Assessment
                         </h3>
                         <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-blue-100 text-blue-800">
-                            {{ $latestAssessment->engine_version ?? 'v1.0.0-sample' }}
+                            {{ $latestAssessment->engine_version ?? (config('app.demo_mode', false) ? 'v1.0.0-sample' : 'v1.0.0') }}
                         </span>
                     </div>
 
@@ -195,6 +197,7 @@
                         </span>
                     </div>
 
+                    @if(($pricing['is_available'] ?? true) && ($pricing['indicative_price_per_kg'] ?? null) !== null)
                     <!-- Primary Valuation Display -->
                     <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-green-950 text-white mb-4 shadow-sm">
                         <span class="text-emerald-200 text-xs font-semibold uppercase tracking-wider block">Estimated Lot Valuation</span>
@@ -230,6 +233,12 @@
                             </div>
                         @endif
                     </div>
+                    @else
+                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-xs text-stone-600 mb-4">
+                        <strong class="block text-stone-800 mb-1">Indicative Benchmark Pricing Unavailable</strong>
+                        {{ $pricing['calculation_explanation'] ?? 'Live APMC market benchmark pricing is currently unavailable. Awaiting live benchmark or buyer RFQ quote.' }}
+                    </div>
+                    @endif
 
                     <!-- Calculation Explanation -->
                     <p class="text-[11px] text-stone-500 leading-relaxed mt-3 bg-stone-50 p-2.5 rounded-xl border border-stone-100">
@@ -238,7 +247,7 @@
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-stone-100 text-[10px] text-stone-400">
-                    Source: {{ $pricing['data_source'] }}. Sample data for evaluation demonstration.
+                    Source: {{ $pricing['data_source'] }}.{{ config('app.demo_mode', false) ? ' Sample data for evaluation demonstration.' : '' }}
                 </div>
             </div>
         </div>
@@ -394,6 +403,5 @@
                 @endforeach
             </div>
         </div>
-    </div>
 </div>
 @endsection

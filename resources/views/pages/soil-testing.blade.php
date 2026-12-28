@@ -3,304 +3,258 @@
 @section('title', 'Know Your Soil — Diagnostic Testing & Soil Health Cards • NxtPerson AgriTech')
 
 @section('content')
-<div class="py-8 sm:py-12 bg-slate-50 min-h-screen">
+<div class="py-8 sm:py-10 bg-[#fafcf7] min-h-screen">
     <div class="agri-container max-w-7xl">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-[#0c365b] transition-colors">Home</a>
-            <span>/</span>
-            <a href="{{ route('solutions.index') }}" class="hover:text-[#0c365b] transition-colors">Solutions</a>
-            <span>/</span>
-            <span class="text-slate-400">Farmer Services</span>
-            <span>/</span>
-            <span class="text-[#0c365b] font-bold">Know Your Soil</span>
+        {{-- Breadcrumb --}}
+        <nav class="flex items-center gap-2 text-xs text-[#3f5a47] mb-6" aria-label="Breadcrumb">
+            <a href="{{ route('home') }}" class="hover:text-[#15803d] transition-colors">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ route('services.agriculture') }}" class="hover:text-[#15803d] transition-colors">Agriculture</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-[#3f5a47]/80">Farmer Services</span>
+            <span aria-hidden="true">/</span>
+            <span class="text-[#14532d] font-bold">Know Your Soil</span>
         </nav>
 
         @if(session('success'))
-            <div class="mb-8 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center justify-between shadow-2xs">
-                <div class="flex items-center gap-2 font-medium">
-                    <x-icon name="check-circle" class="w-4 h-4 text-emerald-600" />
+            <div role="status" aria-live="polite" class="mb-6 p-4 rounded-xl bg-[#eaf4e8] border border-[#b6d1b0] text-[#14532d] text-xs sm:text-sm flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 font-semibold">
+                    <x-icon name="check-circle" class="w-4 h-4 text-[#15803d] shrink-0" />
                     <span>{{ session('success') }}</span>
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold">&times;</button>
+                <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss message" class="text-[#15803d] hover:text-[#14532d] font-bold text-lg leading-none px-1 focus-visible:ring-2 focus-visible:ring-[#15803d] rounded">&times;</button>
             </div>
         @endif
 
-        <!-- Hero Banner: Know Your Soil with Prominent CTA & Cadastral Sampling Image -->
-        <div class="bg-gradient-to-br from-[#0c365b] to-[#071f37] text-white rounded-3xl p-6 sm:p-10 lg:p-12 mb-10 shadow-lg relative overflow-hidden">
-            <!-- Background Decorative Leaf Graphic -->
-            <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
-                <x-icon name="microscope" class="w-96 h-96 text-white" />
-            </div>
-
+        {{-- HERO: DIAGNOSTIC SPLIT (7/5) --}}
+        <section class="bg-[#14532d] pattern-agri-contours text-white rounded-2xl p-6 sm:p-10 lg:p-12 relative overflow-hidden border border-[#0d3b20]">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-10">
-                <!-- Left: Content & CTA (7 cols) -->
-                <div class="lg:col-span-7 space-y-4">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[#ff7a00] text-xs font-bold border border-white/10">
-                        <x-icon name="microscope" class="w-3.5 h-3.5 text-[#ff7a00]" />
-                        <span>Certified Soil Health Diagnostic Protocol</span>
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/15 text-[#dcfce7] text-xs font-bold border border-[#22c55e]/40">
+                        <x-icon name="microscope" class="w-3.5 h-3.5 text-[#86efac]" />
+                        <span>Soil Health Diagnostic Protocol</span>
                     </div>
 
-                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12]">
                         Know Your Soil.<br>
-                        <span class="text-[#ff7a00]">Optimise Yield, Save Fertilizer Costs.</span>
+                        <span class="text-[#86efac]">Optimise Yield, Save Fertilizer Costs.</span>
                     </h1>
 
-                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed font-normal">
-                        Professional GPS-tagged core soil sampling and certified laboratory testing across primary NPK, micronutrients, electrical conductivity, and organic carbon. Get tailored fertilizer recommendations for your exact crop and soil type.
+                    <p class="text-emerald-100/90 text-sm sm:text-base leading-relaxed max-w-2xl">
+                        GPS-tagged core soil sampling and laboratory testing across primary NPK, micronutrients, electrical conductivity, and organic carbon. Receive clear fertilizer guidance suited to your crop and soil.
                     </p>
 
-                    <!-- Prominent Button: Book a Request -->
-                    <div class="pt-4 flex flex-wrap items-center gap-4">
-                        <button type="button" 
-                                onclick="document.getElementById('booking-modal').classList.remove('hidden')"
-                                class="px-8 py-4 rounded-full bg-[#ff7a00] hover:bg-[#e06c00] text-white font-extrabold text-sm sm:text-base shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2.5 group">
+                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                        <button type="button"
+                                onclick="openBooking(null, this)"
+                                class="min-h-[48px] px-6 py-3 rounded-lg bg-[#c65d21] hover:bg-[#9a4617] text-white font-extrabold text-sm sm:text-base transition-colors inline-flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden cursor-pointer">
                             <x-icon name="microscope" class="w-5 h-5 text-white" />
                             <span>Book a Request</span>
-                            <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
                         </button>
-
-                        <a href="#packages-section" class="px-6 py-4 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 backdrop-blur-md transition-all">
-                            View Testing Packages
+                        <a href="#packages-section" class="min-h-[48px] px-5 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/25 transition-colors inline-flex items-center focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden">
+                            <span>View Testing Packages</span>
                         </a>
                     </div>
                 </div>
 
-                <!-- Right: Cadastral GPS Soil Sampling Parcel Image (5 cols) -->
                 <div class="lg:col-span-5">
-                    <div class="relative rounded-2xl overflow-hidden border border-white/20 shadow-2xl aspect-[16/11] bg-slate-800 group">
-                        <img src="{{ asset('images/services/soil_sampling_cadastral.jpg') }}" 
-                             alt="Aerial view of agricultural farm parcel with soil moisture and soil classification zones" 
-                             width="640" 
-                             height="440" 
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
-                        
-                        <!-- Overlay Badge -->
-                        <div class="absolute bottom-3 left-3 right-3 bg-slate-900/90 backdrop-blur-md px-3.5 py-2.5 rounded-xl border border-white/10 text-white text-xs flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="h-2.5 w-2.5 rounded-full bg-[#00875a] animate-pulse"></span>
-                                <span class="font-bold text-white">Soil Classification & Moisture Telemetry</span>
-                            </div>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                                On-Site Visit
-                            </span>
-                        </div>
+                    <figure class="rounded-xl overflow-hidden border border-white/20 bg-slate-900">
+                        <img src="{{ asset('images/services/soil_sampling_cadastral.jpg') }}"
+                             alt="Aerial view of agricultural farm parcel with soil moisture and soil classification zones"
+                             width="640"
+                             height="440"
+                             decoding="async"
+                             class="w-full aspect-[16/11] object-cover">
+                        <figcaption class="px-4 py-3 bg-[#0d3b20] border-t border-white/15 flex items-center justify-between gap-2 text-xs">
+                            <span class="font-bold text-white">Soil Classification &amp; Moisture Zones</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 whitespace-nowrap">On-Site Visit</span>
+                        </figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        {{-- COMPACT SECTION JUMP RAIL --}}
+        <nav aria-label="Soil testing sections" class="my-6 bg-white border border-[#d4e4d0] rounded-xl px-4 py-3">
+            <ul class="flex items-center gap-6 overflow-x-auto text-xs sm:text-sm font-semibold text-[#3f5a47] whitespace-nowrap">
+                <li><a href="#lifecycle-section" class="hover:text-[#14532d] transition-colors">1. How Testing Works</a></li>
+                <li><a href="#packages-section" class="hover:text-[#14532d] transition-colors">2. Testing Packages</a></li>
+                <li><a href="#requests-section" class="hover:text-[#14532d] transition-colors">3. Your Requests ({{ $myRequests->count() }})</a></li>
+            </ul>
+        </nav>
+
+        {{-- SECTION 1: CONNECTED 4-STEP LIFECYCLE TIMELINE --}}
+        <section id="lifecycle-section" class="mb-12 bg-white rounded-xl border border-[#d4e4d0] p-6 sm:p-8">
+            <div class="mb-8 space-y-1">
+                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">Process Timeline</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#14532d]">Soil Health Card Lifecycle</h2>
+                <p class="text-sm text-slate-600">From on-farm GPS sample collection to your digital Soil Health Card report.</p>
+            </div>
+
+            <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x divide-[#d4e4d0] lg:border-t lg:border-[#d4e4d0] lg:pt-6">
+                <li class="lg:pr-6 space-y-2 relative">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-full bg-[#0c365b] text-white font-extrabold flex items-center justify-center text-xs tabular-nums shrink-0">01</span>
+                        <h3 class="text-base font-extrabold text-[#0c365b]">Book Online Request</h3>
                     </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-11">Submit your farm acreage, location, and preferred inspection date in under 2 minutes.</p>
+                </li>
+                <li class="lg:px-6 space-y-2 relative">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-full bg-[#15803d] text-white font-extrabold flex items-center justify-center text-xs tabular-nums shrink-0">02</span>
+                        <h3 class="text-base font-extrabold text-[#0c365b]">Field Sample Collection</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-11">Certified agronomist visits your land to collect GPS-logged core samples across multiple points.</p>
+                </li>
+                <li class="lg:px-6 space-y-2 relative">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-full bg-[#c65d21] text-white font-extrabold flex items-center justify-center text-xs tabular-nums shrink-0">03</span>
+                        <h3 class="text-base font-extrabold text-[#0c365b]">Laboratory Testing</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-11">NABL-accredited diagnostic analysis for N-P-K, pH, EC, Zinc, Iron, and Organic Carbon content.</p>
+                </li>
+                <li class="lg:pl-6 space-y-2 relative">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-full bg-[#14532d] text-white font-extrabold flex items-center justify-center text-xs tabular-nums shrink-0">04</span>
+                        <h3 class="text-base font-extrabold text-[#0c365b]">Digital Report &amp; Advisory</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-11">Receive instant digital Soil Health Card with custom crop nutrient dosage guidance.</p>
+                </li>
+            </ol>
+        </section>
+
+        {{-- SECTION 2: TIERED PACKAGE COMPARISON MATRIX --}}
+        <section id="packages-section" class="mb-12">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">Testing Options</p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#14532d]">Soil Testing Packages</h2>
                 </div>
-            </div>
-        </div>
-
-        <!-- How It Works: 4 Step Diagnostic Lifecycle -->
-        <div class="mb-12">
-            <div class="text-center max-w-2xl mx-auto mb-8">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b]">Soil Health Card Lifecycle</h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-1">From on-farm GPS sample collection to official digital Soil Health Card</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Step 1 -->
-                <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs relative">
-                    <span class="w-8 h-8 rounded-full bg-[#0c365b] text-white font-bold flex items-center justify-center text-xs mb-3">1</span>
-                    <h3 class="text-sm font-bold text-[#0c365b] mb-1">Book Online Request</h3>
-                    <p class="text-xs text-slate-500 leading-relaxed">Submit your farm acreage, location, and preferred inspection date in under 2 minutes.</p>
-                </div>
-
-                <!-- Step 2 -->
-                <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs relative">
-                    <span class="w-8 h-8 rounded-full bg-[#00875a] text-white font-bold flex items-center justify-center text-xs mb-3">2</span>
-                    <h3 class="text-sm font-bold text-[#0c365b] mb-1">Field Sample Collection</h3>
-                    <p class="text-xs text-slate-500 leading-relaxed">Certified agronomist visits your land to collect GPS-logged core samples across multiple points.</p>
-                </div>
-
-                <!-- Step 3 -->
-                <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs relative">
-                    <span class="w-8 h-8 rounded-full bg-[#ff7a00] text-white font-bold flex items-center justify-center text-xs mb-3">3</span>
-                    <h3 class="text-sm font-bold text-[#0c365b] mb-1">Laboratory Testing</h3>
-                    <p class="text-xs text-slate-500 leading-relaxed">NABL-accredited diagnostic analysis for N-P-K, pH, EC, Zinc, Iron, and Organic Carbon content.</p>
-                </div>
-
-                <!-- Step 4 -->
-                <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs relative">
-                    <span class="w-8 h-8 rounded-full bg-purple-700 text-white font-bold flex items-center justify-center text-xs mb-3">4</span>
-                    <h3 class="text-sm font-bold text-[#0c365b] mb-1">Digital Report & Advisory</h3>
-                    <p class="text-xs text-slate-500 leading-relaxed">Receive instant digital Soil Health Card with custom crop nutrient dosage guidance.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Testing Packages Section -->
-        <div id="packages-section" class="mb-12">
-            <div class="text-center max-w-2xl mx-auto mb-8">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b]">Soil Testing Packages</h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-1">Select the comprehensive diagnostic tier matching your crop requirements</p>
+                <p class="text-xs sm:text-sm text-slate-600">Select the diagnostic tier matching your crop requirements.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Package 1: Standard NPK -->
-                <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+                {{-- Standard NPK --}}
+                <article class="bg-white p-6 rounded-xl border border-[#d4e4d0] flex flex-col justify-between">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1">Basic Protocol</span>
-                        <h3 class="text-lg font-black text-[#0c365b]">Standard NPK & pH</h3>
-                        <div class="my-4">
-                            <span class="text-3xl font-black text-slate-900">₹350</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Basic Protocol</span>
+                        <h3 class="text-xl font-extrabold text-[#0c365b] mt-1">Standard NPK &amp; pH</h3>
+                        <p class="my-4 border-y border-slate-100 py-3">
+                            <span class="text-3xl font-extrabold text-slate-900 tabular-nums">₹350</span>
                             <span class="text-xs text-slate-500">/ composite sample</span>
-                        </div>
-                        <ul class="space-y-2 text-xs text-slate-600">
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="w-4 h-4 text-emerald-600" />
-                                <span>Soil Reaction (pH level)</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="w-4 h-4 text-emerald-600" />
-                                <span>Electrical Conductivity (EC / Salinity)</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="w-4 h-4 text-emerald-600" />
-                                <span>Available Nitrogen (N), Phosphorus (P), Potassium (K)</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="w-4 h-4 text-emerald-600" />
-                                <span>Organic Carbon Percentage</span>
-                            </li>
+                        </p>
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
+                            <li class="flex items-start gap-2"><x-icon name="check" class="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" /><span>Soil Reaction (pH level)</span></li>
+                            <li class="flex items-start gap-2"><x-icon name="check" class="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" /><span>Electrical Conductivity (EC / Salinity)</span></li>
+                            <li class="flex items-start gap-2"><x-icon name="check" class="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" /><span>Available Nitrogen (N), Phosphorus (P), Potassium (K)</span></li>
+                            <li class="flex items-start gap-2"><x-icon name="check" class="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" /><span>Organic Carbon Percentage</span></li>
                         </ul>
                     </div>
-                    <button type="button" 
-                            onclick="openBooking('standard_npk')"
-                            class="mt-6 w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-[#0c365b] font-bold rounded-xl text-xs transition">
+                    <button type="button" onclick="openBooking('standard_npk', this)"
+                            class="mt-6 w-full min-h-[44px] py-2.5 bg-[#fafcf7] hover:bg-[#eaf4e8] border border-[#b6d1b0] text-[#14532d] font-bold rounded-lg text-sm transition-colors focus-visible:ring-2 focus-visible:ring-[#15803d] cursor-pointer">
                         Select Standard NPK
                     </button>
-                </div>
+                </article>
 
-                <!-- Package 2: Comprehensive Micronutrient (Featured) -->
-                <div class="bg-white p-6 sm:p-8 rounded-3xl border-2 border-[#0c365b] shadow-md flex flex-col justify-between relative">
-                    <span class="absolute -top-3 right-6 px-3 py-0.5 rounded-full bg-[#ff7a00] text-white font-extrabold text-[10px] uppercase tracking-wider">
-                        Most Popular
-                    </span>
+                {{-- Comprehensive Micronutrient (Featured) --}}
+                <article class="bg-white p-6 rounded-xl border-2 border-[#14532d] flex flex-col justify-between relative">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#00875a] block mb-1">Complete Panel</span>
-                        <h3 class="text-lg font-black text-[#0c365b]">Comprehensive Micronutrient</h3>
-                        <div class="my-4">
-                            <span class="text-3xl font-black text-[#0c365b]">₹750</span>
-                            <span class="text-xs text-slate-500">/ composite sample</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#15803d]">Complete Panel</span>
+                            <span class="px-2.5 py-0.5 rounded bg-[#c65d21] text-white font-bold text-[10px] uppercase tracking-wider">Most Popular</span>
                         </div>
-                        <ul class="space-y-2 text-xs text-slate-600">
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="w-4 h-4 text-emerald-600" />
-                                <span>All Standard NPK & pH parameters</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="w-4 h-4 text-emerald-600" />
-                                <span>Zinc (Zn), Iron (Fe), Copper (Cu), Manganese (Mn)</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="w-4 h-4 text-emerald-600" />
-                                <span>Available Boron (B) & Sulphur (S)</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="w-4 h-4 text-emerald-600" />
-                                <span>Fertigation & Foliar Dosage Plan</span>
-                            </li>
+                        <h3 class="text-xl font-extrabold text-[#14532d] mt-1">Comprehensive Micronutrient</h3>
+                        <p class="my-4 border-y border-[#d4e4d0] py-3">
+                            <span class="text-3xl font-extrabold text-[#14532d] tabular-nums">₹750</span>
+                            <span class="text-xs text-slate-500">/ composite sample</span>
+                        </p>
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                            <li class="flex items-start gap-2"><x-icon name="check" class="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" /><span>All Standard NPK &amp; pH parameters</span></li>
+                            <li class="flex items-start gap-2"><x-icon name="check" class="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" /><span>Zinc (Zn), Iron (Fe), Copper (Cu), Manganese (Mn)</span></li>
+                            <li class="flex items-start gap-2"><x-icon name="check" class="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" /><span>Available Boron (B) &amp; Sulphur (S)</span></li>
+                            <li class="flex items-start gap-2"><x-icon name="check" class="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" /><span>Fertigation &amp; Foliar Dosage Plan</span></li>
                         </ul>
                     </div>
-                    <button type="button" 
-                            onclick="openBooking('comprehensive_micronutrient')"
-                            class="mt-6 w-full py-2.5 bg-[#0c365b] hover:bg-[#071f37] text-white font-bold rounded-xl text-xs transition shadow-md">
+                    <button type="button" onclick="openBooking('comprehensive_micronutrient', this)"
+                            class="mt-6 w-full min-h-[44px] py-2.5 bg-[#14532d] hover:bg-[#0d3b20] text-white font-bold rounded-lg text-sm transition-colors focus-visible:ring-2 focus-visible:ring-[#15803d] cursor-pointer">
                         Select Comprehensive Panel
                     </button>
-                </div>
+                </article>
 
-                <!-- Package 3: Salinity & Drainage -->
-                <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
+                {{-- Salinity & Heavy Soil EC --}}
+                <article class="bg-white p-6 rounded-xl border border-[#d4e4d0] flex flex-col justify-between">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1">Specialized Soil</span>
-                        <h3 class="text-lg font-black text-[#0c365b]">Salinity & Heavy Soil EC</h3>
-                        <div class="my-4">
-                            <span class="text-3xl font-black text-slate-900">₹900</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Specialized Soil</span>
+                        <h3 class="text-xl font-extrabold text-[#0c365b] mt-1">Salinity &amp; Heavy Soil EC</h3>
+                        <p class="my-4 border-y border-slate-100 py-3">
+                            <span class="text-3xl font-extrabold text-slate-900 tabular-nums">₹900</span>
                             <span class="text-xs text-slate-500">/ composite sample</span>
-                        </div>
-                        <ul class="space-y-2 text-xs text-slate-600">
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="w-4 h-4 text-emerald-600" />
-                                <span>Sodium Adsorption Ratio (SAR)</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="w-4 h-4 text-emerald-600" />
-                                <span>Exchangeable Sodium Percentage (ESP)</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="w-4 h-4 text-emerald-600" />
-                                <span>Calcium Carbonate & Gypsum Requirement</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <x-icon name="check" class="w-4 h-4 text-emerald-600" />
-                                <span>Drainage & Soil Reclamation Protocol</span>
-                            </li>
+                        </p>
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
+                            <li class="flex items-start gap-2"><x-icon name="check" class="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" /><span>Sodium Adsorption Ratio (SAR)</span></li>
+                            <li class="flex items-start gap-2"><x-icon name="check" class="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" /><span>Exchangeable Sodium Percentage (ESP)</span></li>
+                            <li class="flex items-start gap-2"><x-icon name="check" class="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" /><span>Calcium Carbonate &amp; Gypsum Requirement</span></li>
+                            <li class="flex items-start gap-2"><x-icon name="check" class="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" /><span>Drainage &amp; Soil Reclamation Protocol</span></li>
                         </ul>
                     </div>
-                    <button type="button" 
-                            onclick="openBooking('salinity_drainage')"
-                            class="mt-6 w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-[#0c365b] font-bold rounded-xl text-xs transition">
+                    <button type="button" onclick="openBooking('salinity_drainage', this)"
+                            class="mt-6 w-full min-h-[44px] py-2.5 bg-[#fafcf7] hover:bg-[#eaf4e8] border border-[#b6d1b0] text-[#14532d] font-bold rounded-lg text-sm transition-colors focus-visible:ring-2 focus-visible:ring-[#15803d] cursor-pointer">
                         Select Salinity Protocol
                     </button>
-                </div>
+                </article>
             </div>
-        </div>
+            <p class="mt-3 text-xs text-slate-600">
+                Note: A <strong>Government Soil Health Card Format (₹450)</strong> option is also selectable inside the booking form.
+            </p>
+        </section>
 
-        <!-- Farmer's Track Request Status Section (Part 2.6) -->
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs mb-8">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+        {{-- SECTION 3: REQUESTS LEDGER (DESKTOP TABLE + MOBILE CARDS) --}}
+        <section id="requests-section" class="bg-white rounded-xl p-6 sm:p-8 border border-[#d4e4d0]">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#d4e4d0]">
                 <div>
-                    <h2 class="text-lg sm:text-xl font-bold text-[#0c365b] flex items-center gap-2">
-                        <x-icon name="clipboard" class="w-5 h-5 text-[#ff7a00]" />
+                    <h2 class="text-lg sm:text-xl font-extrabold text-[#14532d] flex items-center gap-2">
+                        <x-icon name="clipboard" class="w-5 h-5 text-[#15803d]" />
                         <span>Your Soil Testing Requests</span>
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Real-time status tracking from sample collection to laboratory report</p>
+                    <p class="text-xs text-slate-600 mt-0.5">Track status from sample collection to laboratory report.</p>
                 </div>
-
-                <button type="button" 
-                        onclick="document.getElementById('booking-modal').classList.remove('hidden')"
-                        class="px-5 py-2.5 bg-[#ff7a00] hover:bg-[#e06c00] text-white font-bold rounded-xl text-xs transition shadow-md flex items-center gap-1.5 shrink-0">
+                <button type="button"
+                        onclick="openBooking(null, this)"
+                        class="min-h-[44px] px-5 py-2.5 bg-[#c65d21] hover:bg-[#9a4617] text-white font-bold rounded-lg text-xs sm:text-sm transition-colors inline-flex items-center justify-center gap-2 shrink-0 focus-visible:ring-2 focus-visible:ring-[#c65d21] cursor-pointer">
                     <x-icon name="microscope" class="w-4 h-4 text-white" />
                     <span>Book a Request</span>
                 </button>
             </div>
 
-            <!-- Requests Table -->
-            <div class="overflow-x-auto">
+            {{-- Desktop Table --}}
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-xs">
+                    <caption class="sr-only">Submitted soil testing requests and status</caption>
                     <thead>
-                        <tr class="border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
-                            <th class="py-3 px-4">Request #</th>
-                            <th class="py-3 px-4">Farm / Land</th>
-                            <th class="py-3 px-4">Area</th>
-                            <th class="py-3 px-4">Package</th>
-                            <th class="py-3 px-4">Preferred Date</th>
-                            <th class="py-3 px-4">Current Status</th>
-                            <th class="py-3 px-4 text-right">Details</th>
+                        <tr class="border-b border-[#d4e4d0] bg-[#fafcf7] text-[#14532d] font-bold uppercase tracking-wider">
+                            <th scope="col" class="py-3 px-4">Request #</th>
+                            <th scope="col" class="py-3 px-4">Farm / Land</th>
+                            <th scope="col" class="py-3 px-4">Area</th>
+                            <th scope="col" class="py-3 px-4">Package</th>
+                            <th scope="col" class="py-3 px-4">Preferred Date</th>
+                            <th scope="col" class="py-3 px-4">Status</th>
+                            <th scope="col" class="py-3 px-4 text-right">Details</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($myRequests as $req)
-                            <tr class="hover:bg-slate-50 transition-colors">
-                                <td class="py-3.5 px-4 font-mono font-bold text-[#0c365b]">
-                                    {{ $req->request_number }}
-                                </td>
+                            <tr class="hover:bg-[#eaf4e8]/35 transition-colors">
+                                <td class="py-3.5 px-4 font-mono font-bold text-[#0c365b] tabular-nums">{{ $req->request_number }}</td>
                                 <td class="py-3.5 px-4 font-medium text-slate-800">
                                     {{ $req->farm_name }}
-                                    <span class="text-slate-400 text-[10px] block">{{ $req->district }}, Gujarat</span>
+                                    <span class="text-slate-500 text-[10px] block">{{ $req->district }}, Gujarat</span>
                                 </td>
-                                <td class="py-3.5 px-4 font-bold text-slate-700">
-                                    {{ $req->area_acres }} Acres
-                                </td>
-                                <td class="py-3.5 px-4 text-slate-700 font-medium capitalize">
-                                    {{ str_replace('_', ' ', $req->testing_package) }}
-                                </td>
-                                <td class="py-3.5 px-4 text-slate-600">
-                                    {{ $req->preferred_date ? $req->preferred_date->format('M d, Y') : 'N/A' }}
-                                </td>
+                                <td class="py-3.5 px-4 font-bold text-slate-700 tabular-nums">{{ $req->area_acres }} Acres</td>
+                                <td class="py-3.5 px-4 text-slate-700 font-medium capitalize">{{ str_replace('_', ' ', $req->testing_package) }}</td>
+                                <td class="py-3.5 px-4 text-slate-600 tabular-nums">{{ $req->preferred_date ? $req->preferred_date->format('M d, Y') : 'N/A' }}</td>
                                 <td class="py-3.5 px-4">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider
-                                        @if($req->status === 'report_available' || $req->status === 'completed') bg-emerald-100 text-emerald-800
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider
+                                        @if($req->status === 'report_available' || $req->status === 'completed') bg-[#eaf4e8] text-[#14532d]
                                         @elseif($req->status === 'testing_in_progress' || $req->status === 'sample_collection') bg-blue-100 text-blue-800
                                         @elseif($req->status === 'scheduled') bg-purple-100 text-purple-800
                                         @else bg-amber-100 text-amber-800 @endif">
@@ -308,141 +262,199 @@
                                     </span>
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
-                                    <a href="{{ route('soil.show', $req->id) }}" class="text-[#0c365b] font-bold hover:underline">
-                                        View Tracking &rarr;
-                                    </a>
+                                    <a href="{{ route('soil.show', $req->id) }}" class="text-[#0c365b] font-bold hover:underline">View Tracking</a>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="py-8 text-center text-slate-400 font-medium">
-                                    No soil testing requests submitted yet. Click "Book a Request" to schedule an agronomist visit.
+                                <td colspan="7" class="py-8 text-center text-slate-500 font-medium">
+                                    No soil testing requests submitted yet. Select "Book a Request" to schedule an agronomist visit.
                                 </td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
-        </div>
+
+            {{-- Mobile Stacked Cards --}}
+            <div class="md:hidden space-y-3">
+                @forelse($myRequests as $req)
+                    <article class="border border-[#d4e4d0] rounded-xl p-4 bg-[#fafcf7] space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="font-mono text-xs font-bold text-[#0c365b] tabular-nums">{{ $req->request_number }}</div>
+                                <h3 class="text-sm font-bold text-slate-900">{{ $req->farm_name }}</h3>
+                                <p class="text-[11px] text-slate-500">{{ $req->district }}, Gujarat</p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider shrink-0
+                                @if($req->status === 'report_available' || $req->status === 'completed') bg-[#eaf4e8] text-[#14532d]
+                                @elseif($req->status === 'testing_in_progress' || $req->status === 'sample_collection') bg-blue-100 text-blue-800
+                                @elseif($req->status === 'scheduled') bg-purple-100 text-purple-800
+                                @else bg-amber-100 text-amber-800 @endif">
+                                {{ $req->status_label }}
+                            </span>
+                        </div>
+                        <dl class="grid grid-cols-3 gap-2 text-xs border-y border-[#d4e4d0] py-2.5">
+                            <div>
+                                <dt class="text-[10px] text-slate-500">Area</dt>
+                                <dd class="font-bold text-slate-800 tabular-nums">{{ $req->area_acres }} Ac</dd>
+                            </div>
+                            <div>
+                                <dt class="text-[10px] text-slate-500">Date</dt>
+                                <dd class="font-bold text-slate-800 tabular-nums">{{ $req->preferred_date ? $req->preferred_date->format('M d') : 'N/A' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-[10px] text-slate-500">Package</dt>
+                                <dd class="font-bold text-slate-800 capitalize truncate">{{ str_replace('_', ' ', $req->testing_package) }}</dd>
+                            </div>
+                        </dl>
+                        <a href="{{ route('soil.show', $req->id) }}" class="block text-center py-2 rounded-lg bg-white border border-[#b6d1b0] text-xs font-bold text-[#14532d]">
+                            View Tracking
+                        </a>
+                    </article>
+                @empty
+                    <p class="py-6 text-center text-sm text-slate-500">
+                        No soil testing requests submitted yet. Select "Book a Request" to schedule an agronomist visit.
+                    </p>
+                @endforelse
+            </div>
+        </section>
     </div>
 </div>
 
-<!-- Booking Modal (Part 2.Main Functionality) -->
-<div id="booking-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-2xl border border-slate-200">
-        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+@php
+    $isSoilDemo = config('app.demo_mode', false) && ! app()->isProduction();
+@endphp
+
+{{-- ACCESSIBLE BOOKING MODAL --}}
+<div id="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title"
+     class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-[#d4e4d0] max-h-[90vh] flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#fafcf7]">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#ff7a00]">Farmer Sourcing Service</span>
-                <h3 class="text-xl font-bold text-[#0c365b] flex items-center gap-2">
-                    <x-icon name="microscope" class="w-5 h-5 text-[#0c365b]" />
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#c65d21]">Farmer Sourcing Service</span>
+                <h2 id="booking-modal-title" class="text-lg sm:text-xl font-extrabold text-[#14532d] flex items-center gap-2">
+                    <x-icon name="microscope" class="w-5 h-5 text-[#15803d]" />
                     <span>Book a Soil Testing Request</span>
-                </h3>
+                </h2>
             </div>
-            <button type="button" onclick="document.getElementById('booking-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold text-2xl leading-none">&times;</button>
+            <button type="button" onclick="closeBooking()" aria-label="Close booking dialog" class="text-slate-500 hover:text-slate-900 font-bold text-2xl leading-none px-2 py-1 rounded focus-visible:ring-2 focus-visible:ring-[#15803d] cursor-pointer">&times;</button>
         </div>
 
-        <form method="POST" action="{{ route('soil.book') }}" enctype="multipart/form-data" class="space-y-4">
+        <form method="POST" action="{{ route('soil.book') }}" enctype="multipart/form-data" class="overflow-y-auto px-6 py-5 space-y-5">
             @csrf
 
-            <!-- Farmer Name & Phone (Auto-populated from Profile) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Farmer Name *</label>
-                    <input type="text" name="farmer_name" value="{{ old('farmer_name', $farmer?->name ?? 'Suresh Patel') }}" required class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
+            @if($errors->any())
+                <div role="alert" class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                    Please review the highlighted fields and try again.
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Contact Phone *</label>
-                    <input type="text" name="phone" value="{{ old('phone', $farmer?->phone ?? '9876543210') }}" required class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
-                </div>
-            </div>
+            @endif
 
-            <!-- Email & Enrolled Land Selection -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Email (Optional)</label>
-                    <input type="email" name="email" value="{{ old('email', $farmer?->email ?? '') }}" class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
+            <fieldset class="space-y-3">
+                <legend class="text-xs font-extrabold uppercase tracking-wider text-[#14532d] pb-1.5 border-b border-[#d4e4d0] w-full">1. Farmer &amp; Parcel</legend>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-farmer_name" class="block text-xs font-bold text-slate-700 mb-1">Farmer Name *</label>
+                        <input id="input-farmer_name" type="text" name="farmer_name" value="{{ old('farmer_name', $farmer?->name ?? ($isSoilDemo ? 'Suresh Patel' : '')) }}" required @error('farmer_name') aria-invalid="true" aria-describedby="err-farmer_name" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
+                        @error('farmer_name')<p id="err-farmer_name" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="input-phone" class="block text-xs font-bold text-slate-700 mb-1">Contact Phone *</label>
+                        <input id="input-phone" type="text" name="phone" value="{{ old('phone', $farmer?->phone ?? ($isSoilDemo ? '9876543210' : '')) }}" required @error('phone') aria-invalid="true" aria-describedby="err-phone" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900 tabular-nums">
+                        @error('phone')<p id="err-phone" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Enrolled Parcel (Optional)</label>
-                    <select onchange="populateParcel(this)" class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
-                        <option value="">Select Enrolled Farm...</option>
-                        @foreach($parcels as $p)
-                            <option value="{{ $p->parcel_code }}" data-farm="{{ $p->farm_name }}" data-district="{{ $p->district }}" data-taluka="{{ $p->taluka }}" data-village="{{ $p->village }}" data-area="{{ $p->area_acres }}" data-crop="{{ $p->crop_name }}">
-                                {{ $p->parcel_code }} — {{ $p->farm_name }}
-                            </option>
-                        @endforeach
-                    </select>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-email" class="block text-xs font-bold text-slate-700 mb-1">Email (Optional)</label>
+                        <input id="input-email" type="email" name="email" value="{{ old('email', $farmer?->email ?? '') }}" @error('email') aria-invalid="true" aria-describedby="err-email" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
+                        @error('email')<p id="err-email" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="input-enrolled_parcel" class="block text-xs font-bold text-slate-700 mb-1">Enrolled Parcel (Optional)</label>
+                        <select id="input-enrolled_parcel" onchange="populateParcel(this)" class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
+                            <option value="">Select Enrolled Farm...</option>
+                            @foreach($parcels as $p)
+                                <option value="{{ $p->parcel_code }}" data-farm="{{ $p->farm_name }}" data-district="{{ $p->district }}" data-taluka="{{ $p->taluka }}" data-village="{{ $p->village }}" data-area="{{ $p->area_acres }}" data-crop="{{ $p->crop_name }}">
+                                    {{ $p->parcel_code }} — {{ $p->farm_name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
-            </div>
+            </fieldset>
 
-            <!-- Farm Name & Land Area -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Farm / Land Name *</label>
-                    <input type="text" id="input-farm_name" name="farm_name" value="{{ old('farm_name', $prefill['farm_name'] ?: 'Patel Agro Farms (Gondal Cluster)') }}" required class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
+            <fieldset class="space-y-3">
+                <legend class="text-xs font-extrabold uppercase tracking-wider text-[#14532d] pb-1.5 border-b border-[#d4e4d0] w-full">2. Farm Location &amp; Area</legend>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-farm_name" class="block text-xs font-bold text-slate-700 mb-1">Farm / Land Name *</label>
+                        <input type="text" id="input-farm_name" name="farm_name" value="{{ old('farm_name', $prefill['farm_name'] ?: ($isSoilDemo ? 'Patel Agro Farms (Gondal Cluster)' : '')) }}" required @error('farm_name') aria-invalid="true" aria-describedby="err-farm_name" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
+                        @error('farm_name')<p id="err-farm_name" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="input-area_acres" class="block text-xs font-bold text-slate-700 mb-1">Land Area (Acres) *</label>
+                        <input type="number" step="0.1" id="input-area_acres" name="area_acres" value="{{ old('area_acres', $prefill['area_acres'] ?: ($isSoilDemo ? '4.2' : '')) }}" required @error('area_acres') aria-invalid="true" aria-describedby="err-area_acres" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900 tabular-nums">
+                        @error('area_acres')<p id="err-area_acres" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Land Area (Acres) *</label>
-                    <input type="number" step="0.1" id="input-area_acres" name="area_acres" value="{{ old('area_acres', $prefill['area_acres'] ?: '4.2') }}" required class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="input-district" class="block text-xs font-bold text-slate-700 mb-1">District *</label>
+                        <input type="text" id="input-district" name="district" value="{{ old('district', $prefill['district'] ?: ($isSoilDemo ? 'Rajkot' : '')) }}" required @error('district') aria-invalid="true" aria-describedby="err-district" @enderror class="w-full text-xs font-medium px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
+                        @error('district')<p id="err-district" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="input-taluka" class="block text-xs font-bold text-slate-700 mb-1">Taluka</label>
+                        <input type="text" id="input-taluka" name="taluka" value="{{ old('taluka', $isSoilDemo ? 'Gondal' : '') }}" class="w-full text-xs font-medium px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
+                    </div>
+                    <div>
+                        <label for="input-village" class="block text-xs font-bold text-slate-700 mb-1">Village</label>
+                        <input type="text" id="input-village" name="village" value="{{ old('village', $isSoilDemo ? 'Gondal' : '') }}" class="w-full text-xs font-medium px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
+                    </div>
                 </div>
-            </div>
+            </fieldset>
 
-            <!-- Location: District, Taluka, Village -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">District *</label>
-                    <input type="text" id="input-district" name="district" value="{{ old('district', $prefill['district'] ?: 'Rajkot') }}" required class="w-full text-xs font-medium px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
+            <fieldset class="space-y-3">
+                <legend class="text-xs font-extrabold uppercase tracking-wider text-[#14532d] pb-1.5 border-b border-[#d4e4d0] w-full">3. Test Package &amp; Field Notes</legend>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-testing_package" class="block text-xs font-bold text-slate-700 mb-1">Testing Package *</label>
+                        <select name="testing_package" id="input-testing_package" @error('testing_package') aria-invalid="true" aria-describedby="err-testing_package" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
+                            <option value="standard_npk">Standard NPK &amp; pH (₹350)</option>
+                            <option value="comprehensive_micronutrient" selected>Comprehensive Micronutrient (₹750)</option>
+                            <option value="soil_health_card">Government Soil Health Card Format (₹450)</option>
+                            <option value="salinity_drainage">Salinity &amp; Heavy Soil EC (₹900)</option>
+                        </select>
+                        @error('testing_package')<p id="err-testing_package" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="input-preferred_date" class="block text-xs font-bold text-slate-700 mb-1">Preferred Date *</label>
+                        <input type="date" id="input-preferred_date" name="preferred_date" value="{{ old('preferred_date', now()->addDays(3)->toDateString()) }}" required min="{{ date('Y-m-d') }}" @error('preferred_date') aria-invalid="true" aria-describedby="err-preferred_date" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
+                        @error('preferred_date')<p id="err-preferred_date" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Taluka</label>
-                    <input type="text" id="input-taluka" name="taluka" value="{{ old('taluka', 'Gondal') }}" class="w-full text-xs font-medium px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
+                    <label for="input-crop" class="block text-xs font-bold text-slate-700 mb-1">Current or Next Planned Crop</label>
+                    <input type="text" id="input-crop" name="current_crop" value="{{ old('current_crop', $isSoilDemo ? 'Bt-Cotton' : '') }}" placeholder="e.g. Bt-Cotton, Groundnut, Potato, Wheat" class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Village</label>
-                    <input type="text" id="input-village" name="village" value="{{ old('village', 'Gondal') }}" class="w-full text-xs font-medium px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
-                </div>
-            </div>
-
-            <!-- Testing Package & Preferred Date -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Testing Package *</label>
-                    <select name="testing_package" id="input-testing_package" class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
-                        <option value="standard_npk">Standard NPK & pH (₹350)</option>
-                        <option value="comprehensive_micronutrient" selected>Comprehensive Micronutrient (₹750)</option>
-                        <option value="soil_health_card">Government Soil Health Card Format (₹450)</option>
-                        <option value="salinity_drainage">Salinity & Heavy Soil EC (₹900)</option>
-                    </select>
+                    <label for="input-notes" class="block text-xs font-bold text-slate-700 mb-1">Additional Information / Soil Issues</label>
+                    <textarea id="input-notes" name="notes" rows="2" @error('notes') aria-invalid="true" aria-describedby="err-notes" @enderror placeholder="e.g. Noticed yellowing of upper leaves and salt encrustation along drainage furrows..." class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">{{ old('notes') }}</textarea>
+                    @error('notes')<p id="err-notes" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Preferred Date *</label>
-                    <input type="date" name="preferred_date" value="{{ old('preferred_date', now()->addDays(3)->toDateString()) }}" required min="{{ date('Y-m-d') }}" class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
+                    <label for="input-attachment" class="block text-xs font-bold text-slate-700 mb-1">Optional Field Photograph or Cadastral Sketch</label>
+                    <input type="file" id="input-attachment" name="attachment" accept=".jpg,.jpeg,.png,.pdf" @error('attachment') aria-invalid="true" aria-describedby="err-attachment" @enderror class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#eaf4e8] file:text-[#14532d] hover:file:bg-[#d4e4d0]">
+                    @error('attachment')<p id="err-attachment" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                 </div>
-            </div>
+            </fieldset>
 
-            <!-- Current / Planned Crop & Notes -->
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Current or Next Planned Crop</label>
-                <input type="text" id="input-crop" name="current_crop" value="{{ old('current_crop', 'Bt-Cotton') }}" placeholder="e.g. Bt-Cotton, Groundnut, Potato, Wheat" class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900">
-            </div>
-
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Additional Information / Soil Issues</label>
-                <textarea name="notes" rows="2" placeholder="e.g. Noticed yellowing of upper leaves and salt encrustation along drainage furrows..." class="w-full text-xs font-medium px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900"></textarea>
-            </div>
-
-            <!-- Optional Attachment Upload -->
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Optional Field Photograph or Cadastral Sketch</label>
-                <input type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0c365b]/10 file:text-[#0c365b] hover:file:bg-[#0c365b]/20">
-            </div>
-
-            <!-- Submit Button -->
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <button type="button" onclick="document.getElementById('booking-modal').classList.add('hidden')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
+            <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3 sticky bottom-0 bg-white pb-1">
+                <button type="button" onclick="closeBooking()" class="min-h-[40px] px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs transition-colors cursor-pointer">
                     Cancel
                 </button>
-                <button type="submit" class="px-6 py-2.5 bg-[#ff7a00] hover:bg-[#e06c00] text-white font-extrabold rounded-xl text-xs transition shadow-md">
+                <button type="submit" class="min-h-[40px] px-6 py-2 bg-[#c65d21] hover:bg-[#9a4617] text-white font-extrabold rounded-lg text-xs transition-colors cursor-pointer">
                     Submit Booking Request
                 </button>
             </div>
@@ -451,21 +463,38 @@
 </div>
 
 <script>
+let lastBookingTrigger = null;
+
 document.addEventListener('DOMContentLoaded', function () {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('book') === 'true' || window.location.hash === '#booking-modal' || window.location.hash === '#book') {
-        const modal = document.getElementById('booking-modal');
-        if (modal) {
-            modal.classList.remove('hidden');
-        }
+        openBooking(null, null);
     }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeBooking();
+        }
+    });
 });
 
-function openBooking(pkg) {
+function openBooking(pkg, triggerEl) {
+    lastBookingTrigger = triggerEl || document.activeElement;
     if (pkg) {
         document.getElementById('input-testing_package').value = pkg;
     }
-    document.getElementById('booking-modal').classList.remove('hidden');
+    const modal = document.getElementById('booking-modal');
+    modal.classList.remove('hidden');
+    document.getElementById('input-farmer_name')?.focus();
+}
+
+function closeBooking() {
+    const modal = document.getElementById('booking-modal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    modal.classList.add('hidden');
+    if (lastBookingTrigger && typeof lastBookingTrigger.focus === 'function') {
+        lastBookingTrigger.focus();
+    }
 }
 
 function populateParcel(select) {

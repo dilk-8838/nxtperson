@@ -92,6 +92,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 });
 
 // Know Your Soil (Diagnostic Testing) Routes (Public submission throttled; tracking via signed token or auth)
+Route::redirect('/soil-testing', '/services/know-your-soil', 301)->name('soil.redirect');
 Route::get('/services/know-your-soil', [SoilTestRequestController::class, 'index'])->name('soil.index');
 Route::post('/services/know-your-soil/book', [SoilTestRequestController::class, 'store'])->middleware('throttle:10,1')->name('soil.book');
 Route::get('/services/know-your-soil/{soilTestRequest}', [SoilTestRequestController::class, 'show'])->name('soil.show');
@@ -126,7 +127,9 @@ Route::get('/distributors', [DistributorController::class, 'index'])->name('dist
 // Verified Supplier Directory & Public Profiles
 Route::get('/suppliers', [SupplierDirectoryController::class, 'index'])->name('suppliers.directory');
 Route::get('/suppliers/{supplierOrganization:slug}', [SupplierDirectoryController::class, 'show'])->name('suppliers.directory.show');
-Route::post('/suppliers/{supplierOrganization:slug}/enquiries', [SupplierDirectoryController::class, 'storeEnquiry'])->name('suppliers.enquiries.store');
+Route::post('/suppliers/{supplierOrganization:slug}/enquiries', [SupplierDirectoryController::class, 'storeEnquiry'])
+    ->middleware(['auth', 'active', 'throttle:30,1'])
+    ->name('suppliers.enquiries.store');
 
 // Distributor Lookup JSON API
 Route::get('/api/distributors/lookup', [DistributorLookupApiController::class, 'lookup'])
@@ -182,8 +185,48 @@ Route::get('/services', function () {
     return view('pages.services.agriculture-farmer');
 })->name('services.index');
 
-Route::get('/services/agriculture/farmer', function () {
-    return view('pages.services.agriculture-farmer');
+Route::get('/services/agriculture', function () {
+    return view('pages.services.agriculture');
+})->name('services.agriculture');
+
+Route::get('/services/agriculture/farmer', function (
+    \App\Services\Weather\WeatherServiceInterface $weatherService,
+    \App\Services\Mandi\MandiPriceServiceInterface $mandiService,
+    \App\Services\Advisory\CropAdvisoryEngineInterface $advisoryEngine
+) {
+    $currentLocale = app()->getLocale();
+    $crops = \App\Models\Crop::where('is_active', true)->get();
+    $mandiRates = $mandiService->getLatestPrices();
+
+    $weatherModel = $weatherService->getZoneWeather('Rajkot');
+    $weatherSummary = $weatherModel ? [
+        'district' => $weatherModel->district.' & '.$weatherModel->zone_name,
+        'temperature' => (int) $weatherModel->temperature,
+        'condition' => $weatherModel->condition,
+        'humidity' => $weatherModel->humidity,
+        'wind_speed' => $weatherModel->wind_speed,
+        'wind_dir' => $weatherModel->wind_direction,
+        'rainfall_prob' => $weatherModel->rainfall_probability,
+        'spray_window' => $weatherModel->spray_window,
+        'soil_moisture' => $weatherModel->soil_moisture,
+        'heat_index' => $weatherModel->heat_index,
+        'next_forecast' => $weatherModel->forecast_json ?? [],
+    ] : null;
+
+    $recentAdvisories = (config('app.demo_mode', false) && ! app()->isProduction())
+        ? \App\Models\Advisory::latest()->take(3)->get()
+        : collect();
+
+    $diagnosticRules = $advisoryEngine->getRules();
+
+    return view('pages.services.agriculture-farmer', compact(
+        'crops',
+        'mandiRates',
+        'weatherSummary',
+        'recentAdvisories',
+        'diagnosticRules',
+        'currentLocale'
+    ));
 })->name('services.agriculture.farmer');
 
 Route::get('/services/agriculture/agripreneur', function () {
@@ -202,10 +245,13 @@ Route::get('/services/food-packaging', function () {
     return view('pages.services.food-packaging');
 })->name('services.food-packaging');
 
-// 2. Products Master Catalogue Route
-Route::get('/products-catalogue', function () {
-    return view('pages.products.catalogue');
-})->name('products.catalogue');
+// 2. Products Master Catalogue & Dynamic Branded PDF Download (UI-005)
+Route::get('/products-catalogue', [\App\Http\Controllers\CatalogueController::class, 'index'])->name('products.catalogue');
+Route::get('/products-catalogue/download', [\App\Http\Controllers\CatalogueController::class, 'downloadPdf'])->name('products.catalogue.download');
+
+// 2b. Policies & Compliance Centre (UI-007 — Drafts gated until legal sign-off)
+Route::get('/policies', [\App\Http\Controllers\PolicyController::class, 'index'])->name('policies.index');
+Route::get('/policies/{slug}', [\App\Http\Controllers\PolicyController::class, 'show'])->name('policies.show');
 
 // 3. Partner / Network Routes
 Route::get('/partner-network', function () {
@@ -620,6 +666,7 @@ Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(functi
     Route::get('/distributors', [AdminController::class, 'distributors'])->name('distributors');
     Route::post('/distributors', [AdminController::class, 'storeDistributor'])->name('distributors.store');
     Route::put('/distributors/{distributor}', [AdminController::class, 'updateDistributor'])->name('distributors.update');
+    Route::post('/distributors/{distributor}/verification', [AdminController::class, 'updateDistributorVerification'])->name('distributors.verification');
     Route::delete('/distributors/{distributor}', [AdminController::class, 'destroyDistributor'])->name('distributors.destroy');
 
     // Produce Quality Grading & Procurement Management

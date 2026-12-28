@@ -131,7 +131,7 @@
                 </a>
 
                 @if($soilTestRequest->status === 'report_available' || $soilTestRequest->status === 'completed')
-                    <a href="{{ route('soil.report', array_filter(['soilTestRequest' => $soilTestRequest->id, 'gen' => request()->query('gen'), 'epoch' => request()->query('epoch'), 'expires' => request()->query('expires'), 'signature' => request()->query('signature')])) }}" class="px-5 py-2.5 bg-[#00875a] hover:bg-emerald-800 text-white font-bold rounded-xl text-xs transition shadow-md flex items-center gap-2">
+                    <a href="{{ $reportSignedUrl ?? route('soil.report', ['soilTestRequest' => $soilTestRequest->id]) }}" class="px-5 py-2.5 bg-[#00875a] hover:bg-emerald-800 text-white font-bold rounded-xl text-xs transition shadow-md flex items-center gap-2">
                         <x-icon name="file-text" class="w-4 h-4 text-white" />
                         <span>Download Soil Health Card</span>
                     </a>

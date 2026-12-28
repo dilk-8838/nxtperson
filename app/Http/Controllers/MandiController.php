@@ -4,15 +4,34 @@ namespace App\Http\Controllers;
 
 use App\Models\Crop;
 use App\Models\MandiPrice;
+use App\Services\Mandi\MandiPriceServiceInterface;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class MandiController extends Controller
 {
+    public function __construct(
+        protected MandiPriceServiceInterface $mandiService
+    ) {}
+
     /**
      * Display Gujarat APMC Mandi Price Discovery.
      */
     public function index(Request $request)
     {
+        if (app()->isProduction() && $this->mandiService->getLatestPrices()->isEmpty()) {
+            $mandiRates = new LengthAwarePaginator([], 0, 12, 1, ['path' => $request->url()]);
+            $yards = collect();
+            $crops = Crop::where('is_active', true)->orderBy('en_name')->get();
+            $stats = [
+                'total_commodities' => 0,
+                'total_yards' => 0,
+                'highest_rate' => null,
+            ];
+
+            return view('pages.mandi-full', compact('mandiRates', 'yards', 'crops', 'stats'));
+        }
+
         $query = MandiPrice::query();
 
         // Filter by APMC Yard

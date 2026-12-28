@@ -84,6 +84,15 @@ class AdminEnterpriseController extends Controller
             'operator_id' => ["exists:{$targetTable},id"],
         ]);
 
+        $operatorModel = $validated['operator_type'] === 'buyer'
+            ? \App\Models\BuyerOrganization::findOrFail($validated['operator_id'])
+            : \App\Models\LogisticsOrganization::findOrFail($validated['operator_id']);
+        if (($operatorModel->status ?? null) !== 'active') {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'operator_id' => ['Selected operator organization must be active.'],
+            ]);
+        }
+
         $warehouse->update([
             'operator_buyer_org_id' => $validated['operator_type'] === 'buyer' ? $validated['operator_id'] : null,
             'operator_logistics_org_id' => $validated['operator_type'] === 'logistics' ? $validated['operator_id'] : null,

@@ -54,11 +54,13 @@ class OffboardingAuditService
             : null;
         $hasReplacementAdmin = $replacementAdminId !== null;
 
-        $historical = $this->scanHistoricalPending($targetUserId, $isLeavingActive);
+        $historical = $this->scanHistoricalPending($targetUserId, $isLeavingActive, $organizationType, $organizationId);
         $assignable = $this->scanAndReassignPending(
             $targetUserId,
             $isLeavingActive,
             $replacementAdminId,
+            $organizationType,
+            $organizationId,
         );
 
         $hasPendingHistorical = $historical['total_count'] > 0;
@@ -108,28 +110,32 @@ class OffboardingAuditService
     public function findActiveReplacementAdminId(string $organizationType, int $organizationId, int $excludeUserId): ?int
     {
         return match ($organizationType) {
-            'buyer_organization' => BuyerMember::where('buyer_organization_id', $organizationId)
+            'buyer_organization', 'buyer' => BuyerMember::where('buyer_organization_id', $organizationId)
                 ->whereIn('role_in_org', BuyerMember::ADMIN_ROLES)
                 ->where('status', BuyerMember::STATUS_ACTIVE)
                 ->where('user_id', '!=', $excludeUserId)
+                ->whereHas('user', fn ($u) => $u->where('status', 'active'))
                 ->orderBy('id')
                 ->value('user_id'),
-            'logistics_organization' => LogisticsMember::where('logistics_organization_id', $organizationId)
+            'logistics_organization', 'logistics' => LogisticsMember::where('logistics_organization_id', $organizationId)
                 ->whereIn('role_in_org', LogisticsMember::ADMIN_ROLES)
                 ->where('status', LogisticsMember::STATUS_ACTIVE)
                 ->where('user_id', '!=', $excludeUserId)
+                ->whereHas('user', fn ($u) => $u->where('status', 'active'))
                 ->orderBy('id')
                 ->value('user_id'),
-            'supplier_organization' => SupplierMember::where('supplier_organization_id', $organizationId)
+            'supplier_organization', 'supplier' => SupplierMember::where('supplier_organization_id', $organizationId)
                 ->whereIn('role_in_org', SupplierMember::ADMIN_ROLES)
                 ->where('status', SupplierMember::STATUS_ACTIVE)
                 ->where('user_id', '!=', $excludeUserId)
+                ->whereHas('user', fn ($u) => $u->where('status', 'active'))
                 ->orderBy('id')
                 ->value('user_id'),
-            'fpo_organization' => FpoMember::where('fpo_organization_id', $organizationId)
+            'fpo_organization', 'fpo' => FpoMember::where('fpo_organization_id', $organizationId)
                 ->whereIn('role_in_fpo', FpoMember::ADMIN_ROLES)
                 ->where('status', FpoMember::STATUS_ACTIVE)
                 ->where('user_id', '!=', $excludeUserId)
+                ->whereHas('user', fn ($u) => $u->where('status', 'active'))
                 ->orderBy('id')
                 ->value('user_id'),
             'warehouse' => $this->findActiveWarehouseReplacementAdminId($organizationId, $excludeUserId),
@@ -146,6 +152,7 @@ class OffboardingAuditService
             ->where('role_in_facility', WarehouseStaffMembership::ROLE_WAREHOUSE_MANAGER)
             ->where('status', WarehouseStaffMembership::STATUS_ACTIVE)
             ->where('user_id', '!=', $excludeUserId)
+            ->whereHas('user', fn ($u) => $u->where('status', 'active'))
             ->orderBy('id')
             ->value('user_id');
 
@@ -167,6 +174,7 @@ class OffboardingAuditService
                 ->whereIn('role_in_org', BuyerMember::ADMIN_ROLES)
                 ->where('status', BuyerMember::STATUS_ACTIVE)
                 ->where('user_id', '!=', $excludeUserId)
+                ->whereHas('user', fn ($u) => $u->where('status', 'active'))
                 ->orderBy('id')
                 ->value('user_id');
 
@@ -180,6 +188,7 @@ class OffboardingAuditService
                 ->whereIn('role_in_org', LogisticsMember::ADMIN_ROLES)
                 ->where('status', LogisticsMember::STATUS_ACTIVE)
                 ->where('user_id', '!=', $excludeUserId)
+                ->whereHas('user', fn ($u) => $u->where('status', 'active'))
                 ->orderBy('id')
                 ->value('user_id');
 
@@ -197,7 +206,12 @@ class OffboardingAuditService
      *
      * @return array{items: array<string, array{count: int, ids: array<int, int>, requires_reevaluation: bool}>, total_count: int}
      */
-    protected function scanHistoricalPending(int $targetUserId, bool $isLeavingActive): array
+    protected function scanHistoricalPending(
+        int $targetUserId,
+        bool $isLeavingActive,
+        ?string $organizationType = null,
+        ?int $organizationId = null,
+    ): array
     {
         $items = [];
         $totalCount = 0;
@@ -289,6 +303,49 @@ class OffboardingAuditService
                 }
             });
 
+            if ($organizationType !== null && $organizationId !== null) {
+                $orgColumn = match ($organizationType) {
+                    'buyer_organization', 'buyer' => 'buyer_organization_id',
+                    'supplier_organization', 'supplier' => 'supplier_organization_id',
+                    'fpo_organization', 'fpo' => 'fpo_organization_id',
+                    default => null,
+                };
+
+                if ($organizationType === 'warehouse') {
+                    match ($key) {
+                        'goods_receipt_notes' => $query->where('warehouse_id', $organizationId),
+                        'purchase_order_returns' => $query->where('warehouse_id', $organizationId),
+                        default => $query->whereRaw('1 = 0'),
+                    };
+                } elseif ($orgColumn === null) {
+                    $query->whereRaw('1 = 0');
+                } else {
+                    match ($key) {
+                        'purchase_orders' => $query->where($orgColumn, $organizationId),
+                        'disputes', 'goods_receipt_notes', 'purchase_order_returns' => $query->whereHas(
+                            'purchaseOrder',
+                            fn ($po) => $po->where($orgColumn, $organizationId)
+                        ),
+                        'invoice_adjustments' => $query->whereHas(
+                            'invoice',
+                            fn ($inv) => $orgColumn === 'buyer_organization_id'
+                                ? $inv->whereHas('purchaseOrder', fn ($po) => $po->where('buyer_organization_id', $organizationId))
+                                : $inv->where($orgColumn, $organizationId)
+                        ),
+                        'refund_requests' => $query->whereHas('commercialPayment', function ($cp) use ($orgColumn, $organizationId): void {
+                            $cp->whereHas('purchaseOrder', fn ($po) => $po->where($orgColumn, $organizationId))
+                                ->orWhereHas('invoice', fn ($inv) => $orgColumn === 'buyer_organization_id'
+                                    ? $inv->whereHas('purchaseOrder', fn ($po) => $po->where('buyer_organization_id', $organizationId))
+                                    : $inv->where($orgColumn, $organizationId));
+                        }),
+                        'produce_reservations' => $orgColumn === 'fpo_organization_id'
+                            ? $query->whereHas('lot.memberAggregations', fn ($agg) => $agg->where('fpo_organization_id', $organizationId))
+                            : $query->whereRaw('1 = 0'),
+                        default => null,
+                    };
+                }
+            }
+
             $ids = $query->orderBy('id')->pluck('id')->map(fn ($id): int => (int) $id)->all();
             $count = count($ids);
 
@@ -318,6 +375,8 @@ class OffboardingAuditService
         int $targetUserId,
         bool $isLeavingActive,
         ?int $replacementAdminId,
+        ?string $organizationType = null,
+        ?int $organizationId = null,
     ): array {
         $items = [];
         $totalCount = 0;
@@ -350,9 +409,23 @@ class OffboardingAuditService
 
             /** @var class-string<\Illuminate\Database\Eloquent\Model> $modelClass */
             $modelClass = $def['model'];
-            $ids = $modelClass::query()
+            $query = $modelClass::query()
                 ->where('assigned_officer_id', $targetUserId)
-                ->whereIn('status', $def['statuses'])
+                ->whereIn('status', $def['statuses']);
+
+            if ($organizationType !== null && $organizationId !== null && Schema::hasColumn($def['table'], 'organization_type') && Schema::hasColumn($def['table'], 'organization_id')) {
+                $allowedTypes = match ($organizationType) {
+                    'fpo_organization' => ['fpo_organization', 'fpo'],
+                    'buyer_organization' => ['buyer_organization', 'buyer'],
+                    'supplier_organization' => ['supplier_organization', 'supplier'],
+                    'logistics_organization' => ['logistics_organization', 'logistics'],
+                    default => [$organizationType],
+                };
+                $query->whereIn('organization_type', $allowedTypes)
+                    ->where('organization_id', $organizationId);
+            }
+
+            $ids = $query
                 ->orderBy('id')
                 ->pluck('id')
                 ->map(fn ($id): int => (int) $id)

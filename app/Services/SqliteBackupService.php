@@ -6,12 +6,14 @@ use App\Models\User;
 use Illuminate\Notifications\Notification as BaseNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use PDO;
 use RuntimeException;
 use Throwable;
@@ -45,18 +47,21 @@ class SqliteBackupService
             File::ensureDirectoryExists($targetDir);
             $this->assertDirectoryWritable($targetDir);
 
-            $sourceBytes = (int) filesize($sourcePath);
+            $sourceBytes = (int) filesize($sourcePath)
+                + (is_file($sourcePath.'-wal') ? (int) filesize($sourcePath.'-wal') : 0);
             $multiplier = (float) config('agritech.backup.min_free_space_multiplier', 2.5);
             $requiredBytes = (int) max($sourceBytes * $multiplier, 10 * 1024 * 1024);
             $this->assertSufficientDiskSpace($targetDir, $requiredBytes);
 
             $timestamp = now();
             $tier = $this->resolveRetentionTier($timestamp);
-            $baseName = 'nxtperson-'.$timestamp->format('Ymd-His').'-'.$tier;
+            $baseName = 'nxtperson-'.$timestamp->format('Ymd-His').'-'.Str::lower(Str::random(4)).'-'.$tier;
             $rawSnapshotPath = $targetDir.DIRECTORY_SEPARATOR.$baseName.'.sqlite';
 
             $pdo = new PDO('sqlite:'.$sourcePath);
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $pdo->exec('PRAGMA busy_timeout = 5000');
+            $journalMode = strtolower((string) $pdo->query('PRAGMA journal_mode')->fetchColumn());
             $escapedPath = str_replace("'", "''", $rawSnapshotPath);
             $pdo->exec("VACUUM INTO '{$escapedPath}'");
             $pdo = null;
@@ -70,7 +75,13 @@ class SqliteBackupService
 
             if ($encrypt) {
                 $finalPath = $rawSnapshotPath.'.enc';
-                $keyFingerprint = $this->encryptFileStreaming($rawSnapshotPath, $finalPath);
+                try {
+                    $keyFingerprint = $this->encryptFileStreaming($rawSnapshotPath, $finalPath);
+                } catch (Throwable $encEx) {
+                    @unlink($rawSnapshotPath);
+                    @unlink($finalPath);
+                    throw $encEx;
+                }
                 $encryptionFormat = 'stream_aes_256_gcm_v1';
                 @unlink($rawSnapshotPath);
             }
@@ -84,6 +95,7 @@ class SqliteBackupService
                 'encryption_format' => $encryptionFormat,
                 'key_fingerprint' => $keyFingerprint,
                 'wal_safe' => true,
+                'journal_mode' => $journalMode,
                 'sha256' => $sha256,
                 'size_bytes' => (int) filesize($finalPath),
                 'integrity_check' => 'ok',
@@ -175,10 +187,30 @@ class SqliteBackupService
             $rollbackBackupPath = null;
             if (is_file($targetDbPath)) {
                 $rollbackBackupPath = $targetDbPath.'.pre-restore-'.now()->format('YmdHis').'.bak';
-                if (! copy($targetDbPath, $rollbackBackupPath)) {
-                    throw new RuntimeException("Failed to create pre-restore rollback copy at '{$rollbackBackupPath}'.");
+                try {
+                    $rollbackPdo = new PDO('sqlite:'.$targetDbPath);
+                    $rollbackPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+                    $rollbackPdo->exec('PRAGMA busy_timeout = 5000');
+                    $escapedRollback = str_replace("'", "''", $rollbackBackupPath);
+                    $rollbackPdo->exec("VACUUM INTO '{$escapedRollback}'");
+                    $rollbackPdo = null;
+                } catch (Throwable) {
+                    $rollbackPdo = null;
+                    @unlink($rollbackBackupPath);
+                    if (! copy($targetDbPath, $rollbackBackupPath)) {
+                        throw new RuntimeException("Failed to create pre-restore rollback copy at '{$rollbackBackupPath}'.");
+                    }
+                    if (is_file($targetDbPath.'-wal')) {
+                        @copy($targetDbPath.'-wal', $rollbackBackupPath.'-wal');
+                    }
                 }
                 @chmod($rollbackBackupPath, 0600);
+            }
+
+            $resolvedTarget = realpath($targetDbPath);
+            $resolvedConfigured = realpath((string) config('database.connections.sqlite.database'));
+            if (DB::getDriverName() === 'sqlite' && $resolvedTarget !== false && $resolvedTarget === $resolvedConfigured) {
+                DB::disconnect('sqlite');
             }
 
             foreach ([$targetDbPath.'-wal', $targetDbPath.'-shm'] as $sidecar) {
@@ -196,7 +228,7 @@ class SqliteBackupService
             $stagedPath = null;
 
             @chmod($targetDbPath, 0600);
-            $this->verifySqliteFile($targetDbPath, 'Restored target');
+            $this->verifySqliteFile($targetDbPath, 'Restored target', false);
 
             return [
                 'status' => 'ok',
@@ -412,16 +444,19 @@ class SqliteBackupService
         return $stagedPath;
     }
 
-    protected function verifySqliteFile(string $sqlitePath, string $label): void
+    protected function verifySqliteFile(string $sqlitePath, string $label, bool $unlinkOnFailure = true): void
     {
         $pdo = new PDO('sqlite:'.$sqlitePath);
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec('PRAGMA busy_timeout = 5000');
         $integrity = (string) $pdo->query('PRAGMA integrity_check')->fetchColumn();
         $fkViolations = $pdo->query('PRAGMA foreign_key_check')->fetchAll(PDO::FETCH_ASSOC);
         $pdo = null;
 
         if ($integrity !== 'ok' || count($fkViolations) > 0) {
-            @unlink($sqlitePath);
+            if ($unlinkOnFailure) {
+                @unlink($sqlitePath);
+            }
             throw new RuntimeException("{$label} integrity check failed (integrity={$integrity}, fk=".count($fkViolations).').');
         }
     }

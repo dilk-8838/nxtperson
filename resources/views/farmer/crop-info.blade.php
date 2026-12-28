@@ -82,7 +82,7 @@
             </div>
             <div class="bg-white/10 rounded-xl p-2.5">
                 <span class="text-[10px] text-emerald-200 block uppercase font-bold">Modal Benchmark</span>
-                <span class="font-bold text-white">{{ $activeCrop->mandi_price ?: '₹7,150 / Qtl' }}</span>
+                <span class="font-bold text-white">{{ $activeCrop->mandi_price ?: (config('app.demo_mode', false) ? '₹7,150 / Qtl' : '--') }}</span>
             </div>
             <div class="bg-white/10 rounded-xl p-2.5">
                 <span class="text-[10px] text-emerald-200 block uppercase font-bold">Key Value Badge</span>

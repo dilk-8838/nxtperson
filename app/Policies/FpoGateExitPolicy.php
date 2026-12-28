@@ -12,6 +12,10 @@ class FpoGateExitPolicy
      */
     public function view(User $user, FpoGateExit $exit): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
@@ -19,6 +23,7 @@ class FpoGateExitPolicy
         if ($user->isFpo()) {
             return $user->fpoOrganizations()
                 ->where('fpo_organizations.id', $exit->fpo_organization_id)
+                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
                 ->exists();
         }
 
@@ -30,6 +35,10 @@ class FpoGateExitPolicy
      */
     public function authorize(User $user, FpoGateExit $exit): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
@@ -37,6 +46,7 @@ class FpoGateExitPolicy
         if ($user->isFpo()) {
             return $user->fpoOrganizations()
                 ->where('fpo_organizations.id', $exit->fpo_organization_id)
+                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
                 ->wherePivotIn('role_in_fpo', FpoGateEntryPolicy::OPERATOR_ROLES)
                 ->exists();
         }

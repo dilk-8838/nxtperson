@@ -73,6 +73,11 @@ class Dispute extends Model
         return $this->belongsTo(PurchaseOrder::class, 'purchase_order_id');
     }
 
+    public function raiser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'raised_by');
+    }
+
     public function goodsReceiptNote(): BelongsTo
     {
         return $this->belongsTo(GoodsReceiptNote::class, 'goods_receipt_note_id');

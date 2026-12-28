@@ -1,34 +1,27 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Admin — Supplier Organizations & Verification Queue')
 
-@section('content')
-<div class="bg-slate-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Supplier Organizations</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Verification Queue</p>
+@endsection
 
-        <!-- Breadcrumb & Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
-                    <a href="{{ route('admin.index') }}" class="hover:text-[#0c365b] font-medium">Admin Portal</a>
-                    <span>/</span>
-                    <span class="text-slate-800 font-bold">Supplier Organizations</span>
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
-                    Supplier Verification & Organizations
-                </h1>
-            </div>
-            <a href="{{ route('admin.index') }}" class="text-xs font-bold text-[#0c365b] hover:underline self-start sm:self-auto">
-                ← Return to Admin Overview
+@section('dashboard-content')
+<div class="space-y-5">
+    <x-dashboard.page-header
+        title="Supplier Verification &amp; Organizations"
+        context="Review, approve, reject, or suspend supplier organizations."
+        :breadcrumbs="[
+            ['label' => 'Admin Portal', 'url' => route('admin.index')],
+            ['label' => 'Supplier Organizations'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('admin.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Return to Admin Overview
             </a>
-        </div>
-
-        @if(session('success'))
-            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center gap-2">
-                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         <!-- Status Filter Tabs -->
         <div class="bg-white rounded-2xl p-2 border border-slate-200/90 shadow-xs flex flex-wrap gap-2">
@@ -181,6 +174,5 @@
                 </div>
             @endif
         </div>
-    </div>
 </div>
 @endsection

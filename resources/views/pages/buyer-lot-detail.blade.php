@@ -1,40 +1,30 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', "{$lot->variety} ({$lot->approved_grade} Grade) — Produce Exchange")
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-5xl">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('buyer.marketplace') }}" class="hover:text-emerald-800">Produce Exchange</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">{{ $lot->crop->en_name ?? ucfirst($lot->crop_slug) }} ({{ $lot->lot_number }})</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $lot->lot_number }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ $lot->crop->en_name ?? ucfirst($lot->crop_slug) }}</p>
+@endsection
 
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
-                <div class="flex items-center gap-2 font-medium">
-                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> {{ session('success') }}
-                </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
+@section('dashboard-content')
+<div class="max-w-5xl space-y-5">
+    <x-dashboard.page-header
+        :title="($lot->crop->en_name ?? ucfirst($lot->crop_slug)) . ' — ' . $lot->variety"
+        :status="'Grade ' . ($lot->approved_grade ?? 'Good')"
+        :context="'Lot #' . $lot->lot_number . ' • ' . $lot->district . ', Gujarat (PIN ' . $lot->pincode . ')'"
+        :breadcrumbs="[
+            ['label' => 'Produce Exchange', 'url' => route('buyer.marketplace')],
+            ['label' => $lot->lot_number],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('buyer.marketplace') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Produce Exchange
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
-        @if($errors->any())
-            <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-sm">
-                <p class="font-bold mb-1">Reservation failed:</p>
-                <ul class="list-disc pl-5 text-xs space-y-0.5">
-                    @foreach($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Left 2 Cols: Images & Quality Inspection Certificate -->
             <div class="lg:col-span-2 space-y-6">
                 <!-- Main Image Preview Card -->
@@ -269,7 +259,6 @@
                 </div>
             </div>
         </div>
-    </div>
 </div>
 
 <script>

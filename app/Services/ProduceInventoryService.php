@@ -227,6 +227,11 @@ class ProduceInventoryService
         if ($produceLotId !== null) {
             $lot = ProduceLot::where('id', $produceLotId)->lockForUpdate()->first();
             if ($lot) {
+                if ((float) $lot->available_quantity_kg + 0.001 < $reversedQtyKg) {
+                    throw ValidationException::withMessages([
+                        'reversal' => 'Cannot reverse intake posting: posted stock has already been reserved or sold.',
+                    ]);
+                }
                 $lot->available_quantity_kg = max(0, round((float) $lot->available_quantity_kg - $reversedQtyKg, 2));
                 $lot->confirmed_quantity_kg = max(0, round((float) $lot->confirmed_quantity_kg - $reversedQtyKg, 2));
                 $lot->save();
@@ -234,6 +239,11 @@ class ProduceInventoryService
         } elseif ($fpoCollectiveListingId !== null) {
             $collective = FpoCollectiveListing::where('id', $fpoCollectiveListingId)->lockForUpdate()->first();
             if ($collective) {
+                if ((float) $collective->available_quantity_kg + 0.001 < $reversedQtyKg) {
+                    throw ValidationException::withMessages([
+                        'reversal' => 'Cannot reverse intake posting: collective stock has already been reserved or sold.',
+                    ]);
+                }
                 $collective->available_quantity_kg = max(0, round((float) $collective->available_quantity_kg - $reversedQtyKg, 2));
                 $collective->total_aggregated_quantity_kg = max(0, round((float) $collective->total_aggregated_quantity_kg - $reversedQtyKg, 2));
                 $collective->save();
@@ -246,7 +256,7 @@ class ProduceInventoryService
      */
     public function confirmPurchaseQuantity(ProduceLot $lot, float $confirmedKg, ?string $adminNotes = null): ProduceLot
     {
-        return DB::transaction(function () use ($lot, $confirmedKg, $adminNotes): ProduceLot {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($lot, $confirmedKg, $adminNotes): ProduceLot {
             $locked = ProduceLot::where('id', $lot->id)->lockForUpdate()->firstOrFail();
             $locked->update([
                 'confirmed_quantity_kg' => round($confirmedKg, 2),
@@ -263,7 +273,7 @@ class ProduceInventoryService
      */
     public function publishProduceLot(ProduceLot $lot, float $salePricePerKg): ProduceLot
     {
-        return DB::transaction(function () use ($lot, $salePricePerKg): ProduceLot {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($lot, $salePricePerKg): ProduceLot {
             $locked = ProduceLot::where('id', $lot->id)->lockForUpdate()->firstOrFail();
 
             if (! in_array($locked->status, [ProduceLot::STATUS_PURCHASE_CONFIRMED, ProduceLot::STATUS_APPROVED_FOR_PROCUREMENT], true)) {
@@ -303,7 +313,7 @@ class ProduceInventoryService
      */
     public function transitionReservationStatus(ProduceReservation $reservation, string $newStatus): ProduceReservation
     {
-        return DB::transaction(function () use ($reservation, $newStatus): ProduceReservation {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($reservation, $newStatus): ProduceReservation {
             $lockedRes = ProduceReservation::where('id', $reservation->id)->lockForUpdate()->firstOrFail();
             if ($lockedRes->status === $newStatus) {
                 return $lockedRes;
@@ -467,7 +477,7 @@ class ProduceInventoryService
      */
     public function updateLotQuantity(ProduceLot $lot, array $validated, float $quantityInKg): ProduceLot
     {
-        return DB::transaction(function () use ($lot, $validated, $quantityInKg): ProduceLot {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($lot, $validated, $quantityInKg): ProduceLot {
             $lockedLot = ProduceLot::where('id', $lot->id)->lockForUpdate()->firstOrFail();
             $committedKg = round((float) $lockedLot->reserved_quantity_kg + (float) $lockedLot->sold_quantity_kg + (float) $lockedLot->aggregated_quantity_kg, 2);
 
@@ -509,7 +519,7 @@ class ProduceInventoryService
      */
     public function withdrawProduceLot(ProduceLot $lot): ProduceLot
     {
-        return DB::transaction(function () use ($lot): ProduceLot {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($lot): ProduceLot {
             $lockedLot = ProduceLot::where('id', $lot->id)->lockForUpdate()->firstOrFail();
 
             if ((float) $lockedLot->reserved_quantity_kg > 0.001 || (float) $lockedLot->aggregated_quantity_kg > 0.001) {
@@ -531,7 +541,7 @@ class ProduceInventoryService
      */
     public function withdrawCollectiveListing(FpoCollectiveListing $listing): FpoCollectiveListing
     {
-        return DB::transaction(function () use ($listing): FpoCollectiveListing {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($listing): FpoCollectiveListing {
             $lockedListing = FpoCollectiveListing::where('id', $listing->id)->lockForUpdate()->firstOrFail();
 
             if ((float) $lockedListing->reserved_quantity_kg > 0.001) {

@@ -1,132 +1,86 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'My Request for Quotations (RFQs) — NxtPerson Agritech')
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-7xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-            <div>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-[#0c365b]">
-                    <x-icon name="file-text" class="w-4 h-4 inline-block" /> Commercial Tendering
-                </span>
-                <h1 class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight mt-1">
-                    Request for Quotations (RFQs)
-                </h1>
-                <p class="text-xs sm:text-sm text-stone-600 mt-0.5">
-                    Track issued procurement tenders, inspect quotations received from sellers, and compare offers.
-                </p>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('buyer.dashboard') }}" class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 font-bold text-xs hover:bg-stone-100">
-                    ← Buyer Dashboard
-                </a>
-                <a href="{{ route('rfqs.create') }}" class="px-5 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5">
-                    <span>+</span> Issue New RFQ
-                </a>
-            </div>
-        </div>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Commercial RFQs</p>
+    <p class="text-[10.5px] text-slate-400 truncate tabular-nums">{{ number_format($stats['open']) }} open</p>
+@endsection
 
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between">
-                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /> {{ session('success') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
+@section('dashboard-content')
+    <x-dashboard.page-header
+        title="Request for Quotations (RFQs)"
+        context="Track issued procurement tenders, inspect seller quotations, and compare offers"
+        :breadcrumbs="[
+            ['label' => 'Buyer Dashboard', 'url' => route('buyer.dashboard')],
+            ['label' => 'RFQs'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('buyer.dashboard') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                Buyer Dashboard
+            </a>
+            <a href="{{ route('rfqs.create') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-[12px] font-semibold text-white">
+                + Issue New RFQ
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
-        <!-- KPI Grid -->
-        <div class="grid grid-cols-3 gap-4 mb-8">
-            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
-                <span class="text-stone-500 text-xs font-bold uppercase tracking-wider block">Total RFQs Issued</span>
-                <div class="text-2xl font-black text-[#0c365b] mt-1">{{ number_format($stats['total']) }}</div>
-            </div>
-            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
-                <span class="text-stone-500 text-xs font-bold uppercase tracking-wider block">Open for Bidding</span>
-                <div class="text-2xl font-black text-emerald-700 mt-1">{{ number_format($stats['open']) }}</div>
-            </div>
-            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
-                <span class="text-stone-500 text-xs font-bold uppercase tracking-wider block">Awarded / Accepted</span>
-                <div class="text-2xl font-black text-purple-700 mt-1">{{ number_format($stats['accepted']) }}</div>
-            </div>
-        </div>
-
-        <!-- RFQs Table -->
-        <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
-            @if($rfqs->isEmpty())
-                <div class="py-16 text-center">
-                    <span class="text-4xl block mb-2"><x-icon name="file-text" class="w-10 h-10 inline-block" /></span>
-                    <h3 class="text-sm font-bold text-stone-800">No Request for Quotations issued</h3>
-                    <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
-                        Issue RFQs to invite certified farmers, input suppliers, and FPOs to bid competitive rates.
-                    </p>
-                    <a href="{{ route('rfqs.create') }}" class="inline-block mt-4 px-5 py-2.5 rounded-xl bg-[#00875a] text-white text-xs font-bold hover:bg-[#00704a]">
-                        + Issue First RFQ
-                    </a>
-                </div>
-            @else
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead>
-                            <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[10px]">
-                                <th class="py-3.5 px-4">RFQ Number & Title</th>
-                                <th class="py-3.5 px-4">Commodity / Item Type</th>
-                                <th class="py-3.5 px-4">Required Volume</th>
-                                <th class="py-3.5 px-4">Delivery By</th>
-                                <th class="py-3.5 px-4">Quotes Received</th>
-                                <th class="py-3.5 px-4">Status</th>
-                                <th class="py-3.5 px-4 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-stone-100 text-stone-800">
-                            @foreach($rfqs as $rfq)
-                                <tr class="hover:bg-stone-50/60 transition-colors">
-                                    <td class="py-3.5 px-4">
-                                        <div class="font-bold text-[#0c365b]">{{ $rfq->title }}</div>
-                                        <div class="text-[11px] text-stone-500 font-mono">
-                                            #{{ $rfq->rfq_number }} • Destination: {{ $rfq->delivery_district }}
-                                        </div>
-                                    </td>
-                                    <td class="py-3.5 px-4">
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 capitalize">
-                                            {{ str_replace('_', ' ', $rfq->item_type) }}
-                                        </span>
-                                    </td>
-                                    <td class="py-3.5 px-4 font-black text-stone-900">
-                                        {{ number_format((float)$rfq->quantity, 1) }} {{ $rfq->unit }}
-                                    </td>
-                                    <td class="py-3.5 px-4 text-stone-700 font-medium">
-                                        {{ $rfq->target_delivery_date ? $rfq->target_delivery_date->format('M d, Y') : 'Open' }}
-                                    </td>
-                                    <td class="py-3.5 px-4">
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ $rfq->quotations->count() > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600' }}">
-                                            {{ $rfq->quotations->count() }} Quotes
-                                        </span>
-                                    </td>
-                                    <td class="py-3.5 px-4">
-                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $rfq->getStatusBadgeClass() }}">
-                                            {{ ucfirst(str_replace('_', ' ', $rfq->status)) }}
-                                        </span>
-                                    </td>
-                                    <td class="py-3.5 px-4 text-right space-x-2">
-                                        <a href="{{ route('rfqs.show', $rfq->id) }}" class="font-bold text-stone-700 hover:text-stone-900">
-                                            Details
-                                        </a>
-                                        @if($rfq->quotations->count() > 0)
-                                            <a href="{{ route('rfqs.compare', $rfq->id) }}" class="font-bold text-emerald-700 hover:text-emerald-900">
-                                                Compare ({{ $rfq->quotations->count() }}) →
-                                            </a>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-                <div class="p-4 border-t border-stone-200">
-                    {{ $rfqs->links() }}
-                </div>
-            @endif
-        </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <x-dashboard.kpi-card label="Total RFQs Issued" :value="number_format($stats['total'])" subtitle="All procurement tenders" icon="file-text" tone="default" />
+        <x-dashboard.kpi-card label="Open for Bidding" :value="number_format($stats['open'])" subtitle="Accepting quotations" icon="shopping-cart" tone="emerald" />
+        <x-dashboard.kpi-card label="Awarded / Accepted" :value="number_format($stats['accepted'])" subtitle="Converted to PO" icon="check-circle" tone="blue" />
     </div>
-</div>
+
+    <x-dashboard.data-table
+        title="Issued RFQs"
+        subtitle="Click Compare to evaluate competing quotations side by side."
+        :headers="['RFQ Number & Title', 'Commodity / Type', 'Required Volume', 'Delivery By', 'Quotes Received', 'Status', 'Actions']"
+        empty-title="No Request for Quotations issued"
+        empty-message="Issue RFQs to invite certified farmers, input suppliers, and FPOs to bid competitive rates."
+        empty-icon="file-text">
+        @foreach($rfqs as $rfq)
+            <tr class="hover:bg-[#f6f7f9] transition-colors">
+                <td class="px-4 py-2.5">
+                    <div class="font-semibold text-[#0c365b]">{{ $rfq->title }}</div>
+                    <div class="text-[11px] text-slate-500 font-mono">#{{ $rfq->rfq_number }} &bull; {{ $rfq->delivery_district }}</div>
+                </td>
+                <td class="px-4 py-2.5">
+                    <span class="px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-slate-100 text-slate-700 capitalize">
+                        {{ str_replace('_', ' ', $rfq->item_type) }}
+                    </span>
+                </td>
+                <td class="px-4 py-2.5 font-mono font-semibold tabular-nums text-slate-800 whitespace-nowrap">
+                    {{ number_format((float) $rfq->quantity, 1) }} {{ $rfq->unit }}
+                </td>
+                <td class="px-4 py-2.5 text-slate-600 whitespace-nowrap tabular-nums">
+                    {{ $rfq->target_delivery_date ? $rfq->target_delivery_date->format('M d, Y') : 'Open' }}
+                </td>
+                <td class="px-4 py-2.5 whitespace-nowrap">
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums {{ $rfq->quotations->count() > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
+                        {{ $rfq->quotations->count() }} Quotes
+                    </span>
+                </td>
+                <td class="px-4 py-2.5 whitespace-nowrap">
+                    <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold border {{ $rfq->getStatusBadgeClass() }}">
+                        {{ ucfirst(str_replace('_', ' ', $rfq->status)) }}
+                    </span>
+                </td>
+                <td class="px-4 py-2.5 text-right whitespace-nowrap space-x-2">
+                    <a href="{{ route('rfqs.show', $rfq->id) }}" class="text-[12px] font-semibold text-slate-700 hover:text-[#0c365b] hover:underline">Details</a>
+                    @if($rfq->quotations->count() > 0)
+                        <a href="{{ route('rfqs.compare', $rfq->id) }}" class="text-[12px] font-semibold text-emerald-700 hover:underline">
+                            Compare ({{ $rfq->quotations->count() }})
+                        </a>
+                    @endif
+                </td>
+            </tr>
+        @endforeach
+
+        @if($rfqs->hasPages())
+            <x-slot:footer>
+                <span>Showing {{ $rfqs->firstItem() }}–{{ $rfqs->lastItem() }} of {{ $rfqs->total() }}</span>
+                <div>{{ $rfqs->links() }}</div>
+            </x-slot:footer>
+        @endif
+    </x-dashboard.data-table>
 @endsection

@@ -13,6 +13,10 @@ class InvoiceAdjustmentPolicy
 {
     public function generateFromGrn(User $user, GoodsReceiptNote $grn): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
@@ -24,6 +28,10 @@ class InvoiceAdjustmentPolicy
 
     public function createAdjustment(User $user, Invoice $invoice, ?string $adjustmentType = null): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($adjustmentType === InvoiceAdjustment::TYPE_TAX_ADJUSTMENT) {
             return $user->isAdmin();
         }
@@ -52,6 +60,10 @@ class InvoiceAdjustmentPolicy
 
     public function approveAdjustment(User $user, InvoiceAdjustment $adjustment): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($adjustment->status !== 'issued') {
             return false;
         }
@@ -91,9 +103,17 @@ class InvoiceAdjustmentPolicy
                 : ((int) $invoice->buyer_id === (int) $user->id);
 
             $isSellerSenior = $invoice->supplier_organization_id
-                ? $user->supplierOrganizations()->where('supplier_organizations.id', $invoice->supplier_organization_id)->wherePivot('role_in_org', 'owner')->exists()
+                ? $user->supplierOrganizations()
+                    ->where('supplier_organizations.id', $invoice->supplier_organization_id)
+                    ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
+                    ->wherePivot('role_in_org', 'owner')
+                    ->exists()
                 : ($invoice->fpo_organization_id
-                    ? $user->fpoOrganizations()->where('fpo_organizations.id', $invoice->fpo_organization_id)->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])->exists()
+                    ? $user->fpoOrganizations()
+                        ->where('fpo_organizations.id', $invoice->fpo_organization_id)
+                        ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
+                        ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])
+                        ->exists()
                     : false);
 
             return $isBuyerSenior || $isSellerSenior;
@@ -113,6 +133,10 @@ class InvoiceAdjustmentPolicy
 
     public function allocatePayment(User $user, Invoice $invoice): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
@@ -136,12 +160,16 @@ class InvoiceAdjustmentPolicy
 
     public function compensatePayment(User $user, CommercialPayment $payment): bool
     {
-        if ($user->isAdmin()) {
-            return true;
+        if ($user->isSuspended()) {
+            return false;
         }
 
         if ((int) $payment->payer_user_id === (int) $user->id) {
             return false;
+        }
+
+        if ($user->isAdmin()) {
+            return true;
         }
 
         if ($payment->invoice) {
@@ -157,11 +185,19 @@ class InvoiceAdjustmentPolicy
 
     public function initiateRefundRequest(User $user, CommercialPayment $payment): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         return $this->compensatePayment($user, $payment);
     }
 
     public function approveRefundRequest(User $user, RefundRequest $refundRequest): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($refundRequest->status !== RefundRequest::STATUS_PENDING_APPROVAL) {
             return false;
         }
@@ -184,10 +220,18 @@ class InvoiceAdjustmentPolicy
 
         if ($refundRequest->approval_tier === RefundRequest::TIER_HIGH_VALUE) {
             if ($po?->supplier_organization_id) {
-                return $user->supplierOrganizations()->where('supplier_organizations.id', $po->supplier_organization_id)->wherePivot('role_in_org', 'owner')->exists();
+                return $user->supplierOrganizations()
+                    ->where('supplier_organizations.id', $po->supplier_organization_id)
+                    ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
+                    ->wherePivot('role_in_org', 'owner')
+                    ->exists();
             }
             if ($po?->fpo_organization_id) {
-                return $user->fpoOrganizations()->where('fpo_organizations.id', $po->fpo_organization_id)->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])->exists();
+                return $user->fpoOrganizations()
+                    ->where('fpo_organizations.id', $po->fpo_organization_id)
+                    ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
+                    ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])
+                    ->exists();
             }
 
             return false;
@@ -198,6 +242,10 @@ class InvoiceAdjustmentPolicy
 
     public function executeRefundRequest(User $user, RefundRequest $refundRequest): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($refundRequest->status !== RefundRequest::STATUS_APPROVED) {
             return false;
         }

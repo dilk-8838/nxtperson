@@ -1,76 +1,112 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
-@section('title', 'Dispute #'.$dispute->dispute_number)
+@section('title', 'Dispute #' . $dispute->dispute_number)
 
-@section('content')
-<div class="bg-slate-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
-        <div class="bg-white rounded-3xl p-6 border border-slate-200 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 class="text-2xl font-black text-[#0c365b]">Dispute #{{ $dispute->dispute_number }}</h1>
-                    <p class="text-xs text-slate-600">Level {{ $dispute->current_level }} &bull; Category: {{ ucfirst($dispute->category) }} &bull; SLA Due: {{ $dispute->sla_due_at?->format('d M Y H:i') }}</p>
-                </div>
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 uppercase">{{ $dispute->status }}</span>
-            </div>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $dispute->dispute_number }}</p>
+    <p class="text-[10.5px] text-slate-400 truncate">Level {{ $dispute->current_level }} &bull; {{ ucfirst($dispute->status) }}</p>
+@endsection
 
-            @if(session('success'))
-                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold">{{ session('success') }}</div>
-            @endif
-            @if($errors->any())
-                <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs">{{ $errors->first() }}</div>
-            @endif
+@section('dashboard-content')
+    <x-dashboard.page-header
+        :title="'Dispute #' . $dispute->dispute_number"
+        :status="str_replace('_', ' ', ucfirst($dispute->status))"
+        :status-tone="$dispute->status"
+        :context="'Level ' . $dispute->current_level . ' • Category: ' . ucfirst(str_replace('_', ' ', $dispute->category)) . ' • SLA Due: ' . ($dispute->sla_due_at?->format('d M Y H:i') ?? '—')"
+        :breadcrumbs="[
+            ['label' => 'Disputes', 'url' => route('disputes.index')],
+            ['label' => '#' . $dispute->dispute_number],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('disputes.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-semibold text-slate-700 hover:bg-[#f6f7f9] transition-colors">
+                Back to Disputes
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
-            @if($dispute->resolution_summary)
-                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-                    <strong>Resolution:</strong> {{ $dispute->resolution_summary }}
-                </div>
-            @endif
+    @if($dispute->resolution_summary)
+        <x-dashboard.alert-banner
+            variant="info"
+            title="Resolution Recorded:"
+            :message="$dispute->resolution_summary" />
+    @endif
 
-            <div class="space-y-2">
-                <h2 class="text-sm font-bold text-[#0c365b]">Audit Timeline</h2>
-                @foreach($dispute->logs as $log)
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                        <span class="font-bold uppercase">Level {{ $log->level }} ({{ $log->action }}):</span> {{ $log->notes }}
-                    </div>
-                @endforeach
-            </div>
-
-            @if(! in_array($dispute->status, ['resolved', 'closed'], true))
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
-                    @if($dispute->current_level < 3)
-                        @can('escalate', $dispute)
-                            <form action="{{ route('disputes.escalate', $dispute->id) }}" method="POST" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
-                                @csrf
-                                <h3 class="text-xs font-bold text-amber-900">Escalate to Level {{ $dispute->current_level + 1 }}</h3>
-                                <input type="text" name="reason" required placeholder="Escalation reason" class="w-full rounded-xl border border-amber-300 px-3 py-2 text-xs bg-white">
-                                <button type="submit" class="px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Escalate Dispute</button>
-                            </form>
-                        @endcan
-                    @endif
-
-                    @can('proposeSettlement', $dispute)
-                        <form action="{{ route('disputes.propose', $dispute->id) }}" method="POST" class="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-2">
-                            @csrf
-                            <h3 class="text-xs font-bold text-blue-900">Propose Settlement (Requires Counterparty Consent)</h3>
-                            <input type="number" name="proposed_amount_paise" min="0" required placeholder="Proposed settlement (paise)" class="w-full rounded-xl border border-blue-300 px-3 py-2 text-xs bg-white">
-                            <input type="text" name="proposal_summary" required placeholder="Proposal terms" class="w-full rounded-xl border border-blue-300 px-3 py-2 text-xs bg-white">
-                            <button type="submit" class="px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold">Submit Proposal</button>
-                        </form>
-                    @endcan
-
-                    @can('resolve', $dispute)
-                        <form action="{{ route('disputes.resolve', $dispute->id) }}" method="POST" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
-                            @csrf
-                            <h3 class="text-xs font-bold text-emerald-900">Resolve Dispute</h3>
-                            <input type="text" name="resolution_summary" required placeholder="Resolution summary" class="w-full rounded-xl border border-emerald-300 px-3 py-2 text-xs bg-white">
-                            <input type="number" name="resolved_amount_paise" min="0" placeholder="Settlement (paise, optional)" class="w-full rounded-xl border border-emerald-300 px-3 py-2 text-xs bg-white">
-                            <button type="submit" class="px-3 py-2 rounded-xl bg-[#00875a] text-white text-xs font-bold">Resolve &amp; Close</button>
-                        </form>
-                    @endcan
-                </div>
-            @endif
+    <section class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#e3e5e8]">
+            <h2 class="text-[14px] font-semibold text-[#0c365b]">Audit Timeline</h2>
+            <span class="text-[11px] text-slate-500 tabular-nums">{{ $dispute->logs->count() }} event(s)</span>
         </div>
-    </div>
-</div>
+
+        <ol class="relative border-l-2 border-slate-200 ml-2 space-y-4 pl-5">
+            @forelse($dispute->logs as $log)
+                <li class="relative">
+                    <span class="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#0c365b] ring-4 ring-white" aria-hidden="true"></span>
+                    <div class="p-3 rounded-xl bg-[#f8f9fb] border border-[#e3e5e8] text-[12px] space-y-0.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-semibold text-[#0c365b] uppercase text-[11px] tracking-wide tabular-nums">Level {{ $log->level }} &bull; {{ str_replace('_', ' ', $log->action) }}</span>
+                            @if($log->created_at)
+                                <span class="text-[10.5px] text-slate-400 tabular-nums">{{ $log->created_at->format('d M Y, H:i') }}</span>
+                            @endif
+                        </div>
+                        <p class="text-slate-700 leading-relaxed">{{ $log->notes }}</p>
+                    </div>
+                </li>
+            @empty
+                <li class="text-[12px] text-slate-500">No audit events recorded yet.</li>
+            @endforelse
+        </ol>
+    </section>
+
+    @if(! in_array($dispute->status, ['resolved', 'closed'], true))
+        <section aria-label="Dispute resolution actions" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            @if($dispute->current_level < 3)
+                @can('escalate', $dispute)
+                    <form action="{{ route('disputes.escalate', $dispute->id) }}" method="POST" class="bg-white rounded-2xl border border-amber-300 p-4 sm:p-5 space-y-3">
+                        @csrf
+                        <h3 class="text-[13px] font-semibold text-amber-950">Escalate to Level {{ $dispute->current_level + 1 }}</h3>
+                        <div>
+                            <label for="dispute-escalate-reason" class="block text-[11px] font-medium text-slate-700 mb-1">Escalation Reason</label>
+                            <input id="dispute-escalate-reason" type="text" name="reason" required placeholder="Escalation reason" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600/30">
+                        </div>
+                        <button type="submit" class="w-full h-9 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[12px] font-semibold cursor-pointer">Escalate Dispute</button>
+                    </form>
+                @endcan
+            @endif
+
+            @can('proposeSettlement', $dispute)
+                <form action="{{ route('disputes.propose', $dispute->id) }}" method="POST" class="bg-white rounded-2xl border border-blue-300 p-4 sm:p-5 space-y-3">
+                    @csrf
+                    <h3 class="text-[13px] font-semibold text-[#0c365b]">Propose Settlement</h3>
+                    <p class="text-[11px] text-slate-500">Requires counterparty consent before applying.</p>
+                    <div>
+                        <label for="dispute-propose-amount" class="block text-[11px] font-medium text-slate-700 mb-1">Proposed Amount (paise)</label>
+                        <input id="dispute-propose-amount" type="number" name="proposed_amount_paise" min="0" required aria-describedby="propose-paise-hint" placeholder="e.g. 10000 for ₹100" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] font-mono tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+                        <p id="propose-paise-hint" class="text-[10.5px] text-slate-500 mt-0.5">Amount in paise — ₹100 = 10000</p>
+                    </div>
+                    <div>
+                        <label for="dispute-propose-summary" class="block text-[11px] font-medium text-slate-700 mb-1">Proposal Terms</label>
+                        <input id="dispute-propose-summary" type="text" name="proposal_summary" required placeholder="Proposal terms" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+                    </div>
+                    <button type="submit" class="w-full h-9 px-3 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white text-[12px] font-semibold cursor-pointer">Submit Proposal</button>
+                </form>
+            @endcan
+
+            @can('resolve', $dispute)
+                <form action="{{ route('disputes.resolve', $dispute->id) }}" method="POST" class="bg-white rounded-2xl border border-emerald-300 p-4 sm:p-5 space-y-3">
+                    @csrf
+                    <h3 class="text-[13px] font-semibold text-emerald-950">Resolve Dispute</h3>
+                    <div>
+                        <label for="dispute-resolve-summary" class="block text-[11px] font-medium text-slate-700 mb-1">Resolution Summary</label>
+                        <input id="dispute-resolve-summary" type="text" name="resolution_summary" required placeholder="Resolution summary" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/30">
+                    </div>
+                    <div>
+                        <label for="dispute-resolve-amount" class="block text-[11px] font-medium text-slate-700 mb-1">Settlement (paise, optional)</label>
+                        <input id="dispute-resolve-amount" type="number" name="resolved_amount_paise" min="0" aria-describedby="resolve-paise-hint" placeholder="e.g. 10000 for ₹100" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] font-mono tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/30">
+                        <p id="resolve-paise-hint" class="text-[10.5px] text-slate-500 mt-0.5">Amount in paise — ₹100 = 10000</p>
+                    </div>
+                    <button type="submit" class="w-full h-9 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-semibold cursor-pointer">Resolve &amp; Close</button>
+                </form>
+            @endcan
+        </section>
+    @endif
 @endsection

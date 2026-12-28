@@ -1,55 +1,29 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Submit Verified Rating — NxtPerson Agritech')
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-3xl space-y-8">
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Verified Rating</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Order #{{ $transaction->po_number ?? $transaction->id }}</p>
+@endsection
 
-        {{-- Breadcrumb Navigation --}}
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-2">
-            <a href="{{ route('orders.index') }}" class="hover:text-emerald-800">Orders</a>
-            <span>/</span>
-            <a href="{{ route('orders.show', $transactionId) }}" class="hover:text-emerald-800">Order #{{ $transaction->po_number ?? $transaction->id }}</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">Submit Verified Rating</span>
-        </nav>
-
-        {{-- Header Card --}}
-        <div class="rounded-3xl bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white p-6 sm:p-8 shadow-md">
-            <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Verified Commercial Transaction
-                </span>
-                <span class="text-xs text-slate-300">Immutable Audit Trail</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Submit Verified Transaction Rating
-            </h1>
-            <p class="text-slate-300 text-xs sm:text-sm mt-1 max-w-xl">
-                Your rating directly influences commercial trust in the agricultural ecosystem. Genuine completed transaction verification is required for all public ratings.
-            </p>
-            <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center gap-3 text-xs text-slate-300">
-                <span>Contract Ref: <strong class="text-white">{{ $transaction->po_number ?? ('#' . $transaction->id) }}</strong></span>
-                <span>&bull;</span>
-                <span>Value: <strong class="text-emerald-300">₹{{ number_format($transaction->total_amount ?? $transaction->total_price ?? 0) }}</strong></span>
-                <span>&bull;</span>
-                <span>Status: <strong class="text-white capitalize">{{ str_replace('_', ' ', $transaction->status) }}</strong></span>
-            </div>
-        </div>
-
-        {{-- Flash / Error messages --}}
-        @if($errors->any())
-            <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-xs space-y-1">
-                <div class="font-bold text-sm">Please resolve the following:</div>
-                <ul class="list-disc pl-5 space-y-0.5">
-                    @foreach($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+@section('dashboard-content')
+<div class="max-w-3xl space-y-5">
+    <x-dashboard.page-header
+        title="Submit Verified Transaction Rating"
+        :status="ucfirst(str_replace('_', ' ', $transaction->status))"
+        :context="'Contract Ref: ' . ($transaction->po_number ?? ('#' . $transaction->id)) . ' • Value: ₹' . number_format($transaction->total_amount ?? $transaction->total_price ?? 0)"
+        :breadcrumbs="[
+            ['label' => 'Orders', 'url' => route('orders.index')],
+            ['label' => 'Order #' . ($transaction->po_number ?? $transaction->id), 'url' => route('orders.show', $transactionId)],
+            ['label' => 'Submit Verified Rating'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('orders.show', $transactionId) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Back to Order
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         {{-- Target Entity Selection Tabs (If multiple eligible entities exist) --}}
         @if(count($eligibleTargets) > 1)
@@ -255,7 +229,6 @@
             </div>
         </form>
 
-    </div>
 </div>
 
 <script>

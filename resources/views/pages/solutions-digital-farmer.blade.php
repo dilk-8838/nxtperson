@@ -31,7 +31,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-7 space-y-4">
                     <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/70 px-3 py-1 rounded-full border border-emerald-200">
-                        Strategic Solution Pillar 3
+                        Crop Advisory &amp; Digital Farmer Support
                     </span>
                     <h1 class="text-3xl sm:text-5xl font-black text-stone-900 tracking-tight leading-tight">
                         AI Advisory & Digital Farmer Platform
@@ -147,7 +147,7 @@
 
             <div class="mt-12 text-center">
                 <a href="{{ route('solutions.index') }}" class="text-xs font-bold text-stone-600 hover:text-emerald-700">
-                    ← Back to All 4 Solution Pillars
+                    ← Back to All Solution Capabilities
                 </a>
             </div>
         </div>

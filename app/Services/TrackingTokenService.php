@@ -59,7 +59,7 @@ class TrackingTokenService
             return false;
         }
 
-        if (Cache::has("revoked:{$scope}:{$resourceKey}")) {
+        if (Cache::has("revoked:{$scope}:{$resourceKey}:{$currentGeneration}") || Cache::has("revoked:{$scope}:{$resourceKey}")) {
             return false;
         }
 
@@ -90,7 +90,7 @@ class TrackingTokenService
             'created_at' => now(),
         ]);
 
-        Cache::put("revoked:{$scope}:{$resourceKey}", true, now()->addDays(30));
+        Cache::put("revoked:{$scope}:{$resourceKey}:{$generation}", true, now()->addDays(30));
     }
 
     /**

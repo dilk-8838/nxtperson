@@ -35,7 +35,7 @@ class GrnService
             ]);
         }
 
-        return DB::transaction(function () use ($shipment, $actor, $lineItems, $notes): GoodsReceiptNote {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($shipment, $actor, $lineItems, $notes): GoodsReceiptNote {
             $existingInitial = GoodsReceiptNote::where('shipment_id', $shipment->id)
                 ->where('is_initial', true)
                 ->first();
@@ -128,7 +128,7 @@ class GrnService
             ]);
         }
 
-        return DB::transaction(function () use (
+        return \App\Support\SqliteSerializedWrite::run(function () use (
             $grn,
             $actor,
             $shipmentItemId,
@@ -139,6 +139,13 @@ class GrnService
             $rejected,
             $quarantined
         ): GrnReceiptEvent {
+            $lockedGrn = GoodsReceiptNote::findOrFail($grn->id);
+            if ($lockedGrn->status !== GoodsReceiptNote::STATUS_DRAFT || $lockedGrn->isFinalized()) {
+                throw ValidationException::withMessages([
+                    'grn' => ['Incremental physical receipts can only be recorded on a draft GRN.'],
+                ]);
+            }
+
             $existingEvent = GrnReceiptEvent::where('idempotency_key', $idempotencyKey)->first();
             if ($existingEvent) {
                 return $existingEvent;
@@ -219,17 +226,26 @@ class GrnService
             ]);
         }
 
-        return WarehouseWeightment::create([
-            'goods_receipt_note_id' => $grn->id,
-            'weighbridge_id' => $data['weighbridge_id'],
-            'certificate_number' => $data['certificate_number'] ?? null,
-            'gross_weight_kg' => $gross,
-            'tare_weight_kg' => $tare,
-            'net_weight_kg' => $net,
-            'recorded_by' => $weighbridgeClerk->id,
-            'recorded_at' => now(),
-            'evidence_path' => $data['evidence_path'] ?? null,
-        ]);
+        return \App\Support\SqliteSerializedWrite::run(function () use ($grn, $weighbridgeClerk, $data, $gross, $tare, $net): WarehouseWeightment {
+            $lockedGrn = GoodsReceiptNote::findOrFail($grn->id);
+            if ($lockedGrn->isFinalized()) {
+                throw ValidationException::withMessages([
+                    'grn' => ['Cannot record weighment on a finalized GRN.'],
+                ]);
+            }
+
+            return WarehouseWeightment::create([
+                'goods_receipt_note_id' => $lockedGrn->id,
+                'weighbridge_id' => $data['weighbridge_id'],
+                'certificate_number' => $data['certificate_number'] ?? null,
+                'gross_weight_kg' => $gross,
+                'tare_weight_kg' => $tare,
+                'net_weight_kg' => $net,
+                'recorded_by' => $weighbridgeClerk->id,
+                'recorded_at' => now(),
+                'evidence_path' => $data['evidence_path'] ?? null,
+            ]);
+        });
     }
 
     public function recordSampleAndQualityTest(GoodsReceiptNote $grn, User $qaAnalyst, array $data): WarehouseQualityTest
@@ -240,7 +256,14 @@ class GrnService
             ]);
         }
 
-        return DB::transaction(function () use ($grn, $qaAnalyst, $data): WarehouseQualityTest {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($grn, $qaAnalyst, $data): WarehouseQualityTest {
+            $lockedGrn = GoodsReceiptNote::findOrFail($grn->id);
+            if ($lockedGrn->isFinalized()) {
+                throw ValidationException::withMessages([
+                    'grn' => ['Cannot record quality tests on a finalized GRN.'],
+                ]);
+            }
+
             $sample = WarehouseSample::create([
                 'goods_receipt_note_id' => $grn->id,
                 'sample_code' => $data['sample_code'] ?? ('SMP-'.date('Ymd').'-'.Str::upper(Str::random(5))),
@@ -269,59 +292,60 @@ class GrnService
      */
     public function finalizePhysicalGrn(GoodsReceiptNote $grn, User $warehouseManager, ?string $remarks = null): GoodsReceiptNote
     {
-        if ($grn->isFinalized()) {
-            throw ValidationException::withMessages([
-                'grn' => ['GRN is already finalized.'],
-            ]);
-        }
+        return \App\Support\SqliteSerializedWrite::run(function () use ($grn, $warehouseManager, $remarks): GoodsReceiptNote {
+            $lockedGrn = GoodsReceiptNote::with(['lineItems', 'weightments', 'qualityTests', 'samples'])
+                ->findOrFail($grn->id);
 
-        $grn->load(['lineItems', 'weightments', 'qualityTests', 'samples']);
-
-        if ($grn->lineItems->isEmpty() || $grn->weightments->isEmpty() || $grn->qualityTests->isEmpty()) {
-            throw ValidationException::withMessages([
-                'grn' => ['GRN finalization requires at least one line item, one weighment, and one quality test.'],
-            ]);
-        }
-
-        foreach ($grn->lineItems as $item) {
-            $sum = round((float) $item->accepted_quantity + (float) $item->rejected_quantity + (float) $item->quarantined_quantity, 4);
-            if (abs((float) $item->received_quantity - $sum) > 0.001) {
+            if ($lockedGrn->isFinalized()) {
                 throw ValidationException::withMessages([
-                    'line_items' => ["Line item '{$item->item_description}' quantities do not balance."],
+                    'grn' => ['GRN is already finalized.'],
                 ]);
             }
-        }
 
-        $payload = [
-            'v' => 1,
-            'grn_id' => $grn->id,
-            'po_id' => $grn->purchase_order_id,
-            'shipment_id' => $grn->shipment_id,
-            'warehouse_id' => $grn->warehouse_id,
-            'items' => $grn->lineItems->map(fn (GrnLineItem $i): array => [
-                'id' => $i->id,
-                'rec' => (string) $i->received_quantity,
-                'acc' => (string) $i->accepted_quantity,
-                'rej' => (string) $i->rejected_quantity,
-                'qua' => (string) $i->quarantined_quantity,
-            ])->values()->all(),
-            'weights' => $grn->weightments->map(fn (WarehouseWeightment $w): array => [
-                'gross' => (string) $w->gross_weight_kg,
-                'tare' => (string) $w->tare_weight_kg,
-                'net' => (string) $w->net_weight_kg,
-            ])->values()->all(),
-            'quality' => $grn->qualityTests->map(fn (WarehouseQualityTest $t): array => [
-                'grade' => $t->assigned_grade,
-                'moisture' => (string) $t->moisture_percent,
-                'outcome' => $t->outcome,
-            ])->values()->all(),
-        ];
+            if ($lockedGrn->lineItems->isEmpty() || $lockedGrn->weightments->isEmpty() || $lockedGrn->qualityTests->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'grn' => ['GRN finalization requires at least one line item, one weighment, and one quality test.'],
+                ]);
+            }
 
-        $hash = 'v1:sha256:'.hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
+            foreach ($lockedGrn->lineItems as $item) {
+                $sum = round((float) $item->accepted_quantity + (float) $item->rejected_quantity + (float) $item->quarantined_quantity, 4);
+                if (abs((float) $item->received_quantity - $sum) > 0.001) {
+                    throw ValidationException::withMessages([
+                        'line_items' => ["Line item '{$item->item_description}' quantities do not balance."],
+                    ]);
+                }
+            }
 
-        return DB::transaction(function () use ($grn, $warehouseManager, $hash, $remarks): GoodsReceiptNote {
+            $payload = [
+                'v' => 1,
+                'grn_id' => $lockedGrn->id,
+                'po_id' => $lockedGrn->purchase_order_id,
+                'shipment_id' => $lockedGrn->shipment_id,
+                'warehouse_id' => $lockedGrn->warehouse_id,
+                'items' => $lockedGrn->lineItems->map(fn (GrnLineItem $i): array => [
+                    'id' => $i->id,
+                    'rec' => (string) $i->received_quantity,
+                    'acc' => (string) $i->accepted_quantity,
+                    'rej' => (string) $i->rejected_quantity,
+                    'qua' => (string) $i->quarantined_quantity,
+                ])->values()->all(),
+                'weights' => $lockedGrn->weightments->map(fn (WarehouseWeightment $w): array => [
+                    'gross' => (string) $w->gross_weight_kg,
+                    'tare' => (string) $w->tare_weight_kg,
+                    'net' => (string) $w->net_weight_kg,
+                ])->values()->all(),
+                'quality' => $lockedGrn->qualityTests->map(fn (WarehouseQualityTest $t): array => [
+                    'grade' => $t->assigned_grade,
+                    'moisture' => (string) $t->moisture_percent,
+                    'outcome' => $t->outcome,
+                ])->values()->all(),
+            ];
+
+            $hash = 'v1:sha256:'.hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
+
             GrnApproval::create([
-                'goods_receipt_note_id' => $grn->id,
+                'goods_receipt_note_id' => $lockedGrn->id,
                 'approval_type' => GrnApproval::TYPE_PHYSICAL_FINALIZATION,
                 'approved_by' => $warehouseManager->id,
                 'role_at_approval' => 'warehouse_manager',
@@ -329,7 +353,7 @@ class GrnService
                 'approved_at' => now(),
             ]);
 
-            $updated = GoodsReceiptNote::where('id', $grn->id)
+            $updated = GoodsReceiptNote::where('id', $lockedGrn->id)
                 ->where('status', GoodsReceiptNote::STATUS_DRAFT)
                 ->update([
                     'status' => GoodsReceiptNote::STATUS_FINALIZED,
@@ -344,7 +368,7 @@ class GrnService
                 ]);
             }
 
-            return $grn->fresh(['lineItems', 'approvals']);
+            return $lockedGrn->fresh(['lineItems', 'approvals']);
         });
     }
 
@@ -365,20 +389,43 @@ class GrnService
             ]);
         }
 
-        return DB::transaction(function () use ($grn, $buyerOfficer, $decision, $reason): GoodsReceiptNote {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($grn, $buyerOfficer, $decision, $reason): GoodsReceiptNote {
+            $lockedGrn = GoodsReceiptNote::findOrFail($grn->id);
+
+            if (! $lockedGrn->isFinalized()) {
+                throw ValidationException::withMessages([
+                    'grn' => ['Physical GRN must be finalized before commercial acceptance or dispute.'],
+                ]);
+            }
+
+            if ($lockedGrn->commercial_status !== GoodsReceiptNote::COMMERCIAL_PENDING) {
+                throw ValidationException::withMessages([
+                    'grn' => ['Commercial decision has already been recorded for this GRN.'],
+                ]);
+            }
+
             $status = $decision === 'accept'
                 ? GoodsReceiptNote::COMMERCIAL_ACCEPTED
                 : GoodsReceiptNote::COMMERCIAL_DISPUTED;
 
-            $grn->update([
-                'commercial_status' => $status,
-                'commercial_accepted_at' => $decision === 'accept' ? now() : null,
-                'commercial_accepted_by' => $decision === 'accept' ? $buyerOfficer->id : null,
-                'commercial_dispute_reason' => $decision === 'dispute' ? $reason : null,
-            ]);
+            $updated = GoodsReceiptNote::where('id', $lockedGrn->id)
+                ->where('status', GoodsReceiptNote::STATUS_FINALIZED)
+                ->where('commercial_status', GoodsReceiptNote::COMMERCIAL_PENDING)
+                ->update([
+                    'commercial_status' => $status,
+                    'commercial_accepted_at' => $decision === 'accept' ? now() : null,
+                    'commercial_accepted_by' => $decision === 'accept' ? $buyerOfficer->id : null,
+                    'commercial_dispute_reason' => $decision === 'dispute' ? $reason : null,
+                ]);
+
+            if ($updated === 0) {
+                throw ValidationException::withMessages([
+                    'grn' => ['Commercial decision has already been recorded for this GRN.'],
+                ]);
+            }
 
             GrnApproval::create([
-                'goods_receipt_note_id' => $grn->id,
+                'goods_receipt_note_id' => $lockedGrn->id,
                 'approval_type' => GrnApproval::TYPE_COMMERCIAL_ACCEPTANCE,
                 'approved_by' => $buyerOfficer->id,
                 'role_at_approval' => 'procurement_officer',
@@ -386,7 +433,7 @@ class GrnService
                 'approved_at' => now(),
             ]);
 
-            return $grn->fresh();
+            return $lockedGrn->fresh();
         });
     }
 
@@ -487,24 +534,7 @@ class GrnService
             return $supersession;
         };
 
-        if (DB::getDriverName() === 'sqlite' && DB::transactionLevel() === 0 && ! DB::getPdo()->inTransaction()) {
-            $pdo = DB::getPdo();
-            $pdo->exec('BEGIN IMMEDIATE');
-
-            try {
-                $sup = $createSupersession();
-                $pdo->exec('COMMIT');
-
-                return $sup;
-            } catch (Throwable $e) {
-                if ($pdo->inTransaction()) {
-                    $pdo->exec('ROLLBACK');
-                }
-                throw $e;
-            }
-        }
-
-        return DB::transaction($createSupersession);
+        return \App\Support\SqliteSerializedWrite::run($createSupersession);
     }
 
     /**

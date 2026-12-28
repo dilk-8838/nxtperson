@@ -6,7 +6,7 @@
 <div class="max-w-4xl mx-auto py-2 sm:py-6">
 
     <!-- Header Section -->
-    <div class="bg-gradient-to-br from-emerald-800 to-emerald-950 rounded-3xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden mb-6">
+    <div class="bg-[#14532d] rounded-2xl p-6 sm:p-8 text-white border border-[#166534] relative overflow-hidden mb-6">
         <div class="absolute -right-8 -bottom-8 w-48 h-48 bg-emerald-600/20 rounded-full blur-2xl"></div>
         <div class="relative z-10">
             <div class="inline-flex items-center gap-2 bg-emerald-700/60 backdrop-blur-xs text-emerald-200 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">

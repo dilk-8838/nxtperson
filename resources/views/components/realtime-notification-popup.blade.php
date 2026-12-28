@@ -218,10 +218,12 @@
                             ? '<svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>'
                             : '<svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>'));
 
+                const defaultNotifUrl = '{{ route("notifications.index") }}';
+                const safeUrl = sanitizeUrl(notif.view_url, defaultNotifUrl);
                 let unreadIndicator = notif.is_read ? '' : '<span class="unread-dot w-2 h-2 rounded-full bg-[#00875a] shrink-0 mt-1"></span>';
 
                 let markReadButton = notif.is_read ? '' : `
-                    <button type="button" class="item-mark-read-btn text-[10px] text-slate-400 hover:text-slate-700 p-0.5 rounded cursor-pointer" title="Mark read" data-id="${notif.id}">
+                    <button type="button" class="item-mark-read-btn text-[10px] text-slate-400 hover:text-slate-700 p-0.5 rounded cursor-pointer" title="Mark read" data-id="${escapeHtml(String(notif.id ?? ''))}">
                         <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     </button>
                 `;
@@ -230,7 +232,7 @@
                     <span class="shrink-0 mt-0.5">${iconSvg}</span>
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-1">
-                            <a href="${notif.view_url || '{{ route("notifications.index") }}'}" class="font-bold text-slate-900 hover:text-[#0c365b] truncate block">
+                            <a href="${escapeHtml(safeUrl)}" class="font-bold text-slate-900 hover:text-[#0c365b] truncate block">
                                 ${escapeHtml(notif.title)}
                             </a>
                             <div class="flex items-center gap-1 shrink-0">
@@ -242,7 +244,7 @@
                             ${escapeHtml(notif.message)}
                         </p>
                         <span class="text-[10px] text-slate-400 mt-1 block font-mono">
-                            ${notif.time_ago || ''}
+                            ${escapeHtml(notif.time_ago || '')}
                         </span>
                     </div>
                 `;
@@ -284,8 +286,9 @@
             if (!toast) return;
 
             // Configure icon / image
-            if (notif.image_url) {
-                toastImg.src = notif.image_url;
+            const safeImageUrl = sanitizeUrl(notif.image_url, '');
+            if (safeImageUrl) {
+                toastImg.src = safeImageUrl;
                 toastImg.classList.remove('hidden');
                 toastFallbackIcon.classList.add('hidden');
             } else {
@@ -337,7 +340,7 @@
                 toastMetaBadges.classList.add('hidden');
             }
 
-            toastViewLink.href = notif.view_url || '{{ route("notifications.index") }}';
+            toastViewLink.href = sanitizeUrl(notif.view_url, '{{ route("notifications.index") }}');
             toastViewText.textContent = notif.action_label || 'View Details';
 
             // Animate slide-in
@@ -346,6 +349,22 @@
 
             if (hideTimeout) clearTimeout(hideTimeout);
             hideTimeout = setTimeout(hideToast, 10000); // Auto-hide after 10s
+        }
+
+        function sanitizeUrl(url, fallback) {
+            if (typeof url !== 'string') return fallback;
+            const trimmed = url.trim();
+            if (!trimmed || trimmed.includes('\\')) return fallback;
+            if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+            try {
+                const parsed = new URL(trimmed, window.location.origin);
+                if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                    return parsed.href;
+                }
+            } catch (e) {
+                return fallback;
+            }
+            return fallback;
         }
 
         function hideToast() {

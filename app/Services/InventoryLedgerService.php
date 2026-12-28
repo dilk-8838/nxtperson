@@ -48,6 +48,24 @@ class InventoryLedgerService
             ]);
         }
 
+        if ($storageCompartment->status !== WarehouseCompartment::STATUS_ACTIVE) {
+            throw ValidationException::withMessages([
+                'storage_compartment_id' => ['Storage compartment must be active.'],
+            ]);
+        }
+
+        if ($quarantineCompartment && (int) $quarantineCompartment->warehouse_id !== (int) $grn->warehouse_id) {
+            throw ValidationException::withMessages([
+                'quarantine_compartment_id' => ['Quarantine compartment must belong to the GRN warehouse.'],
+            ]);
+        }
+
+        if ($quarantineCompartment && $quarantineCompartment->status !== WarehouseCompartment::STATUS_ACTIVE) {
+            throw ValidationException::withMessages([
+                'quarantine_compartment_id' => ['Quarantine compartment must be active.'],
+            ]);
+        }
+
         $this->runSerializedWrite(function () use ($grn, $storageCompartment, $quarantineCompartment, $actor, $idempotencyKey): void {
             if (InventoryLedgerEntry::where('idempotency_key', 'like', $idempotencyKey.':%')->exists()) {
                 return;
@@ -69,6 +87,15 @@ class InventoryLedgerService
                 $quarantinedMicro = InventoryLedgerEntry::toMicroUnits((float) $item->quarantined_quantity);
 
                 if ($acceptedMicro > 0) {
+                    $this->assertCompartmentCompatible(
+                        $storageCompartment,
+                        (string) $item->item_description,
+                        $item->assigned_grade,
+                        $ownerType,
+                        $ownerId ? (int) $ownerId : null,
+                        'storage_compartment_id'
+                    );
+
                     $this->postDoubleEntry(
                         txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
                         idempotencyPrefix: "{$idempotencyKey}:line{$index}:acc",
@@ -97,6 +124,21 @@ class InventoryLedgerService
                             'quarantine_compartment_id' => ['Quarantined quantities require a designated quarantine zone compartment.'],
                         ]);
                     }
+
+                    if ((int) $quarantineCompartment->warehouse_id !== (int) $grn->warehouse_id) {
+                        throw ValidationException::withMessages([
+                            'quarantine_compartment_id' => ['Quarantine compartment must belong to the GRN warehouse.'],
+                        ]);
+                    }
+
+                    $this->assertCompartmentCompatible(
+                        $quarantineCompartment,
+                        (string) $item->item_description,
+                        $item->assigned_grade,
+                        $ownerType,
+                        $ownerId ? (int) $ownerId : null,
+                        'quarantine_compartment_id'
+                    );
 
                     $this->postDoubleEntry(
                         txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
@@ -1269,23 +1311,6 @@ class InventoryLedgerService
 
     protected function runSerializedWrite(callable $callback): void
     {
-        if (DB::getDriverName() === 'sqlite' && DB::transactionLevel() === 0 && ! DB::getPdo()->inTransaction()) {
-            $pdo = DB::getPdo();
-            $pdo->exec('BEGIN IMMEDIATE');
-
-            try {
-                $callback();
-                $pdo->exec('COMMIT');
-            } catch (Throwable $e) {
-                if ($pdo->inTransaction()) {
-                    $pdo->exec('ROLLBACK');
-                }
-                throw $e;
-            }
-
-            return;
-        }
-
-        DB::transaction($callback);
+        \App\Support\SqliteSerializedWrite::run($callback);
     }
 }

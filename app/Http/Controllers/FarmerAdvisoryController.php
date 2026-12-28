@@ -23,8 +23,16 @@ class FarmerAdvisoryController extends Controller
     protected function getActiveFarmer(): User
     {
         $user = Auth::user();
-        if ($user && $user->isFarmer()) {
+        if ($user) {
+            if (! $user->isFarmer() && ! $user->isAdmin()) {
+                abort(403, 'Farmer account required.');
+            }
+
             return $user;
+        }
+
+        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+            abort(401, 'Authentication required.');
         }
 
         return User::firstOrCreate(
@@ -99,6 +107,8 @@ class FarmerAdvisoryController extends Controller
         // Generate ticket number
         $ticketNumber = 'ADV-GJ-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -4));
 
+        $isAiAvailable = (bool) ($diagnosis['is_available'] ?? true);
+
         $advisory = Advisory::create([
             'ticket_number' => $ticketNumber,
             'crop_slug' => $cropSlug,
@@ -108,14 +118,14 @@ class FarmerAdvisoryController extends Controller
             'issue_description' => $validated['issue_description'],
             'image_path' => $photoPath,
             'symptom_key' => $symptomKey,
-            'ai_diagnosis_title' => $diagnosis['title'] ?? 'Agronomic Diagnostic Assessment',
+            'ai_diagnosis_title' => $isAiAvailable ? ($diagnosis['title'] ?? 'Agronomic Diagnostic Assessment') : 'Pending Agronomist Review (AI Unavailable)',
             'ai_diagnosis_description' => $diagnosis['description'] ?? 'Preliminary symptom review recorded.',
-            'ai_recommended_solution' => $diagnosis['solution'] ?? 'Consult an authorized agricultural extension agronomist.',
-            'ai_confidence' => $diagnosis['confidence'] ?? 'Demonstration Symptom Match',
-            'status' => 'analyzed',
-            'assigned_agronomist' => 'Dr. R. K. Patel (Agronomy Lead)',
-            'agronomist_notes' => 'Automated symptom match verified against Gujarat University extension protocol.',
-            'is_demonstration' => true,
+            'ai_recommended_solution' => $isAiAvailable ? ($diagnosis['solution'] ?? 'Consult an authorized agricultural extension agronomist.') : 'Automated recommendation unavailable; case queued for authorized agronomist review.',
+            'ai_confidence' => $isAiAvailable ? ($diagnosis['confidence'] ?? 'Demonstration Symptom Match') : 'N/A (Pending Review)',
+            'status' => $isAiAvailable ? 'analyzed' : 'pending_agronomist',
+            'assigned_agronomist' => $isAiAvailable ? 'Dr. R. K. Patel (Agronomy Lead)' : null,
+            'agronomist_notes' => $isAiAvailable ? 'Automated symptom match verified against Gujarat University extension protocol.' : null,
+            'is_demonstration' => $isAiAvailable ? (bool) ($diagnosis['is_demonstration'] ?? true) : false,
         ]);
 
         return redirect()->route('farmer.advisory')

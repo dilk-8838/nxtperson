@@ -1,31 +1,60 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Disputes & Mediation — NxtPerson Agritech')
 
-@section('content')
-<div class="bg-slate-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
-        <h1 class="text-2xl font-black text-[#0c365b]">Dispute Resolution &amp; Mediation</h1>
-        @if(session('success'))
-            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold">{{ session('success') }}</div>
-        @endif
-        @if($errors->any())
-            <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs">{{ $errors->first() }}</div>
-        @endif
-        <div class="bg-white rounded-3xl p-6 border border-slate-200 space-y-3">
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Dispute Resolution</p>
+    <p class="text-[10.5px] text-slate-400 truncate">Mediation &amp; SLA Queue</p>
+@endsection
+
+@section('dashboard-content')
+    <x-dashboard.page-header
+        title="Dispute Resolution & Mediation"
+        context="Track escalated commercial disputes, mediation timelines, and SLA due dates"
+        :breadcrumbs="[
+            ['label' => 'Disputes'],
+        ]" />
+
+    <section class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-[#e3e5e8] flex items-center justify-between gap-2">
+            <h2 class="text-[14px] font-semibold text-[#0c365b]">Active &amp; Historical Disputes</h2>
+            <span class="text-[11.5px] text-slate-500 tabular-nums">{{ $disputes->total() }} total</span>
+        </div>
+
+        <div class="divide-y divide-[#e3e5e8]">
             @forelse($disputes as $dispute)
-                <a href="{{ route('disputes.show', $dispute->id) }}" class="block p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#0c365b]">
-                    <div class="flex items-center justify-between">
-                        <span class="font-bold text-sm text-[#0c365b]">#{{ $dispute->dispute_number }} — {{ ucfirst(str_replace('_', ' ', $dispute->category)) }}</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Level {{ $dispute->current_level }} &bull; {{ ucfirst($dispute->status) }}</span>
+                <a href="{{ route('disputes.show', $dispute->id) }}"
+                   class="block px-4 sm:px-5 py-4 hover:bg-[#f6f7f9] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0c365b]/30">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-semibold text-[13px] text-[#0c365b]">
+                            <span class="font-mono">#{{ $dispute->dispute_number }}</span>
+                            <span class="text-slate-400 font-normal mx-1">—</span>
+                            <span>{{ ucfirst(str_replace('_', ' ', $dispute->category)) }}</span>
+                        </span>
+                        <div class="inline-flex items-center gap-2 shrink-0">
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10.5px] font-semibold tabular-nums">Level {{ $dispute->current_level }}</span>
+                            <x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($dispute->status))" :status="$dispute->status" />
+                        </div>
                     </div>
-                    <p class="text-xs text-slate-500 mt-1">PO #{{ $dispute->purchaseOrder?->po_number }} &bull; SLA Due: {{ $dispute->sla_due_at?->format('d M Y') }}</p>
+                    <p class="text-[11.5px] text-slate-500 mt-1 tabular-nums">
+                        PO #{{ $dispute->purchaseOrder?->po_number ?? '—' }}
+                        &bull; SLA Due: {{ $dispute->sla_due_at?->format('d M Y') ?? '—' }}
+                    </p>
                 </a>
             @empty
-                <p class="text-xs text-slate-500">No active disputes.</p>
+                <div class="p-8">
+                    <x-dashboard.empty-state
+                        title="No active disputes"
+                        message="No disputes have been escalated against your organization's orders."
+                        icon="shield-check" />
+                </div>
             @endforelse
-            {{ $disputes->links() }}
         </div>
-    </div>
-</div>
+
+        @if($disputes->hasPages())
+            <div class="px-4 sm:px-5 py-3 border-t border-[#e3e5e8] bg-[#f8f9fb]">
+                {{ $disputes->links() }}
+            </div>
+        @endif
+    </section>
 @endsection

@@ -1,47 +1,27 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Rating & Reputation Moderation Console — NxtPerson Admin')
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container space-y-8">
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Ratings Oversight</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Moderation &amp; Disputes</p>
+@endsection
 
-        {{-- Breadcrumbs & Header --}}
-        <div>
-            <nav class="flex items-center gap-2 text-xs text-stone-500 mb-2">
-                <a href="{{ route('admin.index') }}" class="hover:text-emerald-800">Admin Console</a>
-                <span>/</span>
-                <span class="text-stone-900 font-semibold">Verified Ratings &amp; Reputation Oversight</span>
-            </nav>
-
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                            <x-icon name="shield-check" class="w-4 h-4 inline-block" /> Platform Trust Integrity
-                        </span>
-                        <span class="text-xs text-stone-500">Commercial Audit Console</span>
-                    </div>
-                    <h1 class="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-                        Rating Moderation &amp; Dispute Management
-                    </h1>
-                </div>
-
-                <div class="flex items-center gap-3">
-                    <a href="{{ route('admin.index') }}" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-stone-700 hover:bg-stone-100 border border-stone-200 transition">
-                        &larr; Admin Overview
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        {{-- Flash Messages --}}
-        @if(session('success'))
-            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between">
-                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /> {{ session('success') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
+@section('dashboard-content')
+<div class="space-y-5">
+    <x-dashboard.page-header
+        title="Rating Moderation &amp; Dispute Management"
+        context="Platform trust integrity and commercial audit console for verified ratings and disputes."
+        :breadcrumbs="[
+            ['label' => 'Admin Console', 'url' => route('admin.index')],
+            ['label' => 'Verified Ratings'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('admin.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Admin Overview
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         {{-- 1. Metrics & Statistics Bar --}}
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -237,8 +217,6 @@
                 </div>
             @endif
         </div>
-
-    </div>
 </div>
 @endsection
 

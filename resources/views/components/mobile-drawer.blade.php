@@ -81,7 +81,7 @@
                     <span>Logout</span>
                 </button>
             </form>
-        @else
+        @elseif(!request()->routeIs('home'))
             <div class="grid grid-cols-2 gap-2 pt-1 pb-1">
                 <a href="{{ route('login') }}" 
                    id="mobile-drawer-login-btn"
@@ -199,12 +199,21 @@
                                     ? __($col['title_key'])
                                     : ($col['default_title'] ?? '');
                             @endphp
+                            @php
+                                $colRouteUrl = (!empty($col['route']) && \Illuminate\Support\Facades\Route::has($col['route']))
+                                    ? route($col['route'])
+                                    : null;
+                            @endphp
                             <div class="space-y-1">
-                                <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2 pt-1 flex items-center gap-1.5">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-stone-500 px-2 pt-1 flex items-center gap-1.5">
                                     @if(!empty($col['icon']))
-                                        <x-icon :name="$col['icon']" class="w-3 h-3 text-stone-400" />
+                                        <x-icon :name="$col['icon']" class="w-3 h-3 text-stone-500" />
                                     @endif
-                                    <span>{{ $colTitle }}</span>
+                                    @if($colRouteUrl)
+                                        <a href="{{ $colRouteUrl }}" class="hover:text-emerald-800 transition-colors">{{ $colTitle }} →</a>
+                                    @else
+                                        <span>{{ $colTitle }}</span>
+                                    @endif
                                 </div>
                                 @foreach($col['links'] ?? [] as $link)
                                     @php
@@ -255,6 +264,7 @@
             </div>
         </div>
 
+        @if(config('app.demo_mode', false) && ! app()->environment('production'))
         <!-- Role Switcher -->
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Active Demo Persona</span>
@@ -263,7 +273,6 @@
                 <span>{{ $roleLabels[$currentRole]['label'] ?? 'Farmer' }}</span>
             </span>
         </div>
-        @if(config('app.demo_mode', false) && ! app()->environment('production'))
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-center text-xs">
             <form action="{{ route('demo.switch-role') }}" method="POST">
                 @csrf
@@ -297,6 +306,7 @@
                     <span>FPO / Coop</span>
                 </button>
             </form>
+            @if(config('app.demo_admin_enabled', false) || session('preview_admin_authorized') || (\Illuminate\Support\Facades\Auth::user()?->hasRole('admin')))
             <form action="{{ route('demo.switch-role') }}" method="POST" class="col-span-2 sm:col-span-1">
                 @csrf
                 <input type="hidden" name="role" value="admin">
@@ -305,6 +315,7 @@
                     <span>Admin</span>
                 </button>
             </form>
+            @endif
         </div>
         @endif
 

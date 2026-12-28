@@ -1,10 +1,11 @@
 @php
     $currentLocale = app()->getLocale();
     $authUser = \Illuminate\Support\Facades\Auth::user();
-    $operationalContext = $authUser ? $authUser->operationalContext() : session('demo_role', 'farmer');
+    $isDemoUiEnabled = config('app.demo_mode', false) && ! app()->isProduction();
+    $operationalContext = $authUser ? $authUser->operationalContext() : ($isDemoUiEnabled ? session('demo_role', 'farmer') : 'guest');
     $myDashboardUrl = $authUser ? $authUser->authorizedDashboardUrl() : route('home');
-    // Prioritize actual authenticated user role, fallback to demo session role
-    $currentRole = $authUser ? $authUser->role : session('demo_role', 'farmer');
+    // Prioritize actual authenticated user role, fallback to demo session role only in non-prod demo mode
+    $currentRole = $authUser ? $authUser->role : ($isDemoUiEnabled ? session('demo_role', 'farmer') : 'guest');
 
     $roleLabels = [
         'farmer' => ['label' => 'Farmer Mode', 'icon' => 'leaf', 'color' => 'bg-emerald-100 text-emerald-800 border-emerald-300'],
@@ -40,6 +41,7 @@
     <div class="bg-[#071f37] text-slate-200 text-[11px] sm:text-xs py-1.5 px-2.5 sm:px-4 border-b border-[#051627]">
         <div class="w-full max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-4 xl:px-6 flex items-center justify-between gap-1.5 min-w-0">
             <div class="flex items-center gap-2 min-w-0 shrink">
+                @if($isDemoUiEnabled)
                 <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#00875a]/20 text-[#34d399] border border-[#00875a]/40 font-semibold text-[10px] truncate">
                     <span class="h-1.5 w-1.5 rounded-full bg-[#34d399] animate-pulse shrink-0"></span>
                     <span class="truncate">{{ __('messages.simulated_tag') }}</span>
@@ -47,6 +49,7 @@
                 <span class="hidden md:inline text-slate-300 text-[11px] truncate">
                     {{ __('messages.demo_banner') }}
                 </span>
+                @endif
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -88,45 +91,11 @@
                 <span class="sr-only">NxtPerson</span>
             </a>
 
-            <!-- Region 2: Primary Navigation (5 direct + compact More menu on all desktop widths >=1280px) -->
-            @php
-                $moreItemIds = ['media', 'career', 'contact-us'];
-                $primaryNavItems = array_values(array_filter($navItems, fn ($i) => ! in_array($i['id'] ?? '', $moreItemIds, true)));
-                $moreNavItems = array_values(array_filter($navItems, fn ($i) => in_array($i['id'] ?? '', $moreItemIds, true)));
-            @endphp
-            <nav class="hidden xl:flex flex-1 items-center justify-center gap-1 font-semibold text-slate-700 shrink-0" aria-label="Main Navigation">
-                @foreach($primaryNavItems as $item)
+            <!-- Region 2: Primary Navigation (8 direct corporate items on desktop xl+) -->
+            <nav class="hidden xl:flex flex-1 items-center justify-center gap-0.5 2xl:gap-1 font-semibold text-slate-700 min-w-0" aria-label="Main Navigation">
+                @foreach($navItems as $item)
                     <x-mega-menu :item="$item" />
                 @endforeach
-
-                @if(count($moreNavItems) > 0)
-                    <details id="nav-more-dropdown" class="relative shrink-0">
-                        <summary class="list-none inline-flex items-center gap-1 px-2.5 py-1.5 text-[13px] font-semibold rounded-xl text-stone-700 hover:text-emerald-800 hover:bg-stone-50 transition-all whitespace-nowrap cursor-pointer select-none focus:outline-hidden focus:ring-2 focus:ring-emerald-600">
-                            <span>More</span>
-                            <svg class="w-3.5 h-3.5 text-stone-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
-                            </svg>
-                        </summary>
-                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-200/90 z-50 overflow-hidden py-1.5">
-                            @foreach($moreNavItems as $item)
-                                @php
-                                    $moreLabel = isset($item['label_key']) && \Illuminate\Support\Facades\Lang::has($item['label_key'])
-                                        ? __($item['label_key'])
-                                        : ($item['default_label'] ?? $item['id']);
-                                    $moreHref = isset($item['route']) ? route($item['route']) : '/';
-                                @endphp
-                                <a href="{{ $moreHref }}"
-                                   id="nav-link-{{ $item['id'] ?? 'item' }}"
-                                   class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 transition-colors">
-                                    @if(!empty($item['icon']))
-                                        <x-icon :name="$item['icon']" class="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                                    @endif
-                                    <span>{{ $moreLabel }}</span>
-                                </a>
-                            @endforeach
-                        </div>
-                    </details>
-                @endif
             </nav>
 
             <!-- Region 3: Right-Side Action Controls (never shrinks, never overlaps nav) -->
@@ -247,6 +216,7 @@
                         </div>
                     </details>
                 @else
+                    @if(!request()->routeIs('home'))
                     <a href="{{ route('login') }}" 
                        id="nav-login-btn" 
                        class="hidden md:inline-flex items-center justify-center h-9 px-3.5 text-xs font-semibold rounded-full border border-slate-300 text-[#0c365b] hover:bg-slate-50 hover:border-slate-400 transition-all whitespace-nowrap shrink-0">
@@ -257,9 +227,11 @@
                        class="hidden sm:inline-flex items-center justify-center h-9 px-3.5 text-xs font-semibold rounded-full border border-emerald-300 text-emerald-800 hover:bg-emerald-50 hover:border-emerald-500 transition-all whitespace-nowrap shrink-0">
                         Register
                     </a>
+                    @endif
                 @endif
 
-                <!-- Single Primary Header CTA (Sell Produce / Persona CTA) -->
+                <!-- Single Primary Header CTA (Sell Produce hidden on homepage; visible inside verticals & authenticated) -->
+                @if(!request()->routeIs('home') || $authUser)
                 <a href="{{ $ctaRoute }}" 
                    id="header-primary-cta" 
                    class="inline-flex items-center justify-center gap-1.5 h-9 px-3 sm:px-3.5 text-xs font-bold rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white shadow-xs hover:shadow-md transition-all whitespace-nowrap shrink-0 group" 
@@ -268,6 +240,7 @@
                     <span>{{ $ctaLabel }}</span>
                     <span class="hidden sm:inline group-hover:translate-x-0.5 transition-transform">→</span>
                 </a>
+                @endif
 
                 <!-- Mobile Hamburger Toggle Button -->
                 <button type="button" 
@@ -407,6 +380,7 @@
                 const mobileDrawer = document.getElementById('mobile-drawer');
                 if (mobileDrawer && !mobileDrawer.classList.contains('hidden')) {
                     toggleMobileDrawer(false);
+                    if (drawerBtn) drawerBtn.focus();
                 }
             }
         });
@@ -419,7 +393,7 @@
 
         function toggleMobileDrawer(forceState) {
             if (!mobileDrawer) return;
-            const isOpen = forceState !== undefined ? !forceState : mobileDrawer.classList.contains('hidden');
+            const isOpen = forceState !== undefined ? forceState : mobileDrawer.classList.contains('hidden');
             
             if (isOpen) {
                 mobileDrawer.classList.remove('hidden');

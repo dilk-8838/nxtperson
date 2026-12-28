@@ -1,49 +1,28 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', "Admin Audit: Lot #{$lot->lot_number} — Quality Override & Procurement")
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-6xl">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('admin.index') }}" class="hover:text-emerald-800">Admin Portal</a>
-            <span>/</span>
-            <a href="{{ route('admin.produce.index') }}" class="hover:text-emerald-800">Produce Management</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">{{ $lot->lot_number }}</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $lot->lot_number }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ $lot->crop->en_name ?? ucfirst($lot->crop_slug) }}</p>
+@endsection
 
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
-                <div class="flex items-center gap-2 font-medium">
-                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> {{ session('success') }}
-                </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
-
-        @if(session('warning'))
-            <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex items-center justify-between">
-                <div class="flex items-center gap-2 font-medium">
-                    <span><x-icon name="info" class="w-4 h-4 inline-block" /></span> {{ session('warning') }}
-                </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-amber-700 hover:text-amber-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
-
-        @if($errors->any())
-            <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-sm">
-                <p class="font-bold mb-1">Action could not be completed:</p>
-                <ul class="list-disc pl-5 text-xs space-y-0.5">
-                    @foreach($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+@section('dashboard-content')
+<div class="space-y-5">
+    <x-dashboard.page-header
+        :title="'Lot #' . $lot->lot_number . ' Audit'"
+        :context="($lot->crop->en_name ?? ucfirst($lot->crop_slug)) . ' — ' . $lot->variety"
+        :breadcrumbs="[
+            ['label' => 'Admin Portal', 'url' => route('admin.index')],
+            ['label' => 'Produce Management', 'url' => route('admin.produce.index')],
+            ['label' => $lot->lot_number],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('admin.produce.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Produce Hub
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         <!-- Header Card -->
         <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/80 mb-8">
@@ -199,6 +178,7 @@
                     </h3>
 
                     <!-- Benchmark Guidance Box -->
+                    @if(($pricing['is_available'] ?? true) && ($pricing['indicative_price_per_kg'] ?? null) !== null)
                     <div class="p-4 rounded-2xl bg-stone-100 text-xs text-stone-700 my-4 space-y-1.5">
                         <div class="flex justify-between">
                             <span class="text-stone-500">Mandi Benchmark Yard:</span>
@@ -213,6 +193,12 @@
                             <strong class="text-emerald-800 text-sm">₹{{ number_format((float)$pricing['estimated_lot_valuation'], 2) }}</strong>
                         </div>
                     </div>
+                    @else
+                    <div class="p-4 rounded-2xl bg-stone-100 text-xs text-stone-600 my-4">
+                        <strong class="text-stone-800 block mb-1">Indicative Benchmark Pricing Unavailable</strong>
+                        {{ $pricing['calculation_explanation'] ?? 'Live APMC market benchmark pricing is currently unavailable.' }}
+                    </div>
+                    @endif
                 </div>
 
                 <!-- 1. Price Approval Form -->
@@ -228,7 +214,7 @@
                                     Procurement Rate (₹/kg)
                                 </label>
                                 <input type="number" step="0.5" name="approved_procurement_price_per_kg" id="approved_procurement_price_per_kg" 
-                                       value="{{ old('approved_procurement_price_per_kg', $lot->approved_procurement_price_per_kg ?? $pricing['indicative_price_per_kg']) }}" 
+                                       value="{{ old('approved_procurement_price_per_kg', $lot->approved_procurement_price_per_kg ?? ($pricing['indicative_price_per_kg'] ?? '')) }}" 
                                        required class="w-full bg-white border border-stone-300 rounded-xl py-2 px-3 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-blue-600">
                             </div>
                             <div>
@@ -236,7 +222,7 @@
                                     Buyer Sale Rate (₹/kg)
                                 </label>
                                 <input type="number" step="0.5" name="buyer_sale_price_per_kg" id="buyer_sale_price_per_kg" 
-                                       value="{{ old('buyer_sale_price_per_kg', $lot->buyer_sale_price_per_kg ?? round($pricing['indicative_price_per_kg'] * 1.10, 2)) }}" 
+                                       value="{{ old('buyer_sale_price_per_kg', $lot->buyer_sale_price_per_kg ?? (($pricing['indicative_price_per_kg'] ?? null) !== null ? round($pricing['indicative_price_per_kg'] * 1.10, 2) : '')) }}" 
                                        required class="w-full bg-white border border-stone-300 rounded-xl py-2 px-3 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-blue-600">
                             </div>
                         </div>
@@ -284,8 +270,12 @@
                             <label for="publish_sale_price" class="block text-[11px] font-bold text-stone-700 mb-1">
                                 Final Buyer Marketplace Rate (₹/kg)
                             </label>
+                            @php
+                                $basePrice = $lot->approved_procurement_price_per_kg ?? ($pricing['indicative_price_per_kg'] ?? null);
+                                $suggestedSalePrice = $basePrice !== null ? round((float) $basePrice * 1.10, 2) : '';
+                            @endphp
                             <input type="number" step="0.5" name="buyer_sale_price_per_kg" id="publish_sale_price" 
-                                   value="{{ old('buyer_sale_price_per_kg', $lot->buyer_sale_price_per_kg ?? round(($lot->approved_procurement_price_per_kg ?? $pricing['indicative_price_per_kg']) * 1.10, 2)) }}" 
+                                   value="{{ old('buyer_sale_price_per_kg', $lot->buyer_sale_price_per_kg ?? $suggestedSalePrice) }}" 
                                    required class="w-full bg-white border border-stone-300 rounded-xl py-2 px-3 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-emerald-600">
                         </div>
 
@@ -309,6 +299,5 @@
                 </div>
             </div>
         </div>
-    </div>
 </div>
 @endsection

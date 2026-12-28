@@ -1,17 +1,19 @@
 @extends('layouts.app')
 
+@section('theme', 'agriculture')
 @section('title', 'Farmer Dashboard - NxtPerson AgriTech')
 
 @section('content')
-<div class="py-8 sm:py-10 bg-stone-50 min-h-screen">
+<div class="py-8 sm:py-10 bg-[#fafcf7] min-h-screen">
     <div class="agri-container">
         <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-6" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-700 transition-colors">Home</a>
+        <nav class="flex items-center gap-2 text-xs text-[#3f5a47] mb-6" aria-label="Breadcrumb">
+            <a href="{{ route('home') }}" class="hover:text-[#15803d] transition-colors">Home</a>
             <span>/</span>
-            <span class="text-emerald-800 font-semibold">Farmer Dashboard</span>
+            <span class="text-[#14532d] font-bold">Farmer Dashboard</span>
         </nav>
 
+        @if(config('app.demo_mode', false) && ! app()->isProduction())
         <!-- Demonstration Notice Banner -->
         <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
             <span class="text-2xl shrink-0"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
@@ -20,34 +22,36 @@
                 You are viewing the interactive <strong>Farmer Persona Portal</strong>. Farm plot telemetry, NDVI vegetative scores, and advisory tickets reflect simulated evaluation data for Gujarat agro-ecological zones.
             </div>
         </div>
+        @endif
 
         @if(session('role_message'))
-            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center justify-between">
+            <div class="mb-6 p-4 rounded-2xl bg-[#eaf4e8] border border-[#b6d1b0] text-[#14532d] text-xs sm:text-sm flex items-center justify-between">
                 <span>{{ session('role_message') }}</span>
-                <span class="text-emerald-700 font-bold"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Active Session</span>
+                <span class="text-[#15803d] font-bold"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Active Session</span>
             </div>
         @endif
 
-        <!-- Farmer Profile Header -->
-        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs mb-8">
+        <!-- Farmer Profile Header (Agriculture Forest Green Contour Banner) -->
+        <div class="bg-white rounded-3xl border border-[#d4e4d0] p-6 sm:p-8 shadow-sm mb-8 overflow-hidden relative">
+            <div class="absolute inset-x-0 top-0 h-2 bg-[#15803d]" aria-hidden="true"></div>
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div class="flex items-start gap-4 sm:gap-5">
-                    <div class="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-gradient-to-br from-[#0c365b] to-[#00875a] text-white flex items-center justify-center text-3xl sm:text-4xl shadow-md shrink-0">
-                        <x-icon name="user" class="w-4 h-4 inline-block" />
+                    <div class="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-[#14532d] text-white flex items-center justify-center text-3xl sm:text-4xl shadow-md shrink-0">
+                        <x-icon name="user" class="w-7 h-7 inline-block" />
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#00875a]/15 text-[#00875a] border border-[#00875a]/30">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#eaf4e8] text-[#14532d] border border-[#b6d1b0]">
                                 Verified Gujarat Farmer
                             </span>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
-                                <x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $profile->village ?? 'Gondal' }}, {{ $district }} Hub
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#fafcf7] text-[#3f5a47] border border-[#d4e4d0]">
+                                <x-icon name="map-pin" class="w-3.5 h-3.5 inline-block" /> {{ $profile->village ?? 'Gondal' }}, {{ $district }} Hub
                             </span>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#eaf4e8] text-[#15803d]">
                                 KYC Verified
                             </span>
                         </div>
-                        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#14532d] tracking-tight">
                             {{ $user ? $user->name : 'Suresh Patel' }}
                         </h1>
                         <p class="text-xs sm:text-sm text-slate-500 mt-0.5 flex flex-wrap items-center gap-3">
@@ -169,7 +173,7 @@
                             <span class="text-xl"><x-icon name="file-text" class="w-5 h-5 inline-block" /></span>
                             <div>
                                 <h2 class="text-base sm:text-lg font-bold text-stone-900">Crop Advisory & Diagnosis Records</h2>
-                                <p class="text-xs text-stone-500">Live SQLite demonstration records with simulated AI output and escalation state</p>
+                                <p class="text-xs text-stone-500">{{ config('app.demo_mode', false) ? 'Live SQLite demonstration records with simulated AI output and escalation state' : 'Crop advisory and agronomic escalation records' }}</p>
                             </div>
                         </div>
                         <a href="{{ route('advisory.history') }}" class="text-xs font-bold text-emerald-700 hover:text-emerald-900">
@@ -250,36 +254,44 @@
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
                             <span class="text-xl"><x-icon name="cloud-sun" class="w-5 h-5 inline-block" /></span>
-                            <h2 class="text-base font-bold text-stone-900">Rajkot Agro-Climate</h2>
+                            <h2 class="text-base font-bold text-stone-900">{{ $user->district ?? 'Rajkot' }} Agro-Climate</h2>
                         </div>
+                        @if($weather)
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
                             {{ $weather['spray_window'] ?? 'Optimal Spray' }}
                         </span>
+                        @endif
                     </div>
 
+                    @if($weather)
                     <div class="flex items-baseline gap-2 mb-3">
-                        <span class="text-4xl font-extrabold text-stone-900">{{ $weather['temperature'] ?? 28 }}°C</span>
-                        <span class="text-xs text-stone-500 font-medium">{{ $weather['condition'] ?? 'Clear Horizons' }}</span>
+                        <span class="text-4xl font-extrabold text-stone-900">{{ $weather['temperature'] }}°C</span>
+                        <span class="text-xs text-stone-500 font-medium">{{ $weather['condition'] }}</span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2 text-xs bg-stone-50 p-3 rounded-2xl mb-4">
                         <div>
                             <span class="text-[10px] text-stone-400 uppercase font-bold block">Humidity</span>
-                            <span class="font-bold text-stone-800">{{ $weather['humidity'] ?? 58 }}%</span>
+                            <span class="font-bold text-stone-800">{{ $weather['humidity'] }}%</span>
                         </div>
                         <div>
                             <span class="text-[10px] text-stone-400 uppercase font-bold block">Wind</span>
-                            <span class="font-bold text-stone-800">{{ $weather['wind_speed'] ?? 11 }} km/h ({{ $weather['wind_direction'] ?? 'NW' }})</span>
+                            <span class="font-bold text-stone-800">{{ $weather['wind_speed'] }} km/h ({{ $weather['wind_direction'] ?? 'NW' }})</span>
                         </div>
                         <div>
                             <span class="text-[10px] text-stone-400 uppercase font-bold block">Rain Chance</span>
-                            <span class="font-bold text-stone-800">{{ $weather['rainfall_probability'] ?? 12 }}%</span>
+                            <span class="font-bold text-stone-800">{{ $weather['rainfall_probability'] }}%</span>
                         </div>
                         <div>
-                            <span class="text-[10px] text-stone-400 uppercase font-bold block">Soil Temp</span>
-                            <span class="font-bold text-stone-800">24.2°C</span>
+                            <span class="text-[10px] text-stone-400 uppercase font-bold block">Soil Moisture</span>
+                            <span class="font-bold text-stone-800">{{ $weather['soil_moisture'] ?? 'N/A' }}</span>
                         </div>
                     </div>
+                    @else
+                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-xs text-stone-600 mb-4">
+                        Live weather telemetry is currently unavailable.
+                    </div>
+                    @endif
 
                     <a href="{{ route('weather.index') }}" class="block text-center w-full py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold transition-colors">
                         View 7-Day Micro-Climate Guide →
@@ -331,7 +343,7 @@
                     </div>
 
                     <div class="space-y-3">
-                        @foreach($mandiPrices as $m)
+                        @forelse($mandiPrices as $m)
                             <div class="flex items-center justify-between p-2.5 rounded-2xl bg-stone-50 border border-stone-200/60">
                                 <div>
                                     <div class="font-bold text-stone-900 text-xs">{{ $m->commodity_name }}</div>
@@ -339,10 +351,16 @@
                                 </div>
                                 <div class="text-right">
                                     <div class="font-extrabold text-emerald-800 text-sm">₹{{ number_format($m->modal_price) }}</div>
-                                    <div class="text-[10px] text-emerald-600 font-bold">{{ $m->trend_percentage ?? '+2.1%' }}</div>
+                                    @if(! empty($m->trend_percentage))
+                                        <div class="text-[10px] text-emerald-600 font-bold">{{ $m->trend_percentage }}</div>
+                                    @endif
                                 </div>
                             </div>
-                        @endforeach
+                        @empty
+                            <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-xs text-stone-600 text-center">
+                                Live APMC price feed is currently unavailable.
+                            </div>
+                        @endforelse
                     </div>
                 </div>
             </div>

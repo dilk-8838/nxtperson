@@ -91,7 +91,7 @@ class FpoReportController extends Controller
         try {
             $pdf = Pdf::loadView('pages.fpo-gate-entry-pdf', compact('entry', 'reportNumber', 'generatedAt', 'user'))
                 ->setPaper('a4', 'portrait')
-                ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
+                ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => false]);
 
             return $pdf->download("Gate_Entry_Report_{$entry->entry_number}.pdf");
         } catch (\Throwable $e) {

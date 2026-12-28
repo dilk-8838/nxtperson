@@ -1,37 +1,28 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Admin — Buyer Notification Audit History')
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-6xl">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('admin.index') }}" class="hover:text-emerald-800">Admin Portal</a>
-            <span>/</span>
-            <a href="{{ route('admin.produce.index') }}" class="hover:text-emerald-800">Produce Management</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">Notification Audit Log</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Notification Audit</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Delivery History</p>
+@endsection
 
-        <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
-                    Buyer Notification Audit Ledger
-                </h1>
-                <p class="text-stone-600 text-sm mt-0.5">
-                    Real-time and persistent notification delivery history triggered upon stock publication (<code class="bg-stone-100 text-emerald-800 px-1 py-0.5 rounded text-xs font-mono font-semibold">INVENTORY_AVAILABLE</code>).
-                </p>
-            </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('admin.produce.index') }}" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-semibold">
-                    ← Back to Produce Hub
-                </a>
-            </div>
-        </div>
+@section('dashboard-content')
+<div class="space-y-5">
+    <x-dashboard.page-header
+        title="Buyer Notification Audit Ledger"
+        context="Real-time and persistent notification delivery history triggered upon stock publication (INVENTORY_AVAILABLE)."
+        :breadcrumbs="[
+            ['label' => 'Admin Portal', 'url' => route('admin.index')],
+            ['label' => 'Produce Management', 'url' => route('admin.produce.index')],
+            ['label' => 'Notification Audit Log'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('admin.produce.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Back to Produce Hub
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         <!-- Metric Badges -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
@@ -153,6 +144,5 @@
                 </div>
             @endif
         </div>
-    </div>
 </div>
 @endsection

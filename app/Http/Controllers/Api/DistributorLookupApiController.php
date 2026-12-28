@@ -77,6 +77,10 @@ class DistributorLookupApiController extends Controller
                 ? 'No authorized distributors found for the specified criteria.'
                 : 'Authorized distributors retrieved successfully.',
             'data' => $distributors->map(function (Distributor $d) {
+                $contactPublic = array_key_exists('contact_public', $d->getAttributes())
+                    ? (bool) $d->contact_public
+                    : true;
+
                 return [
                     'id' => $d->id,
                     'name' => $d->name,
@@ -86,11 +90,12 @@ class DistributorLookupApiController extends Controller
                     'taluka' => $d->taluka,
                     'address' => $d->address,
                     'pincode' => $d->pincode,
-                    'phone' => $d->phone,
-                    'whatsapp' => $d->whatsapp,
+                    'phone' => $contactPublic ? $d->phone : null,
+                    'whatsapp' => $contactPublic ? $d->whatsapp : null,
                     'authorized_categories' => $d->authorized_categories,
                     'featured_brands' => $d->featured_brands,
                     'is_verified' => (bool) $d->is_verified,
+                    'is_nxtperson_verified' => $d->isNxtPersonVerified(),
                 ];
             }),
         ]);

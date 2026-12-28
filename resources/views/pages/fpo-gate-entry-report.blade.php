@@ -1,30 +1,34 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', "Gate Entry Report #{$entry->entry_number} — NxtPerson Agritech")
 
-@section('content')
-<div class="min-h-screen bg-slate-900 text-slate-100 py-10 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-4xl mx-auto space-y-6">
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">{{ $entry->entry_number }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Official Report</p>
+@endsection
 
-        {{-- Top Navigation & Export Action Bar --}}
-        <div class="flex items-center justify-between">
-            <a href="{{ route('fpo.gate-entries.show', $entry->id) }}" class="text-xs font-semibold text-slate-400 hover:text-emerald-400 transition flex items-center gap-1.5">
-                &larr; Back to Gate Entry #{{ $entry->entry_number }}
+@section('dashboard-content')
+<div class="max-w-4xl space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <a href="{{ route('fpo.gate-entries.show', $entry->id) }}" class="text-xs font-semibold text-[#0c365b] hover:underline">
+            &larr; Back to Gate Entry #{{ $entry->entry_number }}
+        </a>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('fpo.reports.print', $entry->id) }}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-[#f6f7f9] border border-[#d6d9de] transition">
+                <x-icon name="printer" class="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Print View</span>
             </a>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('fpo.reports.print', $entry->id) }}" target="_blank"
-                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">
-                    <x-icon name="file-text" class="w-4 h-4 inline-block" />️ Print View
-                </a>
-                <a href="{{ route('fpo.reports.pdf', $entry->id) }}"
-                    class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow transition flex items-center gap-1.5">
-                    <span><x-icon name="trending-up" class="w-4 h-4 inline-block" />️ Download Official PDF</span>
-                </a>
-            </div>
+            <a href="{{ route('fpo.reports.pdf', $entry->id) }}"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition">
+                <x-icon name="file-text" class="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Download Official PDF</span>
+            </a>
         </div>
+    </div>
 
-        {{-- Formal Entry Report Sheet --}}
-        <div class="bg-white text-slate-900 rounded-2xl p-8 sm:p-12 shadow-2xl border border-slate-300 space-y-8 font-sans">
+    {{-- Formal Entry Report Sheet --}}
+    <div class="bg-white text-slate-900 rounded-2xl p-6 sm:p-10 shadow-xs border border-[#e3e5e8] space-y-8 font-sans">
 
             {{-- 1. Branding & FPO Details --}}
             <div class="border-b-2 border-slate-900 pb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -42,7 +46,7 @@
                     </span>
                     <div class="font-mono font-bold text-base text-slate-900 mt-2">{{ $entry->entry_number }}</div>
                     <div class="text-xs text-slate-500">Report ID: {{ $reportNumber }}</div>
-                    <div class="text-[11px] text-slate-400">Generated: {{ $generatedAt->format('d M Y, h:i A') }}</div>
+                    <div class="text-[11px] text-slate-500">Generated: {{ $generatedAt->format('d M Y, h:i A') }}</div>
                 </div>
             </div>
 
@@ -168,13 +172,13 @@
                                             <span class="text-emerald-700"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> In Tolerance</span>
                                         @endif
                                     </td>
-                                    <td class="py-2.5 px-3 font-bold text-[11px] {{ $wm->is_accepted ? 'text-emerald-800' : 'text-slate-400' }}">
+                                    <td class="py-2.5 px-3 font-bold text-[11px] {{ $wm->is_accepted ? 'text-emerald-800' : 'text-slate-500' }}">
                                         {{ $wm->is_accepted ? 'Accepted' : 'Superseded' }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="py-4 text-center text-slate-400 italic">No weightment recorded.</td>
+                                    <td colspan="8" class="py-4 text-center text-slate-500 italic">No weightment recorded.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -218,7 +222,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="py-4 text-center text-slate-400 italic">No quality tests recorded.</td>
+                                    <td colspan="7" class="py-4 text-center text-slate-500 italic">No quality tests recorded.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -311,10 +315,10 @@
                     @forelse($entry->auditLogs as $log)
                         <div class="flex items-center justify-between text-[11px] text-slate-600 border-b border-slate-200 pb-1">
                             <span><strong class="text-slate-800 capitalize">{{ str_replace('_', ' ', $log->action) }}</strong>: {{ $log->reason }}</span>
-                            <span class="text-slate-400 font-mono">{{ $log->actor_name }} &bull; {{ $log->created_at->format('d/m H:i') }}</span>
+                            <span class="text-slate-500 font-mono">{{ $log->actor_name }} &bull; {{ $log->created_at->format('d/m H:i') }}</span>
                         </div>
                     @empty
-                        <span class="text-slate-400 italic">No audit records logged.</span>
+                        <span class="text-slate-500 italic">No audit records logged.</span>
                     @endforelse
                 </div>
             </div>
@@ -334,5 +338,5 @@
         </div>
 
     </div>
-</div>
+
 @endsection

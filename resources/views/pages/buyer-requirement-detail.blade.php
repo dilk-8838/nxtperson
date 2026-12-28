@@ -1,49 +1,33 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', "Procurement Requirement #{$requirement->requirement_number} — NxtPerson Agritech")
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-4xl">
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('buyer.requirements.index') }}" class="hover:text-emerald-800">Requirements</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">{{ $requirement->requirement_number }}</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">{{ $requirement->requirement_number }}</p>
+    <p class="text-[10.5px] text-slate-400 truncate">{{ ucfirst(str_replace('_', ' ', $requirement->status)) }}</p>
+@endsection
 
-        <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-stone-200 mb-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $requirement->type === 'produce' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800' }}">
-                            @if($requirement->type === 'produce')
-                        <x-icon name="crop" class="w-4 h-4 inline-block" /> Farm Produce
-                    @else
-                        <x-icon name="building" class="w-4 h-4 inline-block" /> Agricultural Input
-                    @endif
-                        </span>
-                        <span class="text-xs font-mono text-stone-500">Ref: {{ $requirement->requirement_number }}</span>
-                    </div>
-                    <h1 class="text-2xl font-black text-[#0c365b] mt-1">
-                        {{ $requirement->title }}
-                    </h1>
-                    <p class="text-xs text-stone-500 mt-0.5">
-                        Commodity: <strong>{{ $requirement->item_name }}</strong> • Created {{ $requirement->created_at->format('M d, Y') }}
-                    </p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="px-3 py-1 rounded-full text-xs font-bold border {{ $requirement->getStatusBadgeClass() }}">
-                        {{ ucfirst(str_replace('_', ' ', $requirement->status)) }}
-                    </span>
-                    @if($requirement->status === 'open')
-                        <a href="{{ route('rfqs.create', ['requirement_id' => $requirement->id]) }}" class="px-5 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-xs shadow-md transition-all">
-                            Tender RFQ to Sellers →
-                        </a>
-                    @endif
-                </div>
-            </div>
+@section('dashboard-content')
+<div class="max-w-4xl space-y-5">
+    <x-dashboard.page-header
+        :title="$requirement->title"
+        :status="ucfirst(str_replace('_', ' ', $requirement->status))"
+        :status-tone="$requirement->status"
+        :context="'Ref: ' . $requirement->requirement_number . ' • Commodity: ' . $requirement->item_name . ' • Created ' . $requirement->created_at->format('M d, Y')"
+        :breadcrumbs="[
+            ['label' => 'Requirements', 'url' => route('buyer.requirements.index')],
+            ['label' => $requirement->requirement_number],
+        ]">
+        <x-slot:actions>
+            @if($requirement->status === 'open')
+                <a href="{{ route('rfqs.create', ['requirement_id' => $requirement->id]) }}" class="inline-flex items-center px-3.5 py-2 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold text-xs">
+                    Tender RFQ to Sellers
+                </a>
+            @endif
+        </x-slot:actions>
+    </x-dashboard.page-header>
+
+    <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-[#e3e5e8] space-y-5">
 
             <!-- Specs Grid -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 py-6 border-b border-stone-100 text-xs">
@@ -138,6 +122,5 @@
                 </div>
             @endif
         </div>
-    </div>
 </div>
 @endsection

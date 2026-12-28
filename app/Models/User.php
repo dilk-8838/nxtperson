@@ -172,7 +172,9 @@ class User extends Authenticatable
 
     public function primarySupplierOrganization(): ?SupplierOrganization
     {
-        return $this->supplierOrganizations()->first();
+        return $this->supplierOrganizations()
+            ->where('supplier_organizations.verification_status', '!=', SupplierOrganization::STATUS_SUSPENDED)
+            ->first();
     }
 
     /**
@@ -193,7 +195,9 @@ class User extends Authenticatable
 
     public function primaryFpoOrganization(): ?FpoOrganization
     {
-        return $this->fpoOrganizations()->first();
+        return $this->fpoOrganizations()
+            ->where('fpo_organizations.verification_status', '!=', FpoOrganization::STATUS_SUSPENDED)
+            ->first();
     }
 
     /**
@@ -208,6 +212,7 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(FpoOrganization::class, 'fpo_farmer_memberships', 'farmer_user_id', 'fpo_organization_id')
             ->withPivot(['member_code', 'share_units', 'status', 'joined_at', 'notes'])
+            ->wherePivot('status', 'active')
             ->withTimestamps();
     }
 
@@ -329,6 +334,7 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(BuyerOrganization::class, 'buyer_members', 'user_id', 'buyer_organization_id')
             ->withPivot(['role_in_org', 'status', 'is_primary_contact'])
+            ->wherePivot('status', BuyerMember::STATUS_ACTIVE)
             ->withTimestamps();
     }
 
@@ -341,6 +347,7 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(LogisticsOrganization::class, 'logistics_members', 'user_id', 'logistics_organization_id')
             ->withPivot(['role_in_org', 'status', 'is_primary_contact'])
+            ->wherePivot('status', LogisticsMember::STATUS_ACTIVE)
             ->withTimestamps();
     }
 
@@ -353,6 +360,7 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Warehouse::class, 'warehouse_staff_memberships', 'user_id', 'warehouse_id')
             ->withPivot(['role_in_facility', 'status'])
+            ->wherePivot('status', WarehouseStaffMembership::STATUS_ACTIVE)
             ->withTimestamps();
     }
 

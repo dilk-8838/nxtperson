@@ -1,77 +1,58 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Invoice ' . $invoice->invoice_number . ' — NxtPerson AgriTech')
 
-@section('content')
-<div class="py-8 sm:py-12 bg-stone-50 min-h-screen">
-    <div class="agri-container space-y-8">
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">{{ $invoice->invoice_number }}</p>
+    <p class="text-[10.5px] text-slate-400 truncate">{{ $invoice->getStatusLabel() }}</p>
+@endsection
 
-        {{-- Breadcrumb --}}
-        <nav class="flex items-center gap-2 text-xs text-stone-500" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-700 transition-colors">Home</a>
-            <span>/</span>
-            <a href="{{ route('orders.index') }}" class="hover:text-emerald-700 transition-colors">Orders</a>
-            <span>/</span>
-            <a href="{{ route('invoices.index') }}" class="hover:text-emerald-700 transition-colors">Invoices</a>
-            <span>/</span>
-            <span class="text-emerald-800 font-semibold">{{ $invoice->invoice_number }}</span>
-        </nav>
+@section('dashboard-content')
+<div class="space-y-5">
 
-        {{-- Flash Alerts --}}
-        @if(session('success'))
-            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center gap-2">
-                <x-icon name="check-circle" class="w-5 h-5 text-emerald-600 shrink-0" />
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-        @if(session('info'))
-            <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs sm:text-sm font-semibold flex items-center gap-2">
-                <x-icon name="info" class="w-5 h-5 text-blue-600 shrink-0" />
-                <span>{{ session('info') }}</span>
-            </div>
-        @endif
-        @if($errors->any())
-            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm">
-                <ul class="list-disc pl-5 space-y-1">
-                    @foreach($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+    {{-- Breadcrumb --}}
+    <nav class="flex items-center gap-2 text-[11.5px] text-slate-500" aria-label="Breadcrumb">
+        <a href="{{ route('home') }}" class="hover:text-[#0c365b] transition-colors">Home</a>
+        <span>/</span>
+        <a href="{{ route('orders.index') }}" class="hover:text-[#0c365b] transition-colors">Orders</a>
+        <span>/</span>
+        <a href="{{ route('invoices.index') }}" class="hover:text-[#0c365b] transition-colors">Invoices</a>
+        <span>/</span>
+        <span class="text-[#0c365b] font-semibold">{{ $invoice->invoice_number }}</span>
+    </nav>
 
-        {{-- Invoice Header Card --}}
-        <div class="bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 shadow-xs">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-stone-100">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-3">
-                        <h1 class="text-2xl sm:text-3xl font-black text-stone-900">
-                            Invoice #{{ $invoice->invoice_number }}
-                        </h1>
-                        <span class="px-3 py-1 rounded-full text-xs font-bold border {{ $invoice->getStatusBadgeClass() }}">
-                            {{ $invoice->getStatusLabel() }}
-                        </span>
-                    </div>
-                    <p class="text-xs text-stone-500">
-                        Purchase Order Ref: 
-                        <a href="{{ route('orders.show', $invoice->purchase_order_id) }}" class="text-emerald-700 font-bold hover:underline">
-                            #{{ $invoice->purchaseOrder->po_number }}
-                        </a>
-                        &bull; Generated on {{ $invoice->created_at->format('d M Y, h:i A') }}
-                    </p>
+    {{-- Invoice Header Card --}}
+    <div class="bg-white rounded-2xl border border-[#e3e5e8] p-5 sm:p-6 shadow-xs">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 class="text-xl sm:text-2xl font-bold text-[#0c365b] tracking-tight">
+                        Invoice #{{ $invoice->invoice_number }}
+                    </h1>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $invoice->getStatusBadgeClass() }}">
+                        {{ $invoice->getStatusLabel() }}
+                    </span>
                 </div>
-
-                <div class="flex items-center gap-3 flex-wrap">
-                    <a href="{{ route('invoices.print', $invoice->id) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-stone-900 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-xs">
-                        <x-icon name="printer" class="w-4 h-4" />
-                        <span>Print Invoice</span>
+                <p class="text-xs text-slate-500">
+                    Purchase Order Ref:
+                    <a href="{{ route('orders.show', $invoice->purchase_order_id) }}" class="text-emerald-700 font-semibold hover:underline font-mono">
+                        #{{ $invoice->purchaseOrder->po_number }}
                     </a>
-                    <a href="{{ route('orders.show', $invoice->purchase_order_id) }}" class="inline-flex items-center gap-2 px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-xl text-xs transition">
-                        <span>View Purchase Order</span>
-                        <x-icon name="arrow-right" class="w-4 h-4" />
-                    </a>
-                </div>
+                    &bull; Generated on {{ $invoice->created_at->format('d M Y, h:i A') }}
+                </p>
             </div>
+
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <a href="{{ route('invoices.print', $invoice->id) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0c365b] hover:bg-[#071f37] text-white font-semibold rounded-lg text-xs transition shadow-xs">
+                    <x-icon name="printer" class="w-4 h-4" />
+                    <span>Print Invoice</span>
+                </a>
+                <a href="{{ route('orders.show', $invoice->purchase_order_id) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-[#d6d9de] hover:bg-[#f6f7f9] text-slate-700 font-semibold rounded-lg text-xs transition">
+                    <span>View Purchase Order</span>
+                    <x-icon name="arrow-right" class="w-3.5 h-3.5" />
+                </a>
+            </div>
+        </div>
 
             {{-- Trading Counterparty Information --}}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 text-xs text-stone-700">
@@ -229,16 +210,17 @@
                                         </td>
                                         <td class="py-4 px-4 text-right space-y-1">
                                             @if($payment->proof_document_path)
-                                                <a href="{{ route('payments.proof', $payment->id) }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline">
-                                                    <x-icon name="file" class="w-3 h-3" />
+                                                <a href="{{ route('payments.proof', $payment->id) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline">
+                                                    <x-icon name="file-text" class="w-3 h-3" />
                                                     <span>View Proof</span>
                                                 </a>
                                             @endif
 
                                             {{-- Verification Actions for Seller / Admin --}}
-                                            @if($payment->status === 'pending_verification' && ($user->isAdmin() || $invoice->seller_user_id === $user->id || ($invoice->supplier_organization_id && $user->supplierOrganizations()->where('supplier_organizations.id', $invoice->supplier_organization_id)->exists()) || ($invoice->fpo_organization_id && $user->fpoOrganizations()->where('fpo_organizations.id', $invoice->fpo_organization_id)->exists())))
+                                            @if($payment->status === 'pending_verification')
+                                                @can('verify', $payment)
                                                 <div class="flex items-center justify-end gap-1.5 pt-1">
-                                                    <form action="{{ route('payments.verify', $payment->id) }}" method="POST" onsubmit="return confirm('Verify and settle payment #{{ $payment->payment_number }} of ₹{{ number_format((float)$payment->amount, 2) }}?')">
+                                                    <form action="{{ route('payments.verify', $payment->id) }}" method="POST" data-confirm="Verify and settle payment #{{ $payment->payment_number }} of ₹{{ number_format((float)$payment->amount, 2) }}?" onsubmit="return confirm(this.dataset.confirm)">
                                                         @csrf
                                                         <input type="hidden" name="decision" value="verify">
                                                         <button type="submit" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-[10px] transition">
@@ -246,7 +228,7 @@
                                                         </button>
                                                     </form>
 
-                                                    <form action="{{ route('payments.verify', $payment->id) }}" method="POST" onsubmit="return confirm('Reject payment #{{ $payment->payment_number }}?')">
+                                                    <form action="{{ route('payments.verify', $payment->id) }}" method="POST" data-confirm="Reject payment #{{ $payment->payment_number }}?" onsubmit="return confirm(this.dataset.confirm)">
                                                         @csrf
                                                         <input type="hidden" name="decision" value="reject">
                                                         <input type="hidden" name="rejection_reason" value="Payment reference could not be verified in bank records.">
@@ -255,6 +237,7 @@
                                                         </button>
                                                     </form>
                                                 </div>
+                                                @endcan
                                             @endif
                                             {{-- 3-Stage Refund Request Workflow for Verified Positive Payments --}}
                                             @if($payment->status === 'verified' && (float) $payment->amount > 0)
@@ -425,7 +408,7 @@
 
             {{-- Record New Offline Payment (Buyer Column) --}}
             <div class="lg:col-span-1">
-                @if($invoice->balanceDue() > 0 && ($user->isBuyer() && $invoice->buyer_id === $user->id || $user->isAdmin()))
+                @if($invoice->balanceDue() > 0 && auth()->user()?->can('submit', [\App\Models\CommercialPayment::class, $invoice]))
                     <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs space-y-4">
                         <div class="flex items-center gap-2 pb-3 border-b border-stone-100">
                             <x-icon name="credit-card" class="w-5 h-5 text-emerald-700" />
@@ -457,8 +440,8 @@
                             </div>
 
                             <div>
-                                <label for="transaction_reference" class="block font-bold text-stone-700 mb-1">UTR / Cheque / Challan Ref #</label>
-                                <input type="text" name="transaction_reference" id="transaction_reference" value="{{ old('transaction_reference') }}" required placeholder="e.g. UTR1234567890 / CHQ-44912" class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white font-mono">
+                                <label for="transaction_reference" class="block font-bold text-stone-700 mb-1">UTR / Cheque / Challan Ref # <span class="text-stone-400 font-normal">(optional for Cash)</span></label>
+                                <input type="text" name="transaction_reference" id="transaction_reference" value="{{ old('transaction_reference') }}" placeholder="e.g. UTR1234567890 / CHQ-44912" class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white font-mono">
                             </div>
 
                             <div>
@@ -502,7 +485,6 @@
 
         </div>
 
-    </div>
 </div>
 @endsection
 

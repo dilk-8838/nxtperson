@@ -1,149 +1,129 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Commercial Invoices — NxtPerson AgriTech')
 
-@section('content')
-<div class="py-8 sm:py-12 bg-stone-50 min-h-screen">
-    <div class="agri-container space-y-8">
-
-        {{-- Breadcrumb --}}
-        <nav class="flex items-center gap-2 text-xs text-stone-500" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-700 transition-colors">Home</a>
-            <span>/</span>
-            <a href="{{ route('orders.index') }}" class="hover:text-emerald-700 transition-colors">Orders</a>
-            <span>/</span>
-            <span class="text-emerald-800 font-semibold">Commercial Invoices</span>
-        </nav>
-
-        {{-- Header Card --}}
-        <div class="rounded-3xl bg-gradient-to-r from-[#0c365b] via-[#071f37] to-[#051627] text-white p-6 sm:p-10 shadow-md relative overflow-hidden">
-            <div class="relative z-10 max-w-3xl">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#00875a]/20 text-[#34d399] border border-[#00875a]/40 mb-3">
-                    <x-icon name="file-text" class="w-4 h-4 inline-block" /> Tax &amp; Commercial Billing
-                </span>
-                <h1 class="text-2xl sm:text-4xl font-black tracking-tight">
-                    Commercial Invoices
-                </h1>
-                <p class="text-slate-200 text-sm sm:text-base mt-2 leading-relaxed">
-                    Track formal tax invoices, verified offline bank settlements, APMC mandi challans, and payment receipts.
-                </p>
-            </div>
-        </div>
-
-        {{-- Filters & Search --}}
-        <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs">
-            <form action="{{ route('invoices.index') }}" method="GET" class="flex flex-col sm:flex-row items-center gap-4 justify-between">
-                <div class="flex flex-1 items-center gap-3 w-full">
-                    <div class="relative flex-1">
-                        <span class="absolute left-3.5 top-3 text-stone-400"><x-icon name="search" class="w-4 h-4 inline-block" /></span>
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by invoice number or item description..." class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 pl-9 pr-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
-                    </div>
-
-                    <select name="status" class="bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white cursor-pointer">
-                        <option value="">All Statuses</option>
-                        <option value="issued" {{ request('status') === 'issued' ? 'selected' : '' }}>Issued</option>
-                        <option value="partially_paid" {{ request('status') === 'partially_paid' ? 'selected' : '' }}>Partially Paid</option>
-                        <option value="paid" {{ request('status') === 'paid' ? 'selected' : '' }}>Paid</option>
-                        <option value="overdue" {{ request('status') === 'overdue' ? 'selected' : '' }}>Overdue</option>
-                    </select>
-                </div>
-
-                <div class="flex items-center gap-2 self-end sm:self-auto">
-                    @if(request()->hasAny(['search', 'status']))
-                        <a href="{{ route('invoices.index') }}" class="px-4 py-2 text-xs font-semibold text-stone-500 hover:text-stone-800 transition">
-                            Reset
-                        </a>
-                    @endif
-                    <button type="submit" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs transition shadow-xs">
-                        Filter Invoices
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        {{-- Invoices Table --}}
-        <div class="bg-white rounded-3xl border border-stone-200/80 shadow-xs overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead>
-                        <tr class="bg-stone-100/70 border-b border-stone-200 text-stone-600 uppercase font-bold tracking-wider">
-                            <th class="py-3.5 px-6">Invoice #</th>
-                            <th class="py-3.5 px-4">Order Ref</th>
-                            <th class="py-3.5 px-4">Trading Counterparty</th>
-                            <th class="py-3.5 px-4">Issue / Due Date</th>
-                            <th class="py-3.5 px-4 text-right">Total Amount</th>
-                            <th class="py-3.5 px-4 text-center">Status</th>
-                            <th class="py-3.5 px-6 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-stone-100">
-                        @forelse($invoices as $invoice)
-                            <tr class="hover:bg-stone-50 transition">
-                                <td class="py-4 px-6 font-bold text-stone-900">
-                                    <a href="{{ route('invoices.show', $invoice->id) }}" class="hover:text-emerald-700 transition">
-                                        {{ $invoice->invoice_number }}
-                                    </a>
-                                </td>
-                                <td class="py-4 px-4 text-stone-600">
-                                    @if($invoice->purchaseOrder)
-                                        <a href="{{ route('orders.show', $invoice->purchaseOrder->id) }}" class="text-emerald-700 font-semibold hover:underline">
-                                            #{{ $invoice->purchaseOrder->po_number }}
-                                        </a>
-                                    @else
-                                        —
-                                    @endif
-                                </td>
-                                <td class="py-4 px-4 text-stone-700">
-                                    @if($user->isBuyer())
-                                        <span class="font-semibold block">{{ $invoice->getSellerDisplayName() }}</span>
-                                        <span class="text-[10px] text-stone-400 capitalize">Seller ({{ $invoice->seller_type }})</span>
-                                    @else
-                                        <span class="font-semibold block">{{ $invoice->buyer?->name ?? 'Buyer' }}</span>
-                                        <span class="text-[10px] text-stone-400">Buyer</span>
-                                    @endif
-                                </td>
-                                <td class="py-4 px-4 text-stone-600">
-                                    <div>Issued: {{ $invoice->issue_date?->format('d M Y') ?? '—' }}</div>
-                                    <div class="text-[10px] text-stone-400">Due: {{ $invoice->due_date?->format('d M Y') ?? '—' }}</div>
-                                </td>
-                                <td class="py-4 px-4 text-right font-black text-stone-900 text-sm">
-                                    ₹{{ number_format((float)$invoice->total_amount, 2) }}
-                                </td>
-                                <td class="py-4 px-4 text-center">
-                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $invoice->getStatusBadgeClass() }}">
-                                        {{ $invoice->getStatusLabel() }}
-                                    </span>
-                                </td>
-                                <td class="py-4 px-6 text-right space-x-2">
-                                    <a href="{{ route('invoices.show', $invoice->id) }}" class="inline-flex items-center gap-1 px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-xl transition">
-                                        <span>View</span>
-                                        <x-icon name="arrow-right" class="w-3 h-3" />
-                                    </a>
-                                    <a href="{{ route('invoices.print', $invoice->id) }}" target="_blank" class="inline-flex items-center gap-1 px-3 py-1.5 bg-stone-900 hover:bg-emerald-700 text-white font-bold rounded-xl transition">
-                                        <x-icon name="printer" class="w-3 h-3" />
-                                        <span>Print</span>
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="py-12 px-6 text-center text-stone-400 space-y-2">
-                                    <x-icon name="file-text" class="w-10 h-10 mx-auto text-stone-300" />
-                                    <p class="font-semibold">No commercial invoices found matching your criteria.</p>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            @if($invoices->hasPages())
-                <div class="p-6 border-t border-stone-100">
-                    {{ $invoices->links() }}
-                </div>
-            @endif
-        </div>
-    </div>
-</div>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Commercial Billing</p>
+    <p class="text-[10.5px] text-slate-400 truncate">Invoices &amp; Settlements</p>
 @endsection
 
+@section('dashboard-content')
+    <x-dashboard.page-header
+        title="Commercial Invoices"
+        context="Track formal tax invoices, offline bank settlements, APMC mandi challans, and payment receipts"
+        :breadcrumbs="[
+            ['label' => 'Orders', 'url' => route('orders.index')],
+            ['label' => 'Commercial Invoices'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('orders.index') }}"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-semibold text-slate-700 hover:bg-[#f6f7f9] shadow-[0_1px_1px_rgba(0,0,0,0.03)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+                Purchase Orders
+            </a>
+            <a href="{{ route('disputes.index') }}"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-semibold text-slate-700 hover:bg-[#f6f7f9] shadow-[0_1px_1px_rgba(0,0,0,0.03)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+                Disputes
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
+
+    <x-dashboard.alert-banner
+        variant="info"
+        title="Financial Audit Notice:"
+        message="Amounts reflect persisted invoice records only. Statutory tax, settlement, and accounting workflows remain NOT CA APPROVED." />
+
+    <x-dashboard.data-table
+        title="Invoices Ledger"
+        subtitle="Filtered commercial invoices accessible to your account."
+        :headers="['Invoice #', 'Order Ref', 'Trading Counterparty', 'Issue / Due Date', 'Total Amount', 'Status', 'Actions']"
+        empty-title="No commercial invoices found"
+        empty-message="No commercial invoices match your current filter criteria."
+        empty-icon="file-text">
+        <x-slot:toolbar>
+            <form action="{{ route('invoices.index') }}" method="GET" class="flex items-center flex-wrap gap-2">
+                <label for="invoice-search" class="sr-only">Search by invoice number or item description</label>
+                <input id="invoice-search" type="text" name="search" value="{{ request('search') }}" placeholder="Search invoice # or item..."
+                       class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] w-52 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+
+                <label for="invoice-status" class="sr-only">Filter by invoice status</label>
+                <select id="invoice-status" name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+                    <option value="">All Statuses</option>
+                    <option value="issued" @selected(request('status') === 'issued')>Issued</option>
+                    <option value="partially_paid" @selected(request('status') === 'partially_paid')>Partially Paid</option>
+                    <option value="paid" @selected(request('status') === 'paid')>Paid</option>
+                    <option value="overdue" @selected(request('status') === 'overdue')>Overdue</option>
+                    <option value="cancelled" @selected(request('status') === 'cancelled')>Cancelled</option>
+                </select>
+
+                <button type="submit" class="h-8 px-3 rounded-lg bg-[#0c365b] text-white text-[12px] font-semibold hover:bg-[#092946] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/40">
+                    Filter
+                </button>
+
+                @if(request()->filled('search') || request()->filled('status'))
+                    <a href="{{ route('invoices.index') }}" class="h-8 inline-flex items-center px-2.5 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-medium text-slate-600 hover:bg-[#f6f7f9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+                        Reset
+                    </a>
+                @endif
+            </form>
+        </x-slot:toolbar>
+
+        @foreach($invoices as $invoice)
+            <tr class="hover:bg-[#f6f7f9]">
+                <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold text-[#0c365b] whitespace-nowrap">
+                    <a href="{{ route('invoices.show', $invoice->id) }}" class="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 rounded">
+                        {{ $invoice->invoice_number }}
+                    </a>
+                </td>
+                <td class="px-4 py-2.5 text-slate-600 whitespace-nowrap">
+                    @if($invoice->purchaseOrder)
+                        <a href="{{ route('orders.show', $invoice->purchaseOrder->id) }}" class="font-mono text-[11.5px] text-emerald-700 font-semibold hover:underline">
+                            #{{ $invoice->purchaseOrder->po_number }}
+                        </a>
+                    @else
+                        <span class="text-slate-400">—</span>
+                    @endif
+                </td>
+                <td class="px-4 py-2.5 text-slate-700">
+                    @if($user->isBuyer())
+                        <span class="font-medium block">{{ $invoice->getSellerDisplayName() }}</span>
+                        <span class="text-[10.5px] text-slate-400 capitalize">Seller ({{ $invoice->seller_type }})</span>
+                    @else
+                        <span class="font-medium block">{{ $invoice->buyer?->name ?? 'Buyer' }}</span>
+                        <span class="text-[10.5px] text-slate-400">Buyer</span>
+                    @endif
+                </td>
+                <td class="px-4 py-2.5 text-slate-600 whitespace-nowrap">
+                    <div class="text-[11.5px]">Issued: <span class="tabular-nums">{{ $invoice->issue_date?->format('d M Y') ?? '—' }}</span></div>
+                    <div class="text-[10.5px] text-slate-400">Due: <span class="tabular-nums">{{ $invoice->due_date?->format('d M Y') ?? '—' }}</span></div>
+                </td>
+                <td class="px-4 py-2.5 text-right font-mono font-bold text-[#0c365b] tabular-nums whitespace-nowrap">
+                    ₹{{ number_format((float) $invoice->total_amount, 2) }}
+                </td>
+                <td class="px-4 py-2.5 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold border {{ $invoice->getStatusBadgeClass() }}">
+                        {{ $invoice->getStatusLabel() }}
+                    </span>
+                </td>
+                <td class="px-4 py-2.5 whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                        <a href="{{ route('invoices.show', $invoice->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 rounded">
+                            View
+                        </a>
+                        <a href="{{ route('invoices.print', $invoice->id) }}" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/40">
+                            <x-icon name="printer" class="w-3 h-3" aria-hidden="true" />
+                            <span>Print</span>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        @endforeach
+
+        @if($invoices->hasPages())
+            <x-slot:footer>
+                <span>Showing {{ $invoices->firstItem() }}–{{ $invoices->lastItem() }} of {{ $invoices->total() }}</span>
+                <div>{{ $invoices->links() }}</div>
+            </x-slot:footer>
+        @endif
+    </x-dashboard.data-table>
+@endsection

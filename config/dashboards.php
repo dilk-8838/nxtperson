@@ -29,6 +29,7 @@ return [
             [
                 'heading' => 'Operations',
                 'items' => [
+                    ['label' => 'Logistics Dashboard', 'route' => 'logistics.dashboard', 'icon' => 'truck', 'match' => 'logistics.dashboard'],
                     ['label' => 'Enterprise Portal', 'route' => 'enterprise.index', 'icon' => 'building', 'match' => 'enterprise.index'],
                     ['label' => 'Disputes', 'route' => 'disputes.index', 'icon' => 'shield-check', 'match' => 'disputes.*'],
                 ],
@@ -62,8 +63,9 @@ return [
             [
                 'heading' => 'Shortcuts',
                 'items' => [
+                    ['label' => 'Buyer Dashboard', 'route' => 'buyer.dashboard', 'icon' => 'home', 'match' => 'buyer.dashboard'],
                     ['label' => 'Buy Produce', 'route' => 'buyer.marketplace', 'icon' => 'shopping-cart', 'match' => 'buyer.marketplace*'],
-                    ['label' => 'Enterprise Portal', 'route' => 'enterprise.index', 'icon' => 'building', 'match' => 'enterprise.*'],
+                    ['label' => 'Enterprise Portal', 'route' => 'enterprise.index', 'icon' => 'building', 'match' => 'enterprise.index'],
                     ['label' => 'Invoices', 'route' => 'invoices.index', 'icon' => 'briefcase', 'match' => 'invoices.*'],
                     ['label' => 'Disputes', 'route' => 'disputes.index', 'icon' => 'shield-check', 'match' => 'disputes.*'],
                 ],

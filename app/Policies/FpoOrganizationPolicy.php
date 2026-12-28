@@ -21,7 +21,12 @@ class FpoOrganizationPolicy
             return true;
         }
 
-        return $fpo->hasStaffMember($user) || $fpo->memberFarmers()->where('users.id', $user->id)->exists();
+        if ($fpo->verification_status === FpoOrganization::STATUS_SUSPENDED) {
+            return false;
+        }
+
+        return $fpo->hasStaffMember($user)
+            || $fpo->memberFarmers()->where('users.id', $user->id)->wherePivot('status', 'active')->exists();
     }
 
     /**
@@ -29,7 +34,7 @@ class FpoOrganizationPolicy
      */
     public function update(User $user, FpoOrganization $fpo): bool
     {
-        if ($user->isSuspended()) {
+        if ($user->isSuspended() || $fpo->verification_status === FpoOrganization::STATUS_SUSPENDED) {
             return false;
         }
 
@@ -49,7 +54,7 @@ class FpoOrganizationPolicy
      */
     public function manageMembers(User $user, FpoOrganization $fpo): bool
     {
-        if ($user->isSuspended()) {
+        if ($user->isSuspended() || $fpo->verification_status === FpoOrganization::STATUS_SUSPENDED) {
             return false;
         }
 

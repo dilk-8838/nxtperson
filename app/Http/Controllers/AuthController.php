@@ -284,9 +284,9 @@ class AuthController extends Controller
             ]);
         }
 
-        // Production always requires standard password-hash verification (preview-admin shortcuts disabled)
+        // Production and non-demo mode always require standard password-hash verification (preview-admin shortcuts disabled)
         $isProdEnv = app()->isProduction() || config('app.env') === 'production';
-        if ($user->hasRole('admin') && $isProdEnv) {
+        if ($user->hasRole('admin') && ($isProdEnv || ! config('app.demo_mode', false))) {
             if (! Hash::check($credentials['password'], $user->password)) {
                 return back()->withInput($request->only('login'))->withErrors([
                     'login' => 'Invalid email/phone or password credentials entered.',

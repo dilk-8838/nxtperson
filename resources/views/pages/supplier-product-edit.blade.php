@@ -1,45 +1,31 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', "Edit Product — {$product->name}")
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-3xl">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('supplier.products.index') }}" class="hover:text-emerald-800">Inventory</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">{{ $product->name }}</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $product->name }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ $organization->name }}</p>
+@endsection
 
-        <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-stone-200">
-            <div class="pb-6 border-b border-stone-200 mb-6 flex items-center justify-between">
-                <div>
-                    <h1 class="text-2xl font-black text-[#0c365b]">
-                        Edit Product & Stock Level
-                    </h1>
-                    <p class="text-xs text-stone-500 mt-0.5">
-                        {{ $product->name }} • {{ $organization->name }}
-                    </p>
-                </div>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $product->isAvailable() ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-700' }}">
-                    {{ $product->isAvailable() ? 'Active in Stock' : 'Inactive / Out of Stock' }}
-                </span>
-            </div>
+@section('dashboard-content')
+<div class="max-w-3xl space-y-5">
+    <x-dashboard.page-header
+        title="Edit Product &amp; Stock Level"
+        :status="$product->isAvailable() ? 'Active in Stock' : 'Inactive / Out of Stock'"
+        :status-tone="$product->isAvailable() ? 'active' : 'inactive'"
+        :context="$product->name . ' • ' . $organization->name"
+        :breadcrumbs="[
+            ['label' => 'Inventory', 'url' => route('supplier.products.index')],
+            ['label' => $product->name],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('supplier.products.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Back to Inventory
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
-            @if($errors->any())
-                <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs">
-                    <strong class="font-bold block mb-1">Please correct the following errors:</strong>
-                    <ul class="list-disc list-inside space-y-0.5">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-[#e3e5e8]">
             <form action="{{ route('supplier.products.update', $product->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
                 @method('PUT')
@@ -144,6 +130,5 @@
                 </div>
             </form>
         </div>
-    </div>
 </div>
 @endsection

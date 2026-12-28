@@ -3,219 +3,202 @@
 @section('title', 'Certified Agri Products & Inputs Directory - NxtPerson AgriTech')
 
 @section('content')
-<div class="py-8 sm:py-10 bg-stone-50 min-h-screen">
-    <div class="agri-container">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-6" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-700 transition-colors">Home</a>
-            <span>/</span>
-            <span class="text-stone-400">Ecosystem</span>
-            <span>/</span>
-            <span class="text-emerald-800 font-semibold">Agri Products</span>
+<div class="py-8 sm:py-10 bg-[#fafcf7] min-h-screen">
+    <div class="agri-container space-y-6">
+        {{-- Breadcrumb --}}
+        <nav class="flex items-center gap-2 text-xs text-slate-600" aria-label="Breadcrumb">
+            <a href="{{ route('home') }}" class="hover:text-[#15803d] transition-colors">Home</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-slate-500">Ecosystem</span>
+            <span aria-hidden="true">/</span>
+            <span class="text-[#14532d] font-bold">Agri Products</span>
         </nav>
 
-        <!-- No Checkout Policy & Demonstration Notice -->
-        <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0"><x-icon name="handshake" class="w-6 h-6 inline-block" /></span>
+        {{-- No Direct Checkout Policy Banner --}}
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+            <x-icon name="handshake" class="w-5 h-5 text-amber-800 shrink-0 mt-0.5" />
             <div class="text-xs sm:text-sm text-amber-900">
-                <span class="font-bold">No Direct Checkout Policy:</span>
-                NxtPerson is an input discovery platform. We do not sell chemical formulations or transact payments online. All product listings connect farmers directly with licensed, certified Gujarat distributors and taluka stockists.
+                <strong class="font-bold">No Direct Checkout Policy:</strong>
+                NxtPerson is an input discovery platform. We do not sell chemical formulations or transact payments online. Product listings help farmers locate local Gujarat distributors and stockists.
             </div>
         </div>
 
-        <!-- Catalog Header & Search Controls -->
-        <div class="bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 shadow-xs mb-8">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6">
+        {{-- UNIFIED SEARCH & FILTER TOOLBAR --}}
+        <section aria-label="Search and filter products" class="bg-white rounded-xl border border-[#d4e4d0] p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-                        <span><x-icon name="box" class="w-4 h-4 inline-block" /></span> Input Catalogue & Stockist Network
-                    </div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
-                        Certified Agricultural Inputs
+                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">Input Catalogue &amp; Stockist Network</p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#14532d] tracking-tight mt-1">
+                        Agricultural Inputs Directory
                     </h1>
-                    <p class="text-xs sm:text-sm text-stone-500 mt-1">
-                        Showing {{ $products->total() }} verified seeds, bio-fertilizers, and crop protection products available across Gujarat dealers.
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1 tabular-nums">
+                        Showing {{ $products->total() }} seeds, bio-fertilizers, and crop protection products across Gujarat dealers.
                     </p>
                 </div>
 
-                <!-- Search Input Form -->
                 <form action="{{ route('products.index') }}" method="GET" class="flex items-center gap-2 max-w-md w-full">
-                    @if(request('category'))
-                        <input type="hidden" name="category" value="{{ request('category') }}">
-                    @endif
-                    @if(request('crop'))
-                        <input type="hidden" name="crop" value="{{ request('crop') }}">
-                    @endif
+                    @if(request('category'))<input type="hidden" name="category" value="{{ request('category') }}">@endif
+                    @if(request('crop'))<input type="hidden" name="crop" value="{{ request('crop') }}">@endif
                     <div class="relative flex-1">
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by product, active ingredient, brand..." class="w-full rounded-xl border border-stone-300 py-2.5 pl-3.5 pr-8 text-xs sm:text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600 focus:outline-hidden">
+                        <label for="product-search" class="sr-only">Search by product, active ingredient, or brand</label>
+                        <input id="product-search" type="text" name="search" value="{{ request('search') }}" placeholder="Search product, ingredient, brand..." class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-[#fafcf7] py-2 pl-3.5 pr-9 text-xs sm:text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d] focus:outline-hidden">
                         @if(request('search'))
-                            <a href="{{ route('products.index', array_diff_key(request()->query(), ['search' => ''])) }}" class="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600 text-sm"><x-icon name="info" class="w-4 h-4 inline-block" /></a>
+                            <a href="{{ route('products.index', array_diff_key(request()->query(), ['search' => ''])) }}" aria-label="Clear search" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900 font-bold text-lg leading-none px-1 rounded focus-visible:ring-2 focus-visible:ring-[#15803d]">&times;</a>
                         @endif
                     </div>
-                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm transition-colors shrink-0">
+                    <button type="submit" class="min-h-[44px] px-5 rounded-lg bg-[#14532d] hover:bg-[#0d3b20] text-white font-bold text-xs sm:text-sm transition-colors shrink-0 cursor-pointer">
                         Search
                     </button>
                 </form>
             </div>
 
-            <!-- Category Filter Pills -->
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-2 border-t border-stone-100 pt-4">
-                <a href="{{ route('products.index', array_diff_key(request()->query(), ['category' => ''])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors {{ !request('category') ? 'bg-emerald-800 text-white shadow-2xs' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
+            <nav aria-label="Filter by product category" class="flex items-center gap-1.5 overflow-x-auto snap-x pb-1 border-t border-slate-100 pt-3">
+                <a href="{{ route('products.index', array_diff_key(request()->query(), ['category' => ''])) }}"
+                   @if(!request('category')) aria-current="true" @endif
+                   class="snap-start px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[#15803d] {{ !request('category') ? 'bg-[#14532d] text-white' : 'bg-[#fafcf7] border border-[#d4e4d0] text-slate-700 hover:bg-[#eaf4e8]' }}">
                     All Categories
                 </a>
                 @foreach($categories as $cat)
-                    <a href="{{ route('products.index', array_merge(request()->query(), ['category' => $cat->slug])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 {{ request('category') === $cat->slug ? 'bg-emerald-800 text-white shadow-2xs' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
-                        <x-icon :name="$cat->icon ?? 'box'" class="w-4 h-4 inline-block" />
+                    <a href="{{ route('products.index', array_merge(request()->query(), ['category' => $cat->slug])) }}"
+                       @if(request('category') === $cat->slug) aria-current="true" @endif
+                       class="snap-start px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors inline-flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-[#15803d] {{ request('category') === $cat->slug ? 'bg-[#14532d] text-white' : 'bg-[#fafcf7] border border-[#d4e4d0] text-slate-700 hover:bg-[#eaf4e8]' }}">
+                        <x-icon :name="$cat->icon ?? 'box'" class="w-3.5 h-3.5" />
                         <span>{{ $cat->name }}</span>
                     </a>
                 @endforeach
-            </div>
+            </nav>
 
-            <!-- Crop & Brand Filters Row -->
-            <div class="mt-4 pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-bold text-stone-600">Filter by Target Crop:</span>
-                    <a href="{{ route('products.index', array_diff_key(request()->query(), ['crop' => ''])) }}" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold {{ !request('crop') ? 'border-emerald-600 bg-emerald-50 text-emerald-900 font-bold' : 'border-stone-200 text-stone-600' }}">
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <nav aria-label="Filter by target crop" class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-bold text-slate-600 mr-1">Target Crop:</span>
+                    <a href="{{ route('products.index', array_diff_key(request()->query(), ['crop' => ''])) }}"
+                       @if(!request('crop')) aria-current="true" @endif
+                       class="px-2.5 py-1 rounded border text-[11px] font-semibold {{ !request('crop') ? 'border-[#15803d] bg-[#eaf4e8] text-[#14532d] font-bold' : 'border-[#d4e4d0] text-slate-600' }}">
                         Any Crop
                     </a>
                     @foreach($crops as $cr)
-                        <a href="{{ route('products.index', array_merge(request()->query(), ['crop' => $cr->slug])) }}" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors {{ request('crop') === $cr->slug ? 'border-emerald-600 bg-emerald-50 text-emerald-900 font-bold' : 'border-stone-200 text-stone-600 hover:border-emerald-300' }}">
+                        <a href="{{ route('products.index', array_merge(request()->query(), ['crop' => $cr->slug])) }}"
+                           @if(request('crop') === $cr->slug) aria-current="true" @endif
+                           class="px-2.5 py-1 rounded border text-[11px] font-semibold transition-colors {{ request('crop') === $cr->slug ? 'border-[#15803d] bg-[#eaf4e8] text-[#14532d] font-bold' : 'border-[#d4e4d0] text-slate-600 hover:border-[#15803d]' }}">
                             {{ $cr->en_name }}
                         </a>
                     @endforeach
-                </div>
+                </nav>
 
                 @if(request()->anyFilled(['category', 'crop', 'search', 'manufacturer']))
-                    <a href="{{ route('products.index') }}" class="text-xs font-bold text-red-600 hover:underline">
-                        Reset All Filters <x-icon name="info" class="w-4 h-4 inline-block" />
+                    <a href="{{ route('products.index') }}" class="text-xs font-bold text-rose-700 hover:underline">
+                        Reset All Filters
                     </a>
                 @endif
             </div>
-        </div>
+        </section>
 
-        <!-- Product Categories Photographic Showcase -->
-        <div class="mb-8">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-3 flex items-center gap-1.5">
-                <x-icon name="box" class="w-4 h-4 text-emerald-700" />
-                <span>Certified Gujarat Category Sectors</span>
+        {{-- CATEGORY SECTORS PHOTOGRAPHIC STRIP (SINGLE INSTANCE — NO DUPLICATE STOCK PHOTOS ON CARDS) --}}
+        <section aria-labelledby="sectors-heading">
+            <h2 id="sectors-heading" class="text-xs font-bold uppercase tracking-[0.14em] text-slate-600 mb-3">
+                Category Sectors
             </h2>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+            <div class="flex md:grid md:grid-cols-5 gap-3 overflow-x-auto snap-x pb-1">
                 @foreach($categories as $cat)
-                    <a href="{{ route('products.index', ['category' => $cat->slug]) }}" 
-                       class="relative rounded-2xl overflow-hidden group border border-stone-200/80 shadow-xs hover:border-emerald-500 transition-all aspect-4/3 flex flex-col justify-end p-3 {{ request('category') === $cat->slug ? 'ring-2 ring-emerald-600' : '' }}">
-                        <img src="{{ asset('images/categories/' . $cat->slug . '.jpg') }}" 
-                             alt="{{ $cat->name }}" 
-                             class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-900/30 to-transparent"></div>
+                    <a href="{{ route('products.index', ['category' => $cat->slug]) }}"
+                       class="snap-start shrink-0 w-44 md:w-auto relative rounded-xl overflow-hidden border border-[#d4e4d0] hover:border-[#15803d] transition-colors aspect-4/3 flex flex-col justify-end p-3 bg-stone-900 {{ request('category') === $cat->slug ? 'ring-2 ring-[#15803d]' : '' }}">
+                        <img src="{{ asset('images/categories/' . $cat->slug . '.jpg') }}"
+                             alt="{{ $cat->name }}"
+                             width="320"
+                             height="240"
+                             loading="lazy"
+                             decoding="async"
+                             class="absolute inset-0 w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-900/35 to-transparent"></div>
                         <div class="relative z-10 text-white">
-                            <x-icon name="leaf" class="w-4 h-4 text-emerald-400 mb-0.5 block" />
                             <div class="font-bold text-xs leading-tight">{{ $cat->name }}</div>
-                            <span class="text-[10px] text-emerald-300 font-medium">Browse inputs →</span>
+                            <span class="text-[10px] text-[#86efac] font-semibold">Browse inputs</span>
                         </div>
                     </a>
                 @endforeach
             </div>
-        </div>
+        </section>
 
-        <!-- Products Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-10">
-            @forelse($products as $prod)
-                <div class="bg-white rounded-3xl border border-stone-200/80 p-5 shadow-xs hover:border-emerald-400 hover:shadow-md transition-all flex flex-col justify-between group">
-                    <div>
-                        <!-- Category Photographic Header -->
-                        <div class="h-28 w-full rounded-2xl overflow-hidden mb-3 bg-stone-100 relative">
-                            <img src="{{ asset('images/categories/' . $prod->category_slug . '.jpg') }}" 
-                                 alt="{{ $prod->name }}" 
-                                 class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300">
-                            <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent"></div>
-                            <span class="absolute bottom-2 left-2 text-[10px] font-bold text-white bg-stone-900/80 backdrop-blur-xs px-2 py-0.5 rounded-md border border-white/20">
-                                {{ $prod->category ? $prod->category->name : 'Agri Input' }}
-                            </span>
-                        </div>
-
-                        <!-- Top Metadata -->
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                {{ $prod->category ? $prod->category->name : 'Agri Input' }}
-                            </span>
-                            @if($prod->is_featured)
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
-                                    <x-icon name="star" class="w-4 h-4 inline-block" /> Featured
+        {{-- SCANNABLE 2-COLUMN SPECIFICATION DIRECTORY --}}
+        <section aria-label="Product listings">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                @forelse($products as $prod)
+                    <article class="bg-white rounded-xl border border-[#d4e4d0] hover:border-[#15803d] p-5 flex flex-col justify-between gap-4 transition-colors">
+                        <div class="space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#eaf4e8] text-[#14532d] border border-[#b6d1b0]">
+                                        {{ $prod->category ? $prod->category->name : 'Agri Input' }}
+                                    </span>
+                                    @if($prod->is_featured)
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200 inline-flex items-center gap-1">
+                                            <x-icon name="star" class="w-3 h-3" /> Featured
+                                        </span>
+                                    @endif
+                                </div>
+                                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                                    {{ $prod->manufacturer ? $prod->manufacturer->name : 'Manufacturer' }}
                                 </span>
+                            </div>
+
+                            <div>
+                                <h2 class="text-lg font-extrabold text-[#0c365b] leading-snug">
+                                    <a href="{{ route('products.show', $prod->slug) }}" class="hover:text-[#15803d] transition-colors">
+                                        {{ $prod->name }}
+                                    </a>
+                                </h2>
+                                @if($prod->active_ingredient)
+                                    <p class="text-xs text-slate-500 font-mono mt-0.5">{{ $prod->active_ingredient }}</p>
+                                @endif
+                            </div>
+
+                            <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                                {{ $prod->description }}
+                            </p>
+
+                            @if(!empty($prod->target_crops))
+                                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                    <span class="font-bold text-slate-500">Crops:</span>
+                                    @foreach($prod->target_crops as $tc)
+                                        <span class="px-2 py-0.5 rounded bg-[#fafcf7] border border-[#d4e4d0] text-slate-700 capitalize font-medium">{{ $tc }}</span>
+                                    @endforeach
+                                </div>
                             @endif
                         </div>
 
-                        <!-- Brand / Manufacturer -->
-                        <div class="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-1 truncate">
-                            {{ $prod->manufacturer ? $prod->manufacturer->name : 'Certified Brand' }}
-                        </div>
-
-                        <!-- Product Name -->
-                        <h2 class="text-base font-bold text-stone-900 group-hover:text-emerald-800 transition-colors leading-snug mb-1">
-                            <a href="{{ route('products.show', $prod->slug) }}">
-                                {{ $prod->name }}
-                            </a>
-                        </h2>
-
-                        <!-- Active Ingredient -->
-                        @if($prod->active_ingredient)
-                            <p class="text-[11px] text-stone-500 font-mono mb-2 truncate">
-                                {{ $prod->active_ingredient }}
-                            </p>
-                        @endif
-
-                        <!-- Short Description -->
-                        <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed mb-3">
-                            {{ $prod->description }}
-                        </p>
-
-                        <!-- Target Crop Badges -->
-                        @if(!empty($prod->target_crops))
-                            <div class="flex flex-wrap items-center gap-1 mb-3">
-                                <span class="text-[10px] font-bold text-stone-400">Crops:</span>
-                                @foreach($prod->target_crops as $tc)
-                                    <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-stone-100 text-stone-700 capitalize">
-                                        {{ $tc }}
-                                    </span>
-                                @endforeach
+                        <div class="pt-3.5 border-t border-[#d4e4d0] flex flex-wrap items-center justify-between gap-3 text-xs">
+                            <div class="space-y-0.5">
+                                <span class="text-[10px] text-slate-500 uppercase font-bold block">Price Guide</span>
+                                <span class="text-sm font-extrabold text-[#14532d] tabular-nums">{{ $prod->price_guide ?? 'Inquire at Dealer' }}</span>
                             </div>
-                        @endif
-                    </div>
-
-                    <!-- Bottom Bar: Price Guide & Stockist Discovery CTA -->
-                    <div class="pt-4 border-t border-stone-100">
-                        <div class="flex items-baseline justify-between mb-2">
-                            <span class="text-[11px] text-stone-500 font-medium">Price Guide:</span>
-                            <span class="text-xs font-extrabold text-emerald-800">{{ $prod->price_guide ?? 'Inquire at Dealer' }}</span>
+                            <div class="flex items-center gap-3">
+                                <span class="text-[11px] text-slate-600 inline-flex items-center gap-1 tabular-nums">
+                                    <x-icon name="map-pin" class="w-3.5 h-3.5 text-[#15803d]" />
+                                    {{ $prod->distributors->count() }} Stockists
+                                </span>
+                                <a href="{{ route('products.show', $prod->slug) }}" class="min-h-[38px] inline-flex items-center gap-1 px-3.5 rounded-lg bg-[#14532d] hover:bg-[#0d3b20] text-white font-bold transition-colors">
+                                    <span>View Stockists</span>
+                                    <x-icon name="arrow-right" class="w-3.5 h-3.5" />
+                                </a>
+                            </div>
                         </div>
-
-                        <div class="flex items-center justify-between text-xs pt-1">
-                            <span class="text-[11px] text-stone-500 flex items-center gap-1">
-                                <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /></span> {{ $prod->distributors->count() }} Stockists in Guj
-                            </span>
-                            <a href="{{ route('products.show', $prod->slug) }}" class="font-bold text-emerald-800 group-hover:text-emerald-950 flex items-center gap-1">
-                                <span>View Stockists</span>
-                                <span class="group-hover:translate-x-0.5 transition-transform">→</span>
-                            </a>
-                        </div>
+                    </article>
+                @empty
+                    <div class="col-span-full p-12 text-center bg-white rounded-xl border border-[#d4e4d0]">
+                        <x-icon name="search" class="w-8 h-8 text-slate-400 mx-auto mb-2" />
+                        <h2 class="text-base font-bold text-slate-900 mb-1">No products match your selected filters</h2>
+                        <p class="text-xs text-slate-500 mb-4">Try clearing your search query or selecting a different category.</p>
+                        <a href="{{ route('products.index') }}" class="inline-flex min-h-[42px] items-center px-5 rounded-lg bg-[#14532d] text-white font-bold text-xs">
+                            View All Products
+                        </a>
                     </div>
-                </div>
-            @empty
-                <div class="col-span-full p-12 text-center bg-white rounded-3xl border border-stone-200">
-                    <span class="text-4xl block mb-2"><x-icon name="search" class="w-10 h-10 inline-block" /></span>
-                    <h3 class="text-base font-bold text-stone-900 mb-1">No products match your selected filters</h3>
-                    <p class="text-xs text-stone-500 mb-4">Try clearing your search query or selecting a different crop category.</p>
-                    <a href="{{ route('products.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold text-xs">
-                        View All Products
-                    </a>
-                </div>
-            @endforelse
-        </div>
+                @endforelse
+            </div>
 
-        <!-- Pagination -->
-        <div class="mt-6">
-            {{ $products->links() }}
-        </div>
+            <div class="mt-6">
+                {{ $products->links() }}
+            </div>
+        </section>
     </div>
 </div>
 @endsection

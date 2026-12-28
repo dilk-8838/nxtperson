@@ -47,7 +47,12 @@ class SoilTestRequestController extends Controller
     public function store(Request $request)
     {
         $user = Auth::user();
-        $farmer = $user && $user->role === 'farmer'
+        $isDemoAllowed = ! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false);
+        if (! $user && ! $isDemoAllowed) {
+            return redirect()->route('login')->with('error', 'Please sign in to submit a soil testing request.');
+        }
+
+        $farmer = $user
             ? $user
             : User::where('role', 'farmer')->first();
 
@@ -117,6 +122,9 @@ class SoilTestRequestController extends Controller
 
         if (! $hasValidToken) {
             $user = Auth::user();
+            if ($user && $user->isSuspended()) {
+                abort(403, 'Your account is suspended.');
+            }
             $isOwner = $user
                 && (int) $user->id === (int) $soilTestRequest->farmer_id
                 && $user->phone === $soilTestRequest->phone;
@@ -136,7 +144,17 @@ class SoilTestRequestController extends Controller
             }
         }
 
-        return view('pages.soil-test-detail', compact('soilTestRequest'));
+        return view('pages.soil-test-detail', [
+            'soilTestRequest' => $soilTestRequest,
+            'reportSignedUrl' => in_array($soilTestRequest->status, [SoilTestRequest::STATUS_REPORT_AVAILABLE, SoilTestRequest::STATUS_COMPLETED], true)
+                ? app(\App\Services\TrackingTokenService::class)->issueSignedUrl(
+                    'soil.report',
+                    ['soilTestRequest' => $soilTestRequest->id],
+                    (int) ($soilTestRequest->tracking_token_generation ?? 1),
+                    now()->addDays(30)
+                )
+                : null,
+        ]);
     }
 
     /**
@@ -153,6 +171,9 @@ class SoilTestRequestController extends Controller
 
         if (! $hasValidToken) {
             $user = Auth::user();
+            if ($user && $user->isSuspended()) {
+                abort(403, 'Your account is suspended.');
+            }
             $isOwner = $user
                 && (int) $user->id === (int) $soilTestRequest->farmer_id
                 && $user->phone === $soilTestRequest->phone;
@@ -161,6 +182,14 @@ class SoilTestRequestController extends Controller
 
             if (! $isOwner && ! $isScopedStaff && ! $isAdmin) {
                 abort(403, 'Unauthorized to download this soil health card.');
+            }
+
+            if ($isAdmin) {
+                Log::info('audit.soil.admin_download', [
+                    'admin_id' => $user->id,
+                    'soil_test_request_id' => $soilTestRequest->id,
+                    'request_number' => $soilTestRequest->request_number,
+                ]);
             }
         }
 
@@ -186,6 +215,10 @@ class SoilTestRequestController extends Controller
 
     protected function isAssignedOfficerOrOrgAdmin(\App\Models\User $user, ?int $assignedOfficerId, ?string $orgType, ?int $orgId): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($assignedOfficerId !== null && (int) $assignedOfficerId === (int) $user->id) {
             return true;
         }
@@ -195,9 +228,21 @@ class SoilTestRequestController extends Controller
         }
 
         return match ($orgType) {
-            'fpo' => $user->fpoOrganizations()->where('fpo_organizations.id', $orgId)->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])->exists(),
-            'buyer' => $user->buyerOrganizations()->where('buyer_organizations.id', $orgId)->wherePivotIn('role_in_org', ['owner', 'admin'])->exists(),
-            'supplier' => $user->supplierOrganizations()->where('supplier_organizations.id', $orgId)->wherePivotIn('role_in_org', ['owner', 'admin'])->exists(),
+            'fpo', 'fpo_organization' => $user->fpoOrganizations()
+                ->where('fpo_organizations.id', $orgId)
+                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
+                ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])
+                ->exists(),
+            'buyer', 'buyer_organization' => $user->buyerOrganizations()
+                ->where('buyer_organizations.id', $orgId)
+                ->where('buyer_organizations.status', \App\Models\BuyerOrganization::STATUS_ACTIVE)
+                ->wherePivotIn('role_in_org', ['owner', 'admin'])
+                ->exists(),
+            'supplier', 'supplier_organization' => $user->supplierOrganizations()
+                ->where('supplier_organizations.id', $orgId)
+                ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
+                ->wherePivotIn('role_in_org', ['owner', 'admin'])
+                ->exists(),
             default => false,
         };
     }

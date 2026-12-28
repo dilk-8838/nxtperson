@@ -1,18 +1,21 @@
 @extends('layouts.app')
 
 @section('hide_mobile_dock', 'true')
+@section('theme', \App\Support\VerticalTheme::forDashboardContext(auth()->check() ? auth()->user()->operationalContext() : 'corporate'))
 
 @section('content')
 @php
     $dashUser = \Illuminate\Support\Facades\Auth::user();
-    $dashContext = $dashUser ? $dashUser->operationalContext() : 'farmer';
+    $dashContext = $dashUser ? $dashUser->operationalContext() : 'corporate';
+    $dashTheme = \App\Support\VerticalTheme::forDashboardContext($dashContext);
     $dashRoleLabel = $dashUser ? $dashUser->operationalRoleLabel() : 'Guest';
     $dashBadgeClasses = $dashUser ? $dashUser->operationalBadgeClasses() : 'bg-slate-100 text-slate-700';
     $dashOrgName = $dashUser ? $dashUser->operationalOrganizationName() : null;
     $sidebarGroups = config("dashboards.sidebars.{$dashContext}", []);
 @endphp
 
-<div class="dash-shell min-h-[calc(100vh-4.5rem)] bg-[#f1f2f4] flex flex-col lg:flex-row relative text-[#1a1f24]" id="dashboard-shell">
+<div class="dash-shell min-h-[calc(100vh-4.5rem)] {{ $dashTheme === 'agriculture' ? 'bg-[#f4f7f2]' : 'bg-[#f1f2f4]' }} flex flex-col lg:flex-row relative text-[#1a1f24]" id="dashboard-shell" data-dashboard-theme="{{ $dashTheme }}">
+    <a href="#dashboard-workspace" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-[#0c365b] focus:text-white focus:text-xs focus:font-bold">Skip to workspace</a>
     <!-- Mobile/Tablet Workspace Trigger Bar -->
     <div class="lg:hidden bg-white border-b border-[#e3e5e8] px-4 py-2 flex items-center justify-between gap-3 sticky top-0 z-30">
         <button type="button"
@@ -46,7 +49,7 @@
         <div class="px-3.5 py-3 border-b border-[#e3e5e8]/80 flex items-start justify-between gap-2">
             <div class="min-w-0 dash-sidebar-text flex-1">
                 <div class="flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
                     <span class="text-[10px] font-bold uppercase tracking-[0.06em] text-slate-500 truncate">{{ $dashRoleLabel }}</span>
                 </div>
                 @hasSection('sidebar-context')
@@ -74,7 +77,7 @@
         </div>
 
         <!-- Navigation Groups -->
-        <nav class="flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
+        <nav aria-label="Workspace Navigation" class="flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
             @yield('sidebar-extra')
 
             @foreach($sidebarGroups as $group)
@@ -92,14 +95,14 @@
                         @if($href)
                             <a href="{{ $href }}"
                                title="{{ $navItem['label'] }}"
-                               @if($isCurrent) aria-current="page" @endif
+                               @if($isCurrent && ! \Illuminate\Support\Facades\View::hasSection('sidebar-extra')) aria-current="page" @endif
                                @class([
                                    'group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30',
                                    'bg-white text-[#0c365b] font-semibold shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#e3e5e8]' => $isCurrent,
                                    'text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]' => ! $isCurrent,
                                ])>
                                 @if($isCurrent)
-                                    <span class="hidden lg:block absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-emerald-600"></span>
+                                    <span class="hidden lg:block absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-emerald-600" aria-hidden="true"></span>
                                 @endif
                                 <x-icon :name="$navItem['icon'] ?? 'home'" @class(['w-4 h-4 shrink-0', 'text-[#0c365b]' => $isCurrent, 'text-slate-400 group-hover:text-[#0c365b]' => ! $isCurrent]) />
                                 <span class="dash-sidebar-text truncate">{{ $navItem['label'] }}</span>
@@ -126,8 +129,14 @@
         @if(session('success'))
             <x-dashboard.alert-banner variant="success" :message="session('success')" />
         @endif
+        @if(session('info'))
+            <x-dashboard.alert-banner variant="info" :message="session('info')" />
+        @endif
         @if(session('warning'))
             <x-dashboard.alert-banner variant="warning" :message="session('warning')" />
+        @endif
+        @if(session('error'))
+            <x-dashboard.alert-banner variant="danger" :message="session('error')" />
         @endif
         @if($errors->any())
             <x-dashboard.error-state :errors="$errors->all()" />
@@ -172,10 +181,15 @@
     });
 
     const toggleMobile = (open) => {
+        const wasOpen = !sidebar.classList.contains('-translate-x-full');
         sidebar.classList.toggle('-translate-x-full', !open);
         backdrop?.classList.toggle('hidden', !open);
         openBtn?.setAttribute('aria-expanded', String(open));
-        if (open) closeBtn?.focus();
+        if (open) {
+            closeBtn?.focus();
+        } else if (wasOpen) {
+            openBtn?.focus();
+        }
     };
     openBtn?.addEventListener('click', () => toggleMobile(true));
     closeBtn?.addEventListener('click', () => toggleMobile(false));

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'AI-Powered Quality Assurance & Farm-Gate Grading - Nxtperson')
-@section('meta_description', 'Nxtperson\'s planned AI computer-vision produce grading at the farm-gate, targeting India\'s ₹90,000 Cr annual post-harvest value leakage with objective quality assessment and QR traceability.')
+@section('meta_description', 'Nxtperson\'s planned AI computer-vision produce grading at the farm-gate, targeting post-harvest value leakage with objective quality assessment and QR traceability.')
 
 @section('content')
 <div class="bg-stone-50 text-stone-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
@@ -31,16 +31,16 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-7 space-y-4">
                     <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100/70 px-3 py-1 rounded-full border border-amber-200">
-                        Strategic Solution Pillar 1
+                        Quality Assurance &amp; Grading
                     </span>
                     <h1 class="text-3xl sm:text-5xl font-black text-stone-900 tracking-tight leading-tight">
                         AI-Powered Quality Assurance & Farm-Gate Grading
                     </h1>
                     <p class="text-lg sm:text-xl font-bold text-emerald-900">
-                        Eliminating the ₹90,000 Cr Annual Post-Harvest Value Leakage
+                        Reducing Post-Harvest Quality Disputes &amp; Value Loss
                     </p>
                     <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
-                        According to leading agricultural studies (including ICRIER and government value-chain audits), Indian farmers lose up to ₹90,000 Crore each year due to subjective manual grading, post-harvest mishandling, and lack of farm-gate quality certification. Nxtperson is architecting a computer vision grading model to bring transparent, objective grading directly to the farmer.
+                        Subjective manual grading, post-harvest mishandling, and inconsistent farm-gate inspection create avoidable disputes and reduce grower realization. Nxtperson is working toward transparent, structured quality grading workflows across the agricultural value chain.
                     </p>
                     <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900">
                         <strong class="font-bold flex items-center gap-1.5 mb-1">

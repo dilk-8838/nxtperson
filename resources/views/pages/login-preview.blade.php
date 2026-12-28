@@ -3,14 +3,31 @@
 @section('title', 'Farmer Onboarding & Login - NxtPerson AgriTech')
 
 @section('content')
-<div class="py-14 bg-stone-50">
+<div class="py-10 sm:py-14 bg-[#f4f7fa] min-h-[70vh]">
     <div class="agri-container flex justify-center">
-        <div class="w-full max-w-lg bg-white rounded-2xl border border-stone-200/90 p-8 shadow-sm">
-            <div class="text-center mb-6">
-                <div class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800 text-3xl mb-3 shadow-xs">
-                    <x-icon name="crop" class="w-4 h-4 inline-block" />
+        <div class="w-full max-w-4xl bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left Visual Brand Panel (Desktop) -->
+            <div class="hidden lg:flex lg:col-span-5 relative bg-[#071f37] text-white flex-col justify-between p-8 overflow-hidden">
+                <img src="{{ asset('images/generated/hero-collaboration.webp') }}" alt="" width="1344" height="756" loading="eager" decoding="async" class="absolute inset-0 w-full h-full object-cover object-center opacity-35" aria-hidden="true">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#071f37] via-[#071f37]/75 to-[#0c365b]/60" aria-hidden="true"></div>
+                <div class="relative z-10">
+                    <span class="inline-block px-3 py-1 rounded-full bg-[#00875a]/30 border border-[#00875a]/60 text-[#dcfce7] text-[11px] font-bold uppercase tracking-wider">NxtPerson Platform</span>
+                    <h2 class="text-2xl font-extrabold text-white mt-4 leading-snug">One Unified Workspace Across Every Industry.</h2>
+                    <p class="text-sm text-slate-200/90 mt-3 leading-relaxed">Sign in securely to access your authorized Agriculture, Supply Chain, Warehouse, Logistics, Finance or Administration dashboard.</p>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">{{ __('messages.nav.login') }}</h1>
+                <div class="relative z-10 pt-6 border-t border-white/15 text-xs text-slate-300 space-y-1">
+                    <div class="font-semibold text-white">Need help accessing your account?</div>
+                    <a href="{{ route('contact.index') }}" class="text-[#86efac] hover:underline">Contact NxtPerson Support</a>
+                </div>
+            </div>
+
+            <!-- Right Form Column -->
+            <div class="lg:col-span-7 p-6 sm:p-9">
+            <div class="text-center mb-6">
+                <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eaf1f8] text-[#0c365b] mb-3 shadow-xs">
+                    <x-icon name="shield-check" class="w-6 h-6" />
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">{{ __('messages.nav.login') }}</h1>
                 <p class="text-xs sm:text-sm text-stone-500 mt-1">
                     @if(! app()->isProduction() && config('app.demo_mode', false))
                         Gujarat Farmer Mobile Authentication • Demonstration Mode
@@ -47,23 +64,39 @@
             <form action="{{ route('login.submit') }}" method="POST" class="space-y-4 mb-6">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
+                    <label for="login-identifier" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
                         Email or Mobile Number
                     </label>
-                    <input type="text" name="login" value="{{ old('login') }}" required autocomplete="username" placeholder="Enter email or 10-digit mobile number" class="w-full rounded-xl border border-stone-300 bg-white py-2.5 px-3 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:outline-hidden">
+                    <input id="login-identifier" type="text" name="login" value="{{ old('login') }}" required autocomplete="username" placeholder="Enter email or 10-digit mobile number" class="w-full rounded-xl border border-stone-300 bg-white py-2.5 px-3.5 text-sm font-medium text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 focus-visible:border-[#0c365b]">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
-                        Password
-                    </label>
-                    <input type="password" name="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full rounded-xl border border-stone-300 bg-white py-2.5 px-3 text-sm font-medium text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:outline-hidden">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="login-password" class="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                            Password
+                        </label>
+                        <a href="{{ route('password.request') }}" class="text-xs font-semibold text-[#0c365b] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 rounded">
+                            Forgot password?
+                        </a>
+                    </div>
+                    <div class="relative">
+                        <input id="login-password" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full rounded-xl border border-stone-300 bg-white py-2.5 pl-3.5 pr-11 text-sm font-medium text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 focus-visible:border-[#0c365b]">
+                        <button type="button" data-toggle-password="login-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3 text-stone-500 hover:text-[#0c365b] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 rounded-r-xl">
+                            <span class="pw-show"><x-icon name="eye" class="w-4 h-4" /></span>
+                            <span class="pw-hide hidden"><x-icon name="eye-off" class="w-4 h-4" /></span>
+                        </button>
+                    </div>
                 </div>
 
-                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition-all">
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/40">
                     Sign In
                 </button>
             </form>
+
+            <p class="text-center text-xs text-slate-600 pb-2 border-b border-slate-100">
+                New to NxtPerson?
+                <a href="{{ route('register') }}" class="font-semibold text-[#0c365b] hover:underline">Create an account</a>
+            </p>
 
             @if(! app()->isProduction() && config('app.demo_mode', false))
             <!-- 2-Step Simulated OTP Form -->
@@ -150,7 +183,22 @@
                 @endif
             </div>
             @endif
+            </div>
         </div>
     </div>
 </div>
+<script>
+    document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const input = document.getElementById(btn.dataset.togglePassword);
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            btn.querySelector('.pw-show')?.classList.toggle('hidden', show);
+            btn.querySelector('.pw-hide')?.classList.toggle('hidden', !show);
+        });
+    });
+</script>
 @endsection

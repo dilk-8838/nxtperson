@@ -1,133 +1,101 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
-@section('title', 'Buyer Notification Center — Nxtperson Private Limited')
+@section('title', 'Buyer Notification Center — NxtPerson Private Limited')
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-4xl">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('buyer.dashboard') }}" class="hover:text-emerald-800">Buyer Dashboard</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">Notification Center</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">Buyer Alerts</p>
+    <p class="text-[10.5px] text-slate-400 truncate tabular-nums">{{ $unreadCount }} unread</p>
+@endsection
 
-        <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
-                    Buyer Notification Center
-                </h1>
-                <p class="text-stone-600 text-sm mt-0.5">
-                    Real-time alerts whenever approved quality produce becomes available on the marketplace.
-                </p>
-            </div>
-
+@section('dashboard-content')
+    <x-dashboard.page-header
+        title="Buyer Notification Center"
+        :status="$unreadCount > 0 ? $unreadCount . ' Unread' : 'All Read'"
+        :status-tone="$unreadCount > 0 ? 'warning' : 'active'"
+        context="Alerts when approved quality produce becomes available on the marketplace"
+        :breadcrumbs="[
+            ['label' => 'Buyer Dashboard', 'url' => route('buyer.dashboard')],
+            ['label' => 'Notifications'],
+        ]">
+        <x-slot:actions>
             @if($unreadCount > 0)
                 <form action="{{ route('buyer.notifications.mark-all-read') }}" method="POST">
                     @csrf
-                    <button type="submit" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs font-semibold transition-colors">
+                    <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-[#0c365b] cursor-pointer">
                         Mark All as Read ({{ $unreadCount }})
                     </button>
                 </form>
             @endif
-        </div>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
-                <div class="flex items-center gap-2 font-medium">
-                    <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> {{ session('success') }}
-                </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
-
-        <!-- Notifications List -->
-        <div class="bg-white rounded-3xl shadow-sm border border-stone-200/80 overflow-hidden divide-y divide-stone-100">
-            @forelse($notifications as $notif)
-                <div class="p-5 sm:p-6 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 {{ $notif->read_at ? 'bg-white' : 'bg-emerald-50/40' }}">
-                    <div class="flex items-start gap-4">
-                        <!-- Thumbnail -->
-                        <div class="w-16 h-16 rounded-2xl overflow-hidden bg-stone-100 border border-stone-200 shrink-0">
-                            @if(!empty($notif->data['image_url']))
-                                <img src="{{ $notif->data['image_url'] }}" alt="Produce" class="w-full h-full object-cover">
-                            @else
-                                <div class="w-full h-full flex items-center justify-center text-2xl"><x-icon name="crop" class="w-4 h-4 inline-block" /></div>
+    <section class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs overflow-hidden divide-y divide-slate-100">
+        @forelse($notifications as $notif)
+            @php
+                $rawImgUrl = is_string($notif->data['image_url'] ?? null) ? trim($notif->data['image_url']) : '';
+                $safeImgUrl = ($rawImgUrl !== '' && (str_starts_with($rawImgUrl, 'https://') || str_starts_with($rawImgUrl, 'http://') || (str_starts_with($rawImgUrl, '/') && ! str_starts_with($rawImgUrl, '//') && ! str_contains($rawImgUrl, '\\')))) ? $rawImgUrl : null;
+                $rawViewUrl = is_string($notif->data['view_url'] ?? null) ? trim($notif->data['view_url']) : '';
+                $safeViewUrl = ($rawViewUrl !== '' && (str_starts_with($rawViewUrl, 'https://') || str_starts_with($rawViewUrl, 'http://') || (str_starts_with($rawViewUrl, '/') && ! str_starts_with($rawViewUrl, '//') && ! str_contains($rawViewUrl, '\\')))) ? $rawViewUrl : route('buyer.marketplace');
+            @endphp
+            <article class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 {{ $notif->read_at ? 'bg-white' : 'bg-emerald-50/30 border-l-4 border-l-[#00875a]' }}">
+                <div class="flex items-start gap-3.5 min-w-0">
+                    <div class="w-12 h-12 rounded-xl overflow-hidden bg-[#f8f9fb] border border-[#e3e5e8] shrink-0 flex items-center justify-center">
+                        @if($safeImgUrl)
+                            <img src="{{ $safeImgUrl }}" alt="Produce" class="w-full h-full object-cover">
+                        @else
+                            <x-icon name="crop" class="w-5 h-5 text-emerald-700" aria-hidden="true" />
+                        @endif
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-[13.5px] font-semibold text-[#0c365b]">{{ $notif->data['title'] ?? 'New Produce Published' }}</h2>
+                            @if(!$notif->read_at)
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-700 text-white">Unread</span>
+                            @endif
+                            @if(!empty($notif->data['grade']))
+                                <span class="text-[10.5px] px-2 py-0.5 rounded font-semibold {{ $notif->data['grade'] === 'Good' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                                    Grade {{ $notif->data['grade'] }}
+                                </span>
                             @endif
                         </div>
-
-                        <!-- Content -->
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h3 class="text-sm sm:text-base font-bold text-stone-900">
-                                    {{ $notif->data['title'] ?? 'New Produce Published' }}
-                                </h3>
-                                @if(!$notif->read_at)
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-                                        Unread
-                                    </span>
-                                @endif
-                                @if(!empty($notif->data['grade']))
-                                    <span class="text-[10px] px-2 py-0.5 rounded font-bold {{ $notif->data['grade'] === 'Good' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
-                                        Grade {{ $notif->data['grade'] }}
-                                    </span>
-                                @endif
-                            </div>
-
-                            <p class="text-xs text-stone-600 mt-1 leading-relaxed">
-                                {{ $notif->data['message'] ?? '' }}
-                            </p>
-
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500 mt-2">
-                                <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $notif->data['district'] ?? 'Gujarat' }}</span>
-                                @if(!empty($notif->data['available_quantity_kg']))
-                                    <span>Stock: <strong>{{ number_format((float)$notif->data['available_quantity_kg'], 1) }} kg</strong></span>
-                                @endif
-                                @if(!empty($notif->data['buyer_sale_price_per_kg']))
-                                    <span>Rate: <strong class="text-emerald-800">₹{{ number_format((float)$notif->data['buyer_sale_price_per_kg'], 2) }}/kg</strong></span>
-                                @endif
-                                <span>•</span>
-                                <span class="font-mono">{{ $notif->created_at->diffForHumans() }}</span>
-                            </div>
+                        <p class="text-[12px] text-slate-600 mt-1 leading-relaxed">{{ $notif->data['message'] ?? '' }}</p>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 mt-1.5 tabular-nums">
+                            <span>{{ $notif->data['district'] ?? 'Gujarat' }}</span>
+                            @if(!empty($notif->data['available_quantity_kg']))
+                                <span>Stock: <strong class="text-slate-700">{{ number_format((float) $notif->data['available_quantity_kg'], 1) }} kg</strong></span>
+                            @endif
+                            @if(!empty($notif->data['buyer_sale_price_per_kg']))
+                                <span>Rate: <strong class="text-emerald-800">₹{{ number_format((float) $notif->data['buyer_sale_price_per_kg'], 2) }}/kg</strong></span>
+                            @endif
+                            <span class="font-mono text-slate-400">{{ $notif->created_at->diffForHumans() }}</span>
                         </div>
                     </div>
-
-                    <!-- Actions -->
-                    <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                        @if(!$notif->read_at)
-                            <form action="{{ route('buyer.notifications.read', $notif->id) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="px-3 py-1.5 text-xs text-stone-500 hover:text-stone-800 font-semibold border border-stone-200 rounded-xl hover:bg-stone-50 transition-colors">
-                                    Mark as Read
-                                </button>
-                            </form>
-                        @endif
-
-                        <a href="{{ $notif->data['view_url'] ?? route('buyer.marketplace') }}" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-1">
-                            <span>Inspect Produce</span>
-                            <span>→</span>
-                        </a>
-                    </div>
                 </div>
-            @empty
-                <div class="py-16 text-center text-stone-500">
-                    <span class="text-4xl mb-3 block"><x-icon name="bell" class="w-10 h-10 inline-block" /></span>
-                    <h3 class="text-base font-bold text-stone-800">No Notifications</h3>
-                    <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
-                        You have no alerts at this time. When administrators publish approved produce lots, you will be notified instantly without needing to refresh.
-                    </p>
+                <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                    @if(!$notif->read_at)
+                        <form action="{{ route('buyer.notifications.read', $notif->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="h-8 px-3 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-slate-700 text-[11.5px] font-semibold cursor-pointer">
+                                Mark as Read
+                            </button>
+                        </form>
+                    @endif
+                    <a href="{{ $safeViewUrl }}" class="h-8 inline-flex items-center px-3 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white text-[11.5px] font-semibold">
+                        Inspect Produce
+                    </a>
                 </div>
-            @endforelse
-        </div>
-
-        @if($notifications->hasPages())
-            <div class="mt-6">
-                {{ $notifications->links() }}
+            </article>
+        @empty
+            <div class="p-10">
+                <x-dashboard.empty-state
+                    title="No Notifications"
+                    message="You have no alerts at this time. When administrators publish approved produce lots, alerts will appear here."
+                    icon="bell" />
             </div>
-        @endif
-    </div>
-</div>
+        @endforelse
+    </section>
+
+    @if($notifications->hasPages())
+        <div>{{ $notifications->links() }}</div>
+    @endif
 @endsection

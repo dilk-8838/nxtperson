@@ -1,75 +1,101 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
-@section('title', 'Shipment #'.$shipment->shipment_number)
+@section('title', 'Shipment #' . $shipment->shipment_number)
 
-@section('content')
-<div class="bg-slate-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
-        <div class="bg-white rounded-3xl p-6 border border-slate-200 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 class="text-2xl font-black text-[#0c365b]">Shipment #{{ $shipment->shipment_number }}</h1>
-                    <p class="text-xs text-slate-600">PO #{{ $shipment->purchaseOrder?->po_number }} &bull; Vehicle: {{ $shipment->vehicle_number }} &bull; Driver: {{ $shipment->driver_name }} ({{ $shipment->driver_phone }})</p>
-                </div>
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 uppercase">{{ str_replace('_', ' ', $shipment->status) }}</span>
-            </div>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $shipment->shipment_number }}</p>
+    <p class="text-[10.5px] text-slate-400 truncate">{{ str_replace('_', ' ', ucfirst($shipment->status)) }}</p>
+@endsection
 
-            @if(session('success'))
-                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold">{{ session('success') }}</div>
-            @endif
-            @if($errors->any())
-                <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs">{{ $errors->first() }}</div>
-            @endif
-
-            <div class="space-y-2">
-                <h2 class="text-sm font-bold text-[#0c365b]">Dispatched Line Items</h2>
-                @foreach($shipment->items as $item)
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between text-xs">
-                        <span class="font-semibold">{{ $item->item_description }}</span>
-                        <span class="font-mono font-bold">{{ $item->dispatched_quantity }} {{ $item->unit }} ({{ $item->canonical_weight_kg }} kg)</span>
-                    </div>
-                @endforeach
-            </div>
-
-            <div class="pt-4 border-t border-slate-200 space-y-3">
-                @if($shipment->delivery_evidence_path)
-                    <a href="{{ route('shipments.evidence.show', $shipment->id) }}" target="_blank" class="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100 text-[#0c365b] text-xs font-bold border border-slate-300">
-                        View Uploaded Delivery Evidence
-                    </a>
-                @endif
-
-                <form action="{{ route('shipments.evidence.store', $shipment->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2 text-xs">
-                    @csrf
-                    <input type="file" name="delivery_evidence" required accept=".pdf,.jpg,.jpeg,.png" class="text-xs text-slate-700">
-                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#0c365b] text-white font-bold">Upload Shipment Evidence</button>
-                </form>
-            </div>
-
+@section('dashboard-content')
+    <x-dashboard.page-header
+        :title="'Shipment #' . $shipment->shipment_number"
+        :status="str_replace('_', ' ', ucfirst($shipment->status))"
+        :status-tone="$shipment->status"
+        :context="'PO #' . ($shipment->purchaseOrder?->po_number ?? '—') . ' • Vehicle: ' . ($shipment->vehicle_number ?: '—') . ' • Driver: ' . ($shipment->driver_name ?: '—') . ($shipment->driver_phone ? ' (' . $shipment->driver_phone . ')' : '')"
+        :breadcrumbs="[
+            ['label' => 'Shipments'],
+            ['label' => '#' . $shipment->shipment_number],
+        ]">
+        <x-slot:actions>
             @if($shipment->goodsReceiptNote)
-                <div class="pt-4 border-t border-slate-200">
-                    <a href="{{ route('grns.show', $shipment->goodsReceiptNote->id) }}" class="inline-flex items-center px-4 py-2 rounded-xl bg-[#00875a] text-white text-xs font-bold">
+                <a href="{{ route('grns.show', $shipment->goodsReceiptNote->id) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-semibold">
+                    View GRN #{{ $shipment->goodsReceiptNote->grn_number }}
+                </a>
+            @endif
+        </x-slot:actions>
+    </x-dashboard.page-header>
+
+    <x-dashboard.data-table
+        title="Dispatched Line Items"
+        subtitle="Recorded quantities and canonical weights for this consignment."
+        :headers="['Item Description', 'Dispatched Qty', 'Unit', 'Canonical Weight (kg)']"
+        empty-title="No line items recorded"
+        empty-message="Dispatched consignment items will appear here.">
+        @foreach($shipment->items as $item)
+            <tr class="hover:bg-[#f6f7f9]">
+                <td class="px-4 py-2.5 font-medium text-[#0c365b]">{{ $item->item_description }}</td>
+                <td class="px-4 py-2.5 font-mono tabular-nums text-slate-700">{{ $item->dispatched_quantity }}</td>
+                <td class="px-4 py-2.5 text-slate-600">{{ $item->unit }}</td>
+                <td class="px-4 py-2.5 font-mono font-semibold tabular-nums text-[#0c365b]">{{ number_format((float) $item->canonical_weight_kg, 2) }} kg</td>
+            </tr>
+        @endforeach
+    </x-dashboard.data-table>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs p-4 sm:p-5 space-y-3">
+            <h2 class="text-[13px] font-semibold text-[#0c365b]">Delivery Evidence</h2>
+            @if($shipment->delivery_evidence_path)
+                <div>
+                    <a href="{{ route('shipments.evidence.show', $shipment->id) }}" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f8f9fb] hover:bg-slate-100 text-[#0c365b] text-[12px] font-semibold border border-[#d6d9de]">
+                        <x-icon name="file-text" class="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>View Uploaded Delivery Evidence</span>
+                    </a>
+                </div>
+            @endif
+            @can('uploadEvidence', $shipment)
+                <form action="{{ route('shipments.evidence.store', $shipment->id) }}" method="POST" enctype="multipart/form-data" class="space-y-3 text-[12px]">
+                    @csrf
+                    <div>
+                        <label for="shipment-evidence-file" class="block text-[11px] font-medium text-slate-700 mb-1">Upload Evidence (PDF, JPG, PNG up to 5MB)</label>
+                        <input id="shipment-evidence-file" type="file" name="delivery_evidence" required accept=".pdf,.jpg,.jpeg,.png" class="w-full text-[12px] text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#eaf1f8] file:text-[#0c365b] file:font-semibold file:cursor-pointer">
+                    </div>
+                    <button type="submit" class="h-9 px-4 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold cursor-pointer">Upload Shipment Evidence</button>
+                </form>
+            @endcan
+        </section>
+
+        <section class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+            <div>
+                <h2 class="text-[13px] font-semibold text-[#0c365b]">Gate Arrival &amp; Receipt Actions</h2>
+                <p class="text-[11.5px] text-slate-500 mt-0.5">Milestones reflect recorded status events only (no live GPS telemetry).</p>
+            </div>
+            @if($shipment->goodsReceiptNote)
+                <div class="pt-2">
+                    <a href="{{ route('grns.show', $shipment->goodsReceiptNote->id) }}" class="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-semibold">
                         View GRN #{{ $shipment->goodsReceiptNote->grn_number }} &rarr;
                     </a>
                 </div>
             @else
-                <div class="pt-4 border-t border-slate-200 flex flex-wrap gap-3">
+                <div class="flex flex-wrap gap-2.5 pt-2">
                     @if(! in_array($shipment->status, ['arrived_at_gate', 'delivered', 'cancelled'], true))
                         @can('markArrived', $shipment)
                             <form action="{{ route('shipments.arrive', $shipment->id) }}" method="POST">
                                 @csrf
-                                <button type="submit" class="px-4 py-2 rounded-xl bg-[#0c365b] text-white text-xs font-bold">Mark Arrived at Gate</button>
+                                <button type="submit" class="h-9 px-4 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white text-[12px] font-semibold cursor-pointer">Mark Arrived at Gate</button>
                             </form>
                         @endcan
                     @endif
                     @can('createDraft', [\App\Models\GoodsReceiptNote::class, $shipment])
                         <form action="{{ route('shipments.grns.store', $shipment->id) }}" method="POST">
                             @csrf
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#00875a] text-white text-xs font-bold">Open Draft GRN</button>
+                            <button type="submit" class="h-9 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-semibold cursor-pointer">Open Draft GRN</button>
                         </form>
                     @endcan
                 </div>
             @endif
-        </div>
+        </section>
     </div>
-</div>
 @endsection

@@ -22,8 +22,16 @@ class FarmerMyFarmController extends Controller
     protected function getFarmerUser(): User
     {
         $user = Auth::user();
-        if ($user && $user->isFarmer()) {
+        if ($user) {
+            if (! $user->isFarmer() && ! $user->isAdmin()) {
+                abort(403, 'Farmer account required.');
+            }
+
             return $user;
+        }
+
+        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+            abort(401, 'Authentication required.');
         }
 
         return User::firstOrCreate(

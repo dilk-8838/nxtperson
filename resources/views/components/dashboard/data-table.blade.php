@@ -26,6 +26,9 @@
 
     <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-[12px]">
+            @if(!empty($title))
+                <caption class="sr-only">{{ $title }}</caption>
+            @endif
             @if(!empty($headers))
                 <thead>
                     <tr class="bg-[#f9fafb] border-b border-[#e3e5e8] text-[10.5px] font-semibold uppercase tracking-[0.04em] text-slate-500">

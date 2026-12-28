@@ -3,164 +3,169 @@
 @section('title', $crop->localized_name . ' (' . $crop->en_name . ') - Gujarat Agronomic Protocol • NxtPerson AgriTech')
 
 @section('content')
-<div class="py-10 bg-stone-50 min-h-screen">
-    <div class="agri-container">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-6" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-emerald-700 transition-colors">Home</a>
-            <span>/</span>
-            <span class="text-stone-400">Crops</span>
-            <span>/</span>
-            <span class="text-emerald-800 font-semibold">{{ $crop->en_name }}</span>
+<div class="py-8 sm:py-10 bg-[#fafcf7] min-h-screen">
+    <div class="agri-container space-y-7">
+        {{-- Breadcrumb --}}
+        <nav class="flex items-center gap-2 text-xs text-[#3f5a47]" aria-label="Breadcrumb">
+            <a href="{{ route('home') }}" class="hover:text-[#15803d] transition-colors">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ route('services.agriculture') }}" class="hover:text-[#15803d] transition-colors">Agriculture</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-[#14532d] font-bold">{{ $crop->en_name }}</span>
         </nav>
 
-        <!-- Demonstration Notice Banner -->
-        <div class="mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 shadow-xs flex items-start gap-3">
-            <span class="text-2xl shrink-0"><x-icon name="info" class="w-6 h-6 inline-block" /></span>
+        {{-- Demonstration Notice Banner --}}
+        @if(config('app.demo_mode', false) && ! app()->isProduction())
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+            <x-icon name="info" class="w-5 h-5 text-amber-800 shrink-0 mt-0.5" />
             <div class="text-xs sm:text-sm text-amber-900">
                 <span class="font-bold">{{ __('messages.simulated_tag') }}:</span>
                 Agronomic package of practices, pest threshold triggers, and APMC benchmark prices for {{ $crop->en_name }} are curated for demo evaluation in Gujarat agricultural clusters.
             </div>
         </div>
+        @endif
 
-        <!-- Crop Header Card -->
-        <div class="bg-white rounded-3xl border border-stone-200/80 shadow-xs p-6 sm:p-8 mb-8 overflow-hidden relative">
-            <div class="absolute -right-6 -bottom-6 w-48 h-48 opacity-5 select-none pointer-events-none text-emerald-950 flex items-center justify-center">
-                <x-icon name="leaf" class="w-full h-full text-current" />
-            </div>
-
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+        {{-- ASYMMETRIC 8/4 CROP EDITORIAL HEADER --}}
+        <section class="bg-white rounded-xl border border-[#d4e4d0] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+            <div class="lg:col-span-8 space-y-5">
                 <div class="flex items-start gap-4 sm:gap-6">
-                    <div class="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl overflow-hidden border border-emerald-200 shrink-0 shadow-sm bg-stone-100">
-                        <img src="{{ asset('images/crops/' . $crop->slug . '.jpg') }}" alt="{{ $crop->en_name }}" class="h-full w-full object-cover">
+                    <div class="h-24 w-24 sm:h-28 sm:w-28 rounded-xl overflow-hidden border border-[#b6d1b0] shrink-0 bg-stone-100">
+                        <img src="{{ asset('images/crops/' . $crop->slug . '.jpg') }}"
+                             alt="{{ $crop->en_name }}"
+                             width="112"
+                             height="112"
+                             decoding="async"
+                             fetchpriority="high"
+                             class="h-full w-full object-cover">
                     </div>
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2 mb-2">
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    <div class="space-y-2 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-[#eaf4e8] text-[#14532d] border border-[#b6d1b0]">
                                 {{ $crop->category }}
                             </span>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200">
-                                <x-icon name="calendar" class="w-4 h-4 inline-block" /> {{ $crop->season }}
+                            <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] inline-flex items-center gap-1">
+                                <x-icon name="calendar" class="w-3.5 h-3.5 text-[#15803d]" />
+                                {{ $crop->season }}
                             </span>
                             @if($crop->badge)
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                                    {{ $crop->badge }}
-                                </span>
+                                <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">{{ $crop->badge }}</span>
                             @endif
                         </div>
-
-                        <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight flex flex-wrap items-baseline gap-2">
-                            <span>{{ $crop->localized_name }}</span>
-                            <span class="text-lg sm:text-xl font-normal text-stone-500">({{ $crop->en_name }} / {{ $crop->gu_name }} / {{ $crop->hi_name }})</span>
+                        <h1 class="text-2xl sm:text-4xl font-extrabold text-[#14532d] tracking-tight leading-tight">
+                            {{ $crop->localized_name }}
+                            <span class="block sm:inline text-base sm:text-lg font-medium text-slate-500">({{ $crop->en_name }} / {{ $crop->gu_name }} / {{ $crop->hi_name }})</span>
                         </h1>
-                        <p class="text-xs sm:text-sm text-stone-500 italic mt-1 font-mono">
-                            Botanical: {{ $crop->botanical_name }}
-                        </p>
+                        <p class="text-xs sm:text-sm text-slate-500 italic font-mono">Botanical: {{ $crop->botanical_name }}</p>
                     </div>
                 </div>
+                <p class="text-sm sm:text-base text-slate-700 leading-relaxed border-t border-[#d4e4d0] pt-5">
+                    {{ $crop->description }}
+                </p>
+            </div>
 
-                <!-- Live APMC Benchmark Card -->
-                <div class="bg-stone-50 rounded-2xl border border-stone-200 p-4 sm:p-5 md:min-w-[260px] shrink-0">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">
-                        APMC Market Yard Rate
-                    </div>
-                    <div class="flex items-baseline gap-2">
-                        <span class="text-2xl sm:text-3xl font-extrabold text-emerald-800">{{ $crop->mandi_price }}</span>
-                        <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                            {{ $crop->mandi_trend ?? '+2.4%' }}
-                        </span>
-                    </div>
-                    <div class="text-xs text-stone-500 mt-1 flex items-center gap-1">
-                        <span><x-icon name="map-pin" class="w-4 h-4 inline-block" /></span> Yard: <strong class="text-stone-700">{{ $crop->mandi_yard ?? 'Rajkot APMC' }}</strong>
-                    </div>
+            {{-- Right: Dedicated APMC Benchmark Panel --}}
+            <aside class="lg:col-span-4 bg-[#fafcf7] rounded-xl border border-[#d4e4d0] p-5 space-y-3">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">APMC Market Yard Rate</p>
+                <div class="flex flex-wrap items-baseline gap-2.5">
+                    <span class="text-3xl font-extrabold text-[#14532d] tabular-nums">{{ $crop->mandi_price }}</span>
+                    <span class="text-xs font-bold text-[#14532d] bg-[#eaf4e8] border border-[#b6d1b0] px-2 py-0.5 rounded tabular-nums">
+                        {{ $crop->mandi_trend ?? '—' }}
+                    </span>
                 </div>
-            </div>
+                <p class="text-xs text-slate-600 flex items-center gap-1.5">
+                    <x-icon name="map-pin" class="w-4 h-4 text-[#15803d]" />
+                    <span>Yard: <strong class="text-slate-800">{{ $crop->mandi_yard ?? 'Rajkot APMC' }}</strong></span>
+                </p>
+                <a href="{{ route('mandi.index') }}" class="mt-2 min-h-[42px] inline-flex items-center justify-center w-full rounded-lg bg-white border border-[#b6d1b0] hover:bg-[#eaf4e8] text-[#14532d] text-xs font-bold transition-colors">
+                    View All Mandi Rates
+                </a>
+            </aside>
+        </section>
 
-            <!-- Description -->
-            <div class="mt-6 pt-6 border-t border-stone-100 text-stone-700 text-sm sm:text-base leading-relaxed">
-                {{ $crop->description }}
-            </div>
-        </div>
-
-        <!-- 3 Column Agronomic Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <!-- Optimal Conditions -->
-            <div class="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-xs">
-                <div class="flex items-center gap-2.5 mb-4">
-                    <div class="h-10 w-10 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center text-xl">
-                        <x-icon name="cloud-sun" class="w-4 h-4 inline-block" />
+        {{-- 5/7 AGRONOMIC PROFILE SPLIT --}}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {{-- Left (5 cols): Climate & Growing Reference --}}
+            <section class="lg:col-span-5 bg-white rounded-xl border border-[#d4e4d0] p-6 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="h-10 w-10 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0">
+                        <x-icon name="cloud-sun" class="w-5 h-5" />
                     </div>
                     <div>
-                        <h2 class="text-base font-bold text-stone-900">Climate Requirements</h2>
-                        <span class="text-xs text-stone-500">Thermal & moisture tolerance</span>
+                        <h2 class="text-base font-extrabold text-[#0c365b]">Optimal Conditions &amp; Growing Reference</h2>
+                        <p class="text-xs text-slate-500">Thermal range &amp; regional context</p>
                     </div>
                 </div>
-                <div class="space-y-3 text-xs sm:text-sm">
-                    <div class="flex justify-between py-2 border-b border-stone-100">
-                        <span class="text-stone-600">Optimal Temperature:</span>
-                        <strong class="text-stone-900 font-semibold">{{ $crop->optimal_temp ?? '22°C - 34°C' }}</strong>
-                    </div>
-                    <div class="flex justify-between py-2 border-b border-stone-100">
-                        <span class="text-stone-600">Primary Soil Type:</span>
-                        <strong class="text-stone-900 font-semibold">Deep Black Cotton / Alluvial</strong>
-                    </div>
-                    <div class="flex justify-between py-2 border-b border-stone-100">
-                        <span class="text-stone-600">Irrigation Regimen:</span>
-                        <strong class="text-stone-900 font-semibold">Drip with fertigation schedule</strong>
-                    </div>
-                    <div class="flex justify-between py-2">
-                        <span class="text-stone-600">Gujarat Hubs:</span>
-                        <strong class="text-stone-900 font-semibold">Saurashtra, Anand, Deesa</strong>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Key Pests & Disease Threats -->
-            <div class="bg-white rounded-2xl border border-stone-200/80 p-6 shadow-xs md:col-span-2">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-2.5">
-                        <div class="h-10 w-10 rounded-xl bg-red-50 text-red-700 border border-red-200 flex items-center justify-center text-xl">
-                            <x-icon name="microscope" class="w-4 h-4 inline-block" />
+                <dl class="divide-y divide-[#d4e4d0] text-xs sm:text-sm border-y border-[#d4e4d0]">
+                    <div class="py-3 flex justify-between gap-4">
+                        <dt class="text-slate-600">Optimal Temperature</dt>
+                        <dd class="font-bold text-slate-900 tabular-nums text-right">{{ $crop->optimal_temp ?? 'Not specified' }}</dd>
+                    </div>
+                    <div class="py-3 flex justify-between gap-4">
+                        <dt class="text-slate-600">Typical Soil Profile</dt>
+                        <dd class="font-semibold text-slate-800 text-right">Deep Black Cotton / Alluvial*</dd>
+                    </div>
+                    <div class="py-3 flex justify-between gap-4">
+                        <dt class="text-slate-600">Irrigation Pattern</dt>
+                        <dd class="font-semibold text-slate-800 text-right">Drip with fertigation*</dd>
+                    </div>
+                    <div class="py-3 flex justify-between gap-4">
+                        <dt class="text-slate-600">Gujarat Clusters</dt>
+                        <dd class="font-semibold text-slate-800 text-right">Saurashtra, Anand, Deesa*</dd>
+                    </div>
+                </dl>
+                <p class="text-[11px] text-slate-500">
+                    * General Gujarat reference note; confirm plot-specific recommendations with soil testing and local extension officers.
+                </p>
+            </section>
+
+            {{-- Right (7 cols): High-Risk Pests & Pathogens --}}
+            <section class="lg:col-span-7 bg-white rounded-xl border border-[#d4e4d0] p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="h-10 w-10 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center shrink-0">
+                            <x-icon name="microscope" class="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 class="text-base font-bold text-stone-900">High-Risk Pests & Pathogens</h2>
-                            <span class="text-xs text-stone-500">Monitored by NxtPerson AI Crop Diagnostic Engine</span>
+                            <h2 class="text-base font-extrabold text-[#0c365b]">High-Risk Pests &amp; Pathogens</h2>
+                            <p class="text-xs text-slate-500">Monitored via NxtPerson Crop Advisory</p>
                         </div>
                     </div>
-                    <a href="{{ route('advisory.upload') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors">
-                        <span><x-icon name="camera" class="w-4 h-4 inline-block" /> Scan Crop Leaf</span>
+                    <a href="{{ route('advisory.upload') }}" class="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-[#eaf4e8] hover:bg-[#d4e4d0] text-[#14532d] text-xs font-bold transition-colors">
+                        <x-icon name="camera" class="w-4 h-4" />
+                        <span>Scan Crop Leaf</span>
                     </a>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    @forelse($crop->pests ?? [] as $pest)
-                        <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70 hover:border-emerald-300 transition-colors">
-                            <div class="flex items-center gap-2 font-bold text-stone-900 text-sm mb-1">
-                                <span class="text-red-500"><x-icon name="info" class="w-5 h-5 inline-block" /></span>
+                @if(!empty($crop->pests))
+                    <ul role="list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        @foreach($crop->pests as $pest)
+                            <li class="p-3.5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0] flex items-center gap-2.5 text-sm font-bold text-slate-900">
+                                <x-icon name="info" class="w-4 h-4 text-rose-600 shrink-0" />
                                 <span>{{ $pest }}</span>
-                            </div>
-                            <p class="text-xs text-stone-600">
-                                Automated image-based recognition active. AI will assess leaf discoloration and propose approved bio-fungicides or neem extracts.
-                            </p>
-                        </div>
-                    @empty
-                        <div class="p-4 rounded-xl bg-stone-50 text-xs text-stone-500 col-span-2">
-                            Pest profiles active in the next sync cycle.
-                        </div>
-                    @endforelse
-                </div>
-            </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="text-xs text-slate-600 pt-2 border-t border-[#d4e4d0]">
+                        Upload a daylight leaf photo in the Advisory Hub for triage guidance and escalation review.
+                    </p>
+                @else
+                    <p class="p-4 rounded-lg bg-[#fafcf7] text-xs text-slate-500">Pest profiles are not yet published for this crop.</p>
+                @endif
+            </section>
         </div>
 
-        <!-- Action CTAs -->
-        <div class="flex flex-wrap items-center gap-4">
-            <a href="{{ route('advisory.index') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-700 text-white font-semibold text-sm hover:bg-emerald-800 shadow-xs transition-all">
-                <span><x-icon name="leaf" class="w-4 h-4 inline-block" /> Run AI Crop Advisory for {{ $crop->en_name }}</span>
+        {{-- ACTION BAR --}}
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="{{ route('advisory.index') }}" class="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#14532d] hover:bg-[#0d3b20] text-white font-bold text-sm transition-colors">
+                <x-icon name="leaf" class="w-4 h-4" />
+                <span>Run AI Crop Advisory for {{ $crop->en_name }}</span>
             </a>
-            <a href="{{ route('mandi.index') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-stone-800 border border-stone-300 font-semibold text-sm hover:bg-stone-50 transition-all">
-                <span><x-icon name="bar-chart" class="w-4 h-4 inline-block" /> View All Mandi Rates</span>
+            <a href="{{ route('products.index', ['crop' => $crop->slug]) }}" class="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-[#14532d] border border-[#b6d1b0] hover:bg-[#eaf4e8] font-bold text-sm transition-colors">
+                <x-icon name="box" class="w-4 h-4" />
+                <span>Related Inputs</span>
             </a>
-            <a href="{{ route('home') }}" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-stone-600 text-sm hover:text-stone-900 transition-colors">
+            <a href="{{ route('home') }}" class="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 text-slate-600 text-sm hover:text-[#14532d] transition-colors">
                 ← Back to Home
             </a>
         </div>

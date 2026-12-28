@@ -1,42 +1,30 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', "Product Catalogue & Inventory — {$organization->name}")
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-7xl">
-        <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-            <div>
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-[#0c365b]">
-                        <x-icon name="building" class="w-4 h-4 inline-block" /> Supplier Organization Portal
-                    </span>
-                    <span class="text-xs text-stone-500 font-mono">{{ $organization->name }}</span>
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight">
-                    Agricultural Inputs Catalogue & Inventory
-                </h1>
-                <p class="text-xs sm:text-sm text-stone-600 mt-1">
-                    Manage certified hybrid seeds, micronutrients, fertilizers, crop protection, and agricultural machinery stock.
-                </p>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('supplier.dashboard') }}" class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 font-bold text-xs hover:bg-stone-100">
-                    ← Supplier Dashboard
-                </a>
-                <a href="{{ route('supplier.products.create') }}" class="px-5 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5">
-                    <span>+</span> Add New Product
-                </a>
-            </div>
-        </div>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $organization->name }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Catalogue &amp; Inventory</p>
+@endsection
 
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between">
-                <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /> {{ session('success') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
-            </div>
-        @endif
+@section('dashboard-content')
+<div class="space-y-5">
+    <x-dashboard.page-header
+        title="Agricultural Inputs Catalogue &amp; Inventory"
+        :context="'Manage certified hybrid seeds, micronutrients, fertilizers, crop protection, and agricultural machinery stock for ' . $organization->name . '.'"
+        :breadcrumbs="[
+            ['label' => 'Supplier Dashboard', 'url' => route('supplier.dashboard')],
+            ['label' => 'Catalogue & Inventory'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('supplier.dashboard') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                &larr; Supplier Dashboard
+            </a>
+            <a href="{{ route('supplier.products.create') }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#00875a] hover:bg-[#00704a] text-white font-semibold text-[12px]">
+                + Add New Product
+            </a>
+        </x-slot:actions>
+    </x-dashboard.page-header>
 
         <!-- KPI Grid -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -182,6 +170,5 @@
                 </div>
             @endif
         </div>
-    </div>
 </div>
 @endsection

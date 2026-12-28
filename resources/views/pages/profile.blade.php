@@ -3,93 +3,83 @@
 @section('title', 'Account Settings & Profile Management — NxtPerson Agritech')
 
 @section('content')
-<div class="bg-slate-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
+<div class="bg-[#f4f7fa] min-h-screen py-8 sm:py-10">
+<div class="agri-container max-w-5xl mx-auto px-4 sm:px-6 space-y-5">
+    <nav class="flex items-center gap-2 text-[11.5px] text-slate-500" aria-label="Breadcrumb">
+        <a href="{{ route('home') }}" class="hover:text-[#0c365b] transition-colors">Home</a>
+        <span>/</span>
+        <span class="text-slate-800 font-semibold">Profile &amp; Account Settings</span>
+    </nav>
 
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-[#0c365b] transition-colors">Home</a>
-            <span>/</span>
-            <span class="text-slate-800 font-bold">Profile & Account Settings</span>
-        </nav>
+    @if(session('success'))
+        <div role="status" aria-live="polite" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center justify-between">
+            <span>{{ session('success') }}</span>
+            <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss notification" class="text-emerald-700 hover:text-emerald-900 font-bold text-lg leading-none px-1">&times;</button>
+        </div>
+    @endif
+    @if($errors->any())
+        <div role="alert" class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-900 text-xs">
+            <ul class="list-disc list-inside space-y-0.5">
+                @foreach($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-        <!-- Header Profile Banner Card -->
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                <div class="flex items-start sm:items-center gap-4">
-                    <div class="w-16 h-16 rounded-2xl bg-[#0c365b] text-white flex items-center justify-center text-xl font-black shrink-0 shadow-md">
-                        {{ strtoupper(substr($user->name, 0, 2)) }}
-                    </div>
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2 mb-1">
-                            <h1 class="text-xl sm:text-2xl font-black text-[#0c365b] tracking-tight">
-                                {{ $user->name }}
-                            </h1>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider {{ $user->operationalBadgeClasses() }}">
-                                {{ $user->operationalRoleLabel() }}
-                            </span>
-
-                            @if($verificationStatus === 'verified' || $verificationStatus === 'approved')
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                                    <x-icon name="shield-check" class="w-3.5 h-3.5 text-emerald-700" />
-                                    <span>Verified</span>
-                                </span>
-                            @elseif($verificationStatus === 'pending')
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 animate-pulse">
-                                    <x-icon name="clock" class="w-3.5 h-3.5 text-amber-700" />
-                                    <span>Pending Verification</span>
-                                </span>
-                            @elseif($verificationStatus === 'rejected')
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800">
-                                    <x-icon name="alert-triangle" class="w-3.5 h-3.5 text-red-700" />
-                                    <span>Verification Rejected</span>
-                                </span>
-                            @else
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 capitalize">
-                                    {{ $verificationStatus }}
-                                </span>
-                            @endif
-                        </div>
-                        <p class="text-xs sm:text-sm text-slate-500">
-                            {{ $user->email }} • {{ $user->phone }} • {{ $user->district ?? 'Gujarat' }}, {{ $user->state ?? 'Gujarat' }}
-                        </p>
-                    </div>
+    <!-- Header Profile Banner Card -->
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-[#e3e5e8] shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div class="flex items-start sm:items-center gap-4">
+                <div class="w-14 h-14 rounded-xl bg-[#0c365b] text-white flex items-center justify-center text-lg font-bold shrink-0">
+                    {{ strtoupper(substr($user->name, 0, 2)) }}
                 </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <h1 class="text-lg sm:text-xl font-bold text-[#0c365b] tracking-tight">
+                            {{ $user->name }}
+                        </h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider {{ $user->operationalBadgeClasses() }}">
+                            {{ $user->operationalRoleLabel() }}
+                        </span>
 
-                <!-- Operational Role Dashboard Return Button -->
-                <div class="self-start sm:self-auto">
-                    <a href="{{ $user->authorizedDashboardUrl() }}"
-                       id="profile-dashboard-btn"
-                       class="px-4 py-2.5 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-1.5">
-                        <span>{{ $user->operationalDashboardName() }} &rarr;</span>
-                    </a>
+                        @if($verificationStatus === 'verified' || $verificationStatus === 'approved')
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                                <x-icon name="shield-check" class="w-3.5 h-3.5 text-emerald-700" />
+                                <span>Verified</span>
+                            </span>
+                        @elseif($verificationStatus === 'pending')
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                                <x-icon name="clock" class="w-3.5 h-3.5 text-amber-700" />
+                                <span>Pending Verification</span>
+                            </span>
+                        @elseif($verificationStatus === 'rejected')
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800">
+                                <x-icon name="alert-triangle" class="w-3.5 h-3.5 text-red-700" />
+                                <span>Verification Rejected</span>
+                            </span>
+                        @else
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800 capitalize">
+                                {{ $verificationStatus }}
+                            </span>
+                        @endif
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500">
+                        {{ $user->email }} • {{ $user->phone }} • {{ $user->district ?? 'Gujarat' }}, {{ $user->state ?? 'Gujarat' }}
+                    </p>
                 </div>
             </div>
 
-            @if(session('success'))
-                <div class="mt-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center justify-between">
-                    <div class="flex items-center gap-2 font-semibold">
-                        <x-icon name="check-circle" class="w-4 h-4 text-emerald-600" />
-                        <span>{{ session('success') }}</span>
-                    </div>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold text-base">&times;</button>
-                </div>
-            @endif
-
-            @if($errors->any())
-                <div class="mt-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-xs">
-                    <div class="font-bold mb-1 flex items-center gap-1.5">
-                        <x-icon name="alert-triangle" class="w-4 h-4 text-red-600" />
-                        <span>Please correct the following:</span>
-                    </div>
-                    <ul class="list-disc list-inside space-y-0.5 text-red-700">
-                        @foreach($errors->all() as $err)
-                            <li>{{ $err }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+            <!-- Operational Role Dashboard Return Button -->
+            <div class="self-start sm:self-auto">
+                <a href="{{ $user->authorizedDashboardUrl() }}"
+                   id="profile-dashboard-btn"
+                   class="px-4 py-2 rounded-lg bg-[#0c365b] hover:bg-[#071f37] text-white font-semibold text-xs shadow-xs transition inline-flex items-center gap-1.5">
+                    <span>{{ $user->operationalDashboardName() }} &rarr;</span>
+                </a>
+            </div>
         </div>
+    </div>
 
         <!-- Verification Status Notice / Re-Submission Card -->
         @if($verificationStatus === 'rejected')
@@ -135,14 +125,20 @@
                         Your submitted credentials and certificates are currently being audited by agricultural verification officers. Certain marketplace publishing privileges will unlock automatically once approved.
                     </p>
                     @if($documentPath)
-                        <div class="pt-2">
-                            <a href="{{ route('admin.verification-documents.show', ['type' => $user->role, 'id' => ($user->isSupplier() ? $supplierOrg?->id : ($user->isFpo() ? $fpoOrg?->id : ($user->isBuyer() ? $buyerProfile?->id : $farmerProfile?->id)))]) }}" 
-                               target="_blank" 
-                               class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0c365b] hover:underline">
-                                <x-icon name="file-text" class="w-3.5 h-3.5" />
-                                <span>Inspect Submitted Verification Document</span>
-                            </a>
-                        </div>
+                        @php
+                            $docType = $user->isSupplier() ? 'supplier' : ($user->isFpo() ? 'fpo' : ($user->isBuyer() ? 'buyer' : 'farmer'));
+                            $docEntityId = $user->isSupplier() ? $supplierOrg?->id : ($user->isFpo() ? $fpoOrg?->id : ($user->isBuyer() ? $buyerProfile?->id : $farmerProfile?->id));
+                        @endphp
+                        @if($docEntityId)
+                            <div class="pt-2">
+                                <a href="{{ route('admin.verification-documents.show', ['type' => $docType, 'id' => $docEntityId]) }}"
+                                   target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0c365b] hover:underline">
+                                    <x-icon name="file-text" class="w-3.5 h-3.5" />
+                                    <span>Inspect Submitted Verification Document</span>
+                                </a>
+                            </div>
+                        @endif
                     @endif
                 </div>
             </div>
@@ -437,7 +433,7 @@
                 </div>
             </div>
         </div>
-    </div>
+</div>
 </div>
 @endsection
 

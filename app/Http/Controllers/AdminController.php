@@ -18,6 +18,8 @@ use App\Notifications\FpoVerificationStatusNotification;
 use App\Notifications\SupplierVerificationStatusNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
@@ -313,6 +315,94 @@ class AdminController extends Controller
     }
 
     /**
+     * Manage distributor verification, contract validity, suspension, and restoration.
+     * Enforces active-contract eligibility and writes append-only audit history.
+     */
+    public function updateDistributorVerification(Request $request, Distributor $distributor)
+    {
+        $actor = \Illuminate\Support\Facades\Auth::user();
+        if (! $actor || $actor->role !== 'admin') {
+            abort(403, 'Administrator access is required to manage distributor verification.');
+        }
+
+        $validated = $request->validate([
+            'action' => 'required|in:approve,reject,suspend,restore',
+            'contract_reference' => 'nullable|string|max:120',
+            'contract_valid_from' => 'nullable|date',
+            'contract_valid_until' => 'nullable|date|after_or_equal:contract_valid_from',
+            'internal_notes' => 'nullable|string|max:2000',
+            'reason' => 'required|string|max:500',
+        ]);
+
+        return \App\Support\SqliteSerializedWrite::run(function () use ($distributor, $actor, $validated) {
+            $locked = Distributor::findOrFail($distributor->id);
+            $previousStatus = (string) ($locked->verification_status ?? Distributor::STATUS_PUBLIC);
+            $action = $validated['action'];
+            $today = now()->toDateString();
+
+            if ($action === 'approve') {
+                if (($locked->source_type ?? Distributor::SOURCE_INTERNAL) !== Distributor::SOURCE_INTERNAL) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'source_type' => ['External public listings cannot be verified without converting to an internal contracted distributor record.'],
+                    ]);
+                }
+                if (empty($validated['contract_reference']) || empty($validated['contract_valid_until']) || $validated['contract_valid_until'] < $today) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'contract_valid_until' => ['Approval requires an active contract reference and a non-expired contract validity date.'],
+                    ]);
+                }
+
+                $locked->verification_status = Distributor::STATUS_VERIFIED;
+                $locked->is_verified = true;
+                $locked->contract_reference = $validated['contract_reference'];
+                $locked->contract_valid_from = $validated['contract_valid_from'] ?? $today;
+                $locked->contract_valid_until = $validated['contract_valid_until'];
+                $locked->verified_at = now();
+                $locked->verified_by = $actor->id;
+                $locked->suspended_at = null;
+            } elseif ($action === 'reject') {
+                $locked->verification_status = Distributor::STATUS_REJECTED;
+                $locked->is_verified = false;
+                $locked->suspended_at = null;
+            } elseif ($action === 'suspend') {
+                $locked->verification_status = Distributor::STATUS_SUSPENDED;
+                $locked->is_verified = false;
+                $locked->suspended_at = now();
+            } elseif ($action === 'restore') {
+                if (($locked->source_type ?? Distributor::SOURCE_INTERNAL) !== Distributor::SOURCE_INTERNAL || ! $locked->hasActiveContract()) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'contract_valid_until' => ['Only internal distributors with an active, non-expired contract can be restored to verified status.'],
+                    ]);
+                }
+                $locked->verification_status = Distributor::STATUS_VERIFIED;
+                $locked->is_verified = true;
+                $locked->suspended_at = null;
+                $locked->verified_at = now();
+                $locked->verified_by = $actor->id;
+            }
+
+            if (array_key_exists('internal_notes', $validated) && $validated['internal_notes'] !== null) {
+                $locked->internal_notes = $validated['internal_notes'];
+            }
+
+            $locked->save();
+
+            \App\Models\DistributorVerificationLog::create([
+                'distributor_id' => $locked->id,
+                'actor_id' => $actor->id,
+                'action' => $action,
+                'previous_status' => $previousStatus,
+                'new_status' => $locked->verification_status,
+                'contract_reference' => $locked->contract_reference,
+                'contract_valid_until' => $locked->contract_valid_until,
+                'reason' => $validated['reason'],
+            ]);
+
+            return redirect()->route('admin.distributors')->with('success', "Distributor '{$locked->business_name}' verification updated to '{$locked->verification_status}'.");
+        });
+    }
+
+    /**
      * User Account Management Index.
      */
     public function users(Request $request)
@@ -370,6 +460,13 @@ class AdminController extends Controller
             'status' => $validated['status'],
             'rejection_reason' => $validated['rejection_reason'] ?? null,
         ]);
+
+        if ($validated['status'] === 'suspended') {
+            $user->forceFill(['remember_token' => null])->save();
+            if (Schema::hasTable('sessions')) {
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+            }
+        }
 
         $statusLabel = ucfirst($validated['status']);
 

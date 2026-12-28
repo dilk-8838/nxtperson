@@ -55,7 +55,11 @@ class BuyerMetricsProvider implements DashboardMetricsProvider
             ->where('status', BuyerMember::STATUS_ACTIVE)
             ->pluck('buyer_organization_id');
 
-        return BuyerOrganization::query()->whereIn('id', $orgIds)->orderBy('name')->get();
+        return BuyerOrganization::query()
+            ->whereIn('id', $orgIds)
+            ->where('status', BuyerOrganization::STATUS_ACTIVE)
+            ->orderBy('name')
+            ->get();
     }
 
     /**
@@ -68,10 +72,13 @@ class BuyerMetricsProvider implements DashboardMetricsProvider
         ?DateTimeInterface $to = null
     ): array {
         $org = $scope['organization'] ?? null;
-        $orgId = $org instanceof BuyerOrganization ? $org->id : null;
+        $orgId = ($org instanceof BuyerOrganization && $org->isActive()) ? $org->id : null;
 
         $poBase = PurchaseOrder::query()->where(function ($q) use ($actor, $orgId): void {
-            $q->where('buyer_id', $actor->id);
+            $q->where(function ($personal) use ($actor): void {
+                $personal->where('buyer_id', $actor->id)
+                    ->whereNull('buyer_organization_id');
+            });
             if ($orgId !== null) {
                 $q->orWhere('buyer_organization_id', $orgId);
             }
@@ -174,7 +181,10 @@ class BuyerMetricsProvider implements DashboardMetricsProvider
         $metrics = collect($this->metricsFor($buyer, ['organization' => $organization]))->keyBy('key');
 
         $poScope = PurchaseOrder::query()->where(function ($q) use ($buyer, $organization): void {
-            $q->where('buyer_id', $buyer->id);
+            $q->where(function ($personal) use ($buyer): void {
+                $personal->where('buyer_id', $buyer->id)
+                    ->whereNull('buyer_organization_id');
+            });
             if ($organization) {
                 $q->orWhere('buyer_organization_id', $organization->id);
             }

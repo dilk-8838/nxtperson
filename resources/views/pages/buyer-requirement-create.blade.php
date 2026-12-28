@@ -1,41 +1,23 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Post Bulk Procurement Requirement — NxtPerson Agritech')
 
-@section('content')
-<div class="bg-stone-50 min-h-screen py-8 sm:py-12">
-    <div class="agri-container max-w-3xl">
-        <nav class="flex items-center gap-2 text-xs text-stone-500 mb-4">
-            <a href="{{ route('home') }}" class="hover:text-emerald-800">Home</a>
-            <span>/</span>
-            <a href="{{ route('buyer.requirements.index') }}" class="hover:text-emerald-800">Requirements</a>
-            <span>/</span>
-            <span class="text-stone-900 font-semibold">Post Requirement</span>
-        </nav>
+@section('sidebar-context')
+    <p class="text-[12px] font-semibold text-[#0c365b] truncate">New Requirement</p>
+    <p class="text-[10.5px] text-slate-400 truncate">Procurement Spec</p>
+@endsection
 
-        <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-stone-200">
-            <div class="pb-6 border-b border-stone-200 mb-6">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-[#0c365b] uppercase">
-                    Procurement Tender Specification
-                </span>
-                <h1 class="text-2xl font-black text-[#0c365b] mt-1">
-                    Post Bulk Procurement Requirement
-                </h1>
-                <p class="text-xs text-stone-500 mt-0.5">
-                    Define commodity specifications and delivery terms to request competitive quotations from certified sellers.
-                </p>
-            </div>
+@section('dashboard-content')
+<div class="max-w-3xl space-y-5">
+    <x-dashboard.page-header
+        title="Post Bulk Procurement Requirement"
+        context="Define commodity specifications and delivery terms to solicit competitive quotations"
+        :breadcrumbs="[
+            ['label' => 'Requirements', 'url' => route('buyer.requirements.index')],
+            ['label' => 'Post Requirement'],
+        ]" />
 
-            @if($errors->any())
-                <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs">
-                    <strong class="font-bold block mb-1">Please correct the following errors:</strong>
-                    <ul class="list-disc list-inside space-y-0.5">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+    <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-xs border border-[#e3e5e8]">
 
             <form action="{{ route('buyer.requirements.store') }}" method="POST" class="space-y-6">
                 @csrf
@@ -190,6 +172,5 @@
                 </div>
             </form>
         </div>
-    </div>
 </div>
 @endsection

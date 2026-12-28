@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FpoGateEntry;
+use App\Models\FpoGateEntryItem;
 use App\Models\FpoOperationAuditLog;
 use App\Models\FpoQualityTest;
 use App\Models\FpoSample;
@@ -26,6 +27,19 @@ class FpoQualityTestingController extends Controller
 
         $this->authorize('collectSample', $entry);
 
+        if (! in_array($entry->status, [
+            FpoGateEntry::STATUS_ENTERED,
+            FpoGateEntry::STATUS_WEIGHED,
+            FpoGateEntry::STATUS_SAMPLING_PENDING,
+            FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+            FpoGateEntry::STATUS_ON_HOLD,
+            FpoGateEntry::STATUS_QUARANTINED,
+        ], true)) {
+            throw ValidationException::withMessages([
+                'entry' => "Cannot collect quality sample when gate entry is in '{$entry->status}' status.",
+            ]);
+        }
+
         $validated = $request->validate([
             'fpo_gate_entry_item_id' => 'nullable|exists:fpo_gate_entry_items,id',
             'sampling_method' => 'required|string|max:100',
@@ -38,6 +52,17 @@ class FpoQualityTestingController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
+        if (! empty($validated['fpo_gate_entry_item_id'])) {
+            $belongsToEntry = FpoGateEntryItem::where('id', $validated['fpo_gate_entry_item_id'])
+                ->where('fpo_gate_entry_id', $entry->id)
+                ->exists();
+            if (! $belongsToEntry) {
+                throw ValidationException::withMessages([
+                    'fpo_gate_entry_item_id' => 'The selected gate entry line item does not belong to this gate entry.',
+                ]);
+            }
+        }
+
         $attachmentPath = null;
         if ($request->hasFile('attachment')) {
             $attachmentPath = $request->file('attachment')->store('fpo_samples', 'local');
@@ -45,13 +70,28 @@ class FpoQualityTestingController extends Controller
 
         $sampleNumber = 'SMP-'.date('Ymd').'-'.rand(1000, 9999);
 
-        $sample = DB::transaction(function () use ($entry, $validated, $sampleNumber, $attachmentPath, $user) {
+        $sample = \App\Support\SqliteSerializedWrite::run(function () use ($entry, $validated, $sampleNumber, $attachmentPath, $user) {
+            $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
+            if (! in_array($lockedEntry->status, [
+                FpoGateEntry::STATUS_ENTERED,
+                FpoGateEntry::STATUS_WEIGHED,
+                FpoGateEntry::STATUS_SAMPLING_PENDING,
+                FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+                FpoGateEntry::STATUS_ON_HOLD,
+                FpoGateEntry::STATUS_QUARANTINED,
+            ], true)) {
+                throw ValidationException::withMessages([
+                    'entry' => "Cannot collect quality sample when gate entry is in '{$lockedEntry->status}' status.",
+                ]);
+            }
+            $previousStatus = $lockedEntry->status;
+
             $sample = FpoSample::create([
                 'sample_number' => $sampleNumber,
-                'fpo_gate_entry_id' => $entry->id,
+                'fpo_gate_entry_id' => $lockedEntry->id,
                 'fpo_gate_entry_item_id' => $validated['fpo_gate_entry_item_id'] ?? null,
-                'crop_name' => $entry->crop_name,
-                'variety' => $entry->variety,
+                'crop_name' => $lockedEntry->crop_name,
+                'variety' => $lockedEntry->variety,
                 'sample_date_time' => now(),
                 'collected_by' => $user->id,
                 'collector_name' => $user->name,
@@ -67,18 +107,18 @@ class FpoQualityTestingController extends Controller
             ]);
 
             // Transition entry to testing_in_progress
-            $entry->status = FpoGateEntry::STATUS_TESTING_IN_PROGRESS;
-            $entry->save();
+            $lockedEntry->status = FpoGateEntry::STATUS_TESTING_IN_PROGRESS;
+            $lockedEntry->save();
 
             FpoOperationAuditLog::log(
-                fpoOrgId: $entry->fpo_organization_id,
-                gateEntryId: $entry->id,
+                fpoOrgId: $lockedEntry->fpo_organization_id,
+                gateEntryId: $lockedEntry->id,
                 entityType: 'sample',
                 entityId: $sample->id,
                 action: 'sample_collected',
                 actor: $user,
-                fromState: 'weighed',
-                toState: 'testing_in_progress',
+                fromState: $previousStatus,
+                toState: FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
                 reason: "Sample #{$sample->sample_number} collected ({$sample->sample_quantity} {$sample->sample_unit}). Seal: {$sample->container_seal_number}."
             );
 
@@ -105,6 +145,18 @@ class FpoQualityTestingController extends Controller
             abort(404);
         }
 
+        if (! in_array($entry->status, [
+            FpoGateEntry::STATUS_WEIGHED,
+            FpoGateEntry::STATUS_SAMPLING_PENDING,
+            FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+            FpoGateEntry::STATUS_ON_HOLD,
+            FpoGateEntry::STATUS_QUARANTINED,
+        ], true)) {
+            throw ValidationException::withMessages([
+                'entry' => "Cannot record quality test when gate entry is in '{$entry->status}' status.",
+            ]);
+        }
+
         $validated = $request->validate([
             'test_type' => 'required|string|in:moisture,foreign_matter,grain_size,damage_spoilage,visual_condition',
             'parameter_name' => 'required|string|max:100',
@@ -119,10 +171,33 @@ class FpoQualityTestingController extends Controller
 
         $testNumber = 'QT-'.date('Ymd').'-'.rand(1000, 9999);
 
-        $test = DB::transaction(function () use ($sample, $entry, $validated, $testNumber, $user) {
-            // If this is a retest, mark prior test as superseded
+        $test = \App\Support\SqliteSerializedWrite::run(function () use ($sample, $entry, $validated, $testNumber, $user) {
+            $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
+            if (! in_array($lockedEntry->status, [
+                FpoGateEntry::STATUS_WEIGHED,
+                FpoGateEntry::STATUS_SAMPLING_PENDING,
+                FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+                FpoGateEntry::STATUS_ON_HOLD,
+                FpoGateEntry::STATUS_QUARANTINED,
+            ], true)) {
+                throw ValidationException::withMessages([
+                    'entry' => "Cannot record quality test when gate entry is in '{$lockedEntry->status}' status.",
+                ]);
+            }
+
+            // If this is a retest, mark prior test as superseded (only once)
             if (! empty($validated['retest_of_id'])) {
-                $priorTest = FpoQualityTest::findOrFail($validated['retest_of_id']);
+                $priorTest = FpoQualityTest::where('id', $validated['retest_of_id'])->lockForUpdate()->firstOrFail();
+                if ((int) $priorTest->fpo_sample_id !== (int) $sample->id) {
+                    throw ValidationException::withMessages([
+                        'retest_of_id' => 'The referenced prior test does not belong to this sample.',
+                    ]);
+                }
+                if ($priorTest->is_superseded) {
+                    throw ValidationException::withMessages([
+                        'retest_of_id' => 'The referenced prior test has already been superseded.',
+                    ]);
+                }
                 $priorTest->update(['is_superseded' => true]);
             }
 
@@ -175,6 +250,18 @@ class FpoQualityTestingController extends Controller
 
         $this->authorize('update', $entry);
 
+        if (! in_array($entry->status, [
+            FpoGateEntry::STATUS_WEIGHED,
+            FpoGateEntry::STATUS_SAMPLING_PENDING,
+            FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+            FpoGateEntry::STATUS_ON_HOLD,
+            FpoGateEntry::STATUS_QUARANTINED,
+        ], true)) {
+            throw ValidationException::withMessages([
+                'status' => "Gate Entry #{$entry->entry_number} cannot be submitted for approval from '{$entry->status}' status.",
+            ]);
+        }
+
         // Ensure at least one test is recorded
         $hasTests = FpoQualityTest::whereHas('sample', fn ($q) => $q->where('fpo_gate_entry_id', $entry->id))->exists();
         if (! $hasTests) {
@@ -183,33 +270,51 @@ class FpoQualityTestingController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($entry, $user) {
-            $entry->status = FpoGateEntry::STATUS_QUALITY_PENDING_APPROVAL;
-            $entry->save();
+        \App\Support\SqliteSerializedWrite::run(function () use ($entry, $user) {
+            $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
+            if (! in_array($lockedEntry->status, [
+                FpoGateEntry::STATUS_WEIGHED,
+                FpoGateEntry::STATUS_SAMPLING_PENDING,
+                FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+                FpoGateEntry::STATUS_ON_HOLD,
+                FpoGateEntry::STATUS_QUARANTINED,
+            ], true)) {
+                throw ValidationException::withMessages([
+                    'status' => "Gate Entry #{$lockedEntry->entry_number} has already transitioned to '{$lockedEntry->status}'.",
+                ]);
+            }
+
+            $previousStatus = $lockedEntry->status;
+            $lockedEntry->status = FpoGateEntry::STATUS_QUALITY_PENDING_APPROVAL;
+            $lockedEntry->save();
 
             FpoOperationAuditLog::log(
-                fpoOrgId: $entry->fpo_organization_id,
-                gateEntryId: $entry->id,
+                fpoOrgId: $lockedEntry->fpo_organization_id,
+                gateEntryId: $lockedEntry->id,
                 entityType: 'gate_entry',
-                entityId: $entry->id,
+                entityId: $lockedEntry->id,
                 action: 'status_changed',
                 actor: $user,
-                fromState: FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+                fromState: $previousStatus,
                 toState: FpoGateEntry::STATUS_QUALITY_PENDING_APPROVAL,
                 reason: 'Inspection complete. Submitted for authorized quality approval.'
             );
+
+            DB::afterCommit(function () use ($lockedEntry): void {
+                $fpoManagers = $lockedEntry->fpoOrganization->fpoMembers()
+                    ->where('status', \App\Models\FpoMember::STATUS_ACTIVE)
+                    ->whereIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::OPERATOR_ROLES)
+                    ->whereHas('user', fn ($q) => $q->where('status', 'active'))
+                    ->with('user')
+                    ->get()
+                    ->pluck('user')
+                    ->filter();
+
+                foreach ($fpoManagers as $manager) {
+                    $manager->notify(new QualityApprovalRequestedNotification($lockedEntry));
+                }
+            });
         });
-
-        // Notify authorized FPO managers
-        $fpoManagers = $entry->fpoOrganization->fpoMembers()
-            ->with('user')
-            ->get()
-            ->pluck('user')
-            ->filter();
-
-        foreach ($fpoManagers as $manager) {
-            $manager->notify(new QualityApprovalRequestedNotification($entry));
-        }
 
         return redirect()->route('fpo.gate-entries.show', $entry->id)
             ->with('success', "Gate Entry #{$entry->entry_number} submitted for authorized sign-off.");

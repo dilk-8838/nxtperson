@@ -57,6 +57,11 @@ class SupplierDashboardController extends Controller
     {
         $org = $user->primarySupplierOrganization();
         if (! $org) {
+            $isDemoAllowed = ! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false);
+            if (! $isDemoAllowed || Auth::check()) {
+                abort(403, 'No active supplier organization membership.');
+            }
+
             $org = SupplierOrganization::firstOrCreate(
                 ['slug' => 'agritech-inputs-gujarat'],
                 [

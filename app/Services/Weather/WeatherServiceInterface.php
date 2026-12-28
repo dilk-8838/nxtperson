@@ -9,7 +9,7 @@ interface WeatherServiceInterface
     /**
      * Get current weather snapshot for a Gujarat agro zone or district.
      */
-    public function getZoneWeather(string $district = 'Rajkot'): WeatherSnapshot;
+    public function getZoneWeather(string $district = 'Rajkot'): ?WeatherSnapshot;
 
     /**
      * Get 7-day spray advisory and forecast.

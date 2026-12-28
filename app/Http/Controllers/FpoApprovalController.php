@@ -27,6 +27,17 @@ class FpoApprovalController extends Controller
 
         $this->authorize('approveQuality', $entry);
 
+        if (! in_array($entry->status, [
+            FpoGateEntry::STATUS_QUALITY_PENDING_APPROVAL,
+            FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+            FpoGateEntry::STATUS_ON_HOLD,
+            FpoGateEntry::STATUS_QUARANTINED,
+        ], true)) {
+            throw ValidationException::withMessages([
+                'status' => "Gate Entry #{$entry->entry_number} cannot be approved/decided from '{$entry->status}' status.",
+            ]);
+        }
+
         $validated = $request->validate([
             'decision' => 'required|string|in:approved,rejected,partially_accepted,quarantined',
             'assigned_grade' => 'nullable|string|in:Good,Intermediate,Bad,Grade A,Grade B,Commercial Grade',
@@ -38,57 +49,6 @@ class FpoApprovalController extends Controller
             'signature_attestation' => 'nullable|string|max:500',
         ]);
 
-        // Discrepancy check: If an unresolved weight discrepancy exception exists, block approval
-        $unresolvedDiscrepancy = $entry->exceptions()
-            ->where('exception_type', FpoOperationalException::TYPE_WEIGHT_DISCREPANCY)
-            ->whereIn('status', ['open', 'under_review'])
-            ->exists();
-
-        if ($unresolvedDiscrepancy && $validated['decision'] === FpoQualityApproval::DECISION_APPROVED) {
-            throw ValidationException::withMessages([
-                'decision' => 'Cannot approve delivery with an open weight discrepancy. The discrepancy must be resolved or overridden by an authorized officer first.',
-            ]);
-        }
-
-        // Measured net weight in kg
-        $acceptedWeightment = $entry->acceptedWeightment;
-        $totalMeasuredKg = $acceptedWeightment
-            ? FpoWeightment::convertToKg((float) $acceptedWeightment->net_weight, $acceptedWeightment->unit)
-            : FpoWeightment::convertToKg((float) $entry->declared_quantity, $entry->declared_unit);
-
-        $decision = $validated['decision'];
-        $acceptedKg = 0.0;
-        $rejectedKg = 0.0;
-        $quarantinedKg = 0.0;
-
-        if ($decision === FpoQualityApproval::DECISION_APPROVED) {
-            $acceptedKg = $totalMeasuredKg;
-            $rejectedKg = 0.0;
-        } elseif ($decision === FpoQualityApproval::DECISION_REJECTED) {
-            $acceptedKg = 0.0;
-            $rejectedKg = $totalMeasuredKg;
-        } elseif ($decision === FpoQualityApproval::DECISION_QUARANTINED) {
-            $acceptedKg = 0.0;
-            $quarantinedKg = $totalMeasuredKg;
-        } elseif ($decision === FpoQualityApproval::DECISION_PARTIALLY_ACCEPTED) {
-            $acceptedKg = (float) ($validated['accepted_quantity'] ?? 0);
-            $rejectedKg = (float) ($validated['rejected_quantity'] ?? 0);
-            $quarantinedKg = (float) ($validated['quarantined_quantity'] ?? 0);
-            $totalSplitKg = round($acceptedKg + $rejectedKg + $quarantinedKg, 2);
-
-            if ($totalSplitKg <= 0) {
-                throw ValidationException::withMessages([
-                    'accepted_quantity' => 'For partial acceptance, please specify the accepted and rejected quantities.',
-                ]);
-            }
-
-            if ($totalSplitKg > $totalMeasuredKg + 0.01) {
-                throw ValidationException::withMessages([
-                    'accepted_quantity' => "Accepted + Rejected + Quarantined ({$totalSplitKg} kg) cannot exceed measured net weight ({$totalMeasuredKg} kg).",
-                ]);
-            }
-        }
-
         $approvalNumber = 'APR-'.date('Ymd').'-'.rand(1000, 9999);
         $userRoleInFpo = $user->fpoMemberships()
             ->where('fpo_organization_id', $entry->fpo_organization_id)
@@ -97,21 +57,86 @@ class FpoApprovalController extends Controller
         $signatureText = $validated['signature_attestation']
             ?? "Digitally attested and authorized by {$user->name} ({$userRoleInFpo}) on ".now()->toDayDateTimeString();
 
-        $approval = DB::transaction(function () use (
+        $approval = \App\Support\SqliteSerializedWrite::run(function () use (
             $entry,
-            $decision,
             $approvalNumber,
             $validated,
-            $acceptedKg,
-            $rejectedKg,
-            $quarantinedKg,
             $userRoleInFpo,
             $signatureText,
             $user
         ) {
+            $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
+
+            $unresolvedDiscrepancy = $lockedEntry->exceptions()
+                ->where('exception_type', FpoOperationalException::TYPE_WEIGHT_DISCREPANCY)
+                ->whereIn('status', ['open', 'under_review', FpoOperationalException::STATUS_REOPENED])
+                ->exists()
+                || $lockedEntry->weightments()
+                    ->where('discrepancy_flag', true)
+                    ->where('discrepancy_resolved', false)
+                    ->exists();
+
+            if ($unresolvedDiscrepancy && in_array($validated['decision'], [
+                FpoQualityApproval::DECISION_APPROVED,
+                FpoQualityApproval::DECISION_PARTIALLY_ACCEPTED,
+            ], true)) {
+                throw ValidationException::withMessages([
+                    'decision' => 'Cannot approve delivery with an open weight discrepancy. The discrepancy must be resolved or overridden by an authorized officer first.',
+                ]);
+            }
+
+            $acceptedWeightment = $lockedEntry->acceptedWeightment;
+            $totalMeasuredKg = $acceptedWeightment
+                ? FpoWeightment::convertToKg((float) $acceptedWeightment->net_weight, $acceptedWeightment->unit)
+                : FpoWeightment::convertToKg((float) $lockedEntry->declared_quantity, $lockedEntry->declared_unit);
+
+            $decision = $validated['decision'];
+            $acceptedKg = 0.0;
+            $rejectedKg = 0.0;
+            $quarantinedKg = 0.0;
+
+            if ($decision === FpoQualityApproval::DECISION_APPROVED) {
+                $acceptedKg = $totalMeasuredKg;
+                $rejectedKg = 0.0;
+            } elseif ($decision === FpoQualityApproval::DECISION_REJECTED) {
+                $acceptedKg = 0.0;
+                $rejectedKg = $totalMeasuredKg;
+            } elseif ($decision === FpoQualityApproval::DECISION_QUARANTINED) {
+                $acceptedKg = 0.0;
+                $quarantinedKg = $totalMeasuredKg;
+            } elseif ($decision === FpoQualityApproval::DECISION_PARTIALLY_ACCEPTED) {
+                $acceptedKg = (float) ($validated['accepted_quantity'] ?? 0);
+                $rejectedKg = (float) ($validated['rejected_quantity'] ?? 0);
+                $quarantinedKg = (float) ($validated['quarantined_quantity'] ?? 0);
+                $totalSplitKg = round($acceptedKg + $rejectedKg + $quarantinedKg, 2);
+
+                if ($totalSplitKg <= 0) {
+                    throw ValidationException::withMessages([
+                        'accepted_quantity' => 'For partial acceptance, please specify the accepted and rejected quantities.',
+                    ]);
+                }
+
+                if ($totalSplitKg > $totalMeasuredKg + 0.01) {
+                    throw ValidationException::withMessages([
+                        'accepted_quantity' => "Accepted + Rejected + Quarantined ({$totalSplitKg} kg) cannot exceed measured net weight ({$totalMeasuredKg} kg).",
+                    ]);
+                }
+            }
+            if (! in_array($lockedEntry->status, [
+                FpoGateEntry::STATUS_QUALITY_PENDING_APPROVAL,
+                FpoGateEntry::STATUS_TESTING_IN_PROGRESS,
+                FpoGateEntry::STATUS_ON_HOLD,
+                FpoGateEntry::STATUS_QUARANTINED,
+            ], true)) {
+                throw ValidationException::withMessages([
+                    'status' => "Gate Entry #{$lockedEntry->entry_number} has already transitioned to '{$lockedEntry->status}'.",
+                ]);
+            }
+            $previousStatus = $lockedEntry->status;
+
             $record = FpoQualityApproval::create([
                 'approval_number' => $approvalNumber,
-                'fpo_gate_entry_id' => $entry->id,
+                'fpo_gate_entry_id' => $lockedEntry->id,
                 'fpo_gate_entry_item_id' => null,
                 'approver_id' => $user->id,
                 'approver_name' => $user->name,
@@ -135,11 +160,11 @@ class FpoApprovalController extends Controller
                 FpoQualityApproval::DECISION_QUARANTINED => FpoGateEntry::STATUS_QUARANTINED,
             };
 
-            $entry->status = $entryStatus;
-            $entry->save();
+            $lockedEntry->status = $entryStatus;
+            $lockedEntry->save();
 
             // Update Line Items
-            foreach ($entry->items as $item) {
+            foreach ($lockedEntry->items as $item) {
                 $item->update([
                     'accepted_quantity' => $acceptedKg,
                     'rejected_quantity' => $rejectedKg,
@@ -153,11 +178,11 @@ class FpoApprovalController extends Controller
             if ($decision === FpoQualityApproval::DECISION_REJECTED) {
                 FpoOperationalException::create([
                     'exception_number' => 'EXC-'.date('Ymd').'-'.rand(1000, 9999),
-                    'fpo_organization_id' => $entry->fpo_organization_id,
-                    'fpo_gate_entry_id' => $entry->id,
+                    'fpo_organization_id' => $lockedEntry->fpo_organization_id,
+                    'fpo_gate_entry_id' => $lockedEntry->id,
                     'exception_type' => FpoOperationalException::TYPE_QUALITY_FAILURE,
                     'severity' => FpoOperationalException::SEVERITY_CRITICAL,
-                    'title' => "Delivery #{$entry->entry_number} rejected on quality inspection",
+                    'title' => "Delivery #{$lockedEntry->entry_number} rejected on quality inspection",
                     'description' => "Produce failed inspection criteria. Rejection Reason: {$record->rejection_reason}",
                     'status' => FpoOperationalException::STATUS_OPEN,
                     'created_by' => $user->id,
@@ -165,13 +190,13 @@ class FpoApprovalController extends Controller
             }
 
             FpoOperationAuditLog::log(
-                fpoOrgId: $entry->fpo_organization_id,
-                gateEntryId: $entry->id,
+                fpoOrgId: $lockedEntry->fpo_organization_id,
+                gateEntryId: $lockedEntry->id,
                 entityType: 'approval',
                 entityId: $record->id,
                 action: 'approved',
                 actor: $user,
-                fromState: FpoGateEntry::STATUS_QUALITY_PENDING_APPROVAL,
+                fromState: $previousStatus,
                 toState: $entryStatus,
                 reason: "Quality sign-off: {$decision}. Accepted: {$acceptedKg} kg, Rejected: {$rejectedKg} kg. Grade: {$record->assigned_grade}.",
                 metadata: [
@@ -179,13 +204,14 @@ class FpoApprovalController extends Controller
                 ]
             );
 
+            DB::afterCommit(function () use ($lockedEntry, $record): void {
+                if ($lockedEntry->farmer) {
+                    $lockedEntry->farmer->notify(new QualityDecisionNotification($lockedEntry, $record));
+                }
+            });
+
             return $record;
         });
-
-        // Notifications
-        if ($entry->farmer) {
-            $entry->farmer->notify(new QualityDecisionNotification($entry, $approval));
-        }
 
         return redirect()->route('fpo.gate-entries.show', $entry->id)
             ->with('success', "Quality decision recorded: {$approval->decision} (Ref: #{$approval->approval_number}).");

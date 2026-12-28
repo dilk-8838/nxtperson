@@ -1,4 +1,4 @@
-<footer class="bg-[#071f37] text-slate-300 border-t border-[#0c365b] pt-16 pb-16 lg:pb-12 mt-20">
+<footer class="bg-[#071f37] text-slate-300 border-t border-[#0c365b] pt-16 pb-16 lg:pb-12 {{ trim($__env->yieldContent('footer_top_spacing')) === 'none' ? '' : 'mt-20' }}">
     <div class="agri-container">
         <!-- Top Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-700/60">
@@ -11,7 +11,7 @@
                     </span>
                 </div>
                 <p class="text-sm text-slate-300 leading-relaxed max-w-md">
-                    <strong>Nxtperson Private Limited</strong> — Technology for Progress. Innovation for Impact. Sustainability for the Future. Establishing an integrated ecosystem across Agriculture, IT & Technology Solutions, and Sustainable Food Packaging.
+                    <strong>Nxtperson Private Limited</strong> — Technology for Progress. Innovation for Impact. Sustainability for the Future. Establishing an integrated ecosystem across IT &amp; Technology Service, Agriculture &amp; Agritech, and Packaging &amp; Paper Products.
                 </p>
                 <div class="p-3.5 rounded-xl bg-[#0c365b]/50 border border-slate-700/60 text-xs text-slate-300 space-y-1.5">
                     <p class="font-semibold text-white flex items-center gap-1.5">
@@ -53,13 +53,9 @@
                     <span>Industry Verticals</span>
                 </h4>
                 <ul class="space-y-2 text-sm text-stone-300">
-                    <li><a href="{{ route('services.agriculture.farmer') }}" class="hover:text-emerald-400 transition-colors">Farmer Services</a></li>
-                    <li><a href="{{ route('services.agriculture.agripreneur') }}" class="hover:text-emerald-400 transition-colors">Agripreneur Services (FPO)</a></li>
-                    <li><a href="{{ route('services.agriculture.institutional-buyers') }}" class="hover:text-emerald-400 transition-colors">Institutional Buyer Services</a></li>
-                    <li><a href="{{ route('services.it-technology') }}" class="hover:text-emerald-400 transition-colors">IT Consulting & Software</a></li>
-                    <li><a href="{{ route('services.it-technology') }}#erp" class="hover:text-emerald-400 transition-colors">Custom ERP & Cloud</a></li>
-                    <li><a href="{{ route('services.food-packaging') }}" class="hover:text-emerald-400 transition-colors">Eco-Friendly Bagasse Tableware</a></li>
-                    <li><a href="{{ route('services.food-packaging') }}#paper" class="hover:text-emerald-400 transition-colors">Commercial Food Packaging</a></li>
+                    <li><a href="{{ route('services.it-technology') }}" class="hover:text-emerald-400 transition-colors">IT &amp; Technology Service</a></li>
+                    <li><a href="{{ route('services.agriculture') }}" class="hover:text-emerald-400 transition-colors">Agriculture &amp; Agritech</a></li>
+                    <li><a href="{{ route('services.food-packaging') }}" class="hover:text-emerald-400 transition-colors">Packaging &amp; Paper Products</a></li>
                     <li><a href="{{ route('products.catalogue') }}" class="hover:text-emerald-400 transition-colors">Master Products Catalogue</a></li>
                 </ul>
             </div>
@@ -94,7 +90,7 @@
                         38/446, Saragam Apartment, C P Nagar Road, Sola Road, Naranpura, Ahmedabad, Gujarat 380063
                     </div>
                     <div class="pb-2 border-b border-slate-700/60">
-                        <strong class="text-white block mb-0.5">Registered Office (Anand):</strong>
+                        <strong class="text-white block mb-0.5">Registered Office:</strong>
                         CS 5500, Ode Bazar, Ta. Umreth, Dist. Anand 388 220, Gujarat
                     </div>
                     <div>
@@ -108,6 +104,22 @@
                         </a>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Policies & Compliance Band (UI-007 — Draft Status Pending Legal Approval) -->
+        <div class="py-6 border-b border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-2 text-slate-200 font-semibold shrink-0">
+                <x-icon name="shield-check" class="w-4 h-4 text-emerald-400" />
+                <a href="{{ route('policies.index') }}" class="hover:text-emerald-400 transition-colors">Policies &amp; Compliance</a>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-300">
+                <a href="{{ route('policies.show', 'terms-and-conditions') }}" class="hover:text-emerald-400 transition-colors">Terms &amp; Conditions</a>
+                <a href="{{ route('policies.show', 'privacy-policy') }}" class="hover:text-emerald-400 transition-colors">Privacy Policy</a>
+                <a href="{{ route('policies.show', 'cancellation-policy') }}" class="hover:text-emerald-400 transition-colors">Cancellation &amp; Refunds</a>
+                <a href="{{ route('policies.show', 'shipping-delivery-policy') }}" class="hover:text-emerald-400 transition-colors">Shipping &amp; Delivery</a>
+                <a href="{{ route('policies.show', 'dispute-resolution-grievance-policy') }}" class="hover:text-emerald-400 transition-colors">Dispute &amp; Grievance</a>
+                <a href="{{ route('policies.index') }}" class="text-emerald-400 font-semibold hover:underline">All 15 Policies</a>
             </div>
         </div>
 

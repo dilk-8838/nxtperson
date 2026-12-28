@@ -3,11 +3,13 @@
 namespace App\Services;
 
 use App\Models\InventoryLotBalance;
+use App\Models\LogisticsOrganization;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseOrderStatusLog;
 use App\Models\Shipment;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Models\WarehouseCompartment;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
@@ -53,8 +55,14 @@ class ShipmentService
         $payloadHash = $idempotencyKey !== null ? $this->computeDispatchPayloadHash($order, $data, $items) : null;
 
         try {
-            return DB::transaction(function () use ($order, $actor, $data, $items, $idempotencyKey, $payloadHash): Shipment {
+            return \App\Support\SqliteSerializedWrite::run(function () use ($order, $actor, $data, $items, $idempotencyKey, $payloadHash, $allowedPoStatuses): Shipment {
                 $lockedOrder = PurchaseOrder::where('id', $order->id)->lockForUpdate()->firstOrFail();
+
+                if (! in_array($lockedOrder->status, $allowedPoStatuses, true)) {
+                    throw ValidationException::withMessages([
+                        'order' => ['Shipments can only be dispatched for confirmed or active orders.'],
+                    ]);
+                }
 
                 if ($idempotencyKey !== null) {
                     $existing = Shipment::where('idempotency_key', $idempotencyKey)->first();
@@ -83,6 +91,35 @@ class ShipmentService
                     throw ValidationException::withMessages([
                         'source_warehouse_id' => ['Shipment origin warehouse must match the Purchase Order dispatch warehouse.'],
                     ]);
+                }
+
+                $targetWarehouseId = $lockedOrder->warehouse_id ?? (! empty($data['warehouse_id']) ? (int) $data['warehouse_id'] : null);
+                if ($targetWarehouseId !== null && $lockedOrder->warehouse_id === null) {
+                    $targetWarehouse = Warehouse::findOrFail($targetWarehouseId);
+                    if ($targetWarehouse->status !== 'active') {
+                        throw ValidationException::withMessages([
+                            'warehouse_id' => ['Selected destination warehouse is not active.'],
+                        ]);
+                    }
+                    if (! $actor->isAdmin()
+                        && $targetWarehouse->operator_buyer_org_id !== null
+                        && (int) $targetWarehouse->operator_buyer_org_id !== (int) $lockedOrder->buyer_organization_id
+                        && ! $actor->associatedWarehouses()->where('warehouses.id', $targetWarehouse->id)->exists()) {
+                        throw ValidationException::withMessages([
+                            'warehouse_id' => ['Destination warehouse belongs to an unrelated buyer organization.'],
+                        ]);
+                    }
+                }
+
+                if (! empty($data['logistics_organization_id'])) {
+                    $logisticsOrg = LogisticsOrganization::findOrFail($data['logistics_organization_id']);
+                    $isVerified = ($logisticsOrg->verification_status ?? null) === LogisticsOrganization::VERIFICATION_VERIFIED;
+                    $isActive = ($logisticsOrg->status ?? null) === LogisticsOrganization::STATUS_ACTIVE;
+                    if (! $isVerified || ! $isActive) {
+                        throw ValidationException::withMessages([
+                            'logistics_organization_id' => ['Selected logistics organization must be active and verified.'],
+                        ]);
+                    }
                 }
 
                 $shipment = Shipment::create([
@@ -381,7 +418,7 @@ class ShipmentService
 
     public function markArrivedAtGate(Shipment $shipment, User $actor): Shipment
     {
-        return DB::transaction(function () use ($shipment): Shipment {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($shipment): Shipment {
             $locked = Shipment::where('id', $shipment->id)->lockForUpdate()->firstOrFail();
 
             if (! in_array($locked->status, [Shipment::STATUS_DISPATCHED, Shipment::STATUS_IN_TRANSIT], true)) {

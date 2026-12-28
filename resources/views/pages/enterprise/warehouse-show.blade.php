@@ -106,8 +106,8 @@
         </x-slot:actions>
     </x-dashboard.page-header>
 
-    <!-- Horizontal Section Tabs (mobile/tablet & quick switching) -->
-    <nav aria-label="Warehouse Sections" class="flex items-center gap-1 border-b border-[#e3e5e8] overflow-x-auto pb-px -mb-1">
+    <!-- Horizontal Section Tabs (mobile/tablet only — desktop uses sidebar) -->
+    <nav aria-label="Warehouse Sections" class="lg:hidden flex items-center gap-1 border-b border-[#e3e5e8] overflow-x-auto pb-px -mb-1">
         @foreach($warehouseTabs as $whTab)
             @php $isTabActive = $activeTab === $whTab['key']; @endphp
             <a href="{{ route('enterprise.warehouses.show', ['warehouse' => $warehouse->id, 'tab' => $whTab['key']]) }}"
@@ -185,22 +185,22 @@
             $mOutbound = $metrics->get('outbound_orders');
         @endphp
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mAvailable['calculation'] ?? '' }}">
+            <a href="{{ route('enterprise.warehouses.show', ['warehouse' => $warehouse->id, 'tab' => 'inventory', 'status' => 'available']) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-emerald-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mAvailable['calculation'] ?? '' }}">
                 <span class="text-[11px] font-medium text-slate-500">Non-Quarantined Rows</span>
                 <span class="text-[14px] font-bold text-emerald-700 tabular-nums">{{ $mAvailable['value'] ?? 0 }}</span>
-            </div>
-            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mReservations['calculation'] ?? '' }}">
+            </a>
+            <a href="{{ route('enterprise.warehouses.show', ['warehouse' => $warehouse->id, 'tab' => 'inventory']) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-amber-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mReservations['calculation'] ?? '' }}">
                 <span class="text-[11px] font-medium text-slate-500">Linked Reservations</span>
                 <span class="text-[14px] font-bold text-amber-700 tabular-nums">{{ $mReservations['value'] ?? 0 }}</span>
-            </div>
-            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between" title="{{ $mOutbound['calculation'] ?? '' }}">
+            </a>
+            <a href="{{ route('enterprise.warehouses.show', ['warehouse' => $warehouse->id, 'tab' => 'outbound']) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-[#0c365b]/30 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mOutbound['calculation'] ?? '' }}">
                 <span class="text-[11px] font-medium text-slate-500">Outbound POs</span>
                 <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mOutbound['value'] ?? 0 }}</span>
-            </div>
-            <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between">
+            </a>
+            <a href="{{ route('enterprise.warehouses.show', ['warehouse' => $warehouse->id, 'tab' => 'team']) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-[#0c365b]/30 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                 <span class="text-[11px] font-medium text-slate-500">Active Staff</span>
                 <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mStaff['value'] ?? 0 }}</span>
-            </div>
+            </a>
         </div>
 
         <!-- Main Operations Grid (2/3 + 1/3 Shopify layout) -->
@@ -386,9 +386,11 @@
             <x-slot:toolbar>
                 <form method="GET" action="{{ route('enterprise.warehouses.show', $warehouse->id) }}" class="flex items-center flex-wrap gap-2">
                     <input type="hidden" name="tab" value="inventory">
-                    <input type="text" name="q" value="{{ $search }}" placeholder="Search commodity or grade..."
+                    <label for="wh-inv-search" class="sr-only">Search commodity or grade</label>
+                    <input id="wh-inv-search" type="text" name="q" value="{{ $search }}" placeholder="Search commodity or grade..."
                            class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] w-48 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
-                    <select name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+                    <label for="wh-inv-status" class="sr-only">Filter balances by status</label>
+                    <select id="wh-inv-status" name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
                         <option value="">All Statuses</option>
                         <option value="available" @selected($statusFilter === 'available')>Available</option>
                         <option value="quarantined" @selected($statusFilter === 'quarantined')>Quarantined</option>
@@ -428,19 +430,22 @@
                 <form action="{{ route('enterprise.warehouses.transfer', $warehouse->id) }}" method="POST" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-[12px]">
                     @csrf
                     <input type="hidden" name="idempotency_key" value="wh-trf-{{ \Illuminate\Support\Str::uuid() }}">
-                    <select name="balance_id" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                    <label for="wh-transfer-balance" class="sr-only">Source Balance</label>
+                    <select id="wh-transfer-balance" name="balance_id" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                         <option value="">Select Source Balance</option>
-                        @foreach($balances as $bal)
+                        @foreach($balances->filter(fn ($b) => !$b->is_quarantined && ($b->compartment?->status ?? 'active') === 'active') as $bal)
                             <option value="{{ $bal->id }}">{{ $bal->commodity_name }} ({{ number_format($bal->balanceDecimal(), 2) }} {{ $bal->canonical_unit }}) — {{ $bal->compartment?->code }}</option>
                         @endforeach
                     </select>
-                    <select name="to_compartment_id" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                    <label for="wh-transfer-dest" class="sr-only">Destination Compartment</label>
+                    <select id="wh-transfer-dest" name="to_compartment_id" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                         <option value="">Select Destination Compartment</option>
-                        @foreach($warehouse->compartments as $comp)
-                            <option value="{{ $comp->id }}">{{ $comp->code }} — {{ $comp->name }} {{ $comp->is_quarantine_zone ? '(Quarantine)' : '' }}</option>
+                        @foreach($warehouse->compartments->filter(fn ($c) => !$c->is_quarantine_zone && ($c->status ?? 'active') === 'active') as $comp)
+                            <option value="{{ $comp->id }}">{{ $comp->code }} — {{ $comp->name }}</option>
                         @endforeach
                     </select>
-                    <input type="number" step="0.01" min="0.01" name="quantity" placeholder="Quantity" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                    <label for="wh-transfer-qty" class="sr-only">Transfer Quantity</label>
+                    <input id="wh-transfer-qty" type="number" step="0.01" min="0.01" name="quantity" placeholder="Quantity" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                     <button type="submit" class="h-9 px-4 rounded-lg bg-[#0c365b] text-white font-semibold hover:bg-[#092946] cursor-pointer">Post Transfer</button>
                 </form>
             </section>
@@ -496,7 +501,8 @@
             <x-slot:toolbar>
                 <form method="GET" action="{{ route('enterprise.warehouses.show', $warehouse->id) }}" class="flex items-center flex-wrap gap-2">
                     <input type="hidden" name="tab" value="inbound">
-                    <input type="text" name="q" value="{{ $search }}" placeholder="Search shipment or vehicle..."
+                    <label for="wh-inb-search" class="sr-only">Search shipment or vehicle</label>
+                    <input id="wh-inb-search" type="text" name="q" value="{{ $search }}" placeholder="Search shipment or vehicle..."
                            class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] w-48 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
                     <button type="submit" class="h-8 px-3 rounded-lg bg-[#0c365b] text-white text-[12px] font-semibold hover:bg-[#092946] cursor-pointer">Search</button>
                     <a href="{{ route('enterprise.warehouses.export', ['warehouse' => $warehouse->id, 'type' => 'shipments']) }}" class="h-8 inline-flex items-center px-3 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-semibold text-slate-700 hover:bg-[#f6f7f9]">Export Shipments</a>
@@ -560,7 +566,8 @@
             <x-slot:toolbar>
                 <form method="GET" action="{{ route('enterprise.warehouses.show', $warehouse->id) }}" class="flex items-center flex-wrap gap-2">
                     <input type="hidden" name="tab" value="outbound">
-                    <input type="text" name="q" value="{{ $search }}" placeholder="Search PO #..."
+                    <label for="wh-out-search" class="sr-only">Search outbound PO number</label>
+                    <input id="wh-out-search" type="text" name="q" value="{{ $search }}" placeholder="Search PO #..."
                            class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] w-48 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
                     <button type="submit" class="h-8 px-3 rounded-lg bg-[#0c365b] text-white text-[12px] font-semibold hover:bg-[#092946] cursor-pointer">Filter</button>
                 </form>
@@ -630,28 +637,33 @@
                         <form action="{{ route('enterprise.warehouses.quarantine-release', $warehouse->id) }}" method="POST" class="space-y-2.5 text-[12px]">
                             @csrf
                             <input type="hidden" name="idempotency_key" value="wh-qr-{{ \Illuminate\Support\Str::uuid() }}">
-                            <select name="balance_id" required class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                            <label for="wh-qr-balance" class="sr-only">Quarantined Balance</label>
+                            <select id="wh-qr-balance" name="balance_id" required class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                                 <option value="">Select Quarantined Balance</option>
                                 @foreach($quarantinedBalances as $qb)
                                     <option value="{{ $qb->id }}">{{ $qb->commodity_name }} ({{ number_format($qb->balanceDecimal(), 2) }} {{ $qb->canonical_unit }})</option>
                                 @endforeach
                             </select>
                             <div class="grid grid-cols-2 gap-2">
-                                <select name="storage_compartment_id" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                                <label for="wh-qr-zone" class="sr-only">Target Storage Zone</label>
+                                <select id="wh-qr-zone" name="storage_compartment_id" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                                     <option value="">Target Storage Zone</option>
-                                    @foreach($warehouse->compartments->where('is_quarantine_zone', false) as $sc)
+                                    @foreach($warehouse->compartments->filter(fn ($sc) => !$sc->is_quarantine_zone && ($sc->status ?? 'active') === 'active') as $sc)
                                         <option value="{{ $sc->id }}">{{ $sc->code }} — {{ $sc->name }}</option>
                                     @endforeach
                                 </select>
-                                <select name="qa_analyst_id" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                                <label for="wh-qr-analyst" class="sr-only">Recommending QA Analyst</label>
+                                <select id="wh-qr-analyst" name="qa_analyst_id" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                                     <option value="">Recommending QA Analyst</option>
-                                    @foreach($qaCandidates as $qa)
+                                    @foreach($qaCandidates->filter(fn ($qa) => $qa->user !== null && ($qa->role_in_facility ?? null) === 'quality_analyst' && (int) $qa->user->id !== (int) auth()->id()) as $qa)
                                         <option value="{{ $qa->user->id }}">{{ $qa->user->name }} ({{ str_replace('_', ' ', $qa->role_in_facility) }})</option>
                                     @endforeach
                                 </select>
                             </div>
-                            <input type="number" step="0.01" min="0.01" name="quantity" placeholder="Release Quantity" required class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
-                            <input type="text" name="notes" placeholder="Inspection / release notes (optional)" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                            <label for="wh-qr-qty" class="sr-only">Release Quantity</label>
+                            <input id="wh-qr-qty" type="number" step="0.01" min="0.01" name="quantity" placeholder="Release Quantity" required class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                            <label for="wh-qr-notes" class="sr-only">Inspection or release notes</label>
+                            <input id="wh-qr-notes" type="text" name="notes" placeholder="Inspection / release notes (optional)" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                             <button type="submit" class="h-9 px-4 rounded-lg bg-emerald-700 text-white font-semibold hover:bg-emerald-800 cursor-pointer">Approve Release</button>
                         </form>
                     </section>
@@ -662,14 +674,17 @@
                     <form action="{{ route('enterprise.warehouses.shrinkage', $warehouse->id) }}" method="POST" class="space-y-2.5 text-[12px]">
                         @csrf
                         <input type="hidden" name="idempotency_key" value="wh-shr-{{ \Illuminate\Support\Str::uuid() }}">
-                        <select name="balance_id" required class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                        <label for="wh-shr-balance" class="sr-only">Balance for shrinkage</label>
+                        <select id="wh-shr-balance" name="balance_id" required class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                             <option value="">Select Balance</option>
                             @foreach($balances as $bal)
                                 <option value="{{ $bal->id }}">{{ $bal->commodity_name }} ({{ number_format($bal->balanceDecimal(), 2) }} {{ $bal->canonical_unit }})</option>
                             @endforeach
                         </select>
-                        <input type="number" step="0.01" min="0.01" name="quantity" placeholder="Shrinkage Quantity" required class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
-                        <input type="text" name="reason" placeholder="Reason (moisture loss, damage, spillage...)" required class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                        <label for="wh-shr-qty" class="sr-only">Shrinkage Quantity</label>
+                        <input id="wh-shr-qty" type="number" step="0.01" min="0.01" name="quantity" placeholder="Shrinkage Quantity" required class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                        <label for="wh-shr-reason" class="sr-only">Reason for shrinkage</label>
+                        <input id="wh-shr-reason" type="text" name="reason" placeholder="Reason (moisture loss, damage, spillage...)" required class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                         <button type="submit" class="h-9 px-4 rounded-lg bg-rose-700 text-white font-semibold hover:bg-rose-800 cursor-pointer">Record Shrinkage</button>
                     </form>
                 </section>
@@ -734,7 +749,7 @@
                     <td class="px-4 py-2.5">
                         <x-dashboard.status-badge :label="$comp->is_quarantine_zone ? 'Quarantine' : 'Standard Storage'" :status="$comp->is_quarantine_zone ? 'quarantine' : 'info'" />
                     </td>
-                    <td class="px-4 py-2.5"><x-dashboard.status-badge label="Configured" status="active" :dot="false" /></td>
+                    <td class="px-4 py-2.5"><x-dashboard.status-badge :label="ucfirst((string) ($comp->status ?? 'active'))" :status="$comp->status ?? 'active'" :dot="false" /></td>
                 </tr>
             @endforeach
         </x-dashboard.data-table>
@@ -748,15 +763,19 @@
                 <form action="{{ route('enterprise.compartments.store', $warehouse->id) }}" method="POST" class="space-y-3 text-[12px]">
                     @csrf
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                        <input type="text" name="code" placeholder="Code (e.g. BAY-A1)" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
-                        <input type="text" name="name" placeholder="Compartment Name" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
-                        <select name="type" class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                        <label for="wh-comp-code" class="sr-only">Compartment Code</label>
+                        <input id="wh-comp-code" type="text" name="code" placeholder="Code (e.g. BAY-A1)" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                        <label for="wh-comp-name" class="sr-only">Compartment Name</label>
+                        <input id="wh-comp-name" type="text" name="name" placeholder="Compartment Name" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                        <label for="wh-comp-type" class="sr-only">Compartment Type</label>
+                        <select id="wh-comp-type" name="type" class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                             <option value="bin">Bin</option>
                             <option value="rack">Rack</option>
                             <option value="zone">Zone</option>
                             <option value="chamber">Chamber</option>
                         </select>
-                        <input type="number" step="0.1" min="0.1" name="capacity_kg" placeholder="Capacity (kg, optional)" class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                        <label for="wh-comp-cap" class="sr-only">Capacity in kilograms</label>
+                        <input id="wh-comp-cap" type="number" step="0.1" min="0.1" name="capacity_kg" placeholder="Capacity (kg, optional)" class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                     </div>
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <label class="inline-flex items-center gap-2 text-slate-700 cursor-pointer">
@@ -786,16 +805,18 @@
             <x-slot:toolbar>
                 <form method="GET" action="{{ route('enterprise.warehouses.show', $warehouse->id) }}" class="flex items-center flex-wrap gap-2">
                     <input type="hidden" name="tab" value="team">
-                    <input type="text" name="q" value="{{ $search }}" placeholder="Search name, email, role..."
+                    <label for="wh-team-search" class="sr-only">Search staff name, email, or role</label>
+                    <input id="wh-team-search" type="text" name="q" value="{{ $search }}" placeholder="Search name, email, role..."
                            class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] w-48 focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
-                    <select name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px]">
+                    <label for="wh-team-status" class="sr-only">Filter staff by status</label>
+                    <select id="wh-team-status" name="status" class="h-8 rounded-lg border border-[#d6d9de] bg-white px-2 text-[12px]">
                         <option value="">All Statuses</option>
                         <option value="active" @selected($statusFilter === 'active')>Active</option>
                         <option value="inactive" @selected($statusFilter === 'inactive')>Inactive</option>
                         <option value="suspended" @selected($statusFilter === 'suspended')>Suspended</option>
                     </select>
                     <button type="submit" class="h-8 px-3 rounded-lg bg-[#0c365b] text-white text-[12px] font-semibold hover:bg-[#092946] cursor-pointer">Filter</button>
-                    <a href="{{ route('enterprise.warehouses.export', ['warehouse' => $warehouse->id, 'type' => 'balances']) }}" class="h-8 inline-flex items-center px-3 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-semibold text-slate-700 hover:bg-[#f6f7f9]">Export CSV</a>
+                    <a href="{{ route('enterprise.warehouses.export', ['warehouse' => $warehouse->id, 'type' => 'balances']) }}" class="h-8 inline-flex items-center px-3 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-semibold text-slate-700 hover:bg-[#f6f7f9]">Export Balances CSV</a>
                 </form>
             </x-slot:toolbar>
             @foreach($filteredStaff as $staff)
@@ -841,8 +862,10 @@
                 </div>
                 <form action="{{ route('enterprise.staff.store', $warehouse->id) }}" method="POST" class="flex flex-col sm:flex-row gap-3 text-[12px]">
                     @csrf
-                    <input type="email" name="email" placeholder="Staff User Email" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 flex-1">
-                    <select name="role_in_facility" class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 sm:w-52">
+                    <label for="wh-staff-email" class="sr-only">Staff User Email</label>
+                    <input id="wh-staff-email" type="email" name="email" placeholder="Staff User Email" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 flex-1">
+                    <label for="wh-staff-role" class="sr-only">Facility Role</label>
+                    <select id="wh-staff-role" name="role_in_facility" class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 sm:w-52">
                         @foreach(\App\Models\WarehouseStaffMembership::ALLOWED_ROLES as $role)
                             <option value="{{ $role }}">{{ str_replace('_', ' ', ucfirst($role)) }}</option>
                         @endforeach

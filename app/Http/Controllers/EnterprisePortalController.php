@@ -187,7 +187,8 @@ class EnterprisePortalController extends Controller
 
         $safeCell = static function (mixed $value): string {
             $str = (string) ($value ?? '');
-            if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            $trimmed = ltrim($str);
+            if ($str !== '' && (in_array($str[0], ["\t", "\r", "\n"], true) || ($trimmed !== '' && in_array($trimmed[0], ['=', '+', '-', '@', "\t", "\r", "\n"], true)))) {
                 return "'".$str;
             }
 
