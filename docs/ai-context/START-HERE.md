@@ -12,8 +12,12 @@ Welcome! This is the single entry point for recovering full context on the **Nxt
 Read only the targeted architecture doc for the area you are modifying:
 - [system-overview.md](../architecture/system-overview.md) — Boundaries, request lifecycle, Mermaid architecture diagram.
 - [frontend-architecture.md](../architecture/frontend-architecture.md) — Blade, Tailwind v4, Vite v8, CF-005 vertical order, localization.
-- [backend-architecture.md](../architecture/backend-architecture.md) — Routes, controllers, policies, services, roles, APIs.
-- [database-architecture.md](../architecture/database-architecture.md) — SQLite schema, migrations, triggers, fresh vs dev vs review DBs.
+- [backend-architecture.md](../architecture/backend-architecture.md) — Routes, controllers, policies, services, roles, scheduled commands.
+- [database-architecture.md](../architecture/database-architecture.md) — SQLite schema, pragmas, migrations, triggers, fresh vs dev vs review DBs.
+- [authentication-and-authorization.md](../architecture/authentication-and-authorization.md) — Roles, capability matrix, tenant scope, suspension hook.
+- [business-and-financial-workflows.md](../architecture/business-and-financial-workflows.md) — Commercial lifecycle, approved Rules #1–#17, `config/agritech.php`, CA gates.
+- [api-and-integrations.md](../architecture/api-and-integrations.md) — Route groups, JSON endpoints, inactive external stubs.
+- [security-and-deployment.md](../architecture/security-and-deployment.md) — Security controls, deployment NO-GO checklist, migration safety.
 - [cross-machine-setup.md](../development/cross-machine-setup.md) — Exact Windows & Linux/macOS setup commands.
 - [agent-instructions.md](agent-instructions.md) — All 12 specialist agents in `.agents/agents/`.
 - [tools-and-skills.md](tools-and-skills.md) — Project-local skills vs optional external AI tooling.

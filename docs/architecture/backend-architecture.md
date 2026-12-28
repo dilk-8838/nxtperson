@@ -1,7 +1,7 @@
 # Backend & Security Architecture — NxtPerson Private Limited
 
 ## 1. Request Lifecycle
-`routes/web.php` → Middleware (`auth`, `role`, `locale`, `throttle`, loopback-only `trustProxies`) → Controllers (`app/Http/Controllers/`) → Policies (`app/Policies/`) → Domain Services (`app/Services/`) → Eloquent Models (`app/Models/`) → SQLite.
+`routes/web.php` (incl. `/api/*` endpoints) & `routes/console.php` (`orders:process-sla`, `inventory:reconcile`, `system:process-outbox-and-disputes`, gated `db:sqlite-*`) → Middleware (`auth`, `active`, `role`, global `SetLocale`, `throttle`, loopback-only `trustProxies`) → Controllers (`app/Http/Controllers/`) → Policies (`app/Policies/`) → Domain Services (`app/Services/`) → Eloquent Models (`app/Models/`) → SQLite.
 
 ## 2. Core Functional Areas & Implementation Status
 | Area | Key Classes | Status |

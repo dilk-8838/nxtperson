@@ -13,6 +13,7 @@
   - Never mutate `database/database.sqlite` or existing review DBs via SQL, migrations, seeders, or tests. Always use isolated disposable SQLite (`:memory:` via `phpunit.xml` or temp file).
   - Never change approved financial rules (integer paise, accepted-only canonical kg, separation of duties, append-only audit) or legal policies without explicit owner approval.
   - Do not commit `.env`, `*.sqlite*`, backups, credentials, or private client documents.
+  - Exclude `vendor/`, `node_modules/`, `bootstrap/cache/`, `storage/`, and `FRONTEND MANUS/` from ordinary edits.
 - **Verification Commands:** `.\scripts\verify-project.ps1` (focused) or `.\scripts\verify-project.ps1 -FullSuite` (full PHPUnit at 512M memory). Frontend build: `npm run build`.
 - **Handover Rule:** Update `docs/nxtperson-agent-context/checkpoint.md` and `docs/nxtperson-agent-context/client-feedback-register.md` after verified milestone changes.
 </nxtperson-project-context>

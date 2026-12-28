@@ -1,12 +1,12 @@
 # Database Architecture — NxtPerson Private Limited
 
 ## 1. Engine & SQLite Constraints
-- **Database:** SQLite (`pdo_sqlite`, `sqlite3`) in development, testing (`:memory:`), and planned production launch (with fresh database initialization).
-- **Concurrency:** Single-writer model; serialized write helper at `app/Support/SqliteSerializedWrite.php`. WAL mode benchmarked in `REM-003A`.
+- **Database:** SQLite (`pdo_sqlite`, `sqlite3`) configured in `config/database.php` with `foreign_key_constraints=true`, `busy_timeout=5000`, `WAL` journal mode, `synchronous=FULL`, `transaction_mode=DEFERRED`.
+- **Concurrency:** Single-writer model; serialized write helper at `app/Support/SqliteSerializedWrite.php` (uses `ReflectionProperty` on `Connection::$transactions` with 3× retry).
 - **Financial & Measurement Rules:**
   - Monetary values stored in **integer paise** (no floating-point currency).
   - Canonical produce weights use **accepted-only kg**.
-  - Append-only audit logs and deletion restrictions on financial/referential tables.
+  - Append-only audit logs and deletion restrictions on financial/referential tables (note: `distributor_verification_logs` currently lacks SQLite BEFORE UPDATE/DELETE triggers & FK indexes — flagged for K6/K8).
 
 ## 2. Core Domain Entity Groups
 
