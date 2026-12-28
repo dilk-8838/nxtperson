@@ -74,13 +74,13 @@ class MegaMenuNavigationTest extends TestCase
         $this->get(route('services.agriculture.farmer'))->assertOk()->assertSee('YOUR COMPLETE', false);
         $this->get(route('services.agriculture.agripreneur'))->assertOk()->assertSee('For Agripreneurs', false);
         $this->get(route('services.agriculture.institutional-buyers'))->assertOk()->assertSee('Complete Procurement Control', false);
-        $this->get(route('services.it-technology'))->assertOk()->assertSee('IT Consulting & Digital Transformation', false);
-        $this->get(route('services.food-packaging'))->assertOk()->assertSee('Food Packaging & Disposable Solutions', false);
-        $this->get(route('products.catalogue'))->assertOk()->assertSee('Commercial Products & Solutions', false);
+        $this->get(route('services.it-technology'))->assertOk()->assertSee('IT Consulting & Digital Transformation');
+        $this->get(route('services.food-packaging'))->assertOk()->assertSee('Food Packaging & Disposable Solutions');
+        $this->get(route('products.catalogue'))->assertOk()->assertSee('Commercial Products & Solutions');
         $this->get(route('products.it'))->assertOk()->assertSee('CCTV Surveillance Systems', false);
         $this->get(route('products.food-packaging'))->assertOk()->assertSee('Bagasse Products', false);
-        $this->get(route('partner-network.index'))->assertOk()->assertSee('Partner & Commercial Network', false);
-        $this->get(route('media.index'))->assertOk()->assertSee('News, Milestones & Media Releases', false);
+        $this->get(route('partner-network.index'))->assertOk()->assertSee('Partner &amp; Commercial Network', false);
+        $this->get(route('media.index'))->assertOk()->assertSee('News, Milestones &amp; Media Releases', false);
         $this->get(route('careers.index'))->assertOk()->assertSee('Build Your Future', false);
         $this->get(route('contact.index'))->assertOk()->assertSee('Registered Office', false);
     }
@@ -158,9 +158,15 @@ class MegaMenuNavigationTest extends TestCase
         $response->assertSee('id="nav-link-career"', false);
         $response->assertSee('id="nav-link-contact-us"', false);
 
-        // Header primary CTA (Sell Produce for default farmer persona)
-        $response->assertSee('id="header-primary-cta"', false);
-        $response->assertSee('Sell Produce', false);
+        // CR-004: More dropdown removed; all 8 corporate links exposed directly
+        $response->assertDontSee('id="nav-more-dropdown"', false);
+
+        // CR-003: Login, Register, and Sell Produce hidden on corporate homepage for guests
+        $response->assertDontSee('id="header-primary-cta"', false);
+        $response->assertDontSee('id="nav-login-btn"', false);
+        $response->assertDontSee('id="nav-register-btn"', false);
+        $response->assertDontSee('id="mobile-drawer-login-btn"', false);
+        $response->assertDontSee('id="mobile-drawer-register-btn"', false);
 
         // ARIA attributes
         $response->assertSee('aria-haspopup="true"', false);
@@ -170,13 +176,17 @@ class MegaMenuNavigationTest extends TestCase
         $response->assertSee('id="mobile-drawer"', false);
         $response->assertSee('mobile-accordion-trigger', false);
 
-        // Desktop and Mobile Auth Navigation Buttons
-        $response->assertSee('id="nav-login-btn"', false);
-        $response->assertSee('id="nav-register-btn"', false);
-        $response->assertSee('id="mobile-drawer-login-btn"', false);
-        $response->assertSee('id="mobile-drawer-register-btn"', false);
-        $response->assertSee(route('login'), false);
-        $response->assertSee(route('register'), false);
+        // CR-003: Login, Register, and Sell Produce restored inside business verticals
+        $verticalResponse = $this->get(route('services.agriculture'));
+        $verticalResponse->assertOk();
+        $verticalResponse->assertSee('id="header-primary-cta"', false);
+        $verticalResponse->assertSee('Sell Produce', false);
+        $verticalResponse->assertSee('id="nav-login-btn"', false);
+        $verticalResponse->assertSee('id="nav-register-btn"', false);
+        $verticalResponse->assertSee('id="mobile-drawer-login-btn"', false);
+        $verticalResponse->assertSee('id="mobile-drawer-register-btn"', false);
+        $verticalResponse->assertSee(route('login'), false);
+        $verticalResponse->assertSee(route('register'), false);
     }
 
     public function test_navigation_localization_across_english_hindi_and_gujarati(): void
@@ -206,42 +216,36 @@ class MegaMenuNavigationTest extends TestCase
         // Industry Service mega menu panel exists
         $response->assertSee('id="mega-panel-industry-service"', false);
 
-        // Contains all farmer services routes within Industry Service panel
+        // Contains clickable vertical overview routes & service links within Industry Service panel (CR-006, CR-007)
+        $response->assertSee(route('services.agriculture'), false);
         $response->assertSee(route('services.agriculture.farmer'), false);
         $response->assertSee(route('services.agriculture.agripreneur'), false);
         $response->assertSee(route('services.agriculture.institutional-buyers'), false);
-        $response->assertSee(route('soil.index'), false);
         $response->assertSee(route('mandi.index'), false);
         $response->assertSee(route('services.it-technology'), false);
         $response->assertSee(route('services.food-packaging'), false);
+
+        // CR-006: Know Your Soil removed from Industry Service mega-menu while underlying route remains active
+        $content = $response->getContent();
+        $panelStart = strpos($content, 'id="mega-panel-industry-service"');
+        $panelEnd = strpos($content, 'id="mega-panel-products"');
+        $this->assertNotFalse($panelStart);
+        $this->assertNotFalse($panelEnd);
+        $industryPanel = substr($content, $panelStart, $panelEnd - $panelStart);
+        $this->assertStringNotContainsString(route('soil.index'), $industryPanel);
+        $this->get(route('soil.index'))->assertOk();
     }
 
     public function test_homepage_renders_about_us_section_immediately_after_hero(): void
     {
+        // CR-002: Corporate story relocated to partial for UI-004 /about integration; homepage omits #about-us
         $response = $this->get(route('home'));
         $response->assertOk();
+        $response->assertDontSee('id="about-us"', false);
 
-        $content = $response->getContent();
-
-        // Verify About Us section exists on homepage
-        $this->assertStringContainsString('id="about-us"', $content);
-
-        // Verify Hero appears before About Us
-        $heroPos = strpos($content, 'AI-POWERED, CLIMATE-RESILIENT');
-        $aboutPos = strpos($content, 'id="about-us"');
-        $this->assertNotFalse($heroPos, 'Hero section not found');
-        $this->assertNotFalse($aboutPos, 'About Us section not found');
-        $this->assertLessThan($aboutPos, $heroPos, 'Hero must appear before About Us');
-
-        // Verify About Us appears before the Marketplace split
-        $marketPos = strpos($content, 'id="marketplace-split"');
-        $this->assertNotFalse($marketPos, 'Marketplace section not found');
-        $this->assertLessThan($marketPos, $aboutPos, 'About Us must appear before Marketplace split');
-
-        // Verify About Us contains core corporate elements
-        $response->assertSee(__('messages.about.hero_title'));
-        $response->assertSee(__('messages.about.stat_crops_num'), false);
-        $response->assertSee('farmer_story.webp', false);
+        $relocated = view('partials.relocated.about-story-content')->render();
+        $this->assertStringContainsString('id="about-us"', $relocated);
+        $this->assertStringContainsString('farmer_story.webp', $relocated);
     }
 
     public function test_login_and_register_routes_render_cleanly(): void
@@ -252,31 +256,11 @@ class MegaMenuNavigationTest extends TestCase
 
     public function test_homepage_renders_know_your_soil_section_under_farm_health_section(): void
     {
+        // CR-002: Farmer tools relocated out of corporate homepage; underlying Know Your Soil route & booking intact
         $response = $this->get(route('home'));
         $response->assertOk();
+        $response->assertDontSee('id="know-your-soil-section"', false);
 
-        $content = $response->getContent();
-
-        // 1. Verify Farm Health ("Understand Your Farm's Health") and Know Your Soil sections exist
-        $this->assertStringContainsString('id="satellite-section"', $content);
-        $this->assertStringContainsString('id="know-your-soil-section"', $content);
-
-        // 2. Verify Know Your Soil section appears under the Farm Health section
-        $farmHealthPos = strpos($content, 'id="satellite-section"');
-        $soilPos = strpos($content, 'id="know-your-soil-section"');
-        $this->assertNotFalse($farmHealthPos, 'Satellite Farm Health section not found');
-        $this->assertNotFalse($soilPos, 'Know Your Soil section not found');
-        $this->assertLessThan($soilPos, $farmHealthPos, 'Know Your Soil section must appear under Farm Health section');
-
-        // 3. Verify cadastral soil sampling image is rendered
-        $this->assertStringContainsString('soil_sampling_cadastral.jpg', $content);
-
-        // 4. Verify "Know Your Soil" button exists and links to book an appointment
-        $this->assertStringContainsString('id="home-know-your-soil-btn"', $content);
-        $response->assertSee('Know Your Soil');
-        $response->assertSee(route('soil.index', ['book' => 'true']), false);
-
-        // 5. Verify the destination page resolves with OK status, renders cadastral image and contains booking modal
         $bookingResponse = $this->get(route('soil.index', ['book' => 'true']));
         $bookingResponse->assertOk();
         $bookingResponse->assertSee('soil_sampling_cadastral.jpg', false);
@@ -286,29 +270,10 @@ class MegaMenuNavigationTest extends TestCase
 
     public function test_homepage_renders_satellite_land_mapping_section_below_know_your_soil_section(): void
     {
+        // CR-002: Satellite mapping relocated out of corporate homepage; underlying authenticated route intact
         $response = $this->get(route('home'));
         $response->assertOk();
-
-        $content = $response->getContent();
-
-        // 1. Verify Know Your Soil and Satellite Land Mapping sections exist
-        $this->assertStringContainsString('id="know-your-soil-section"', $content);
-        $this->assertStringContainsString('id="satellite-land-mapping-section"', $content);
-
-        // 2. Verify Satellite Land Mapping section appears under Know Your Soil section
-        $soilPos = strpos($content, 'id="know-your-soil-section"');
-        $satelliteLandPos = strpos($content, 'id="satellite-land-mapping-section"');
-        $this->assertNotFalse($soilPos, 'Know Your Soil section not found');
-        $this->assertNotFalse($satelliteLandPos, 'Satellite Land Mapping section not found');
-        $this->assertLessThan($satelliteLandPos, $soilPos, 'Satellite Land Mapping section must appear under Know Your Soil section');
-
-        // 3. Verify satellite land mapping image is rendered
-        $this->assertStringContainsString('satellite_land_mapping.jpg', $content);
-
-        // 4. Verify "Satellite Land Mapping" button exists and links to satellite mapping page
-        $this->assertStringContainsString('id="home-satellite-land-mapping-btn"', $content);
-        $this->assertStringContainsString('Satellite Land Mapping', $content);
-        $response->assertSee(route('satellite.index'), false);
+        $response->assertDontSee('id="satellite-land-mapping-section"', false);
 
         // 5. Verify the destination page resolves with OK status for authenticated farmer
         $farmer = User::factory()->create(['role' => 'farmer']);

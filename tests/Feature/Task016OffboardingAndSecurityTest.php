@@ -215,6 +215,8 @@ class Task016OffboardingAndSecurityTest extends TestCase
             'ai_recommended_solution' => 'Apply approved fungicide',
             'status' => 'escalated',
             'assigned_officer_id' => $staff->id,
+            'organization_type' => 'supplier_organization',
+            'organization_id' => $org->id,
         ]);
 
         $soilTest = SoilTestRequest::create([
@@ -228,6 +230,8 @@ class Task016OffboardingAndSecurityTest extends TestCase
             'testing_package' => 'standard',
             'status' => SoilTestRequest::STATUS_UNDER_REVIEW,
             'assigned_officer_id' => $staff->id,
+            'organization_type' => 'supplier_organization',
+            'organization_id' => $org->id,
         ]);
 
         // Deactivate staff when owner is an active replacement admin -> assignable queues reassigned, no escalation
@@ -292,6 +296,8 @@ class Task016OffboardingAndSecurityTest extends TestCase
             'ai_recommended_solution' => 'Inspect and treat',
             'status' => 'analyzed',
             'assigned_officer_id' => $soloUser->id,
+            'organization_type' => 'supplier_organization',
+            'organization_id' => $soloOrg->id,
         ]);
 
         $this->service->updateSupplierMembership($soloMember, null, SupplierMember::STATUS_INACTIVE, null, 'Solo exit');

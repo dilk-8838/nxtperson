@@ -24,7 +24,7 @@ class ClientDocumentAlignmentTest extends TestCase
         $response = $this->get(route('solutions.quality-grading'));
         $response->assertOk();
         $response->assertSee('AI-Powered Quality Assurance & Farm-Gate Grading');
-        $response->assertSee('90,000');
+        $response->assertDontSee('90,000');
         $response->assertSee('AI Architecture Blueprint');
 
         // Pillar 2: Precision Agriculture & Smart Irrigation
@@ -98,7 +98,10 @@ class ClientDocumentAlignmentTest extends TestCase
         $response->assertSee('Rajesh Talati', false);
         $response->assertSee('Karan Bhatt', false);
         $response->assertSee('Fragmented Landholdings', false);
-        $response->assertSee('90,000', false);
+        $response->assertSee('IT &amp; Technology Service Challenges', false);
+        $response->assertSee('Packaging &amp; Paper Products Challenges', false);
+        $response->assertDontSee('90,000', false);
+        $response->assertDontSee('Over 86%', false);
     }
 
     /**
@@ -106,15 +109,15 @@ class ClientDocumentAlignmentTest extends TestCase
      */
     public function test_solutions_page_localization_in_hindi_and_gujarati(): void
     {
-        // Switch to Hindi
+        // Switch to Hindi (agricultural hero tagline relocated to /services/agriculture per CR-002)
         $this->get('/locale/hi')->assertRedirect();
-        $response = $this->get(route('home'));
+        $response = $this->get(route('services.agriculture'));
         $response->assertOk();
         $response->assertSee('कृषि को जोड़ना। किसानों को सशक्त बनाना।');
 
         // Switch to Gujarati
         $this->get('/locale/gu')->assertRedirect();
-        $response = $this->get(route('home'));
+        $response = $this->get(route('services.agriculture'));
         $response->assertOk();
         $response->assertSee('ખેતીને જોડવી. ખેડૂતને સક્ષમ બનાવવો.');
     }

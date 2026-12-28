@@ -669,7 +669,7 @@ class BatchThreeFpoGateOperationsTest extends TestCase
             'operator_name' => 'Op 1',
             'measurement_method' => 'automated_weighbridge',
             'measured_at' => now(),
-            'has_discrepancy' => true,
+            'discrepancy_flag' => true,
             'discrepancy_percentage' => 20.0,
             'is_accepted' => true,
             'created_by' => $fpoUser->id,
@@ -687,7 +687,15 @@ class BatchThreeFpoGateOperationsTest extends TestCase
             'created_by' => $fpoUser->id,
         ]);
 
-        $resolveResponse = $this->actingAs($fpoUser)->post(route('fpo.weightments.resolve', [$entry->id, $wm->id]), [
+        $fpoApprover = User::factory()->create(['role' => 'fpo']);
+        FpoMember::create([
+            'fpo_organization_id' => $org->id,
+            'user_id' => $fpoApprover->id,
+            'role_in_fpo' => 'manager',
+            'status' => 'active',
+        ]);
+
+        $resolveResponse = $this->actingAs($fpoApprover)->post(route('fpo.weightments.resolve', [$entry->id, $wm->id]), [
             'resolution_reason' => 'Moisture loss verified and accepted by procurement committee',
         ]);
         $resolveResponse->assertSessionHasNoErrors();
@@ -1079,7 +1087,7 @@ class BatchThreeFpoGateOperationsTest extends TestCase
         Config::set('agritech.enforce_separation_of_duties', true);
 
         [$fpoUserA, $org] = $this->createFpoOrg('fpo-sod', 'Separation of Duties FPO');
-        $fpoUserB = $this->createFpoStaff($org, 'approver');
+        $fpoUserB = $this->createFpoStaff($org, 'manager');
 
         $entry = FpoGateEntry::create([
             'entry_number' => 'GE-SOD-001',
@@ -1138,7 +1146,12 @@ class BatchThreeFpoGateOperationsTest extends TestCase
             'decision' => 'approved',
             'assigned_grade' => 'Good',
         ]);
-        $allowedResponse->assertSessionHasNoErrors();
+        $allowedResponse->assertRedirect(route('fpo.gate-entries.show', $entry->id))->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('fpo_quality_approvals', [
+            'fpo_gate_entry_id' => $entry->id,
+            'approver_id' => $fpoUserB->id,
+            'decision' => 'approved',
+        ]);
     }
 
     /**
@@ -1459,8 +1472,16 @@ class BatchThreeFpoGateOperationsTest extends TestCase
         $exception = FpoOperationalException::where('fpo_gate_entry_id', $entry->id)->firstOrFail();
         $this->assertEquals(FpoOperationalException::STATUS_OPEN, $exception->status);
 
-        // Resolve exception
-        $resolveResponse = $this->actingAs($fpoUser)->post(route('fpo.exceptions.resolve', $exception->id), [
+        // Resolve exception by an independent authorized FPO officer
+        $fpoApprover = User::factory()->create(['role' => 'fpo']);
+        FpoMember::create([
+            'fpo_organization_id' => $org->id,
+            'user_id' => $fpoApprover->id,
+            'role_in_fpo' => 'manager',
+            'status' => 'active',
+        ]);
+
+        $resolveResponse = $this->actingAs($fpoApprover)->post(route('fpo.exceptions.resolve', $exception->id), [
             'resolution_reason' => 'Electronic e-way pass verified on portal and attached',
             'resolution_action' => 'verified_electronic_pass',
         ]);
@@ -1468,7 +1489,7 @@ class BatchThreeFpoGateOperationsTest extends TestCase
 
         $exception->refresh();
         $this->assertEquals(FpoOperationalException::STATUS_RESOLVED, $exception->status);
-        $this->assertEquals($fpoUser->id, $exception->resolved_by);
+        $this->assertEquals($fpoApprover->id, $exception->resolved_by);
         $this->assertNotNull($exception->resolved_at);
     }
 

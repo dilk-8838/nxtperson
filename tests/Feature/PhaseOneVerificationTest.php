@@ -29,11 +29,11 @@ class PhaseOneVerificationTest extends TestCase
      */
     public function test_homepage_loads_successfully_with_database_crops_and_mandi(): void
     {
-        $response = $this->get('/');
+        $response = $this->get(route('services.agriculture.farmer'));
 
         $response->assertStatus(200);
         $response->assertSee('NxtPerson');
-        $response->assertSee('AgriTech');
+        $response->assertSee('Farmer Services');
         $response->assertSee('Demonstration Output');
 
         // Verify 8 required crops are present
@@ -63,7 +63,7 @@ class PhaseOneVerificationTest extends TestCase
         $responseGu = $this->get('/locale/gu');
         $responseGu->assertSessionHas('locale', 'gu');
 
-        $guPage = $this->withSession(['locale' => 'gu'])->get('/');
+        $guPage = $this->withSession(['locale' => 'gu'])->get(route('services.agriculture.farmer'));
         $guPage->assertStatus(200);
         $guPage->assertSee('કપાસ'); // Gujarati Cotton
         $guPage->assertSee('કેળા'); // Gujarati Banana
@@ -73,7 +73,7 @@ class PhaseOneVerificationTest extends TestCase
         $responseHi = $this->get('/locale/hi');
         $responseHi->assertSessionHas('locale', 'hi');
 
-        $hiPage = $this->withSession(['locale' => 'hi'])->get('/');
+        $hiPage = $this->withSession(['locale' => 'hi'])->get(route('services.agriculture.farmer'));
         $hiPage->assertStatus(200);
         $hiPage->assertSee('कपास'); // Hindi Cotton
         $hiPage->assertSee('आलू'); // Hindi Potato

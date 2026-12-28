@@ -222,18 +222,25 @@ class PlatformUpgradeFeaturesTest extends TestCase
 
         $response->assertOk();
 
-        // Must NOT see the 8-Stage Value Chain Journey
+        // Must NOT see the 8-Stage Value Chain Journey or removed Option A/D comparison (CR-001)
         $response->assertDontSee('8-Stage Value Chain Journey');
         $response->assertDontSee('#how-it-works');
+        $response->assertDontSee('Option A: Complete Agricultural B2B Marketplace');
+        $response->assertDontSee('AI-Powered Integrated Marketplace');
+        $response->assertDontSee('More Value. A Smarter Future.');
 
-        // Check Three Platform Layers on home page
-        $response->assertSee('Option A: Complete Agricultural B2B Marketplace');
-        $response->assertSee('AI-Powered Integrated Marketplace');
-        $response->assertSee('One Platform. Every Stakeholder. A Stronger Agricultural Ecosystem.');
+        // Check retained corporate homepage sections (CR-002)
+        $response->assertSee('Three Distinct Industry Solutions.');
+        $response->assertSee('IT &amp; Technology Service', false);
+        $response->assertSee('Agriculture &amp; Agritech', false);
+        $response->assertSee('Packaging &amp; Paper Products', false);
+        $response->assertSee('Projects in 5 Industries');
+        $response->assertSee('Partner Ecosystem:');
+        $response->assertSee('Better Market Access');
 
-        // Verify desktop navbar header has no Download App button but has Register & Login
-        $response->assertSee('id="nav-register-btn"', false);
-        $response->assertSee('id="nav-login-btn"', false);
+        // CR-003: Verify desktop navbar hides Register, Login, and Download App on corporate homepage
+        $response->assertDontSee('id="nav-register-btn"', false);
+        $response->assertDontSee('id="nav-login-btn"', false);
         $response->assertDontSee('id="nav-download-app-btn"', false);
 
         // Verify footer has prominent download button
