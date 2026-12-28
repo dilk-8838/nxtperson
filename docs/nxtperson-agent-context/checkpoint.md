@@ -1,0 +1,21 @@
+# Current checkpoint — 28 December 2026 (`TASK-K5` Complete — Portable Handover)
+**`TASK K5` COMPLETE (`REM-003B`–`008` paused | Owner Visual Acceptance: PENDING | Production NO-GO).**
+- **GitHub Handover Branch:** `handover/k5-portable-development` (from `audit-checkpoint` base `fceb935`; run `git log -n 3 --oneline` for exact current SHA).
+- **Verified Checks (`TASK K5`):**
+  - Full PHPUnit suite (`task-227`, `php -d memory_limit=512M vendor/bin/phpunit --do-not-cache-result`): **`507/509` passed (`5,624` assertions, `146,064 ms`)**; both failures were old vertical labels (`Food Packaging & Disposable Challenges` in `ClientDocumentAlignmentTest:102` and `Food Packaging & Disposables` in `TaskK4ClientFeedbackTest:51`) matching our new CF-005 `Packaging & Paper Products` updates — fixed and targeted re-verified **`14/14` passed (`128` assertions, exit 0)**. *(Schedule clean full-suite re-run in K10 after K6–K9.)*
+  - Environment check: `.\scripts\verify-environment.ps1` passed (PHP `8.3.36`, all 12 extensions, Node `26.13.0`, npm `11.20.0`, Git `2.55.0`).
+  - Secret scan (`git grep` for AWS/GitHub/OpenAI/Google keys & private keys): **0 matches** (`GREP_EXIT:1`).
+  - Live `database/database.sqlite` SHA-256: `289E0011E88992BDC3AB614327EBD49CE267E0B744F826AF4BF67EEE7511925E` (unchanged; excluded from Git).
+  - Vite production build (`npm run build`): **`2.51s`** (`app-DozzRQvU.css` `212.91 kB` / `31.77 kB` gzip, `app-BYH7oBn9.js` `0.05 kB`), zero localhost refs, `public/hot` absent.
+  - Automated browser verification: **Blocked in standard sandbox** (`%USERPROFILE%\AI-Tools\runtimes\python-skills\Scripts\python.exe` `Access is denied`); remains pending for K10.
+- **Completed Scope (`TASK K5`):**
+  - Reconciled remaining `CF-005` top-level vertical labels (`config/navigation.php`, `lang/en/messages.php`, `resources/views/pages/about.blade.php`).
+  - Tightened `.gitignore` (`*.sqlite*`, `*.pem`, `*.bak`, `*.sql`, `/storage/app/backups/`, `/storage/app/catalogue/`, `/storage/app/private/`) and `.env.example` (safe closed defaults).
+  - Created portable PowerShell scripts: `scripts/verify-environment.ps1`, `scripts/setup-development.ps1`, `scripts/verify-project.ps1` (path-with-spaces & POSIX-separator safe).
+  - Replaced boilerplate `README.md`; added concise NxtPerson context header in `AGENTS.md`.
+  - Created `docs/ai-context/{START-HERE,project-handover,agent-instructions,tools-and-skills,resume-prompt}.md`, `docs/architecture/{system-overview,frontend-architecture,backend-architecture,database-architecture}.md`, `docs/development/cross-machine-setup.md`, `docs/planning/master-development-plan.md`.
+- **Completed Prior Scope (`TASK K4`):**
+  - `CF-001`–`CF-008`, `OBS-001` (read-only DB audit: dev DB `12` rows, public & admin review snapshots `0` rows, migration `2026_12_23_000001` unapplied on all 3 DBs; API/UI privacy & locator UX hardened), `OBS-002` (`Dilkhush Labana` corrected; public LinkedIn pending placeholders removed).
+- **Pending Owner Decisions / Next Task:**
+  - Next recommended task: **TASK K6 — Security & Authorization Remediation** (`AdminController` `orWhere` precedence, `PasswordResetController::submitOrgRecovery()`, `GoodsReceiptNotePolicy::finalizePhysical()`, quotation org isolation, PO auth, admin output handling).
+  - Pending owner items: verified LinkedIn URL(s), missing approved policy PDF `NxtPerson-Policies-and-Terms-Client-Review (1).pdf`, distributor review DB onboarding & `2026_12_23_000001` rollout, distributor dashboard theme (`corporate` vs `agriculture`), buyer delivery & PO cancellation policies, off-site backup provider, CA sign-off (`DTD-014`), native-speaker Hindi/Gujarati `CF-005` label review, manual visual acceptance.

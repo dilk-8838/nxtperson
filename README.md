@@ -1,58 +1,91 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# NxtPerson Private Limited
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Technology for Progress. Innovation for Impact. Sustainability for the Future.**
 
-## About Laravel
+NxtPerson Private Limited is a multi-vertical enterprise web platform built with **Laravel 13**, **PHP 8.3**, **Blade**, **Tailwind CSS v4**, **Vite v8**, and **SQLite**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> **Status:** Active Development (`TASK K5` Handover Checkpoint) · **Production Readiness:** `NO-GO` · **Deployment:** Not Authorized.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Business Verticals (Approved Global Order — `CF-005`)
 
-## Learning Laravel
+1. **IT & Technology Service** — Consulting, web/e-commerce development, custom ERP, cloud hosting, design, and hardware integration/products (CCTV, POS, firewalls, commercial LED displays).
+2. **Agriculture & Agritech** — Farmer, Agripreneur/FPO, and Institutional Buyer portals; soil testing requests, weather/NDVI views, crop advisory, input catalogue, distributor directory, and B2B produce trade workflows.
+3. **Packaging & Paper Products** — Bagasse tableware, paper food packaging, aluminium foil containers/rolls, and commercial disposable supplies.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Technology Stack
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Layer | Technology |
+| --- | --- |
+| Backend | PHP 8.3+, Laravel 13.x (`laravel/framework: ^13.17`) |
+| Database | SQLite (`pdo_sqlite`, `sqlite3`, WAL/foreign keys/triggers) |
+| Frontend | Blade (server-rendered), Tailwind CSS v4, Vite v8 |
+| Testing | PHPUnit 12.x (`DB_DATABASE=:memory:` isolated via `phpunit.xml`) |
+| Localization | English (`en`), Hindi (`hi`), Gujarati (`gu`) |
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Quick Start (Fresh Windows Machine — PowerShell 5.1+)
 
-```bash
-composer require laravel/boost --dev
+```powershell
+git clone https://github.com/dilk-8838/nxtperson.git
+cd nxtperson
+git checkout handover/k5-portable-development
 
-php artisan boost:install
+# 1. Check prerequisites (non-mutating)
+.\scripts\verify-environment.ps1
+
+# 2. Install locked dependencies, create .env, generate key, init fresh disposable DB & build
+.\scripts\setup-development.ps1 -InitFreshDatabase
+
+# 3. Verify build & core tests
+.\scripts\verify-project.ps1
+
+# 4. Run full isolated regression suite
+.\scripts\verify-project.ps1 -FullSuite
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+For manual steps and Linux/macOS guidance, see [docs/development/cross-machine-setup.md](docs/development/cross-machine-setup.md).
 
-## Contributing
+> **Database Safety:** Never run `migrate:fresh`, `db:wipe`, or seeders against an existing/live database. A fresh checkout initializes an **empty schema**; development/review databases and owner-private documents are never committed to Git.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Documentation Navigation
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Area | Entry Point |
+| --- | --- |
+| **AI Agent Onboarding (Start Here)** | [docs/ai-context/START-HERE.md](docs/ai-context/START-HERE.md) |
+| **Resume Prompt for New AI Session** | [docs/ai-context/resume-prompt.md](docs/ai-context/resume-prompt.md) |
+| **Current Checkpoint** | [docs/nxtperson-agent-context/checkpoint.md](docs/nxtperson-agent-context/checkpoint.md) |
+| **System Architecture** | [docs/architecture/system-overview.md](docs/architecture/system-overview.md) |
+| **Frontend Architecture** | [docs/architecture/frontend-architecture.md](docs/architecture/frontend-architecture.md) |
+| **Backend & Security Architecture** | [docs/architecture/backend-architecture.md](docs/architecture/backend-architecture.md) |
+| **Database Architecture** | [docs/architecture/database-architecture.md](docs/architecture/database-architecture.md) |
+| **Master Development Plan (K6–K13)** | [docs/planning/master-development-plan.md](docs/planning/master-development-plan.md) |
+| **Client Feedback Register (CF/OBS)** | [docs/nxtperson-agent-context/client-feedback-register.md](docs/nxtperson-agent-context/client-feedback-register.md) |
+| **Fresh Machine Setup Guide** | [docs/development/cross-machine-setup.md](docs/development/cross-machine-setup.md) |
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Repository Structure
 
-## License
+- `app/` — Controllers, Models, Policies, Services, Support helpers
+- `config/` — Navigation (`config/navigation.php`), dashboards, agritech rules, DB, services
+- `database/` — Migrations, factories, seeders (`*.sqlite*` excluded from Git)
+- `lang/` — `en`, `hi`, `gu` localization dictionaries
+- `resources/views/` — Layouts, shared components, public vertical pages, role dashboards
+- `routes/` — Web, API, console routes
+- `scripts/` — Safe PowerShell environment check, setup, and verification scripts
+- `tests/` — Isolated PHPUnit feature and unit suites (`:memory:`)
+- `.agents/` — 12 custom specialist agent definitions, safety rules, and project skills
+- `docs/` — Architecture, development, planning, AI handover context, and historical audit records
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Ownership & License
+
+Proprietary software owned by **NxtPerson Private Limited**. All rights reserved. No open-source license is granted.
