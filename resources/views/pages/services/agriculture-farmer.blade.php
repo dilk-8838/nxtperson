@@ -48,7 +48,7 @@
 
                     <div class="flex flex-wrap items-center gap-4 pt-2">
                         <a href="{{ route('download-app') }}" class="min-h-[48px] inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-[#052e16] font-extrabold text-sm sm:text-base shadow-md transition-colors">
-                            <x-icon name="smartphone" class="w-5 h-5 text-[#052e16]" />
+                            <x-icon name="smartphone" class="nxi-plain w-5 h-5 text-[#052e16]" />
                             <span>Get NxTPerson Kisan App</span>
                         </a>
                         <a href="{{ route('farmer.dashboard') }}" class="min-h-[48px] inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm sm:text-base border border-white/40 transition-colors">
@@ -345,7 +345,7 @@
                     <article class="p-6 sm:p-7 rounded-xl bg-[#14532d] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                         <div class="flex items-start gap-4">
                             <div class="h-11 w-11 rounded-lg bg-white/15 text-[#86efac] flex items-center justify-center shrink-0">
-                                <x-icon name="trending-up" class="w-5 h-5" />
+                                <x-icon name="trending-up" class="nxi-plain w-5 h-5" />
                             </div>
                             <div class="space-y-1">
                                 <h4 class="text-lg sm:text-xl font-extrabold text-white">09. Mandi Rates & Market Linkages</h4>

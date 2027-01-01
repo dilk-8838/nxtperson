@@ -41,7 +41,7 @@
                     </p>
                     <div class="flex flex-wrap gap-3 pt-1">
                         <a href="{{ route('products.index') }}" class="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#22c55e] hover:bg-[#16a34a] text-[#052e16] font-extrabold text-sm transition-colors inline-flex items-center gap-2">
-                            <x-icon name="box" class="w-4 h-4" />
+                            <x-icon name="box" class="nxi-plain w-4 h-4" />
                             <span>Browse Agricultural Inputs</span>
                         </a>
                         <a href="{{ route('distributors.index') }}" class="min-h-[44px] px-5 py-2.5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/35 font-bold text-sm transition-colors inline-flex items-center gap-2">

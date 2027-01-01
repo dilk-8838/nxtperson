@@ -1,0 +1,27 @@
+/* Illustrated icon style only (config/icons.php). A tile that holds just one large icon becomes a soft round badge. */
+.nxi-badge,
+:is(span, div):has(> .nxi-colour:only-child)[class*='rounded-']:is([class*='bg-'][class*='-50'], [class*='bg-'][class*='-100'], [class*='bg-[#e'], [class*='bg-[#f']) {
+    --nxi-from: #f0faec;
+    --nxi-to: #d3efc9;
+    border-color: transparent;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, var(--nxi-from), var(--nxi-to));
+    box-shadow: 0 2px 6px rgb(12 54 91 / 0.08);
+}
+
+:is(span, div):has(> .nxi-blue) { --nxi-from: #eff7ff !important; --nxi-to: #cfe5fb !important; }
+:is(span, div):has(> .nxi-amber) { --nxi-from: #fff9e8 !important; --nxi-to: #ffe7b3 !important; }
+:is(span, div):has(> .nxi-red) { --nxi-from: #fff3f1 !important; --nxi-to: #ffdad5 !important; }
+
+:is(span, div)[class*='rounded-'] > .nxi-colour:only-child {
+    transform: scale(1.25);
+}
+
+.nxi-badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+}

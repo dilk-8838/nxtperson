@@ -64,7 +64,7 @@
                 <!-- Layer 1 Node -->
                 <div class="p-6 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 text-center space-y-2 relative">
                     <div class="w-12 h-12 mx-auto rounded-2xl bg-white/20 flex items-center justify-center text-white">
-                        <x-icon name="shopping-cart" class="w-6 h-6" />
+                        <x-icon name="shopping-cart" class="nxi-plain w-6 h-6" />
                     </div>
                     <span class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Layer 1</span>
                     <h3 class="text-lg font-black">Marketplace Layer</h3>
@@ -74,7 +74,7 @@
                 <!-- Layer 2 Node -->
                 <div class="p-6 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 text-center space-y-2 relative">
                     <div class="w-12 h-12 mx-auto rounded-2xl bg-white/20 flex items-center justify-center text-white">
-                        <x-icon name="truck" class="w-6 h-6" />
+                        <x-icon name="truck" class="nxi-plain w-6 h-6" />
                     </div>
                     <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">Layer 2</span>
                     <h3 class="text-lg font-black">Procurement Operations</h3>
@@ -84,7 +84,7 @@
                 <!-- Layer 3 Node -->
                 <div class="p-6 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 text-center space-y-2 relative">
                     <div class="w-12 h-12 mx-auto rounded-2xl bg-white/20 flex items-center justify-center text-white">
-                        <x-icon name="satellite" class="w-6 h-6" />
+                        <x-icon name="satellite" class="nxi-plain w-6 h-6" />
                     </div>
                     <span class="text-[10px] font-black uppercase tracking-wider text-purple-300">Layer 3</span>
                     <h3 class="text-lg font-black">Intelligence Layer</h3>

@@ -51,17 +51,17 @@
                     {{-- Supporting trust line --}}
                     <div class="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs text-slate-300">
                         <div class="flex items-center gap-1.5">
-                            <span class="text-emerald-400 font-bold"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span>
+                            <span class="text-emerald-400 font-bold"><x-icon name="check-circle" class="nxi-plain w-5 h-5 inline-block" /></span>
                             <span>Zero Storage Footprint (PWA)</span>
                         </div>
                         <span class="text-slate-500">•</span>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-emerald-400 font-bold"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span>
+                            <span class="text-emerald-400 font-bold"><x-icon name="check-circle" class="nxi-plain w-5 h-5 inline-block" /></span>
                             <span>Instant Updates</span>
                         </div>
                         <span class="text-slate-500">•</span>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-emerald-400 font-bold"><x-icon name="check-circle" class="w-5 h-5 inline-block" /></span>
+                            <span class="text-emerald-400 font-bold"><x-icon name="check-circle" class="nxi-plain w-5 h-5 inline-block" /></span>
                             <span>Accessible across All Devices</span>
                         </div>
                     </div>

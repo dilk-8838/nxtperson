@@ -375,6 +375,9 @@
     {{-- 5. PHILOSOPHY & CORE VALUES (ASYMMETRIC 5/7 DUAL BAND) --}}
     <section id="values" class="py-16 sm:py-20 bg-[#f8fafc] border-b border-slate-200">
         <div class="agri-container">
+            @if(config('icons.style') === 'illustrated')
+                @include('pages.partials.about-values-illustrated')
+            @else
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
                 {{-- Left 5 cols: People, Profit & Planet --}}
                 <div class="lg:col-span-5 space-y-6">
@@ -453,6 +456,7 @@
                     </div>
                 </div>
             </div>
+            @endif
         </div>
     </section>
 
