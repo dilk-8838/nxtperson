@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
-    <title>@yield('title', 'NxtPerson Farmer App — Digitising Agriculture, Empowering Farmers')</title>
+    <title>@yield('title', 'NxTPerson Farmer App — Digitising Agriculture, Empowering Farmers')</title>
     <meta name="description" content="@yield('meta_description', 'Mobile-first agricultural operating companion for Indian farmers with crop personalization, expert advisory, local agro stores, and farming community discussions.')">
 
     <!-- PWA & Mobile Viewport Configuration -->
@@ -13,12 +13,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="NxtPerson Farmer">
+    <meta name="apple-mobile-web-app-title" content="NxTPerson Farmer">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Fonts: self-hosted variable WOFF2 bundled via Vite (resources/css/fonts.css) -->
 
     <!-- Favicon & Brand Icons -->
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/logo-mark.png') }}">
@@ -209,7 +206,7 @@
     <footer class="hidden lg:block border-t border-stone-200 mt-12 py-6 text-center text-xs text-stone-500 bg-white">
         <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-                <span class="font-bold text-slate-800">NxtPerson Private Limited</span>
+                <span class="font-bold text-slate-800">NxTPerson Private Limited</span>
                 <span>•</span>
                 <span>{{ __('messages.tagline') }}</span>
             </div>

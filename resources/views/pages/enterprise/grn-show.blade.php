@@ -204,24 +204,55 @@
             @endif
 
             @can('supersede', $grn)
-                <form action="{{ route('grns.supersede', $grn->id) }}" method="POST" class="bg-amber-50/70 rounded-2xl border border-amber-300 p-4 sm:p-5 space-y-3 text-[12px]">
+                <form action="{{ route('grns.supersession-requests.store', $grn->id) }}" method="POST" class="bg-amber-50/70 rounded-2xl border border-amber-300 p-4 sm:p-5 space-y-3 text-[12px]">
                     @csrf
-                    <h2 class="text-[13px] font-semibold text-amber-950">Authorized GRN Supersession</h2>
+                    <h2 class="text-[13px] font-semibold text-amber-950">Request GRN Supersession (Two-Step Approval)</h2>
+                    <p class="text-[11px] text-amber-900">No inventory change occurs until a different authenticated eligible authorizer independently approves this request.</p>
                     <div>
                         <label for="grn-rep-id" class="block text-[11px] font-medium text-amber-900 mb-1">Replacement Finalized GRN ID</label>
                         <input id="grn-rep-id" type="number" name="replacement_grn_id" required placeholder="Replacement GRN ID" class="w-full h-9 rounded-lg border border-amber-300 bg-white px-2.5 tabular-nums">
                     </div>
                     <div>
-                        <label for="grn-sec-email" class="block text-[11px] font-medium text-amber-900 mb-1">Secondary Authorizer Email</label>
-                        <input id="grn-sec-email" type="email" name="secondary_authorizer_email" required placeholder="authorizer@company.com" class="w-full h-9 rounded-lg border border-amber-300 bg-white px-2.5">
-                    </div>
-                    <div>
                         <label for="grn-sup-reason" class="block text-[11px] font-medium text-amber-900 mb-1">Supersession Audit Reason</label>
                         <input id="grn-sup-reason" type="text" name="reason" required placeholder="Audit reason" class="w-full h-9 rounded-lg border border-amber-300 bg-white px-2.5">
                     </div>
-                    <button type="submit" class="h-9 px-4 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold cursor-pointer">Execute Dual-Authorized Supersession</button>
+                    <button type="submit" class="h-9 px-4 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold cursor-pointer">Submit Supersession Request</button>
                 </form>
             @endcan
+
+            @if($grn->supersessionRequests->isNotEmpty())
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3 text-[12px]">
+                    <h2 class="text-[13px] font-semibold text-[#0c365b]">Supersession Requests &amp; Decisions</h2>
+                    @foreach($grn->supersessionRequests as $supReq)
+                        <div class="rounded-xl border border-slate-200 p-3 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono font-semibold text-[#0c365b]">#{{ $supReq->request_number }}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $supReq->status === 'pending_approval' ? 'bg-amber-100 text-amber-800' : ($supReq->status === 'executed' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') }}">
+                                    {{ str_replace('_', ' ', $supReq->status) }}
+                                </span>
+                            </div>
+                            <p class="text-slate-700">Replacement GRN: <strong>#{{ $supReq->replacementGrn?->grn_number ?? $supReq->replacement_grn_id }}</strong></p>
+                            <p class="text-slate-600">Requested by {{ $supReq->requester?->name ?? 'User #'.$supReq->requested_by }}: {{ $supReq->reason }}</p>
+                            @if($supReq->reviewed_by)
+                                <p class="text-[11px] text-slate-500">Reviewed by {{ $supReq->reviewer?->name ?? 'User #'.$supReq->reviewed_by }} ({{ $supReq->reviewed_at?->format('d M Y, H:i') }})@if($supReq->decision_notes) — {{ $supReq->decision_notes }}@endif</p>
+                            @endif
+                            @if($supReq->isPending() && auth()->id() !== (int) $supReq->requested_by && (auth()->user()?->isAdmin() || auth()->user()?->can('commercialDecide', $grn) || auth()->user()?->can('supersede', $grn)))
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <form action="{{ route('grn-supersession-requests.approve', $supReq->id) }}" method="POST" data-confirm="Approve and execute this GRN supersession?">
+                                        @csrf
+                                        <button type="submit" class="h-8 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold cursor-pointer">Approve &amp; Execute</button>
+                                    </form>
+                                    <form action="{{ route('grn-supersession-requests.reject', $supReq->id) }}" method="POST" class="flex items-center gap-1.5">
+                                        @csrf
+                                        <input type="text" name="decision_notes" required placeholder="Rejection reason" class="h-8 rounded-lg border border-slate-300 px-2 text-[11px]">
+                                        <button type="submit" class="h-8 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 text-[11px] font-semibold cursor-pointer">Reject</button>
+                                    </form>
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </div>
     @endif
 @endsection

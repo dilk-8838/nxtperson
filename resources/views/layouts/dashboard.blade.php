@@ -50,7 +50,7 @@
             <div class="min-w-0 dash-sidebar-text flex-1">
                 <div class="flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
-                    <span class="text-[10px] font-bold uppercase tracking-[0.06em] text-slate-500 truncate">{{ $dashRoleLabel }}</span>
+                    <span class="text-[10px] font-bold uppercase tracking-[0.06em] text-slate-600 truncate">{{ $dashRoleLabel }}</span>
                 </div>
                 @hasSection('sidebar-context')
                     <div class="mt-2">@yield('sidebar-context')</div>
@@ -82,7 +82,7 @@
 
             @foreach($sidebarGroups as $group)
                 <div class="space-y-0.5">
-                    <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
+                    <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-600">
                         {{ $group['heading'] }}
                     </p>
                     @foreach($group['items'] as $navItem)
@@ -117,7 +117,7 @@
         <div class="px-2.5 py-2.5 border-t border-[#e3e5e8]/80 space-y-1">
             <a href="{{ route('home') }}"
                title="Public Website"
-               class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12px] font-medium text-slate-500 hover:text-[#0c365b] hover:bg-white/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+               class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12px] font-medium text-slate-600 hover:text-[#0c365b] hover:bg-white/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                 <x-icon name="globe" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" />
                 <span class="dash-sidebar-text truncate">Public Website</span>
             </a>
@@ -196,6 +196,14 @@
     backdrop?.addEventListener('click', () => toggleMobile(false));
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') toggleMobile(false);
+    });
+    document.addEventListener('submit', (e) => {
+        const form = e.target;
+        if (form instanceof HTMLFormElement && form.dataset.confirm) {
+            if (!window.confirm(form.dataset.confirm)) {
+                e.preventDefault();
+            }
+        }
     });
 })();
 </script>

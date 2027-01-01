@@ -26,30 +26,30 @@
                     View Purchase Order
                 </a>
             @endif
-            @if($quotation->isAcceptable() && $user->isBuyer() && $quotation->rfq->buyer_id === $user->id)
-                <form action="{{ route('quotations.accept', $quotation->id) }}" method="POST" onsubmit="return confirm('Accept this quotation? This locks in stock and issues a Purchase Order.')">
+            @can('accept', $quotation)
+                <form action="{{ route('quotations.accept', $quotation->id) }}" method="POST" data-confirm="Accept this quotation? This locks in stock and issues a Purchase Order.">
                     @csrf
                     <button type="submit" class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-semibold cursor-pointer">
                         Accept Quotation &amp; Issue PO
                     </button>
                 </form>
-            @endif
-            @if($quotation->status === 'pending' && ($user->isAdmin() || ($user->isBuyer() && $quotation->rfq->buyer_id === $user->id)))
-                <form action="{{ route('quotations.reject', $quotation->id) }}" method="POST" onsubmit="return confirm('Decline this quotation? This will mark the quotation as declined.')">
+            @endcan
+            @can('reject', $quotation)
+                <form action="{{ route('quotations.reject', $quotation->id) }}" method="POST" data-confirm="Decline this quotation? This will mark the quotation as declined.">
                     @csrf
                     <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 text-[12px] font-semibold cursor-pointer">
                         Decline Quotation
                     </button>
                 </form>
-            @endif
-            @if($quotation->status === 'pending' && ($user->id === $quotation->seller_user_id || $user->isAdmin()))
-                <form action="{{ route('quotations.withdraw', $quotation->id) }}" method="POST" onsubmit="return confirm('Withdraw this quotation? You will no longer be considered for this RFQ.')">
+            @endcan
+            @can('update', $quotation)
+                <form action="{{ route('quotations.withdraw', $quotation->id) }}" method="POST" data-confirm="Withdraw this quotation? You will no longer be considered for this RFQ.">
                     @csrf
                     <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 text-[12px] font-semibold cursor-pointer">
                         Withdraw Offer
                     </button>
                 </form>
-            @endif
+            @endcan
             <a href="{{ route('rfqs.show', $quotation->rfq_id) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
                 View RFQ
             </a>
@@ -98,7 +98,7 @@
 
                     <div class="bg-[#f8f9fb] p-4 rounded-xl border border-[#e3e5e8]">
                         <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold block mb-2">Buyer / Client</span>
-                        <div class="font-bold text-[#0c365b] text-base">{{ $quotation->rfq->buyer->name }}</div>
+                        <div class="font-bold text-[#0c365b] text-base">{{ $quotation->rfq->buyer?->name ?? '—' }}</div>
                         <div class="text-xs text-slate-500 mt-1">Destination: {{ $quotation->rfq->delivery_district }}</div>
                         <div class="text-xs text-slate-500 mt-1">Target Date: {{ $quotation->rfq->target_delivery_date?->format('d M Y') ?? 'Flexible' }}</div>
                     </div>

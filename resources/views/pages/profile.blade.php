@@ -5,8 +5,8 @@
 @section('content')
 <div class="bg-[#f4f7fa] min-h-screen py-8 sm:py-10">
 <div class="agri-container max-w-5xl mx-auto px-4 sm:px-6 space-y-5">
-    <nav class="flex items-center gap-2 text-[11.5px] text-slate-500" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}" class="hover:text-[#0c365b] transition-colors">Home</a>
+    <nav class="flex items-center gap-2 text-[11.5px] text-slate-600" aria-label="Breadcrumb">
+        <a href="{{ route('home') }}" class="text-slate-700 hover:text-[#0c365b] transition-colors">Home</a>
         <span>/</span>
         <span class="text-slate-800 font-semibold">Profile &amp; Account Settings</span>
     </nav>
@@ -162,7 +162,7 @@
 
                     <!-- Core User Credentials -->
                     <div>
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">1. Personal & Contact Details</h3>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">1. Personal & Contact Details</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="name" class="block text-xs font-bold text-slate-700 uppercase mb-1">Full Legal Name</label>
@@ -208,7 +208,7 @@
                     <!-- Role-Specific Fields -->
                     @if($user->isFarmer())
                         <div class="pt-4 border-t border-slate-100">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">2. Farm Holding & Cultivation Specifications</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">2. Farm Holding & Cultivation Specifications</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label for="farm_name" class="block text-xs font-bold text-slate-700 uppercase mb-1">Farm / Holding Name</label>
@@ -261,7 +261,7 @@
                         </div>
                     @elseif($user->isSupplier())
                         <div class="pt-4 border-t border-slate-100">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">2. Supplier Enterprise & Licensing</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">2. Supplier Enterprise & Licensing</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label for="business_name" class="block text-xs font-bold text-slate-700 uppercase mb-1">Enterprise Name</label>
@@ -295,7 +295,7 @@
                         </div>
                     @elseif($user->isBuyer())
                         <div class="pt-4 border-t border-slate-100">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">2. Buyer Procurement Enterprise Details</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">2. Buyer Procurement Enterprise Details</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label for="company_name" class="block text-xs font-bold text-slate-700 uppercase mb-1">Company / Firm Name</label>
@@ -329,7 +329,7 @@
                         </div>
                     @elseif($user->isFpo())
                         <div class="pt-4 border-t border-slate-100">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">2. FPO / Cooperative Legal Registration</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">2. FPO / Cooperative Legal Registration</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label for="fpo_name" class="block text-xs font-bold text-slate-700 uppercase mb-1">FPO Full Legal Name</label>

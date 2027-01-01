@@ -150,10 +150,10 @@ class FinancialReconciliationService
             }
 
             $originalPaise = Invoice::parseMoneyToPaise((string) $lockedPayment->amount) ?? 0;
-            $alreadyCompensatedPaise = (int) round(
-                abs((float) CommercialPayment::where('parent_payment_id', $lockedPayment->id)
+            $alreadyCompensatedPaise = $this->sumUnsignedPaise(
+                CommercialPayment::where('parent_payment_id', $lockedPayment->id)
                     ->where('status', CommercialPayment::STATUS_VERIFIED)
-                    ->sum('amount')) * 100
+                    ->pluck('amount')
             );
             $alreadyAllocatedPaise = (int) PaymentAllocation::where('commercial_payment_id', $lockedPayment->id)
                 ->sum('allocated_amount_paise');
@@ -207,7 +207,8 @@ class FinancialReconciliationService
         string $transactionType,
         int $amountPaise,
         string $reason,
-        ?string $evidencePath = null
+        ?string $evidencePath = null,
+        ?string $idempotencyKey = null
     ): RefundRequest {
         if (! in_array($transactionType, ['refund', 'reversal'], true)) {
             throw ValidationException::withMessages(['transaction_type' => ['Transaction type must be refund or reversal.']]);
@@ -221,16 +222,54 @@ class FinancialReconciliationService
             throw ValidationException::withMessages(['payment' => ['Payers cannot initiate refund requests on their own payments.']]);
         }
 
-        return DB::transaction(function () use ($payment, $initiator, $transactionType, $amountPaise, $reason, $evidencePath): RefundRequest {
-            $originalPaise = Invoice::parseMoneyToPaise((string) $payment->amount) ?? 0;
-            $alreadyCompensatedPaise = (int) round(
-                abs((float) CommercialPayment::where('parent_payment_id', $payment->id)
-                    ->where('status', CommercialPayment::STATUS_VERIFIED)
-                    ->sum('amount')) * 100
-            );
-            $alreadyAllocatedPaise = (int) PaymentAllocation::where('commercial_payment_id', $payment->id)
+        $normalizedKey = $idempotencyKey !== null && trim($idempotencyKey) !== '' ? substr(trim($idempotencyKey), 0, 128) : null;
+        $payloadHash = $normalizedKey !== null
+            ? hash('sha256', implode('|', [(int) $payment->id, (int) $initiator->id, $transactionType, $amountPaise, trim($reason)]))
+            : null;
+
+        return \App\Support\SqliteSerializedWrite::run(function () use ($payment, $initiator, $transactionType, $amountPaise, $reason, $evidencePath, $normalizedKey, $payloadHash): RefundRequest {
+            if ($normalizedKey !== null) {
+                $existing = RefundRequest::where('commercial_payment_id', $payment->id)
+                    ->where('idempotency_key', $normalizedKey)
+                    ->first();
+                if ($existing) {
+                    if ((int) $existing->initiated_by !== (int) $initiator->id
+                        || $existing->idempotency_payload_hash === null
+                        || $existing->idempotency_payload_hash !== $payloadHash) {
+                        throw ValidationException::withMessages([
+                            'idempotency_key' => ['This idempotency key was already used with a different refund request payload or actor.'],
+                        ]);
+                    }
+
+                    return $existing;
+                }
+            }
+
+            $lockedPayment = CommercialPayment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
+            if ($lockedPayment->status !== CommercialPayment::STATUS_VERIFIED) {
+                throw ValidationException::withMessages(['payment' => ['Only verified payments can be refunded or reversed.']]);
+            }
+            if (! $initiator->isAdmin() && (int) $initiator->id === (int) $lockedPayment->payer_user_id) {
+                throw ValidationException::withMessages(['payment' => ['Payers cannot initiate refund requests on their own payments.']]);
+            }
+
+            $originalPaise = Invoice::parseMoneyToPaise((string) $lockedPayment->amount);
+            if ($originalPaise === null) {
+                throw ValidationException::withMessages(['payment' => ['Stored payment amount has invalid monetary precision.']]);
+            }
+            $alreadyCompensatedPaise = 0;
+            foreach (CommercialPayment::where('parent_payment_id', $lockedPayment->id)
+                ->where('status', CommercialPayment::STATUS_VERIFIED)
+                ->pluck('amount') as $compAmt) {
+                $p = Invoice::parseMoneyToPaise(ltrim((string) $compAmt, '-'));
+                if ($p === null) {
+                    throw ValidationException::withMessages(['payment' => ['Stored compensating payment amount has invalid precision.']]);
+                }
+                $alreadyCompensatedPaise += $p;
+            }
+            $alreadyAllocatedPaise = (int) PaymentAllocation::where('commercial_payment_id', $lockedPayment->id)
                 ->sum('allocated_amount_paise');
-            $pendingRequestsPaise = (int) RefundRequest::where('commercial_payment_id', $payment->id)
+            $pendingRequestsPaise = (int) RefundRequest::where('commercial_payment_id', $lockedPayment->id)
                 ->whereIn('status', [RefundRequest::STATUS_PENDING_APPROVAL, RefundRequest::STATUS_APPROVED])
                 ->sum('amount_paise');
 
@@ -245,7 +284,9 @@ class FinancialReconciliationService
 
             return RefundRequest::create([
                 'request_number' => 'RFR-'.date('Ymd').'-'.Str::upper(Str::random(5)),
-                'commercial_payment_id' => $payment->id,
+                'idempotency_key' => $normalizedKey,
+                'idempotency_payload_hash' => $payloadHash,
+                'commercial_payment_id' => $lockedPayment->id,
                 'transaction_type' => $transactionType,
                 'amount_paise' => $amountPaise,
                 'reason' => $reason,
@@ -316,16 +357,19 @@ class FinancialReconciliationService
 
     public function executeRefundRequest(RefundRequest $refundRequest, User $executor): RefundRequest
     {
-        if ((int) $refundRequest->approved_by === (int) $executor->id) {
-            throw ValidationException::withMessages(['refund' => ['Refund approver cannot execute their own approved refund.']]);
+        if ($executor->isSuspended()) {
+            throw ValidationException::withMessages(['refund' => ['Suspended users cannot execute refund requests.']]);
         }
 
-        return DB::transaction(function () use ($refundRequest, $executor): RefundRequest {
-            if (DB::getDriverName() === 'sqlite') {
-                DB::table('refund_requests')->where('id', $refundRequest->id)->update(['updated_at' => now()]);
-                $locked = RefundRequest::findOrFail($refundRequest->id);
-            } else {
-                $locked = RefundRequest::where('id', $refundRequest->id)->lockForUpdate()->firstOrFail();
+        return \App\Support\SqliteSerializedWrite::run(function () use ($refundRequest, $executor): RefundRequest {
+            $locked = RefundRequest::where('id', $refundRequest->id)->lockForUpdate()->firstOrFail();
+
+            if ((int) $locked->approved_by === (int) $executor->id) {
+                throw ValidationException::withMessages(['refund' => ['Refund approver cannot execute their own approved refund.']]);
+            }
+
+            if ((int) $locked->initiated_by === (int) $executor->id) {
+                throw ValidationException::withMessages(['refund' => ['Refund initiator cannot execute their own refund request.']]);
             }
 
             if ($locked->status !== RefundRequest::STATUS_APPROVED) {
@@ -340,12 +384,18 @@ class FinancialReconciliationService
                 $locked->reason
             );
 
-            $locked->update([
-                'status' => RefundRequest::STATUS_EXECUTED,
-                'executed_by' => $executor->id,
-                'executed_at' => now(),
-                'executed_payment_id' => $comp->id,
-            ]);
+            $updated = RefundRequest::where('id', $locked->id)
+                ->where('status', RefundRequest::STATUS_APPROVED)
+                ->update([
+                    'status' => RefundRequest::STATUS_EXECUTED,
+                    'executed_by' => $executor->id,
+                    'executed_at' => now(),
+                    'executed_payment_id' => $comp->id,
+                ]);
+
+            if ($updated !== 1) {
+                throw ValidationException::withMessages(['refund' => ['Refund request was already executed concurrently.']]);
+            }
 
             return $locked->fresh(['executedPayment']);
         });
@@ -549,10 +599,10 @@ class FinancialReconciliationService
                 throw ValidationException::withMessages(['payment' => ['Only positive payments can be allocated.']]);
             }
 
-            $refundedPaise = (int) round(
-                abs((float) CommercialPayment::where('parent_payment_id', $lockedPayment->id)
+            $refundedPaise = $this->sumUnsignedPaise(
+                CommercialPayment::where('parent_payment_id', $lockedPayment->id)
                     ->where('status', CommercialPayment::STATUS_VERIFIED)
-                    ->sum('amount')) * 100
+                    ->pluck('amount')
             );
             $alreadyAllocated = (int) PaymentAllocation::where('commercial_payment_id', $lockedPayment->id)->sum('allocated_amount_paise');
             $remainingUnallocated = max(0, $paymentPaise - $refundedPaise - $alreadyAllocated);
@@ -629,7 +679,12 @@ class FinancialReconciliationService
         $orderInvoiceIds = $invoices->pluck('id')->all();
 
         foreach ($order->payments()->where('status', CommercialPayment::STATUS_VERIFIED)->get() as $pay) {
-            $paise = (int) round((float) $pay->amount * 100);
+            $rawAmt = trim((string) $pay->amount);
+            $absPaise = Invoice::parseMoneyToPaise(ltrim($rawAmt, '-'));
+            if ($absPaise === null) {
+                throw ValidationException::withMessages(['payment' => ['Stored payment amount has invalid monetary precision.']]);
+            }
+            $paise = str_starts_with($rawAmt, '-') ? -$absPaise : $absPaise;
             if ($paise >= 0) {
                 $allocatedElsewherePaise = (int) PaymentAllocation::where('commercial_payment_id', $pay->id)
                     ->whereNotIn('invoice_id', $orderInvoiceIds)
@@ -660,7 +715,7 @@ class FinancialReconciliationService
         $remainingPaise = max(0, $netDuePaise - $netPaidPaise);
 
         return [
-            'contracted_paise' => (int) round((float) $order->total_amount * 100),
+            'contracted_paise' => Invoice::parseMoneyToPaise((string) $order->total_amount) ?? 0,
             'invoiced_paise' => $invoicedPaise,
             'credit_notes_paise' => $creditNotesPaise,
             'debit_notes_paise' => $debitNotesPaise,
@@ -670,5 +725,24 @@ class FinancialReconciliationService
             'net_paid_paise' => $netPaidPaise,
             'remaining_balance_paise' => $remainingPaise,
         ];
+    }
+
+    /**
+     * Sum absolute paise values strictly per row without float multiplication.
+     *
+     * @param  iterable<int, string|int|float|null>  $amounts
+     */
+    private function sumUnsignedPaise(iterable $amounts): int
+    {
+        $total = 0;
+        foreach ($amounts as $amount) {
+            $parsed = Invoice::parseMoneyToPaise(ltrim(trim((string) $amount), '-'));
+            if ($parsed === null) {
+                throw ValidationException::withMessages(['payment' => ['Stored compensating payment amount has invalid monetary precision.']]);
+            }
+            $total += $parsed;
+        }
+
+        return $total;
     }
 }

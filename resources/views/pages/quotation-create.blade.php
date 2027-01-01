@@ -63,6 +63,26 @@
 
         <h2 class="text-[14px] font-semibold text-[#0c365b] border-b border-slate-100 pb-3">Your Commercial Proposal</h2>
 
+        @if(isset($eligibleOrganizations) && $eligibleOrganizations->count() > 1)
+            <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+                <label for="organization_id" class="block text-xs font-bold uppercase tracking-wider text-[#0c365b]">
+                    Submitting Organization <span class="text-rose-700">*</span>
+                </label>
+                <select id="organization_id" name="organization_id" required class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2.5 text-sm text-[#0c365b]">
+                    <option value="">Select eligible approved organization…</option>
+                    @foreach($eligibleOrganizations as $org)
+                        <option value="{{ $org->id }}" @selected((int) old('organization_id') === (int) $org->id)>{{ $org->name }}</option>
+                    @endforeach
+                </select>
+                <p class="text-[11px] text-slate-600">Only active, approved organizations eligible for this RFQ are listed.</p>
+            </div>
+        @elseif(isset($eligibleOrganizations) && $eligibleOrganizations->count() === 1)
+            <input type="hidden" name="organization_id" value="{{ $eligibleOrganizations->first()->id }}">
+            <div class="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                Submitting on behalf of: <strong class="text-[#0c365b]">{{ $eligibleOrganizations->first()->name }}</strong>
+            </div>
+        @endif
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {{-- Quoted Quantity --}}
                 <div>

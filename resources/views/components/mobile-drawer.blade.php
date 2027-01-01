@@ -4,7 +4,7 @@
      class="hidden xl:hidden border-t border-stone-200 bg-white/98 backdrop-blur-xl px-4 py-5 shadow-2xl transition-all max-h-[85vh] overflow-y-auto"
      role="dialog"
      aria-modal="true"
-     aria-label="Mobile Navigation Drawer">
+     aria-label="{{ __('l3.mobile_nav.drawer_aria') }}">
 
     <!-- Mobile Navigation List -->
     <div class="space-y-2 mb-6">
@@ -14,11 +14,11 @@
             <div class="flex items-center gap-2.5">
                 <x-icon name="smartphone" class="w-5 h-5 text-orange-600" />
                 <div class="flex items-center gap-1.5">
-                    <span>Download Our App</span>
-                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-200 text-orange-950 uppercase">Mobile App</span>
+                    <span>{{ __('l3.mobile_nav.download_app') }}</span>
+                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-200 text-orange-950 uppercase">{{ __('l3.mobile_nav.mobile_app_badge') }}</span>
                 </div>
             </div>
-            <span class="text-orange-600 font-bold">→</span>
+            <span class="text-orange-600 font-bold" aria-hidden="true">→</span>
         </a>
 
         <!-- Direct Mobile Notifications Link -->
@@ -26,9 +26,9 @@
            class="flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-[#0c365b] bg-slate-50 hover:bg-slate-100 transition-colors border border-slate-200/80 {{ request()->routeIs('notifications.*') ? 'bg-emerald-50 text-emerald-900 font-extrabold' : '' }}">
             <div class="flex items-center gap-2.5">
                 <x-icon name="bell" class="w-5 h-5 text-[#0c365b]" />
-                <span>Notification Center</span>
+                <span>{{ __('l3.mobile_nav.notifications') }}</span>
             </div>
-            <span class="text-stone-400">→</span>
+            <span class="text-stone-400" aria-hidden="true">→</span>
         </a>
 
         @if(\Illuminate\Support\Facades\Auth::check())
@@ -38,28 +38,28 @@
                class="flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 transition-colors border border-emerald-200/80">
                 <div class="flex items-center gap-2.5">
                     <x-icon name="home" class="w-4 h-4 text-emerald-700" />
-                    <span>My Dashboard</span>
+                    <span>{{ __('l3.mobile_nav.my_dashboard') }}</span>
                 </div>
-                <span class="text-emerald-700">→</span>
+                <span class="text-emerald-700" aria-hidden="true">→</span>
             </a>
 
             <a href="{{ route('profile.show') }}" 
                class="flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold text-slate-800 bg-slate-50 hover:bg-slate-100 transition-colors border border-slate-200/80 {{ request()->routeIs('profile.*') ? 'bg-emerald-50 text-emerald-900 font-extrabold' : '' }}">
                 <div class="flex items-center gap-2.5">
                     <x-icon name="user" class="w-5 h-5 text-[#0c365b]" />
-                    <span>My Profile & Verification</span>
+                    <span>{{ __('l3.mobile_nav.my_profile') }}</span>
                 </div>
-                <span class="text-stone-400">→</span>
+                <span class="text-stone-400" aria-hidden="true">→</span>
             </a>
 
             <div class="grid grid-cols-2 gap-2">
                 <a href="{{ route('enterprise.index') }}"
                    class="flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-bold text-[#0c365b] bg-slate-100 hover:bg-slate-200 transition-colors">
-                    Enterprise Portal
+                    {{ __('l3.mobile_nav.enterprise_portal') }}
                 </a>
                 <a href="{{ route('disputes.index') }}"
                    class="flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-bold text-[#0c365b] bg-slate-100 hover:bg-slate-200 transition-colors">
-                    Disputes &amp; Mediation
+                    {{ __('l3.mobile_nav.disputes') }}
                 </a>
             </div>
             @if($currentRole === 'admin')
@@ -78,7 +78,7 @@
                 <button type="submit"
                         id="mobile-drawer-logout-btn"
                         class="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 transition-colors shadow-2xs cursor-pointer">
-                    <span>Logout</span>
+                    <span>{{ __('l3.mobile_nav.logout') }}</span>
                 </button>
             </form>
         @elseif(!request()->routeIs('home'))
@@ -87,13 +87,13 @@
                    id="mobile-drawer-login-btn"
                    class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-[#0c365b] bg-white hover:bg-slate-50 transition-colors shadow-2xs">
                     <x-icon name="user" class="w-3.5 h-3.5 text-[#0c365b]" />
-                    <span>Login</span>
+                    <span>{{ __('l3.mobile_nav.login') }}</span>
                 </a>
                 <a href="{{ route('register') }}" 
                    id="mobile-drawer-register-btn"
                    class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#0c365b] hover:bg-[#071f37] text-white transition-colors shadow-2xs">
                     <x-icon name="user" class="w-3.5 h-3.5 text-white" />
-                    <span>Register</span>
+                    <span>{{ __('l3.mobile_nav.register') }}</span>
                 </a>
             </div>
         @endif
@@ -180,9 +180,9 @@
                                 <x-icon :name="$item['icon']" class="w-4 h-4 text-emerald-800" />
                             @endif
                             <span>{{ $label }}</span>
-                            @if(!empty($item['badge']))
+                            @if(!empty($item['badge']) || !empty($item['badge_key']))
                                 <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                    {{ $item['badge'] }}
+                                    {{ (!empty($item['badge_key']) && \Illuminate\Support\Facades\Lang::has($item['badge_key'])) ? __($item['badge_key']) : ($item['badge'] ?? '') }}
                                 </span>
                             @endif
                         </div>
@@ -220,6 +220,9 @@
                                         $linkLabel = isset($link['label_key']) && \Illuminate\Support\Facades\Lang::has($link['label_key'])
                                             ? __($link['label_key'])
                                             : ($link['default_label'] ?? $link['label'] ?? '');
+                                        $linkDesc = isset($link['desc_key']) && \Illuminate\Support\Facades\Lang::has($link['desc_key'])
+                                            ? __($link['desc_key'])
+                                            : ($link['desc'] ?? '');
                                         
                                         $url = isset($link['route']) 
                                             ? route($link['route'], $link['params'] ?? []) . (!empty($link['fragment']) ? '#' . $link['fragment'] : '') 
@@ -232,14 +235,14 @@
                                         <div class="flex-1 min-w-0">
                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                 <span class="font-bold text-stone-800 leading-tight">{{ $linkLabel }}</span>
-                                                @if(!empty($link['badge']))
+                                                @if(!empty($link['badge']) || !empty($link['badge_key']))
                                                     <span class="text-[8px] font-bold px-1 rounded bg-emerald-100 text-emerald-800">
-                                                        {{ $link['badge'] }}
+                                                        {{ (!empty($link['badge_key']) && \Illuminate\Support\Facades\Lang::has($link['badge_key'])) ? __($link['badge_key']) : ($link['badge'] ?? '') }}
                                                     </span>
                                                 @endif
                                             </div>
-                                            @if(!empty($link['desc']))
-                                                <span class="text-[10px] text-stone-500 block leading-tight mt-0.5 line-clamp-1">{{ $link['desc'] }}</span>
+                                            @if($linkDesc !== '')
+                                                <span class="text-[10px] text-stone-500 block leading-tight mt-0.5 line-clamp-1">{{ $linkDesc }}</span>
                                             @endif
                                         </div>
                                     </a>
@@ -256,7 +259,7 @@
     <div class="pt-4 border-t border-stone-200">
         <!-- Language Switcher -->
         <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Select Language</span>
+            <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">{{ __('l3.mobile_nav.select_language') }}</span>
             <div class="flex items-center gap-1 bg-stone-100 p-0.5 rounded-lg text-xs">
                 <a href="{{ route('locale.set', 'en') }}" class="px-2 py-1 rounded-md font-semibold {{ $currentLocale === 'en' ? 'bg-white text-emerald-900 shadow-2xs' : 'text-stone-600' }}">English</a>
                 <a href="{{ route('locale.set', 'hi') }}" class="px-2 py-1 rounded-md font-semibold {{ $currentLocale === 'hi' ? 'bg-white text-emerald-900 shadow-2xs' : 'text-stone-600' }}">हिंदी</a>

@@ -285,9 +285,22 @@ class ProfileController extends Controller
             ]);
         }
 
-        $user->update([
+        $user->forceFill([
             'password' => Hash::make($validated['password']),
-        ]);
+            'remember_token' => null,
+        ])->save();
+
+        if ($request->hasSession()) {
+            $currentSessionId = $request->session()->getId();
+            if (config('session.driver') === 'database') {
+                \Illuminate\Support\Facades\DB::table('sessions')
+                    ->where('user_id', $user->id)
+                    ->where('id', '!=', $currentSessionId)
+                    ->delete();
+            }
+            $request->session()->regenerate();
+            $request->session()->regenerateToken();
+        }
 
         return redirect()->back()->with('success', 'Password updated successfully.');
     }

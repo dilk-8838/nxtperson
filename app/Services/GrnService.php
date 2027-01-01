@@ -438,6 +438,203 @@ class GrnService
     }
 
     /**
+     * Step 1: Create a pending GRN supersession request (no state/inventory change until approved).
+     */
+    public function requestSupersession(
+        GoodsReceiptNote $original,
+        GoodsReceiptNote $replacement,
+        User $requester,
+        string $reason
+    ): \App\Models\GrnSupersessionRequest {
+        if ($requester->isSuspended()) {
+            throw ValidationException::withMessages([
+                'supersession' => ['Suspended users cannot request GRN supersession.'],
+            ]);
+        }
+        if ((int) $original->id === (int) $replacement->id) {
+            throw ValidationException::withMessages([
+                'replacement_grn_id' => ['A GRN cannot supersede itself.'],
+            ]);
+        }
+
+        return \App\Support\SqliteSerializedWrite::run(function () use ($original, $replacement, $requester, $reason): \App\Models\GrnSupersessionRequest {
+            $lockedOriginal = GoodsReceiptNote::where('id', $original->id)->lockForUpdate()->firstOrFail();
+            $lockedReplacement = GoodsReceiptNote::where('id', $replacement->id)->lockForUpdate()->firstOrFail();
+
+            if (! $lockedOriginal->isFinalized()) {
+                throw ValidationException::withMessages([
+                    'original_grn_id' => ['Only an active finalized GRN can be superseded.'],
+                ]);
+            }
+            if (! $lockedReplacement->isFinalized()) {
+                throw ValidationException::withMessages([
+                    'replacement_grn_id' => ['Replacement GRN must be finalized before requesting supersession.'],
+                ]);
+            }
+            if ((int) $lockedOriginal->purchase_order_id !== (int) $lockedReplacement->purchase_order_id
+                || (int) $lockedOriginal->warehouse_id !== (int) $lockedReplacement->warehouse_id) {
+                throw ValidationException::withMessages([
+                    'replacement_grn_id' => ['Replacement GRN must belong to the same Purchase Order and warehouse as the original GRN.'],
+                ]);
+            }
+            if (\App\Models\GrnSupersessionRequest::where('original_grn_id', $lockedOriginal->id)
+                ->where('status', \App\Models\GrnSupersessionRequest::STATUS_PENDING)
+                ->exists()) {
+                throw ValidationException::withMessages([
+                    'supersession' => ['A pending supersession request already exists for this GRN.'],
+                ]);
+            }
+            if (\App\Models\GrnSupersessionRequest::where('replacement_grn_id', $lockedReplacement->id)
+                ->where('status', \App\Models\GrnSupersessionRequest::STATUS_PENDING)
+                ->exists()) {
+                throw ValidationException::withMessages([
+                    'replacement_grn_id' => ['This replacement GRN is already referenced by another pending supersession request.'],
+                ]);
+            }
+            if (Invoice::where('goods_receipt_note_id', $lockedOriginal->id)
+                ->where('status', '!=', Invoice::STATUS_CANCELLED)
+                ->exists()) {
+                throw ValidationException::withMessages([
+                    'supersession' => ['Cannot supersede a GRN that has active non-cancelled invoices.'],
+                ]);
+            }
+            if (PurchaseOrderReturn::where('goods_receipt_note_id', $lockedOriginal->id)
+                ->where('status', '!=', 'cancelled')
+                ->exists()) {
+                throw ValidationException::withMessages([
+                    'supersession' => ['Cannot supersede a GRN that has active return records.'],
+                ]);
+            }
+
+            return \App\Models\GrnSupersessionRequest::create([
+                'request_number' => 'SUPR-'.date('Ymd').'-'.Str::upper(Str::random(5)),
+                'original_grn_id' => $lockedOriginal->id,
+                'replacement_grn_id' => $lockedReplacement->id,
+                'status' => \App\Models\GrnSupersessionRequest::STATUS_PENDING,
+                'reason' => trim($reason),
+                'requested_by' => $requester->id,
+                'requested_at' => now(),
+            ]);
+        });
+    }
+
+    /**
+     * Steps 2 & 3: Independently approve and atomically execute a pending GRN supersession request.
+     */
+    public function approveSupersessionRequest(
+        \App\Models\GrnSupersessionRequest $request,
+        User $approver,
+        ?string $decisionNotes = null
+    ): GrnSupersession {
+        if ((int) $approver->id === (int) $request->requested_by) {
+            throw ValidationException::withMessages([
+                'supersession' => ['Separation of duties violation: requester cannot approve their own supersession request.'],
+            ]);
+        }
+        if ($approver->isSuspended()) {
+            throw ValidationException::withMessages([
+                'supersession' => ['Suspended users cannot approve GRN supersession requests.'],
+            ]);
+        }
+
+        return \App\Support\SqliteSerializedWrite::run(function () use ($request, $approver, $decisionNotes): GrnSupersession {
+            $lockedReq = \App\Models\GrnSupersessionRequest::where('id', $request->id)->lockForUpdate()->firstOrFail();
+            if (! $lockedReq->isPending()) {
+                throw ValidationException::withMessages([
+                    'supersession' => ["Supersession request #{$lockedReq->request_number} has already been processed ({$lockedReq->status})."],
+                ]);
+            }
+
+            $requester = User::findOrFail($lockedReq->requested_by);
+            if ($requester->isSuspended()) {
+                throw ValidationException::withMessages([
+                    'supersession' => ['The requesting user account is suspended; this request cannot be executed.'],
+                ]);
+            }
+
+            $original = GoodsReceiptNote::with(['warehouse', 'purchaseOrder'])->findOrFail($lockedReq->original_grn_id);
+            $replacement = GoodsReceiptNote::findOrFail($lockedReq->replacement_grn_id);
+
+            if (! $requester->isAdmin() && ! $requester->can('supersede', $original)) {
+                throw ValidationException::withMessages([
+                    'supersession' => ['The requesting user no longer holds active warehouse governance authority for this GRN.'],
+                ]);
+            }
+
+            if (! $approver->isAdmin()
+                && ! $approver->can('commercialDecide', $original)
+                && ! $approver->can('supersede', $original)) {
+                throw ValidationException::withMessages([
+                    'supersession' => ['Approver no longer holds active procurement or warehouse governance authority for this GRN.'],
+                ]);
+            }
+
+            $supersession = $this->supersedeGrn($original, $replacement, $requester, $approver, $lockedReq->reason);
+
+            $updated = \App\Models\GrnSupersessionRequest::where('id', $lockedReq->id)
+                ->where('status', \App\Models\GrnSupersessionRequest::STATUS_PENDING)
+                ->update([
+                    'status' => \App\Models\GrnSupersessionRequest::STATUS_EXECUTED,
+                    'reviewed_by' => $approver->id,
+                    'reviewed_at' => now(),
+                    'decision_notes' => $decisionNotes,
+                    'grn_supersession_id' => $supersession->id,
+                    'executed_at' => now(),
+                ]);
+
+            if ($updated !== 1) {
+                throw ValidationException::withMessages([
+                    'supersession' => ['Supersession request was already processed concurrently.'],
+                ]);
+            }
+
+            return $supersession;
+        });
+    }
+
+    /**
+     * Step 2 (Reject): Reject a pending GRN supersession request with mandatory reason.
+     */
+    public function rejectSupersessionRequest(
+        \App\Models\GrnSupersessionRequest $request,
+        User $reviewer,
+        string $decisionNotes
+    ): \App\Models\GrnSupersessionRequest {
+        if ($reviewer->isSuspended()) {
+            throw ValidationException::withMessages([
+                'supersession' => ['Suspended users cannot reject GRN supersession requests.'],
+            ]);
+        }
+
+        return \App\Support\SqliteSerializedWrite::run(function () use ($request, $reviewer, $decisionNotes): \App\Models\GrnSupersessionRequest {
+            $lockedReq = \App\Models\GrnSupersessionRequest::where('id', $request->id)->lockForUpdate()->firstOrFail();
+
+            if ((int) $reviewer->id === (int) $lockedReq->requested_by) {
+                throw ValidationException::withMessages([
+                    'supersession' => ['Separation of duties violation: requester cannot reject their own supersession request.'],
+                ]);
+            }
+
+            $updated = \App\Models\GrnSupersessionRequest::where('id', $lockedReq->id)
+                ->where('status', \App\Models\GrnSupersessionRequest::STATUS_PENDING)
+                ->update([
+                    'status' => \App\Models\GrnSupersessionRequest::STATUS_REJECTED,
+                    'reviewed_by' => $reviewer->id,
+                    'reviewed_at' => now(),
+                    'decision_notes' => trim($decisionNotes),
+                ]);
+
+            if ($updated !== 1) {
+                throw ValidationException::withMessages([
+                    'supersession' => ['Supersession request is no longer pending.'],
+                ]);
+            }
+
+            return $lockedReq->fresh();
+        });
+    }
+
+    /**
      * Supersede a finalized GRN with a finalized replacement GRN using dual authorization and serialized cycle check.
      */
     public function supersedeGrn(

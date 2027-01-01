@@ -125,7 +125,7 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
                                     @if(!$user->isAdmin() || $user->id !== auth()->id())
-                                        <form action="{{ route('admin.users.status', $user->id) }}" method="POST" class="inline" onsubmit="return confirm('Change status of user {{ $user->name }}?');">
+                                        <form action="{{ route('admin.users.status', $user->id) }}" method="POST" class="inline" data-confirm="Change status of user {{ $user->name }}?">
                                             @csrf
                                             <input type="hidden" name="status" value="{{ $user->status === 'active' ? 'suspended' : 'active' }}">
                                             <button type="submit" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer {{ $user->status === 'active' ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200' }}">

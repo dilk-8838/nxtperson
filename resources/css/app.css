@@ -1,3 +1,4 @@
+@import './fonts.css';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -5,8 +6,8 @@
 @source '../views/**/*.blade.php';
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-script: 'Caveat', 'Playfair Display', cursive, serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Noto Sans Gujarati', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-script: 'Caveat', cursive, serif;
 
     /* Corporate B2B Reference Navy Palette */
     --color-brand-navy: #0c365b;
@@ -66,7 +67,7 @@ body {
     color: #1e293b;
     font-family: var(--font-sans);
     overflow-x: hidden;
-    min-width: 320px;
+    width: 100%;
 }
 
 /* Fluid responsive container */
@@ -525,4 +526,157 @@ textarea:focus-visible {
     transform: translateY(-100%) !important;
     /* When hiding (scrolling down): slow, gentle, graceful glide out */
     transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* ==========================================================================
+   K31: Shared Motion Design System & Microinteractions
+   Menu-to-Button | Skeleton Handoff | Button-to-Progress | Elastic Pull
+   ========================================================================== */
+
+:root {
+    --nxt-motion-fast: 140ms;
+    --nxt-motion-btn: 180ms;
+    --nxt-motion-menu: 220ms;
+    --nxt-motion-handoff: 240ms;
+    --nxt-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --nxt-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* K31-A: Menu to Button */
+.nxt-menu-trigger {
+    transition:
+        background-color var(--nxt-motion-btn) var(--nxt-ease-out),
+        border-color var(--nxt-motion-btn) var(--nxt-ease-out),
+        color var(--nxt-motion-btn) var(--nxt-ease-out),
+        transform var(--nxt-motion-fast) var(--nxt-ease-out);
+}
+
+.nxt-menu-trigger:active {
+    transform: scale(0.97);
+}
+
+.nxt-menu-icon {
+    transition: transform var(--nxt-motion-menu) var(--nxt-ease-out), opacity var(--nxt-motion-fast) ease;
+}
+
+.nxt-menu-trigger[aria-expanded="true"] .nxt-menu-chevron {
+    transform: rotate(180deg);
+}
+
+.nxt-menu-panel {
+    transform-origin: top center;
+    transition:
+        opacity var(--nxt-motion-menu) var(--nxt-ease-out),
+        transform var(--nxt-motion-menu) var(--nxt-ease-out);
+}
+
+.nxt-menu-panel[data-state="closed"] {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+    pointer-events: none;
+}
+
+.nxt-menu-panel[data-state="open"] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+/* K31-B: Skeleton Handoff */
+@keyframes nxtSkeletonShimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.nxt-skeleton {
+    display: block;
+    border-radius: 0.5rem;
+    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: nxtSkeletonShimmer 1.6s ease-in-out infinite;
+}
+
+.nxt-skeleton-handoff {
+    transition: opacity var(--nxt-motion-handoff) var(--nxt-ease-out), transform var(--nxt-motion-handoff) var(--nxt-ease-out);
+}
+
+.nxt-skeleton-handoff[data-state="entering"] {
+    opacity: 0;
+    transform: translateY(4px);
+}
+
+.nxt-skeleton-handoff[data-state="ready"] {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* K31-C: Button to Progress */
+.nxt-btn-transition {
+    transition:
+        background-color var(--nxt-motion-btn) var(--nxt-ease-out),
+        border-color var(--nxt-motion-btn) var(--nxt-ease-out),
+        color var(--nxt-motion-btn) var(--nxt-ease-out),
+        transform var(--nxt-motion-fast) var(--nxt-ease-out),
+        box-shadow var(--nxt-motion-btn) var(--nxt-ease-out);
+}
+
+[data-nxt-loading="true"] {
+    cursor: wait !important;
+    opacity: 0.88;
+}
+
+@keyframes nxtSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.nxt-spinner {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+    animation: nxtSpin 0.65s linear infinite;
+    vertical-align: -0.125em;
+    flex-shrink: 0;
+}
+
+/* K31-D: Elastic Pull (restrained transform-only resistance & spring-back) */
+.nxt-elastic-x {
+    touch-action: pan-x pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.nxt-elastic-spring {
+    transition: transform 280ms var(--nxt-ease-spring);
+}
+
+/* Respect reduced motion across all K31 interactions */
+@media (prefers-reduced-motion: reduce) {
+    .nxt-menu-trigger,
+    .nxt-menu-icon,
+    .nxt-menu-panel,
+    .nxt-skeleton-handoff,
+    .nxt-btn-transition,
+    .nxt-elastic-spring {
+        transition: none !important;
+    }
+
+    .nxt-skeleton,
+    .nxt-spinner {
+        animation: none !important;
+    }
+
+    .nxt-menu-trigger:active,
+    .nxt-menu-panel[data-state="closed"],
+    .nxt-skeleton-handoff[data-state="entering"] {
+        transform: none !important;
+    }
 }

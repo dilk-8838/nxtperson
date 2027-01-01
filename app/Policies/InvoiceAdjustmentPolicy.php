@@ -254,6 +254,10 @@ class InvoiceAdjustmentPolicy
             return false;
         }
 
+        if ((int) $refundRequest->initiated_by === (int) $user->id) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }

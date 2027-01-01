@@ -135,7 +135,7 @@
                 <x-icon name="trending-up" class="w-3.5 h-3.5 inline-block" /> Operational Journey
             </span>
             <h2 class="text-2xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
-                How Nxtperson Works
+                How NxTPerson Works
             </h2>
             <p class="text-sm sm:text-base text-slate-600 mt-2">
                 The agricultural value chain structured across eight sequential stages within three core phases, distinguishing currently available services from upcoming phased capabilities.
@@ -266,11 +266,11 @@
                 The Agricultural Value Chain Ecosystem
             </h2>
             <p class="text-sm sm:text-base text-slate-600 mt-2">
-                Nxtperson Private Limited positions itself at the center of the agricultural ecosystem, uniting multiple stakeholders into a cohesive digital workflow.
+                NxTPerson Private Limited positions itself at the center of the agricultural ecosystem, uniting multiple stakeholders into a cohesive digital workflow.
             </p>
         </div>
 
-        <!-- Visual Grid of 10 Stakeholders around Nxtperson Central Hub -->
+        <!-- Visual Grid of 10 Stakeholders around NxTPerson Central Hub -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center hover:border-emerald-400 hover:shadow-xs transition-all">
                 <span class="flex justify-center mb-1 text-emerald-700"><x-icon name="crop" class="w-7 h-7" /></span>
@@ -335,7 +335,7 @@
 
         <div class="mt-8 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4 text-xs">
             <span class="text-slate-500 italic">
-                * Illustrates Nxtperson's agricultural stakeholder network model; no exclusive commercial partnerships are implied.
+                * Illustrates NxTPerson's agricultural stakeholder network model; no exclusive commercial partnerships are implied.
             </span>
             <a href="{{ route('ecosystem.index') }}" class="font-bold text-[#0c365b] hover:text-[#00875a] flex items-center gap-1">
                 <span>View Complete Ecosystem Architecture</span>

@@ -75,10 +75,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-                            Unit Price (₹) <span class="text-red-500">*</span>
+                            Unit Price (₹)
                         </label>
-                        <input type="number" step="0.01" name="unit_price" value="{{ old('unit_price', $product->unit_price) }}" required
+                        <input type="number" step="0.01" min="0.01" name="unit_price" value="{{ old('unit_price', $product->unit_price) }}"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
+                        <p class="text-[11px] text-stone-500 mt-1">{{ __('messages.farmer_app.price_optional_hint') }}</p>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">

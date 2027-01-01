@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Integrated Digital Agricultural Marketplace - Nxtperson')
-@section('meta_description', 'Nxtperson\'s integrated marketplace architecture uniting input manufacturers, distributors, FPOs, produce buyers, and logistics providers into a single trusted value chain.')
+@section('title', 'Integrated Digital Agricultural Marketplace - NxTPerson')
+@section('meta_description', 'NxTPerson\'s integrated marketplace architecture uniting input manufacturers, distributors, FPOs, produce buyers, and logistics providers into a single trusted value chain.')
 
 @section('content')
 <div class="bg-stone-50 text-stone-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
@@ -40,7 +40,7 @@
                         Connecting Supply, Demand, Inputs, and Logistics
                     </p>
                     <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
-                        Traditional agricultural supply chains are fractured across multiple layers of intermediaries, resulting in high input costs for farmers and fragmented sourcing for food processors. Nxtperson is building an open, integrated marketplace that connects all 10 value-chain stakeholders from certified input discovery to verified institutional crop procurement.
+                        Traditional agricultural supply chains are fractured across multiple layers of intermediaries, resulting in high input costs for farmers and fragmented sourcing for food processors. NxTPerson is building an open, integrated marketplace that connects all 10 value-chain stakeholders from certified input discovery to verified institutional crop procurement.
                     </p>
 
                     <div class="pt-2 flex flex-wrap gap-3">
@@ -107,7 +107,7 @@
                     Available Demonstration vs Planned Marketplace
                 </h2>
                 <p class="text-sm sm:text-base text-stone-600">
-                    Nxtperson clearly demarcates operational demonstration modules from future commercial integrations.
+                    NxTPerson clearly demarcates operational demonstration modules from future commercial integrations.
                 </p>
             </div>
 

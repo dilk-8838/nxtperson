@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Partner / Network - Nxtperson Private Limited')
-@section('meta_description', 'Nxtperson Partner & Commercial Network: Ecosystem Partners, Investor Relations, Business Registration, and Regional Distribution Centres.')
+@section('title', __('pages.partner_network.title'))
+@section('meta_description', __('pages.partner_network.meta_description'))
 
 @section('content')
 <div class="bg-white text-slate-900 antialiased">
@@ -15,23 +15,23 @@
              class="absolute inset-0 w-full h-full object-cover object-right opacity-32 pointer-events-none">
         <div class="absolute inset-0 bg-gradient-to-r from-[#071f37] via-[#071f37]/88 to-[#0c365b]/48 pointer-events-none" aria-hidden="true"></div>
         <div class="agri-container relative">
-            <nav class="flex items-center gap-2 text-xs text-slate-300 mb-7" aria-label="Breadcrumb">
-                <a href="{{ route('home') }}" class="hover:text-white transition-colors">Home</a>
+            <nav class="flex items-center gap-2 text-xs text-slate-300 mb-7" aria-label="{{ __('site.nav_ui.breadcrumb_aria') }}">
+                <a href="{{ route('home') }}" class="hover:text-white transition-colors">{{ __('messages.nav.home') }}</a>
                 <span aria-hidden="true">/</span>
-                <span class="text-white font-semibold">Partner / Network</span>
+                <span class="text-white font-semibold">{{ __('pages.partner_network.breadcrumb_current') }}</span>
             </nav>
             <div class="max-w-3xl space-y-5">
                 <h1 class="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-white tracking-tight leading-[1.08]">
-                    Partner &amp; Commercial Network
+                    {{ __('messages.pages_public.partner_h1') }}
                 </h1>
                 <p class="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
-                    Building a reliable ecosystem connecting agricultural cooperatives, institutional buyers, technology institutions, strategic investors, and commercial supply chain operators.
+                    {{ __('messages.pages_public.partner_lead') }}
                 </p>
                 <nav class="flex items-center gap-2.5 text-xs sm:text-sm font-bold flex-wrap pt-2" aria-label="Page sections">
-                    <a href="#partners" class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-lg bg-white/15 text-white border border-white/25 hover:bg-white/25 transition-colors">Our Partners</a>
-                    <a href="#investors" class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-lg bg-white/15 text-white border border-white/25 hover:bg-white/25 transition-colors">Investors</a>
-                    <a href="#register" class="min-h-[40px] inline-flex items-center px-5 py-2 rounded-lg bg-[#00875a] text-white hover:bg-[#065f46] transition-colors">Register Business</a>
-                    <a href="#centres" class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-lg bg-white/15 text-white border border-white/25 hover:bg-white/25 transition-colors">Distribution Centres</a>
+                    <a href="#partners" class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-lg bg-white/15 text-white border border-white/25 hover:bg-white/25 transition-colors">{{ __('pages.partner_network.nav_partners') }}</a>
+                    <a href="#investors" class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-lg bg-white/15 text-white border border-white/25 hover:bg-white/25 transition-colors">{{ __('pages.partner_network.nav_investors') }}</a>
+                    <a href="#register" class="min-h-[40px] inline-flex items-center px-5 py-2 rounded-lg bg-[#00875a] text-white hover:bg-[#065f46] transition-colors">{{ __('pages.partner_network.nav_register') }}</a>
+                    <a href="#centres" class="min-h-[40px] inline-flex items-center px-4 py-2 rounded-lg bg-white/15 text-white border border-white/25 hover:bg-white/25 transition-colors">{{ __('pages.partner_network.nav_centres') }}</a>
                 </nav>
             </div>
         </div>
@@ -42,18 +42,36 @@
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-5 space-y-3">
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">Partner Ecosystem</h2>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">{{ __('pages.partner_network.partners_heading') }}</h2>
                     <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                        Collaborating with incubation bodies, agricultural input federations, and enterprise supply chain organizations across India.
+                        {{ __('pages.partner_network.partners_desc') }}
                     </p>
                 </div>
-                <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-                    @foreach(['iHub', 'AIC', 'Adani', 'IFFCO', 'GSFC'] as $partnerName)
-                        <div class="py-6 px-4 rounded-xl bg-[#f8fafc] border border-slate-200 text-center space-y-1">
-                            <div class="text-lg font-extrabold text-[#0c365b] tracking-tight">{{ $partnerName }}</div>
-                            <div class="text-[11px] font-medium text-slate-500">Partner</div>
-                        </div>
-                    @endforeach
+                <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <div class="py-5 px-4 rounded-xl bg-white border border-slate-200 text-center flex flex-col items-center justify-center space-y-1.5">
+                        <img src="{{ asset('images/partners/ihub.jpg') }}" alt="i-Hub (A Gujarat Government Enterprise)" width="96" height="40" loading="lazy" decoding="async" class="h-8 w-auto object-contain mx-auto">
+                        <div class="text-[11px] font-medium text-slate-500">Partner</div>
+                    </div>
+                    <div class="py-5 px-3 rounded-xl bg-white border border-slate-200 text-center flex flex-col items-center justify-center space-y-1.5">
+                        <img src="{{ asset('images/partners/aic-anand.jpg') }}" alt="AIC Anand Foundation — Anand Agricultural University" width="140" height="40" loading="lazy" decoding="async" class="h-8 w-auto object-contain mx-auto rounded-sm">
+                        <div class="text-[11px] font-medium text-slate-500">Partner</div>
+                    </div>
+                    <div class="py-5 px-4 rounded-xl bg-white border border-slate-200 text-center flex flex-col items-center justify-center space-y-1.5">
+                        <img src="{{ asset('images/partners/sgpack.jpg') }}" alt="SG Pack" width="110" height="36" loading="lazy" decoding="async" class="h-8 w-auto object-contain mx-auto">
+                        <div class="text-[11px] font-medium text-slate-500">Partner</div>
+                    </div>
+                    <div class="py-5 px-4 rounded-xl bg-white border border-slate-200 text-center flex flex-col items-center justify-center space-y-1.5">
+                        <img src="{{ asset('images/partners/iffco.jpg') }}" alt="IFFCO — Wholly owned by Cooperatives" width="84" height="44" loading="lazy" decoding="async" class="h-9 w-auto object-contain mx-auto">
+                        <div class="text-[11px] font-medium text-slate-500">Partner</div>
+                    </div>
+                    <div class="py-5 px-4 rounded-xl bg-[#f8fafc] border border-slate-200 text-center flex flex-col items-center justify-center space-y-1">
+                        <div class="text-lg font-extrabold text-[#0c365b] tracking-tight">GSFC</div>
+                        <div class="text-[11px] font-medium text-slate-500">Partner</div>
+                    </div>
+                    <div class="py-5 px-4 rounded-xl bg-white border border-slate-200 text-center flex flex-col items-center justify-center space-y-1.5">
+                        <img src="{{ asset('images/partners/gnfc.jpg') }}" alt="GNFC" width="44" height="44" loading="lazy" decoding="async" class="h-9 w-auto object-contain mx-auto">
+                        <div class="text-[11px] font-medium text-slate-500">Partner</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -65,35 +83,35 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
                 <div class="lg:col-span-6 space-y-5">
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight leading-tight">
-                        Investor Relations
+                        {{ __('pages.partner_network.investors_heading') }}
                     </h2>
                     <p class="text-base text-slate-700 leading-relaxed">
-                        Nxtperson operates across three complementary sectors: AI &amp; Enterprise IT Solutions, Digital AgriTech Value Chains, and Commercial Food Packaging.
+                        {{ __('pages.partner_network.investors_p1') }}
                     </p>
                     <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                        Guided by our <strong>People, Profit, and Planet</strong> philosophy, our strategy prioritizes disciplined unit economics, transparent governance, and practical operational execution.
+                        {{ __('l3.partner_extra.investors_p2') }}
                     </p>
                     <div class="pt-2">
                         <a href="{{ route('contact.index') }}" class="min-h-[46px] inline-flex items-center px-6 py-3 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm transition-colors">
-                            Connect with Investor Relations
+                            {{ __('pages.partner_network.investors_cta') }}
                         </a>
                     </div>
                 </div>
 
                 <div class="lg:col-span-6 border-t-4 border-[#0c365b] bg-white rounded-b-2xl border-x border-b border-slate-200 p-7 sm:p-9 space-y-5">
-                    <h3 class="text-xl font-extrabold text-[#0c365b]">Focus Areas</h3>
+                    <h3 class="text-xl font-extrabold text-[#0c365b]">{{ __('pages.partner_network.focus_heading') }}</h3>
                     <dl class="divide-y divide-slate-200 text-sm">
                         <div class="py-3.5">
-                            <dt class="font-bold text-[#0c365b]">Diversified Revenue Model</dt>
-                            <dd class="text-slate-600 mt-1">Spans digital platforms, enterprise hardware integrations, and commercial wholesale packaging.</dd>
+                            <dt class="font-bold text-[#0c365b]">{{ __('extra.partner_options.f1_t') }}</dt>
+                            <dd class="text-slate-600 mt-1">{{ __('extra.partner_options.f1_d') }}</dd>
                         </div>
                         <div class="py-3.5">
-                            <dt class="font-bold text-[#0c365b]">Gujarat Trade Corridors</dt>
-                            <dd class="text-slate-600 mt-1">Focused on agricultural procurement and enterprise digitization across regional markets.</dd>
+                            <dt class="font-bold text-[#0c365b]">{{ __('extra.partner_options.f2_t') }}</dt>
+                            <dd class="text-slate-600 mt-1">{{ __('extra.partner_options.f2_d') }}</dd>
                         </div>
                         <div class="py-3.5">
-                            <dt class="font-bold text-[#0c365b]">Governance &amp; Transparency</dt>
-                            <dd class="text-slate-600 mt-1">Built around auditable records, role-based access controls, and disciplined compliance.</dd>
+                            <dt class="font-bold text-[#0c365b]">{{ __('extra.partner_options.f3_t') }}</dt>
+                            <dd class="text-slate-600 mt-1">{{ __('extra.partner_options.f3_d') }}</dd>
                         </div>
                     </dl>
                 </div>
@@ -107,10 +125,10 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
                 <div class="lg:col-span-4 space-y-4">
                     <h2 class="text-3xl font-extrabold text-[#0c365b] tracking-tight leading-tight">
-                        Business Partnership &amp; Registration Enquiry
+                        {{ __('pages.partner_network.register_heading') }}
                     </h2>
                     <p class="text-sm text-slate-600 leading-relaxed">
-                        Submit your commercial requirements to collaborate as an institutional buyer, agricultural supplier, FPO collective, logistics partner, or enterprise IT client.
+                        {{ __('pages.partner_network.register_desc') }}
                     </p>
                     <ul class="pt-3 border-t border-slate-200 space-y-2 text-sm text-slate-700 font-medium">
                         <li><span class="inline-block w-2 h-2 rounded-full bg-[#15803d] mr-2"></span>Institutional Buyers, FPOs &amp; Suppliers</li>
@@ -140,19 +158,19 @@
                     <form action="{{ route('partner-network.register.submit') }}" method="POST" class="space-y-5">
                         @csrf
                         <div>
-                            <label for="org_name" class="block text-sm font-semibold text-[#0c365b] mb-1.5">Organization / Business Name <span class="text-red-600">*</span></label>
+                            <label for="org_name" class="block text-sm font-semibold text-[#0c365b] mb-1.5">{{ __('pages.partner_network.label_org') }} <span class="text-red-600">*</span></label>
                             <input id="org_name" type="text" name="organization_name" value="{{ old('organization_name') }}" required
                                    class="w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden">
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div>
-                                <label for="partner_name" class="block text-sm font-semibold text-[#0c365b] mb-1.5">Contact Person <span class="text-red-600">*</span></label>
+                                <label for="partner_name" class="block text-sm font-semibold text-[#0c365b] mb-1.5">{{ __('pages.partner_network.label_contact_person') }} <span class="text-red-600">*</span></label>
                                 <input id="partner_name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name"
                                        class="w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden">
                             </div>
                             <div>
-                                <label for="partner_email" class="block text-sm font-semibold text-[#0c365b] mb-1.5">Business Email <span class="text-red-600">*</span></label>
+                                <label for="partner_email" class="block text-sm font-semibold text-[#0c365b] mb-1.5">{{ __('pages.partner_network.label_email') }} <span class="text-red-600">*</span></label>
                                 <input id="partner_email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email"
                                        class="w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden">
                             </div>
@@ -160,30 +178,30 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div>
-                                <label for="partner_phone" class="block text-sm font-semibold text-[#0c365b] mb-1.5">Phone Number <span class="text-red-600">*</span></label>
+                                <label for="partner_phone" class="block text-sm font-semibold text-[#0c365b] mb-1.5">{{ __('pages.partner_network.label_phone') }} <span class="text-red-600">*</span></label>
                                 <input id="partner_phone" type="tel" name="phone" value="{{ old('phone') }}" required autocomplete="tel"
                                        class="w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden">
                             </div>
                             <div>
-                                <label for="partner_vertical" class="block text-sm font-semibold text-[#0c365b] mb-1.5">Partnership Vertical</label>
+                                <label for="partner_vertical" class="block text-sm font-semibold text-[#0c365b] mb-1.5">{{ __('pages.partner_network.label_vertical') }}</label>
                                 <select id="partner_vertical" name="vertical"
                                         class="w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden">
-                                    <option value="agriculture" @selected(old('vertical') === 'agriculture')>Institutional Buyer / FPO / Supplier</option>
-                                    <option value="logistics" @selected(old('vertical') === 'logistics')>3PL Logistics &amp; Warehousing</option>
-                                    <option value="food_packaging" @selected(old('vertical') === 'food_packaging')>Food Packaging Distribution</option>
-                                    <option value="it_technology" @selected(old('vertical') === 'it_technology')>Enterprise IT &amp; ERP</option>
+                                    <option value="it_technology" @selected(old('vertical') === 'it_technology')>{{ __('extra.partner_options.opt_it') }}</option>
+                                    <option value="agriculture" @selected(old('vertical') === 'agriculture')>{{ __('extra.partner_options.opt_agri') }}</option>
+                                    <option value="food_packaging" @selected(old('vertical') === 'food_packaging')>{{ __('extra.partner_options.opt_pack') }}</option>
+                                    <option value="logistics" @selected(old('vertical') === 'logistics')>{{ __('extra.partner_options.opt_logistics') }}</option>
                                 </select>
                             </div>
                         </div>
 
                         <div>
-                            <label for="partner_message" class="block text-sm font-semibold text-[#0c365b] mb-1.5">Commercial Requirements</label>
+                            <label for="partner_message" class="block text-sm font-semibold text-[#0c365b] mb-1.5">{{ __('pages.partner_network.label_message') }}</label>
                             <textarea id="partner_message" name="message" rows="4"
                                       class="w-full rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden leading-relaxed">{{ old('message') }}</textarea>
                         </div>
 
-                        <button type="submit" class="w-full sm:w-auto min-h-[48px] px-8 py-3 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm transition-colors cursor-pointer">
-                            Submit Partnership Enquiry
+                        <button type="submit" data-loading-action="submitting" class="w-full sm:w-auto min-h-[48px] px-8 py-3 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm transition-colors cursor-pointer">
+                            {{ __('pages.partner_network.submit') }}
                         </button>
                     </form>
                 </div>
@@ -196,13 +214,13 @@
         <div class="agri-container">
             <div class="rounded-2xl bg-white border border-slate-200 p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div class="max-w-2xl space-y-2">
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">Distribution Centres &amp; Logistics Hubs</h2>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">{{ __('pages.partner_network.centres_heading') }}</h2>
                     <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                        Regional hub and aggregation facility locations are currently being verified and will be published here once confirmed. For warehousing or delivery enquiries, reach our operations desk directly.
+                        {{ __('pages.partner_network.centres_desc') }}
                     </p>
                 </div>
                 <a href="{{ route('contact.index') }}" class="min-h-[46px] inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#00875a] hover:bg-[#065f46] text-white font-bold text-sm transition-colors shrink-0">
-                    Contact Operations Desk
+                    {{ __('pages.partner_network.centres_cta') }}
                 </a>
             </div>
         </div>

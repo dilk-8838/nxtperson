@@ -23,12 +23,14 @@
                 &larr; All Listings
             </a>
             @if(in_array($listing->status, ['published', 'partially_sold']))
-                <form action="{{ route('fpo.collective.withdraw', $listing->id) }}" method="POST" onsubmit="return confirm('Withdraw this collective listing? All uncommitted member produce will be released immediately back to member farmers.')">
-                    @csrf
-                    <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-300 transition cursor-pointer">
-                        Withdraw &amp; Release Stock
-                    </button>
-                </form>
+                @can('update', $listing->fpoOrganization)
+                    <form action="{{ route('fpo.collective.withdraw', $listing->id) }}" method="POST" data-confirm="Withdraw this collective listing? All uncommitted member produce will be released immediately back to member farmers.">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-300 transition cursor-pointer">
+                            Withdraw &amp; Release Stock
+                        </button>
+                    </form>
+                @endcan
             @endif
         </x-slot:actions>
     </x-dashboard.page-header>

@@ -53,9 +53,9 @@
 @endphp
 
 <div class="inline-flex items-center gap-2 select-none shrink-0 {{ $class }}">
-    <!-- Official NxtPerson Brand Logo Mark -->
+    <!-- Official NxTPerson Brand Logo Mark -->
     <img src="{{ $logoSrc }}" 
-         alt="NxtPerson Logo" 
+         alt="NxTPerson Logo" 
          width="{{ $pixelWidth }}"
          height="{{ $pixelHeight }}"
          style="height: {{ $pixelHeight }}px; width: auto; max-height: {{ $pixelHeight }}px;"
@@ -65,7 +65,7 @@
     @if($variant !== 'icon-only')
         <div class="flex flex-col leading-none">
             <span class="font-extrabold tracking-tight {{ $titleSize }} {{ $textColor }}">
-                Nxtperson
+                NxTPerson
             </span>
             <span class="hidden sm:inline-block font-semibold uppercase {{ $subtextSize }} {{ $subtextColor }} mt-0.5">
                 PRIVATE LIMITED

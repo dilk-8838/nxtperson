@@ -361,28 +361,35 @@ class User extends Authenticatable
         return $this->belongsToMany(Warehouse::class, 'warehouse_staff_memberships', 'user_id', 'warehouse_id')
             ->withPivot(['role_in_facility', 'status'])
             ->wherePivot('status', WarehouseStaffMembership::STATUS_ACTIVE)
+            ->where('warehouses.status', 'active')
             ->withTimestamps();
     }
+
+    private ?string $cachedOperationalContext = null;
 
     /**
      * Resolve the user's primary operational context using base role and active memberships.
      */
     public function operationalContext(): string
     {
+        if ($this->cachedOperationalContext !== null) {
+            return $this->cachedOperationalContext;
+        }
+
         if ($this->role === 'admin') {
-            return 'admin';
+            return $this->cachedOperationalContext = 'admin';
         }
 
         if (in_array($this->role, ['fpo', 'cooperative'], true)) {
-            return 'fpo';
+            return $this->cachedOperationalContext = 'fpo';
         }
 
         if ($this->role === 'distributor') {
-            return 'distributor';
+            return $this->cachedOperationalContext = 'distributor';
         }
 
         if ($this->role === 'supplier') {
-            return 'supplier';
+            return $this->cachedOperationalContext = 'supplier';
         }
 
         if ($this->role === 'buyer') {
@@ -406,15 +413,15 @@ class User extends Authenticatable
                 ->exists();
 
             if ($hasActiveBuyerCommercial) {
-                return 'buyer';
+                return $this->cachedOperationalContext = 'buyer';
             }
 
             if ($hasActiveWarehouse && ! $hasActiveBuyer && ! $hasActiveLogistics) {
-                return 'warehouse';
+                return $this->cachedOperationalContext = 'warehouse';
             }
 
             if ($hasActiveLogistics && ! $hasActiveBuyer) {
-                return 'logistics';
+                return $this->cachedOperationalContext = 'logistics';
             }
 
             if ($hasActiveBuyer) {
@@ -423,14 +430,14 @@ class User extends Authenticatable
                     ->where('role_in_org', BuyerMember::ROLE_FINANCE_APPROVER)
                     ->exists();
                 if ($isFinanceOnly) {
-                    return 'finance';
+                    return $this->cachedOperationalContext = 'finance';
                 }
             }
 
-            return 'buyer';
+            return $this->cachedOperationalContext = 'buyer';
         }
 
-        return 'farmer';
+        return $this->cachedOperationalContext = 'farmer';
     }
 
     /**

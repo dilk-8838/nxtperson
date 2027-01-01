@@ -139,14 +139,21 @@
                                 Size: {{ $product->package_size ?? '1 Unit' }}
                             </div>
                         </div>
-                        <div class="mt-3 pt-2 border-t border-stone-100 flex items-center justify-between">
-                            <span class="text-xs sm:text-sm font-extrabold text-emerald-800">₹{{ number_format($product->unit_price) }}</span>
-                            <form action="{{ route('farmer.cart.add', $product) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition-all active:scale-95">
-                                    + Cart
-                                </button>
-                            </form>
+                        <div class="mt-3 pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+                            @if($product->hasAuthoritativePrice())
+                                <span class="text-xs sm:text-sm font-extrabold text-emerald-800">₹{{ number_format((float) $product->unit_price, 2) }}</span>
+                                <form action="{{ route('farmer.cart.add', $product) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition-all active:scale-95">
+                                        + Cart
+                                    </button>
+                                </form>
+                            @else
+                                <span class="text-[11px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
+                                <a href="{{ route('contact.index', ['product' => $product->name]) }}" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-slate-800 rounded-lg text-[11px] font-bold transition-colors">
+                                    {{ __('messages.farmer_app.product_enquiry') }}
+                                </a>
+                            @endif
                         </div>
                     </div>
                 @endforeach
@@ -198,22 +205,30 @@
                     </div>
 
                     <!-- Price & Add to Cart -->
-                    <div class="mt-4 pt-2.5 border-t border-stone-200/60 flex items-center justify-between">
-                        <div>
-                            <span class="text-xs sm:text-sm font-extrabold text-emerald-800">
-                                ₹{{ number_format($product->unit_price) }}
-                            </span>
-                            <span class="text-[10px] text-stone-400 block -mt-1">MRP</span>
-                        </div>
+                    <div class="mt-4 pt-2.5 border-t border-stone-200/60 flex items-center justify-between gap-2">
+                        @if($product->hasAuthoritativePrice())
+                            <div>
+                                <span class="text-xs sm:text-sm font-extrabold text-emerald-800">
+                                    ₹{{ number_format((float) $product->unit_price, 2) }}
+                                </span>
+                                <span class="text-[10px] text-stone-400 block -mt-1">MRP</span>
+                            </div>
 
-                        <form action="{{ route('farmer.cart.add', $product) }}" method="POST">
-                            @csrf
-                            <button type="submit" 
-                                    class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-bold rounded-xl text-xs transition-all flex items-center gap-1 shadow-2xs">
-                                <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>
-                                <span>Add</span>
-                            </button>
-                        </form>
+                            <form action="{{ route('farmer.cart.add', $product) }}" method="POST">
+                                @csrf
+                                <button type="submit" 
+                                        class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-bold rounded-xl text-xs transition-all flex items-center gap-1 shadow-2xs">
+                                    <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>
+                                    <span>Add</span>
+                                </button>
+                            </form>
+                        @else
+                            <span class="text-[11px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
+                            <a href="{{ route('contact.index', ['product' => $product->name]) }}"
+                               class="px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-slate-800 font-bold rounded-xl text-[11px] transition-colors">
+                                {{ __('messages.farmer_app.product_enquiry') }}
+                            </a>
+                        @endif
                     </div>
                 </div>
             @empty

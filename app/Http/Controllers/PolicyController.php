@@ -10,7 +10,7 @@ class PolicyController extends Controller
     public function index(PolicyRegistryService $policyRegistry)
     {
         $grouped = $policyRegistry->groupedByCategory();
-        $isAdminReviewer = Auth::check() && Auth::user()->role === 'admin';
+        $isAdminReviewer = Auth::user()?->isAdmin() ?? false;
 
         return view('pages.policies.index', compact('grouped', 'isAdminReviewer'));
     }
@@ -22,7 +22,7 @@ class PolicyController extends Controller
             abort(404);
         }
 
-        $isAdminReviewer = Auth::check() && Auth::user()->role === 'admin';
+        $isAdminReviewer = Auth::user()?->isAdmin() ?? false;
         $isPublished = ($policy['status'] ?? 'draft') === 'approved';
         $canViewDraft = $isPublished || $isAdminReviewer;
         $related = $policyRegistry->related($slug);

@@ -79,6 +79,43 @@ class SupplierOrganization extends Model
     }
 
     /**
+     * Resolve the single eligible active primary representative for checkout (OD-FIN-002).
+     * Never silently falls back to an arbitrary or non-primary member.
+     *
+     * @return array{ok: bool, user: ?User, reason: ?string}
+     */
+    public function resolveCheckoutRepresentative(): array
+    {
+        if (! $this->isApproved()) {
+            return ['ok' => false, 'user' => null, 'reason' => 'org_not_approved'];
+        }
+
+        $candidates = $this->supplierMembers()
+            ->with('user')
+            ->where('status', SupplierMember::STATUS_ACTIVE)
+            ->whereNull('deactivated_at')
+            ->where('is_primary_contact', true)
+            ->get();
+
+        if ($candidates->isEmpty()) {
+            return ['ok' => false, 'user' => null, 'reason' => 'missing_primary_rep'];
+        }
+
+        if ($candidates->count() > 1) {
+            return ['ok' => false, 'user' => null, 'reason' => 'ambiguous_primary_rep'];
+        }
+
+        $member = $candidates->first();
+        $repUser = $member?->user;
+
+        if (! $repUser || $repUser->isSuspended() || ($repUser->status ?? null) !== 'active' || ! $repUser->isSupplier()) {
+            return ['ok' => false, 'user' => null, 'reason' => 'ineligible_primary_rep'];
+        }
+
+        return ['ok' => true, 'user' => $repUser, 'reason' => null];
+    }
+
+    /**
      * Admin who verified or reviewed this supplier.
      */
     public function verifiedBy(): BelongsTo

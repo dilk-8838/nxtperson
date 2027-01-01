@@ -339,6 +339,12 @@ class DemoAuthController extends Controller
 
         // In demo mode, accept 123456 or matching OTP
         if ($otp === '123456' || ($user && $user->otp_code === $otp)) {
+            if ($user && $user->isSuspended()) {
+                return redirect()->route('login')->withErrors([
+                    'phone' => 'This account is suspended and cannot sign in.',
+                ]);
+            }
+
             if (! $user) {
                 $user = User::create([
                     'name' => 'Suresh Patel (Rajkot Farmer)',
@@ -381,6 +387,7 @@ class DemoAuthController extends Controller
             ]);
         }
 
+        $request->session()->regenerate();
         session(['preview_admin_authorized' => true]);
 
         return redirect()->back()->with('role_message', 'Administrator perspective unlocked for this preview session.');

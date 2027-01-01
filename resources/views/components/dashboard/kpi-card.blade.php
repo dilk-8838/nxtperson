@@ -50,7 +50,7 @@
                         <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 shrink-0">{{ $comparison }}</span>
                     @endif
                     @if($subtitle)
-                        <p class="text-[11px] text-slate-400 truncate">{{ $subtitle }}</p>
+                        <p class="text-[11px] text-slate-600 truncate">{{ $subtitle }}</p>
                     @endif
                 </div>
             @endif

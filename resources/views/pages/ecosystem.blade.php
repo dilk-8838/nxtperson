@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Agricultural Stakeholder Ecosystem - Nxtperson Private Limited')
-@section('meta_description', 'Explore Nxtperson\'s 10-stakeholder agricultural value chain network uniting farmers, FPOs, buyers, input manufacturers, advisors, logistics, and financial institutions.')
+@section('title', 'Agricultural Stakeholder Ecosystem - NxTPerson Private Limited')
+@section('meta_description', 'Explore NxTPerson\'s 10-stakeholder agricultural value chain network uniting farmers, FPOs, buyers, input manufacturers, advisors, logistics, and financial institutions.')
 
 @section('content')
 <div class="bg-stone-50 text-stone-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
@@ -31,14 +31,14 @@
                     Collaborative Value Chain
                 </span>
                 <h1 class="text-3xl sm:text-5xl font-black text-[#0c365b] tracking-tight mt-3 mb-4 leading-tight">
-                    The Nxtperson Agricultural Ecosystem
+                    The NxTPerson Agricultural Ecosystem
                 </h1>
                 <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
-                    Agriculture cannot be transformed in isolation. Nxtperson Private Limited positions itself at the center of the agricultural ecosystem, creating digital connective tissue between producers, input suppliers, advisory experts, logistics providers, and institutional buyers.
+                    Agriculture cannot be transformed in isolation. NxTPerson Private Limited positions itself at the center of the agricultural ecosystem, creating digital connective tissue between producers, input suppliers, advisory experts, logistics providers, and institutional buyers.
                 </p>
                 <div class="mt-4 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900 max-w-2xl">
                     <strong class="font-bold">Ecosystem Disclaimer:</strong>
-                    This architecture illustrates Nxtperson's comprehensive stakeholder relationship model. It represents the planned value chain integration and does not claim exclusive contracts or formal government endorsements.
+                    This architecture illustrates NxTPerson's comprehensive stakeholder relationship model. It represents the planned value chain integration and does not claim exclusive contracts or formal government endorsements.
                 </div>
             </div>
         </div>
@@ -54,7 +54,7 @@
                         <x-logo variant="icon-only" size="md" />
                     </div>
                     <span class="text-[11px] font-extrabold uppercase tracking-widest text-[#00875a] bg-emerald-950/40 px-3 py-1 rounded-full border border-emerald-500/30 inline-block mb-2">Central Ecosystem Hub</span>
-                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">Nxtperson Private Limited</h2>
+                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">NxTPerson Private Limited</h2>
                     <p class="text-xs text-slate-200 mt-2 max-w-md mx-auto">
                         Unified digital platform orchestrating data, AI quality grading, advisory intelligence, and marketplace transactions across all participants.
                     </p>

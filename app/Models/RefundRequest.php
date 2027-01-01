@@ -24,6 +24,8 @@ class RefundRequest extends Model
 
     protected $fillable = [
         'request_number',
+        'idempotency_key',
+        'idempotency_payload_hash',
         'commercial_payment_id',
         'transaction_type',
         'amount_paise',

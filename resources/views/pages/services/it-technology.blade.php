@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'IT & Technology Services - Nxtperson Private Limited')
-@section('meta_description', 'Enterprise IT consulting, web and e-commerce platforms, custom ERP, cloud hosting, corporate design, and hardware integration services.')
+@section('title', __('pages.it_technology.title'))
+@section('meta_description', __('pages.it_technology.meta_description'))
 @section('footer_top_spacing', 'none')
 
 @section('content')
@@ -9,12 +9,12 @@
     <!-- Top Breadcrumb Strip -->
     <div class="bg-[#0b1f3f] border-b border-[#1e3a6e] py-3">
         <div class="agri-container">
-            <nav class="flex items-center gap-2 text-xs text-blue-200/85" aria-label="Breadcrumb">
-                <a href="{{ route('home') }}" class="hover:text-[#06b6d4] transition-colors">Home</a>
+            <nav class="flex items-center gap-2 text-xs text-blue-200/85" aria-label="{{ __('site.nav_ui.breadcrumb_aria') }}">
+                <a href="{{ route('home') }}" class="hover:text-[#06b6d4] transition-colors">{{ __('messages.nav.home') }}</a>
                 <span aria-hidden="true">/</span>
-                <span class="text-blue-200/60">Industry Service</span>
+                <span class="text-blue-200/60">{{ __('pages.it_technology.breadcrumb_parent') }}</span>
                 <span aria-hidden="true">/</span>
-                <span class="text-white font-semibold">IT &amp; Technology Services</span>
+                <span class="text-white font-semibold">{{ __('pages.it_technology.breadcrumb_current') }}</span>
             </nav>
         </div>
     </div>
@@ -27,24 +27,24 @@
                 <div class="lg:col-span-6 space-y-5 theme-fade-up">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#102a56] text-[#bfdbfe] border border-[#06b6d4]/40 text-xs font-bold uppercase tracking-wider">
                         <x-icon name="code" class="w-4 h-4 text-[#06b6d4]" />
-                        <span>Vertical 01 — IT &amp; Technology Service</span>
+                        <span>{{ __('pages.it_technology.badge') }}</span>
                     </div>
 
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.14]">
-                        Practical Technology for
-                        <span class="text-[#38bdf8] block mt-1">Modern Business Operations.</span>
+                        {{ __('messages.pages_public.it_h1_1') }}
+                        <span class="text-[#38bdf8] block mt-1">{{ __('messages.pages_public.it_h1_2') }}</span>
                     </h1>
 
                     <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
-                        We support startups, SMEs, and growing enterprises across consulting, web and e-commerce engineering, custom ERP software, cloud infrastructure, brand design, and hardware integration.
+                        {{ __('pages.it_technology.lead') }}
                     </p>
 
                     <div class="flex flex-wrap items-center gap-3 pt-2">
                         <a href="{{ route('contact.index') }}" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold text-sm shadow-lg shadow-blue-950/50 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071426] focus-visible:ring-[#06b6d4]">
-                            <span>Discuss a Technology Requirement</span>
+                            <span>{{ __('pages.it_technology.cta_discuss') }}</span>
                         </a>
                         <a href="{{ route('products.it') }}" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#102a56] hover:bg-[#163a74] text-white font-bold text-sm border border-[#2563eb]/50 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071426] focus-visible:ring-[#06b6d4]">
-                            <span>Explore IT Products</span>
+                            <span>{{ __('pages.it_technology.cta_products') }}</span>
                         </a>
                     </div>
                 </div>
@@ -70,13 +70,13 @@
         <div class="agri-container">
             <div class="max-w-3xl mb-10">
                 <span class="text-xs font-bold uppercase tracking-wider text-[#102a56] bg-white border border-[#b6cceb] px-3 py-1 rounded-full">
-                    Service Capabilities
+                    {{ __('pages.it_technology.cap_badge') }}
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-[#102a56] tracking-tight mt-3">
-                    Core Technology &amp; Digital Services
+                    {{ __('pages.it_technology.cap_heading') }}
                 </h2>
                 <p class="text-sm sm:text-base text-slate-600 mt-2">
-                    Focused on operational clarity, maintainability, and alignment with business goals.
+                    {{ __('pages.it_technology.cap_desc') }}
                 </p>
             </div>
 
@@ -85,9 +85,9 @@
                     <div class="h-10 w-10 rounded-xl bg-blue-50 text-[#1d4ed8] flex items-center justify-center">
                         <x-icon name="lightbulb" class="w-5 h-5" />
                     </div>
-                    <h3 class="text-lg font-bold text-[#0c365b]">IT Consulting &amp; Digital Transformation</h3>
+                    <h3 class="text-lg font-bold text-[#0c365b]">{{ __('pages.it_technology.s1_t') }}</h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
-                        Technology planning, process evaluation, and implementation roadmaps that help teams adopt digital workflows systematically.
+                        {{ __('pages.it_technology.s1_d') }}
                     </p>
                 </article>
 
@@ -95,9 +95,9 @@
                     <div class="h-10 w-10 rounded-xl bg-blue-50 text-[#1d4ed8] flex items-center justify-center">
                         <x-icon name="globe" class="w-5 h-5" />
                     </div>
-                    <h3 class="text-lg font-bold text-[#0c365b]">Website &amp; E-Commerce Development</h3>
+                    <h3 class="text-lg font-bold text-[#0c365b]">{{ __('pages.it_technology.s2_t') }}</h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
-                        Responsive business websites, customer portals, and online ordering systems designed for straightforward browsing and management.
+                        {{ __('pages.it_technology.s2_d') }}
                     </p>
                 </article>
 
@@ -105,9 +105,9 @@
                     <div class="h-10 w-10 rounded-xl bg-blue-50 text-[#1d4ed8] flex items-center justify-center">
                         <x-icon name="server" class="w-5 h-5" />
                     </div>
-                    <h3 class="text-lg font-bold text-[#0c365b]">Customised ERP &amp; Software Development</h3>
+                    <h3 class="text-lg font-bold text-[#0c365b]">{{ __('pages.it_technology.s3_t') }}</h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
-                        Tailored applications covering procurement, inventory, approvals, reporting, and role-based operational control.
+                        {{ __('pages.it_technology.s3_d') }}
                     </p>
                 </article>
 
@@ -115,9 +115,9 @@
                     <div class="h-10 w-10 rounded-xl bg-blue-50 text-[#1d4ed8] flex items-center justify-center">
                         <x-icon name="cloud" class="w-5 h-5" />
                     </div>
-                    <h3 class="text-lg font-bold text-[#0c365b]">Cloud Hosting Services</h3>
+                    <h3 class="text-lg font-bold text-[#0c365b]">{{ __('pages.it_technology.s4_t') }}</h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
-                        Deployment support, environment configuration, backup coordination, and ongoing infrastructure maintenance for business applications.
+                        {{ __('pages.it_technology.s4_d') }}
                     </p>
                 </article>
 
@@ -125,9 +125,9 @@
                     <div class="h-10 w-10 rounded-xl bg-blue-50 text-[#1d4ed8] flex items-center justify-center">
                         <x-icon name="palette" class="w-5 h-5" />
                     </div>
-                    <h3 class="text-lg font-bold text-[#0c365b]">Logo, Brochure &amp; Corporate Design</h3>
+                    <h3 class="text-lg font-bold text-[#0c365b]">{{ __('pages.it_technology.s5_t') }}</h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
-                        Brand identity systems, product brochures, company profiles, presentation decks, and corporate reports.
+                        {{ __('pages.it_technology.s5_d') }}
                     </p>
                 </article>
 
@@ -135,9 +135,9 @@
                     <div class="h-10 w-10 rounded-xl bg-blue-50 text-[#1d4ed8] flex items-center justify-center">
                         <x-icon name="cpu" class="w-5 h-5" />
                     </div>
-                    <h3 class="text-lg font-bold text-[#0c365b]">Hardware Integration &amp; Repair Services</h3>
+                    <h3 class="text-lg font-bold text-[#0c365b]">{{ __('pages.it_technology.s6_t') }}</h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
-                        Device onboarding, networking setup, diagnostics, upgrades, and computer/laptop repair support for office and field teams.
+                        {{ __('pages.it_technology.s6_d') }}
                     </p>
                 </article>
             </div>
@@ -150,37 +150,37 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div class="max-w-2xl">
                     <span class="text-xs font-bold uppercase tracking-wider text-blue-900 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
-                        IT Products &amp; Infrastructure
+                        {{ __('pages.it_technology.prod_badge') }}
                     </span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight mt-3">
-                        Business Hardware &amp; Deployment Systems
+                        {{ __('pages.it_technology.prod_heading') }}
                     </h2>
                 </div>
                 <a href="{{ route('products.it') }}" class="text-sm font-bold text-[#1d4ed8] hover:underline shrink-0">
-                    View All IT Products
+                    {{ __('pages.it_technology.prod_view_all') }}
                 </a>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 <a href="{{ route('products.it') }}#cctv" class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-400 transition-colors space-y-2">
                     <x-icon name="camera" class="w-6 h-6 text-[#1d4ed8]" />
-                    <h3 class="text-base font-bold text-[#0c365b]">CCTV Surveillance</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed">IP cameras, recording storage, and facility monitoring configurations.</p>
+                    <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.it_technology.p1_t') }}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">{{ __('pages.it_technology.p1_d') }}</p>
                 </a>
                 <a href="{{ route('products.it') }}#pos" class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-400 transition-colors space-y-2">
                     <x-icon name="credit-card" class="w-6 h-6 text-[#1d4ed8]" />
-                    <h3 class="text-base font-bold text-[#0c365b]">Enterprise POS</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed">Billing terminals, barcode scanners, and receipt printing hardware.</p>
+                    <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.it_technology.p2_t') }}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">{{ __('pages.it_technology.p2_d') }}</p>
                 </a>
                 <a href="{{ route('products.it') }}#firewall" class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-400 transition-colors space-y-2">
                     <x-icon name="shield-check" class="w-6 h-6 text-[#1d4ed8]" />
-                    <h3 class="text-base font-bold text-[#0c365b]">Firewall &amp; Security</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed">Network gateways, access controls, and office connectivity security.</p>
+                    <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.it_technology.p3_t') }}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">{{ __('pages.it_technology.p3_d') }}</p>
                 </a>
                 <a href="{{ route('products.it') }}#led" class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-400 transition-colors space-y-2">
                     <x-icon name="monitor" class="w-6 h-6 text-[#1d4ed8]" />
-                    <h3 class="text-base font-bold text-[#0c365b]">Commercial LED Screens</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed">Digital signage, presentation displays, and commercial LED panels.</p>
+                    <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.it_technology.p4_t') }}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">{{ __('pages.it_technology.p4_d') }}</p>
                 </a>
             </div>
         </div>
@@ -192,45 +192,45 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <div class="lg:col-span-7 space-y-5">
                     <div class="space-y-1.5">
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b]">Target Sectors</h2>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b]">{{ __('pages.it_technology.sectors_heading') }}</h2>
                         <p class="text-sm text-slate-600 leading-relaxed max-w-2xl">
-                            Practical technology systems designed to address operational workflows across key sectors.
+                            {{ __('pages.it_technology.sectors_desc') }}
                         </p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-1">
-                            <strong class="text-[#0c365b] block">Education</strong>
-                            <span class="text-xs text-slate-600 leading-relaxed">Digital learning infrastructure, institutional portals, and administrative management systems.</span>
+                            <strong class="text-[#0c365b] block">{{ __('extra.it_sectors.edu_t') }}</strong>
+                            <span class="text-xs text-slate-600 leading-relaxed">{{ __('extra.it_sectors.edu_d') }}</span>
                         </div>
                         <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-1">
-                            <strong class="text-[#0c365b] block">Healthcare</strong>
-                            <span class="text-xs text-slate-600 leading-relaxed">Operational software, facility connectivity, and secure digital infrastructure supporting healthcare organizations.</span>
+                            <strong class="text-[#0c365b] block">{{ __('extra.it_sectors.health_t') }}</strong>
+                            <span class="text-xs text-slate-600 leading-relaxed">{{ __('extra.it_sectors.health_d') }}</span>
                         </div>
                         <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-1">
-                            <strong class="text-[#0c365b] block">Warehousing &amp; Logistics</strong>
-                            <span class="text-xs text-slate-600 leading-relaxed">Inventory visibility, custom ERP workflows, barcode hardware, and logistics coordination dashboards.</span>
+                            <strong class="text-[#0c365b] block">{{ __('extra.it_sectors.log_t') }}</strong>
+                            <span class="text-xs text-slate-600 leading-relaxed">{{ __('extra.it_sectors.log_d') }}</span>
                         </div>
                         <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-1">
-                            <strong class="text-[#0c365b] block">Energy</strong>
-                            <span class="text-xs text-slate-600 leading-relaxed">Digital monitoring, infrastructure management, and technology-enabled operational efficiency.</span>
+                            <strong class="text-[#0c365b] block">{{ __('extra.it_sectors.energy_t') }}</strong>
+                            <span class="text-xs text-slate-600 leading-relaxed">{{ __('extra.it_sectors.energy_d') }}</span>
                         </div>
                         <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-1">
-                            <strong class="text-[#0c365b] block">Agri-Enterprises &amp; FPOs</strong>
-                            <span class="text-xs text-slate-600 leading-relaxed">Procurement tracking, weighing, inventory, and role-based reporting portals.</span>
+                            <strong class="text-[#0c365b] block">{{ __('extra.it_sectors.agri_t') }}</strong>
+                            <span class="text-xs text-slate-600 leading-relaxed">{{ __('extra.it_sectors.agri_d') }}</span>
                         </div>
                         <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-1">
-                            <strong class="text-[#0c365b] block">Retail, Hospitality &amp; SMEs</strong>
-                            <span class="text-xs text-slate-600 leading-relaxed">POS billing, digital signage, surveillance, websites, cloud setup, and hardware maintenance.</span>
+                            <strong class="text-[#0c365b] block">{{ __('extra.it_sectors.retail_t') }}</strong>
+                            <span class="text-xs text-slate-600 leading-relaxed">{{ __('extra.it_sectors.retail_d') }}</span>
                         </div>
                     </div>
                 </div>
                 <div class="lg:col-span-5 p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 space-y-4">
-                    <h3 class="text-xl font-bold text-[#0c365b]">Start a Conversation</h3>
+                    <h3 class="text-xl font-bold text-[#0c365b]">{{ __('pages.it_technology.conv_heading') }}</h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
-                        Share your software, web, design, or hardware requirements with our team for a scoped discussion.
+                        {{ __('pages.it_technology.conv_desc') }}
                     </p>
                     <a href="{{ route('contact.index') }}" class="min-h-[44px] w-full inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm transition-colors">
-                        Contact Technology Team
+                        {{ __('pages.it_technology.conv_cta') }}
                     </a>
                 </div>
             </div>
@@ -240,8 +240,8 @@
     <!-- 5. Shared Download Catalogue CTA (continuous navy into footer) -->
     <x-download-catalogue-cta
         accent="blue"
-        heading="Explore Our IT Products &amp; Services Catalogue"
-        description="Browse IT hardware systems, enterprise services, and cross-vertical offerings in our master catalogue."
+        :heading="__('extra.catalogue.it_heading')"
+        :description="__('extra.catalogue.it_desc')"
     />
 </div>
 @endsection

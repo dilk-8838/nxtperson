@@ -217,12 +217,29 @@ class Batch2RemediationProcurementAndSupersessionTest extends TestCase
             ])
             ->assertStatus(403);
 
-        // Authorized dual supersession succeeds
+        // Retired single-step supersede endpoint is blocked even for authorized manager (Decision #1)
         $this->actingAs($whManager)
             ->post(route('grns.supersede', $grn1->id), [
                 'replacement_grn_id' => $grn2->id,
                 'secondary_authorizer_email' => $buyerAdmin->email,
+                'reason' => 'Legacy single-step attempt',
+            ])
+            ->assertSessionHasErrors('supersession');
+
+        // Step 1: Warehouse manager requests two-step supersession
+        $this->actingAs($whManager)
+            ->post(route('grns.supersession-requests.store', $grn1->id), [
+                'replacement_grn_id' => $grn2->id,
                 'reason' => 'Revised QA arbitration sample passed 15 kg extra.',
+            ])
+            ->assertRedirect(route('grns.show', $grn1->id));
+
+        $supReq = \App\Models\GrnSupersessionRequest::where('original_grn_id', $grn1->id)->firstOrFail();
+
+        // Step 2 & 3: Independent authenticated buyer admin approves and executes atomically
+        $this->actingAs($buyerAdmin)
+            ->post(route('grn-supersession-requests.approve', $supReq->id), [
+                'decision_notes' => 'Independently verified QA arbitration sample.',
             ])
             ->assertRedirect(route('grns.show', $grn2->id));
 

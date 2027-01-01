@@ -13,13 +13,16 @@ use App\Models\SupplierMember;
 use App\Models\SupplierOrganization;
 use App\Models\User;
 use App\Notifications\PasswordResetLinkNotification;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use App\Support\SqliteSerializedWrite;
 
 class PasswordResetController extends Controller
 {
@@ -34,7 +37,8 @@ class PasswordResetController extends Controller
             'email' => ['required', 'email', 'max:255'],
         ]);
 
-        $user = User::where('email', $validated['email'])->first();
+        $normalizedEmail = strtolower(trim($validated['email']));
+        $user = User::whereRaw('LOWER(TRIM(email)) = ?', [$normalizedEmail])->first();
 
         if ($user) {
             $rawToken = Str::random(64);
@@ -70,8 +74,10 @@ class PasswordResetController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
+        $normalizedEmail = strtolower(trim($validated['email']));
+
         $record = DB::table('password_reset_tokens')
-            ->where('email', $validated['email'])
+            ->whereRaw('LOWER(TRIM(email)) = ?', [$normalizedEmail])
             ->first();
 
         if (! $record || ! Hash::check($validated['token'], $record->token)) {
@@ -80,21 +86,26 @@ class PasswordResetController extends Controller
         }
 
         if (Carbon::parse($record->created_at)->addMinutes(60)->isPast()) {
-            DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
+            DB::table('password_reset_tokens')->whereRaw('LOWER(TRIM(email)) = ?', [$normalizedEmail])->delete();
 
             return back()->withInput($request->only('email'))
                 ->withErrors(['email' => 'This password reset token has expired. Please request a new one.']);
         }
 
-        $user = User::where('email', $validated['email'])->first();
+        $user = User::whereRaw('LOWER(TRIM(email)) = ?', [$normalizedEmail])->first();
         if (! $user) {
             return back()->withErrors(['email' => 'Account not found.']);
         }
 
-        DB::transaction(function () use ($user, $validated): void {
-            $user->update(['password' => Hash::make($validated['password'])]);
-            DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
-            DB::table('sessions')->where('user_id', $user->id)->delete();
+        DB::transaction(function () use ($user, $normalizedEmail, $validated): void {
+            $user->forceFill([
+                'password' => Hash::make($validated['password']),
+                'remember_token' => null,
+            ])->save();
+            DB::table('password_reset_tokens')->whereRaw('LOWER(TRIM(email)) = ?', [$normalizedEmail])->delete();
+            if (\Illuminate\Support\Facades\Schema::hasTable('sessions')) {
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+            }
         });
 
         if ($request->hasSession()) {
@@ -120,33 +131,73 @@ class PasswordResetController extends Controller
             'requester_email' => ['required', 'email', 'max:255'],
             'requester_phone' => ['nullable', 'string', 'max:30'],
             'reason' => ['required', 'string', 'max:2000'],
+            'recovery_mode' => ['nullable', 'in:additional_owner,compromised_owner'],
+            'compromised_owner_email' => ['nullable', 'email', 'max:255'],
             'supporting_document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
+        $genericMessage = 'If the provided organization details match our records, a recovery request has been queued for NxtPerson Administrator review.';
+
+        $normalizedEmail = strtolower(trim($validated['requester_email']));
+
         $orgId = $this->resolveOrganizationId($validated['organization_type'], $validated['organization_identifier']);
         if ($orgId === null) {
-            return back()->withInput()->withErrors([
-                'organization_identifier' => 'No matching organization found for the provided slug or registration/GST identifier.',
-            ]);
+            return redirect()->route('org.recovery.request')->with('status', $genericMessage);
         }
 
-        $docPath = $request->file('supporting_document')->store('private/recovery_docs');
+        // Store file outside SQLite write lock on explicit private 'local' disk.
+        $docPath = $request->file('supporting_document')->store('recovery_docs', 'local');
+        if ($docPath === false || $docPath === '') {
+            return back()->withInput($request->except('supporting_document'))
+                ->withErrors(['supporting_document' => 'Unable to store the supporting document securely. Please try again.']);
+        }
 
-        $recovery = OrganizationOwnerRecoveryRequest::create([
-            'request_number' => 'REC-'.date('Ymd').'-'.Str::upper(Str::random(5)),
-            'organization_type' => $validated['organization_type'],
-            'organization_id' => $orgId,
-            'requester_user_id' => auth()->id(),
-            'requester_name' => $validated['requester_name'],
-            'requester_email' => $validated['requester_email'],
-            'requester_phone' => $validated['requester_phone'] ?? null,
-            'reason' => $validated['reason'],
-            'supporting_document_path' => $docPath,
-            'status' => OrganizationOwnerRecoveryRequest::STATUS_PENDING,
-        ]);
+        try {
+            $created = SqliteSerializedWrite::run(function () use ($validated, $normalizedEmail, $orgId, $docPath): bool {
+                $duplicatePending = OrganizationOwnerRecoveryRequest::where('organization_type', $validated['organization_type'])
+                    ->where('organization_id', $orgId)
+                    ->whereRaw('LOWER(TRIM(requester_email)) = ?', [$normalizedEmail])
+                    ->where('status', OrganizationOwnerRecoveryRequest::STATUS_PENDING)
+                    ->exists();
 
-        return redirect()->route('org.recovery.request')
-            ->with('status', "Organization owner recovery request #{$recovery->request_number} has been submitted for NxtPerson Administrator review.");
+                if ($duplicatePending) {
+                    return false;
+                }
+
+                OrganizationOwnerRecoveryRequest::create([
+                    'request_number' => 'REC-'.date('Ymd').'-'.Str::upper(Str::random(5)),
+                    'organization_type' => $validated['organization_type'],
+                    'organization_id' => $orgId,
+                    'requester_user_id' => auth()->id(),
+                    'requester_name' => trim($validated['requester_name']),
+                    'requester_email' => $normalizedEmail,
+                    'requester_phone' => isset($validated['requester_phone']) ? trim($validated['requester_phone']) : null,
+                    'reason' => $validated['reason'],
+                    'supporting_document_path' => $docPath,
+                    'status' => OrganizationOwnerRecoveryRequest::STATUS_PENDING,
+                    'recovery_mode' => $validated['recovery_mode'] ?? OrganizationOwnerRecoveryRequest::MODE_ADDITIONAL_OWNER,
+                    'compromised_owner_email' => isset($validated['compromised_owner_email'])
+                        ? strtolower(trim($validated['compromised_owner_email']))
+                        : null,
+                ]);
+
+                return true;
+            });
+
+            if (! $created) {
+                Storage::disk('local')->delete($docPath);
+            }
+        } catch (QueryException $e) {
+            Storage::disk('local')->delete($docPath);
+            if (! str_contains(strtolower($e->getMessage()), 'unique')) {
+                throw $e;
+            }
+        } catch (\Throwable $e) {
+            Storage::disk('local')->delete($docPath);
+            throw $e;
+        }
+
+        return redirect()->route('org.recovery.request')->with('status', $genericMessage);
     }
 
     protected function resolveOrganizationId(string $type, string $identifier): ?int
@@ -189,14 +240,24 @@ class PasswordResetController extends Controller
                     ['role_in_org' => LogisticsMember::ROLE_OWNER, 'status' => LogisticsMember::STATUS_ACTIVE, 'deactivated_at' => null]
                 );
             } elseif ($recovery->organization_type === 'supplier') {
+                $hasPrimary = SupplierMember::where('supplier_organization_id', $recovery->organization_id)
+                    ->where('status', SupplierMember::STATUS_ACTIVE)
+                    ->where('is_primary_contact', true)
+                    ->where('user_id', '!=', $targetUser->id)
+                    ->exists();
                 SupplierMember::updateOrCreate(
                     ['supplier_organization_id' => $recovery->organization_id, 'user_id' => $targetUser->id],
-                    ['role_in_org' => 'owner', 'is_primary_contact' => true]
+                    ['role_in_org' => 'owner', 'is_primary_contact' => ! $hasPrimary, 'status' => SupplierMember::STATUS_ACTIVE, 'deactivated_at' => null]
                 );
             } elseif ($recovery->organization_type === 'fpo') {
+                $hasPrimary = FpoMember::where('fpo_organization_id', $recovery->organization_id)
+                    ->where('status', FpoMember::STATUS_ACTIVE)
+                    ->where('is_primary', true)
+                    ->where('user_id', '!=', $targetUser->id)
+                    ->exists();
                 FpoMember::updateOrCreate(
                     ['fpo_organization_id' => $recovery->organization_id, 'user_id' => $targetUser->id],
-                    ['role_in_fpo' => 'admin', 'is_primary' => true]
+                    ['role_in_fpo' => 'admin', 'is_primary' => ! $hasPrimary, 'status' => FpoMember::STATUS_ACTIVE, 'deactivated_at' => null]
                 );
             }
         });

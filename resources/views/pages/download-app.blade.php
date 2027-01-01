@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Download NxtPerson App | NxtPerson Agritech')
-@section('meta_description', 'Download the NxtPerson app to discover agricultural products, connect with buyers and sellers, manage orders, and access agricultural services.')
+@section('title', 'Download NxTPerson App | NxTPerson Agritech')
+@section('meta_description', 'Download the NxTPerson app to discover agricultural products, connect with buyers and sellers, manage orders, and access agricultural services.')
 
 @section('content')
 <div class="bg-white min-h-screen text-slate-900">
@@ -104,7 +104,7 @@
                                             <img src="{{ asset('images/logo-mark.png') }}" alt="Logo" class="w-full h-full object-contain">
                                         </div>
                                         <div>
-                                            <span class="block text-xs font-extrabold tracking-tight">NxtPerson</span>
+                                            <span class="block text-xs font-extrabold tracking-tight">NxTPerson</span>
                                             <span class="text-[8px] text-emerald-300 font-semibold block -mt-0.5">Gujarat AgriTech</span>
                                         </div>
                                     </div>
@@ -206,10 +206,10 @@
                     Multi-Platform Access
                 </span>
                 <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
-                    Choose How You Want to Use NxtPerson
+                    Choose How You Want to Use NxTPerson
                 </h2>
                 <p class="text-slate-600 text-xs sm:text-sm md:text-base mt-2">
-                    Install NxtPerson on your device for immediate offline access, fast loading, and real-time agricultural trade updates.
+                    Install NxTPerson on your device for immediate offline access, fast loading, and real-time agricultural trade updates.
                 </p>
             </div>
 
@@ -300,7 +300,7 @@
                         <div>
                             <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">iPhone &amp; iPad</h3>
                             <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                                Pin NxtPerson to your iOS Home Screen for a fluid, app-like experience with no storage downloads or App Store credentials required.
+                                Pin NxTPerson to your iOS Home Screen for a fluid, app-like experience with no storage downloads or App Store credentials required.
                             </p>
                         </div>
 
@@ -392,7 +392,7 @@
                                 onclick="triggerPwaInstall()" 
                                 class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-[#00875a] hover:bg-[#065f46] text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all cursor-pointer">
                             <span id="pwa-btn-icon"><x-icon name="bolt" class="w-4 h-4 inline-block" /></span>
-                            <span id="pwa-btn-text">Install NxtPerson App Now</span>
+                            <span id="pwa-btn-text">Install NxTPerson App Now</span>
                         </button>
 
                         <p class="text-[10px] text-center text-stone-500">
@@ -460,7 +460,7 @@
                     How to Get Started in 3 Simple Steps
                 </h2>
                 <p class="text-slate-600 text-xs sm:text-sm md:text-base mt-2">
-                    Follow the platform instructions below to add NxtPerson directly to your home screen.
+                    Follow the platform instructions below to add NxTPerson directly to your home screen.
                 </p>
 
                 {{-- Platform Switcher Tabs --}}
@@ -483,7 +483,7 @@
                     <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-900 font-extrabold flex items-center justify-center text-base">
                         1
                     </div>
-                    <h3 class="text-base font-extrabold text-slate-900">Visit NxtPerson in Chrome</h3>
+                    <h3 class="text-base font-extrabold text-slate-900">Visit NxTPerson in Chrome</h3>
                     <p class="text-xs text-slate-600 leading-relaxed">
                         Open <strong class="text-slate-800">nxtperson.com</strong> in Google Chrome or any modern Android browser.
                     </p>
@@ -505,7 +505,7 @@
                     </div>
                     <h3 class="text-base font-extrabold text-slate-900">Launch from Home Screen</h3>
                     <p class="text-xs text-slate-600 leading-relaxed">
-                        The NxtPerson icon appears on your home screen. Tap anytime for instant full-screen agricultural trading.
+                        The NxTPerson icon appears on your home screen. Tap anytime for instant full-screen agricultural trading.
                     </p>
                 </div>
             </div>
@@ -538,7 +538,7 @@
                     </div>
                     <h3 class="text-base font-extrabold text-slate-900">Confirm &amp; Launch</h3>
                     <p class="text-xs text-slate-600 leading-relaxed">
-                        Tap <strong class="text-slate-800">"Add"</strong> in the top-right corner. The NxtPerson icon will appear right alongside your other iOS apps.
+                        Tap <strong class="text-slate-800">"Add"</strong> in the top-right corner. The NxTPerson icon will appear right alongside your other iOS apps.
                     </p>
                 </div>
             </div>
@@ -571,7 +571,7 @@
                     </div>
                     <h3 class="text-base font-extrabold text-slate-900">Standalone Window</h3>
                     <p class="text-xs text-slate-600 leading-relaxed">
-                        Confirm installation. NxtPerson runs in its own dedicated, clean window with taskbar and dock pinning.
+                        Confirm installation. NxTPerson runs in its own dedicated, clean window with taskbar and dock pinning.
                     </p>
                 </div>
             </div>
@@ -604,11 +604,11 @@
                         </span>
 
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                            Get NxtPerson on Your Phone
+                            Get NxTPerson on Your Phone
                         </h2>
 
                         <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                            Scan the QR code using your mobile camera or barcode scanner to open the NxtPerson download page directly on your phone.
+                            Scan the QR code using your mobile camera or barcode scanner to open the NxTPerson download page directly on your phone.
                         </p>
 
                         {{-- Direct URL Fallback Card with Copy Link --}}
@@ -654,7 +654,7 @@
                     Frequently Asked Questions
                 </h2>
                 <p class="text-slate-600 text-xs sm:text-sm md:text-base mt-2">
-                    Everything you need to know about downloading, installing, and using NxtPerson on mobile devices.
+                    Everything you need to know about downloading, installing, and using NxTPerson on mobile devices.
                 </p>
             </div>
 
@@ -691,7 +691,7 @@
                     </a>
                     <span class="text-stone-300">•</span>
                     <a href="{{ route('about') }}" class="text-xs font-bold text-[#0c365b] hover:text-[#00875a] underline">
-                        About NxtPerson →
+                        About NxTPerson →
                     </a>
                 </div>
             </div>
@@ -751,7 +751,7 @@
             if (btnIcon) btnIcon.innerText = '';
             if (statusText) statusText.innerText = 'Active (Installed)';
             if (detectionBox) {
-                detectionBox.innerHTML = '<span class="text-emerald-800 font-bold"> NxtPerson is running as an installed application.</span>';
+                detectionBox.innerHTML = '<span class="text-emerald-800 font-bold"> NxTPerson is running as an installed application.</span>';
             }
         }
     });
@@ -772,7 +772,7 @@
             if (isIos) {
                 showIosInstructions();
             } else {
-                alert("To install NxtPerson:\n1. Tap your browser menu (⋮ in Chrome or Edge)\n2. Select 'Install app' or 'Add to Home screen'\n3. Enjoy instant full-screen access!");
+                alert("To install NxTPerson:\n1. Tap your browser menu (⋮ in Chrome or Edge)\n2. Select 'Install app' or 'Add to Home screen'\n3. Enjoy instant full-screen access!");
             }
         }
     }
@@ -782,9 +782,9 @@
         deferredPrompt = null;
         const btnText = document.getElementById('pwa-btn-text');
         const btnIcon = document.getElementById('pwa-btn-icon');
-        if (btnText) btnText.innerText = ' NxtPerson Installed!';
+        if (btnText) btnText.innerText = ' NxTPerson Installed!';
         if (btnIcon) btnIcon.innerText = '';
-        alert('NxtPerson has been installed on your home screen!');
+        alert('NxTPerson has been installed on your home screen!');
     });
 
     // 5. iOS Instructions Helper

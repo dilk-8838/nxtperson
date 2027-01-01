@@ -83,12 +83,12 @@
     </div>
 
     <!-- Main Navigation Bar with relative container for full-width mega menu positioning -->
-    <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+    <div class="w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 relative">
+        <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
             <!-- Region 1: Brand Logo (fixed, never shrinks) -->
-            <a href="{{ route('home') }}" class="flex items-center gap-2 group shrink-0 focus:outline-hidden focus:ring-2 focus:ring-[#0c365b] rounded-lg p-0.5" aria-label="NxtPerson Home">
+            <a href="{{ route('home') }}" class="flex items-center gap-2 group shrink-0 focus:outline-hidden focus:ring-2 focus:ring-[#0c365b] rounded-lg p-0.5">
                 <x-logo size="md" />
-                <span class="sr-only">NxtPerson</span>
+                <span class="sr-only">NxtPerson Home</span>
             </a>
 
             <!-- Region 2: Primary Navigation (8 direct corporate items on desktop xl+) -->
@@ -234,11 +234,10 @@
                 @if(!request()->routeIs('home') || $authUser)
                 <a href="{{ $ctaRoute }}" 
                    id="header-primary-cta" 
-                   class="inline-flex items-center justify-center gap-1.5 h-9 px-3 sm:px-3.5 text-xs font-bold rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white shadow-xs hover:shadow-md transition-all whitespace-nowrap shrink-0 group" 
-                   aria-label="{{ $ctaAriaLabel }}">
+                   class="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-9 px-2.5 sm:px-3.5 text-xs font-bold rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white shadow-xs hover:shadow-md transition-all whitespace-nowrap shrink-0 group">
                     <x-icon :name="$ctaIcon" class="w-3.5 h-3.5 shrink-0" />
                     <span>{{ $ctaLabel }}</span>
-                    <span class="hidden sm:inline group-hover:translate-x-0.5 transition-transform">→</span>
+                    <span aria-hidden="true" class="hidden sm:inline group-hover:translate-x-0.5 transition-transform">→</span>
                 </a>
                 @endif
 

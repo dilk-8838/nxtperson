@@ -63,6 +63,19 @@
                         </div>
                     </div>
                     <div>
+                        <label for="org_recovery_mode" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Recovery Mode</label>
+                        <select id="org_recovery_mode" name="recovery_mode" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 focus-visible:border-[#0c365b]">
+                            <option value="additional_owner" @selected(old('recovery_mode', 'additional_owner') === 'additional_owner')>Additional Owner Access (preserves existing legitimate owners)</option>
+                            <option value="compromised_owner" @selected(old('recovery_mode') === 'compromised_owner')>Confirmed Compromised-Owner Recovery (revokes only the specified owner)</option>
+                        </select>
+                        <p class="text-[11px] text-slate-500 mt-1">Recovery never auto-approves a pending or rejected organization, and never revokes all existing owners automatically.</p>
+                    </div>
+                    <div id="compromised_owner_field" class="{{ old('recovery_mode') === 'compromised_owner' ? '' : 'hidden' }}">
+                        <label for="org_compromised_email" class="block text-xs font-bold text-rose-800 uppercase tracking-wider mb-1">Compromised Owner Email (Only Account to Revoke)</label>
+                        <input id="org_compromised_email" type="email" name="compromised_owner_email" value="{{ old('compromised_owner_email') }}" class="w-full rounded-xl border border-rose-300 bg-rose-50/40 px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30 focus-visible:border-rose-600" placeholder="compromised-owner@organization.com">
+                        <p class="text-[11px] text-rose-700 mt-1">Only this specifically named account's ownership and active sessions will be revoked upon administrator approval.</p>
+                    </div>
+                    <div>
                         <label for="org_recovery_reason" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Reason for Recovery</label>
                         <textarea id="org_recovery_reason" name="reason" rows="3" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 focus-visible:border-[#0c365b]">{{ old('reason') }}</textarea>
                     </div>
@@ -84,4 +97,19 @@
         </div>
     </div>
 </div>
+<script>
+(() => {
+    const mode = document.getElementById('org_recovery_mode');
+    const field = document.getElementById('compromised_owner_field');
+    const email = document.getElementById('org_compromised_email');
+    if (!mode || !field || !email) return;
+    const sync = () => {
+        const isComp = mode.value === 'compromised_owner';
+        field.classList.toggle('hidden', !isComp);
+        email.required = isComp;
+    };
+    mode.addEventListener('change', sync);
+    sync();
+})();
+</script>
 @endsection

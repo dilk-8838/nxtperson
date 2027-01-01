@@ -1,10 +1,12 @@
 @props([
-    'heading' => 'Download Our Products & Solutions Catalogue',
-    'description' => 'Explore our complete directory of products and services across Agriculture, IT & Technology, and Food Packaging.',
+    'heading' => null,
+    'description' => null,
     'accent' => 'green',
 ])
 
 @php
+    $heading = $heading ?? __('extra.catalogue.default_heading');
+    $description = $description ?? __('extra.catalogue.default_desc');
     $accentStyles = match ($accent) {
         'blue' => [
             'btn' => 'bg-[#1d4ed8] hover:bg-blue-800 focus-visible:ring-blue-400',
@@ -26,7 +28,7 @@
         <div class="max-w-2xl space-y-2">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border {{ $accentStyles['badge'] }}">
                 <x-icon name="file-text" class="w-3.5 h-3.5" />
-                <span>Products Catalogue</span>
+                <span>{{ __('extra.catalogue.badge') }}</span>
             </span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
                 {{ $heading }}
@@ -40,7 +42,7 @@
             <a href="{{ route('products.catalogue') }}"
                class="min-h-[44px] px-6 py-3 rounded-xl text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071f37] {{ $accentStyles['btn'] }}">
                 <x-icon name="file-text" class="w-4 h-4" />
-                <span>Download Catalogue</span>
+                <span>{{ __('extra.catalogue.button') }}</span>
             </a>
         </div>
     </div>

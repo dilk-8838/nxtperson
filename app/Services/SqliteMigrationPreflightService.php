@@ -354,8 +354,13 @@ class SqliteMigrationPreflightService
             $artifactPath = $backupFile !== '' ? $backupDir.DIRECTORY_SEPARATOR.$backupFile : '';
 
             $isEncrypted = (bool) ($data['encrypted'] ?? false);
+            $ciphertextSha = (string) ($data['ciphertext_sha256'] ?? '');
             $hashMatches = $isEncrypted
-                ? (is_file($artifactPath) && (int) filesize($artifactPath) > 0)
+                ? (
+                    is_file($artifactPath)
+                    && (int) filesize($artifactPath) > 0
+                    && ($ciphertextSha === '' || hash_equals($ciphertextSha, (string) hash_file('sha256', $artifactPath)))
+                )
                 : ($artifactPath !== '' && is_file($artifactPath) && hash_equals($expectedSha, (string) hash_file('sha256', $artifactPath)));
 
             if (

@@ -31,7 +31,7 @@
             @endif
             @if(!empty($headers))
                 <thead>
-                    <tr class="bg-[#f9fafb] border-b border-[#e3e5e8] text-[10.5px] font-semibold uppercase tracking-[0.04em] text-slate-500">
+                    <tr class="bg-[#f9fafb] border-b border-[#e3e5e8] text-[10.5px] font-semibold uppercase tracking-[0.04em] text-slate-600">
                         @foreach($headers as $header)
                             <th scope="col" class="px-4 py-2 whitespace-nowrap">{{ $header }}</th>
                         @endforeach
@@ -53,7 +53,7 @@
     </div>
 
     @isset($footer)
-        <div class="px-4 py-2.5 border-t border-[#eceef1] bg-[#f9fafb]/80 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+        <div class="px-4 py-2.5 border-t border-[#eceef1] bg-[#f9fafb]/80 flex items-center justify-between gap-2 text-[11px] text-slate-600">
             {{ $footer }}
         </div>
     @endisset

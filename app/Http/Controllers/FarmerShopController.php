@@ -24,6 +24,10 @@ class FarmerShopController extends Controller
     {
         $user = Auth::user();
         if ($user) {
+            if (! $user->isFarmer() && ! $user->isAdmin()) {
+                abort(403, 'Farmer account required.');
+            }
+
             return $user;
         }
 
@@ -153,9 +157,12 @@ class FarmerShopController extends Controller
             ->where('user_id', $user->id)
             ->get();
 
-        $subtotal = $cartItems->sum(fn ($item) => $item->subtotal);
+        $hasUnpricedItems = $cartItems->contains(fn ($item) => ! $item->product || ! $item->product->hasAuthoritativePrice());
+        $requiresReconfirmation = $cartItems->contains(fn ($item) => $item->requiresReconfirmation());
+        $confirmationToken = FarmerCartItem::computeCartConfirmationToken($cartItems);
+        $subtotal = $cartItems->sum(fn ($item) => $item->subtotal ?? 0);
 
-        return view('farmer.cart', compact('user', 'cartItems', 'subtotal'));
+        return view('farmer.cart', compact('user', 'cartItems', 'subtotal', 'hasUnpricedItems', 'requiresReconfirmation', 'confirmationToken'));
     }
 
     /**
@@ -168,6 +175,12 @@ class FarmerShopController extends Controller
         $quantity = (int) $request->input('quantity', 1);
         if ($quantity < 1) {
             $quantity = 1;
+        }
+
+        if (! $product->hasAuthoritativePrice()) {
+            return back()->withErrors([
+                'cart' => __('messages.farmer_app.price_unavailable_cart', ['product' => $product->name]),
+            ]);
         }
 
         if (! $product->is_available || (float) $product->stock_quantity <= 0) {
@@ -184,12 +197,19 @@ class FarmerShopController extends Controller
         }
 
         if ($cartItem) {
+            if ($cartItem->unit_price_snapshot_paise === null) {
+                $cartItem->unit_price_snapshot_paise = $product->unitPricePaise();
+                $cartItem->price_snapshotted_at = now();
+                $cartItem->save();
+            }
             $cartItem->increment('quantity', $quantity);
         } else {
             FarmerCartItem::create([
                 'user_id' => $user->id,
                 'product_id' => $product->id,
                 'quantity' => $quantity,
+                'unit_price_snapshot_paise' => $product->unitPricePaise(),
+                'price_snapshotted_at' => now(),
             ]);
         }
 
@@ -238,91 +258,159 @@ class FarmerShopController extends Controller
     {
         $user = $this->getActiveFarmer();
 
-        $cartItems = FarmerCartItem::with('product')->where('user_id', $user->id)->get();
-        if ($cartItems->isEmpty()) {
-            return redirect()->route('farmer.shop')->with('warning', 'Your cart is empty.');
-        }
-
         $validated = $request->validate([
             'delivery_address' => 'required|string|max:500',
             'payment_method' => 'required|string|in:cash_on_delivery,dealer_pickup',
         ]);
 
-        DB::beginTransaction();
         try {
-            $createdOrders = [];
+            $createdOrders = \App\Support\SqliteSerializedWrite::run(function () use ($user, $validated, $request): array {
+                $cartItems = FarmerCartItem::with('product')->where('user_id', $user->id)->get();
+                if ($cartItems->isEmpty()) {
+                    return [];
+                }
 
-            foreach ($cartItems as $item) {
-                $lockedProduct = Product::where('id', $item->product_id)->lockForUpdate()->firstOrFail();
+                $lockedItems = [];
+                $errors = [];
+                $unpricedNames = [];
+                $reconfirmNames = [];
 
-                if (! $lockedProduct->is_available || (float) $lockedProduct->stock_quantity < $item->quantity) {
+                foreach ($cartItems as $item) {
+                    $lockedProduct = Product::where('id', $item->product_id)->lockForUpdate()->first();
+
+                    if (! $lockedProduct) {
+                        $errors[] = __('messages.farmer_app.missing_product_cart');
+
+                        continue;
+                    }
+
+                    if (! $lockedProduct->hasAuthoritativePrice()) {
+                        $unpricedNames[] = $lockedProduct->name;
+
+                        continue;
+                    }
+
+                    $item->setRelation('product', $lockedProduct);
+                    if ($item->requiresReconfirmation()) {
+                        $reconfirmNames[] = $lockedProduct->name;
+                    }
+
+                    if (! $lockedProduct->is_available || (float) $lockedProduct->stock_quantity < $item->quantity) {
+                        $errors[] = "Insufficient stock for '{$lockedProduct->name}'.";
+
+                        continue;
+                    }
+
+                    $supplierOrg = $lockedProduct->supplierOrganization;
+                    if (! $supplierOrg) {
+                        $errors[] = __('messages.farmer_app.supplier_missing_org', ['product' => $lockedProduct->name]);
+
+                        continue;
+                    }
+
+                    $repCheck = $supplierOrg->resolveCheckoutRepresentative();
+                    if (! $repCheck['ok'] || ! $repCheck['user']) {
+                        $msgKey = match ($repCheck['reason']) {
+                            'org_not_approved' => 'messages.farmer_app.supplier_not_approved',
+                            'ambiguous_primary_rep' => 'messages.farmer_app.supplier_ambiguous_rep',
+                            default => 'messages.farmer_app.supplier_ineligible_rep',
+                        };
+                        $errors[] = __($msgKey, ['product' => $lockedProduct->name]);
+
+                        continue;
+                    }
+
+                    $sellerUserId = $repCheck['user']->id;
+
+                    $lockedItems[] = [
+                        'item' => $item,
+                        'product' => $lockedProduct,
+                        'seller_user_id' => $sellerUserId,
+                    ];
+                }
+
+                if (! empty($unpricedNames)) {
+                    $errors[] = __('messages.farmer_app.checkout_blocked_unpriced', ['products' => implode(', ', $unpricedNames)]);
+                }
+
+                if (! empty($reconfirmNames)) {
+                    $expectedToken = FarmerCartItem::computeCartConfirmationToken($cartItems);
+                    $submittedToken = (string) $request->input('cart_confirmation_token', '');
+                    $accepted = $request->boolean('price_reconfirmation_accepted');
+                    if (! $accepted || $submittedToken === '' || ! hash_equals($expectedToken, $submittedToken)) {
+                        $errors[] = __('messages.farmer_app.checkout_reconfirmation_required', ['products' => implode(', ', $reconfirmNames)]);
+                    }
+                }
+
+                if (! empty($errors)) {
                     throw \Illuminate\Validation\ValidationException::withMessages([
-                        'cart' => ["Insufficient stock for '{$lockedProduct->name}'."],
+                        'cart' => $errors,
                     ]);
                 }
 
-                $lockedProduct->stock_quantity = max(0, round((float) $lockedProduct->stock_quantity - (float) $item->quantity, 2));
-                if ($lockedProduct->stock_quantity <= 0) {
-                    $lockedProduct->stock_quantity = 0;
-                    $lockedProduct->is_available = false;
+                $orders = [];
+
+                foreach ($lockedItems as $entry) {
+                    $item = $entry['item'];
+                    $lockedProduct = $entry['product'];
+                    $sellerUserId = $entry['seller_user_id'];
+
+                    $lockedProduct->stock_quantity = max(0, round((float) $lockedProduct->stock_quantity - (float) $item->quantity, 2));
+                    if ($lockedProduct->stock_quantity <= 0) {
+                        $lockedProduct->stock_quantity = 0;
+                        $lockedProduct->is_available = false;
+                    }
+                    $lockedProduct->save();
+
+                    $poNumber = 'PO-INPUT-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -4));
+
+                    $unitPrice = (float) $lockedProduct->unit_price;
+                    $subtotal = $unitPrice * $item->quantity;
+                    $taxAmount = $subtotal * 0.05; // 5% GST standard agri input estimate
+                    $totalAmount = $subtotal + $taxAmount;
+
+                    PurchaseOrder::create([
+                        'po_number' => $poNumber,
+                        'buyer_id' => $user->id,
+                        'seller_user_id' => $sellerUserId,
+                        'seller_type' => 'supplier',
+                        'supplier_organization_id' => $lockedProduct->supplier_organization_id,
+                        'item_type' => 'product',
+                        'product_id' => $lockedProduct->id,
+                        'item_description' => "{$lockedProduct->name} ({$lockedProduct->brand_name})",
+                        'quantity' => $item->quantity,
+                        'unit' => $lockedProduct->unit ?? 'Unit',
+                        'unit_price' => $unitPrice,
+                        'subtotal' => $subtotal,
+                        'tax_amount' => $taxAmount,
+                        'total_amount' => $totalAmount,
+                        'delivery_address' => $validated['delivery_address'],
+                        'delivery_district' => $user->district ?? $user->farmerProfile?->district ?? 'Rajkot',
+                        'status' => PurchaseOrder::STATUS_CONFIRMED,
+                        'payment_status' => PurchaseOrder::PAYMENT_PENDING,
+                        'payment_terms' => $validated['payment_method'] === 'dealer_pickup' ? 'Pay upon Dealer Store Pickup' : 'Cash on Farm-Gate Delivery (COD)',
+                    ]);
+
+                    $orders[] = $poNumber;
                 }
-                $lockedProduct->save();
 
-                $poNumber = 'PO-INPUT-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -4));
+                // Clear the cart atomically inside the serialized write
+                FarmerCartItem::where('user_id', $user->id)->delete();
 
-                $unitPrice = (float) $lockedProduct->unit_price;
-                if ($unitPrice <= 0) {
-                    $unitPrice = 450.00;
-                }
+                return $orders;
+            });
 
-                $subtotal = $unitPrice * $item->quantity;
-                $taxAmount = $subtotal * 0.05; // 5% GST standard agri input estimate
-                $totalAmount = $subtotal + $taxAmount;
-
-                $sellerUserId = $lockedProduct->supplierOrganization?->supplierMembers()->first()?->user_id
-                    ?? User::where('role', 'supplier')->value('id')
-                    ?? User::first()->id;
-
-                $order = PurchaseOrder::create([
-                    'po_number' => $poNumber,
-                    'buyer_id' => $user->id,
-                    'seller_user_id' => $sellerUserId,
-                    'seller_type' => 'supplier',
-                    'supplier_organization_id' => $lockedProduct->supplier_organization_id,
-                    'item_type' => 'product',
-                    'product_id' => $lockedProduct->id,
-                    'item_description' => "{$lockedProduct->name} ({$lockedProduct->brand_name})",
-                    'quantity' => $item->quantity,
-                    'unit' => $lockedProduct->unit ?? 'Unit',
-                    'unit_price' => $unitPrice,
-                    'subtotal' => $subtotal,
-                    'tax_amount' => $taxAmount,
-                    'total_amount' => $totalAmount,
-                    'delivery_address' => $validated['delivery_address'],
-                    'delivery_district' => $user->district ?? $user->farmerProfile?->district ?? 'Rajkot',
-                    'status' => PurchaseOrder::STATUS_CONFIRMED,
-                    'payment_status' => PurchaseOrder::PAYMENT_PENDING,
-                    'payment_terms' => $validated['payment_method'] === 'dealer_pickup' ? 'Pay upon Dealer Store Pickup' : 'Cash on Farm-Gate Delivery (COD)',
-                ]);
-
-                $createdOrders[] = $poNumber;
+            if (empty($createdOrders)) {
+                return redirect()->route('farmer.shop')->with('warning', 'Your cart is empty.');
             }
-
-            // Clear the cart
-            FarmerCartItem::where('user_id', $user->id)->delete();
-
-            DB::commit();
 
             $poList = implode(', ', $createdOrders);
 
             return redirect()->route('farmer.my-farm')
                 ->with('success', "Order placed successfully! Purchase Order(s): {$poList}. Your local dealer has received your order request.");
         } catch (\Illuminate\Validation\ValidationException $e) {
-            DB::rollBack();
-
             throw $e;
         } catch (\Throwable $e) {
-            DB::rollBack();
             \Illuminate\Support\Facades\Log::error('FarmerShop checkout failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
 
             return back()->with('warning', 'Could not complete your order right now. Please verify product availability and try again.');

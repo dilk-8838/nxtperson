@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'AI-Powered Quality Assurance & Farm-Gate Grading - Nxtperson')
-@section('meta_description', 'Nxtperson\'s planned AI computer-vision produce grading at the farm-gate, targeting post-harvest value leakage with objective quality assessment and QR traceability.')
+@section('title', 'AI-Powered Quality Assurance & Farm-Gate Grading - NxTPerson')
+@section('meta_description', 'NxTPerson\'s planned AI computer-vision produce grading at the farm-gate, targeting post-harvest value leakage with objective quality assessment and QR traceability.')
 
 @section('content')
 <div class="bg-stone-50 text-stone-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
@@ -40,13 +40,13 @@
                         Reducing Post-Harvest Quality Disputes &amp; Value Loss
                     </p>
                     <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
-                        Subjective manual grading, post-harvest mishandling, and inconsistent farm-gate inspection create avoidable disputes and reduce grower realization. Nxtperson is working toward transparent, structured quality grading workflows across the agricultural value chain.
+                        Subjective manual grading, post-harvest mishandling, and inconsistent farm-gate inspection create avoidable disputes and reduce grower realization. NxTPerson is working toward transparent, structured quality grading workflows across the agricultural value chain.
                     </p>
                     <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900">
                         <strong class="font-bold flex items-center gap-1.5 mb-1">
                             <span><x-icon name="shield-check" class="w-4 h-4 inline-block" /></span> Technical Transparency Notice:
                         </strong>
-                        This module describes Nxtperson's planned farm-gate computer vision grading architecture. The current demonstration focuses on agronomic diagnostics, micro-weather, and input discovery; physical optical sorting and automated grading hardware are forward-looking architectural capabilities.
+                        This module describes NxTPerson's planned farm-gate computer vision grading architecture. The current demonstration focuses on agronomic diagnostics, micro-weather, and input discovery; physical optical sorting and automated grading hardware are forward-looking architectural capabilities.
                     </div>
                 </div>
 
@@ -110,7 +110,7 @@
                     <div class="h-12 w-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl mb-4">
                         <x-icon name="search" class="w-4 h-4 inline-block" />
                     </div>
-                    <h3 class="text-lg font-bold text-stone-900 mb-2">The Nxtperson Solution</h3>
+                    <h3 class="text-lg font-bold text-stone-900 mb-2">The NxTPerson Solution</h3>
                     <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
                         Computer vision models evaluate produce on-farm before dispatch. Lots are sorted and matched to appropriate buyers—premium export, supermarket retail, or industrial processing.
                     </p>

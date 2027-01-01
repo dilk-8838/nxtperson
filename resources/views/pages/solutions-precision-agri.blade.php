@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Precision Agriculture & Smart Irrigation - Nxtperson')
-@section('meta_description', 'Nxtperson\'s precision agriculture vision combining satellite remote sensing, micro-weather analytics, and planned IoT smart irrigation sensors to optimize water usage and field health.')
+@section('title', 'Precision Agriculture & Smart Irrigation - NxTPerson')
+@section('meta_description', 'NxTPerson\'s precision agriculture vision combining satellite remote sensing, micro-weather analytics, and planned IoT smart irrigation sensors to optimize water usage and field health.')
 
 @section('content')
 <div class="bg-stone-50 text-stone-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
@@ -40,7 +40,7 @@
                         Up to 30% Water Savings & Real-Time Micro-Climate Telemetry
                     </p>
                     <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
-                        Water scarcity, declining water tables in North Gujarat and Saurashtra, and erratic climate patterns make resource optimization essential for sustainable yields. Nxtperson's precision agriculture architecture unites satellite vegetation spectral indexes with hyper-local weather alerts and planned IoT in-ground sensors.
+                        Water scarcity, declining water tables in North Gujarat and Saurashtra, and erratic climate patterns make resource optimization essential for sustainable yields. NxTPerson's precision agriculture architecture unites satellite vegetation spectral indexes with hyper-local weather alerts and planned IoT in-ground sensors.
                     </p>
 
                     <div class="pt-2 flex flex-wrap gap-3">

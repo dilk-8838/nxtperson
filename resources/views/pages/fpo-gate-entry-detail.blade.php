@@ -83,7 +83,7 @@
                         $isCompleted = $i < $currentStageIndex;
                         $isCurrent = $i === $currentStageIndex;
                     @endphp
-                    <div class="p-3 rounded-xl border text-center transition {{ $isCurrent ? 'bg-emerald-950/60 border-emerald-500 shadow-md shadow-emerald-950' : ($isCompleted ? 'bg-[#f8f9fb]/50 border-emerald-500/40 text-emerald-800' : 'bg-[#f8f9fb]/30 border-[#e3e5e8] text-slate-500') }}">
+                    <div class="p-3 rounded-xl border text-center transition {{ $isCurrent ? 'bg-emerald-50 border-emerald-500 text-emerald-900 shadow-xs' : ($isCompleted ? 'bg-[#f8f9fb] border-emerald-300 text-emerald-800' : 'bg-[#f8f9fb] border-[#e3e5e8] text-slate-600') }}">
                         <div class="text-xl mb-1 flex justify-center"><x-icon :name="$stage['icon']" class="w-5 h-5" /></div>
                         <div class="text-xs font-bold {{ $isCurrent ? 'text-emerald-700' : ($isCompleted ? 'text-emerald-800' : 'text-slate-500') }}">
                             {{ $stage['label'] }}
@@ -180,7 +180,7 @@
                         </dd>
                     </div>
                     @if($entry->acceptedWeightment && $entry->acceptedWeightment->discrepancy_flag)
-                        <div class="p-2.5 rounded-xl bg-rose-950/60 border border-rose-300/60 text-rose-800 text-[11px] flex items-center justify-between">
+                        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] flex items-center justify-between">
                             <span><x-icon name="info" class="w-4 h-4 inline-block" /> Discrepancy: {{ $entry->acceptedWeightment->discrepancy_percentage }}% variance</span>
                             @if($entry->acceptedWeightment->discrepancy_resolved)
                                 <span class="px-2 py-0.5 rounded bg-emerald-900 text-emerald-900 text-[10px] font-bold">Resolved</span>
@@ -365,7 +365,7 @@
                                     <td class="py-3 px-4 text-slate-700">{{ $wm->operator_name }}</td>
                                     <td class="py-3 px-4">
                                         @if($wm->discrepancy_flag)
-                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-950 text-rose-800 border border-rose-800">
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-800 border border-rose-300">
                                                 {{ $wm->discrepancy_percentage }}% variance
                                             </span>
                                             @if($wm->discrepancy_resolved)
@@ -462,12 +462,12 @@
                 <div class="bg-[#f8f9fb]/50 p-4 rounded-xl border border-[#e3e5e8] space-y-4">
                     @if($entry->acceptedWeightment && $entry->acceptedWeightment->discrepancy_flag && ! $entry->acceptedWeightment->discrepancy_resolved)
                         {{-- Discrepancy Override Form --}}
-                        <div class="p-3 bg-rose-950/40 rounded-xl border border-rose-800 space-y-3">
+                        <div class="p-3 bg-rose-50 rounded-xl border border-rose-200 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="text-xs uppercase font-bold text-rose-800 tracking-wider">
                                     <x-icon name="info" class="w-4 h-4 inline-block" /> Authorize Weight Discrepancy Override
                                 </h4>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-950/60 text-amber-900 border border-amber-300/50">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-300">
                                     Pending Independent Approval
                                 </span>
                             </div>
@@ -475,7 +475,7 @@
                                 Measured weight diverges from declared volume by {{ $entry->acceptedWeightment->discrepancy_percentage }}%. Independent two-person authorization is required before testing and approval.
                             </p>
                             @if((int) $entry->acceptedWeightment->created_by === (int) auth()->id())
-                                <div class="p-2.5 rounded-lg bg-amber-950/50 border border-amber-300/50 text-xs text-amber-200">
+                                <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-900">
                                     Two-person approval required: you recorded this weighment, so another active authorized FPO officer must authorize the discrepancy override.
                                 </div>
                             @else
@@ -760,12 +760,12 @@
                     </div>
 
                     @if($entry->latestApproval->rejection_reason)
-                        <div class="p-2.5 rounded bg-rose-950/40 border border-rose-800 text-xs text-rose-900">
+                        <div class="p-2.5 rounded bg-rose-50 border border-rose-300 text-xs text-rose-900">
                             <strong>Rejection Reason:</strong> {{ $entry->latestApproval->rejection_reason }}
                         </div>
                     @endif
 
-                    <div class="p-3 rounded-lg bg-slate-950/60 border border-[#e3e5e8] text-[11px] font-mono text-slate-700">
+                    <div class="p-3 rounded-lg bg-slate-50 border border-[#e3e5e8] text-[11px] font-mono text-slate-700">
                         <div class="text-[10px] uppercase font-bold text-slate-500 mb-0.5">Authenticated Digital Signature Record:</div>
                         {{ $entry->latestApproval->signature_attestation }}
                     </div>
@@ -836,7 +836,7 @@
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Electronic Attestation Record</label>
                             <input type="text" name="signature_attestation" value="Digitally attested and authorized by {{ $user->name }} ({{ $user->role }}) on {{ now()->toDayDateTimeString() }}"
-                                class="w-full bg-slate-950 border border-[#d6d9de] rounded-xl px-3 py-2 text-xs font-mono text-emerald-700">
+                                class="w-full bg-white border border-[#d6d9de] rounded-xl px-3 py-2 text-xs font-mono text-emerald-800">
                         </div>
 
                         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-lg shadow-emerald-900/30">
@@ -921,7 +921,7 @@
                                                     <form method="POST" action="{{ route('fpo.inventory.reversal', [$entry->id, $posting->id]) }}" class="space-y-3">
                                                         @csrf
                                                         <input type="text" name="reversal_reason" required placeholder="Reason for inventory correction..."
-                                                            class="w-full bg-slate-950 border border-[#d6d9de] rounded-xl p-2.5 text-xs text-slate-900">
+                                                            class="w-full bg-white border border-[#d6d9de] rounded-xl p-2.5 text-xs text-slate-900">
                                                         <div class="flex justify-end gap-2">
                                                             <button type="button" onclick="document.getElementById('reversalModal-{{ $posting->id }}').classList.add('hidden')"
                                                                 class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700">
@@ -945,7 +945,7 @@
 
             {{-- Post to Inventory Action (Available when Approved and not yet posted) --}}
             @if(in_array($entry->status, [\App\Models\FpoGateEntry::STATUS_APPROVED, \App\Models\FpoGateEntry::STATUS_PARTIALLY_ACCEPTED]))
-                <div class="p-4 rounded-xl bg-emerald-950/40 border border-emerald-300/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-300 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
                         <h4 class="text-sm font-bold text-emerald-800">Ready to Post {{ number_format((float)$entry->latestApproval?->accepted_quantity, 1) }} kg into Available Marketplace Stock</h4>
                         <p class="text-xs text-slate-700 mt-0.5">

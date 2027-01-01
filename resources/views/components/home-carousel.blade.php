@@ -10,16 +10,16 @@
     $slides = [
         [
             'id' => 'technology',
-            'tab' => 'Technology',
-            'eyebrow' => 'IT & Technology Service',
-            'headline' => 'Technology That Moves Business Forward.',
-            'text' => 'Helping businesses grow through enterprise software, digital transformation and dependable technology infrastructure.',
-            'primary_label' => 'Explore IT Solutions',
+            'tab' => __('site.carousel.tech_tab'),
+            'eyebrow' => __('site.carousel.tech_eyebrow'),
+            'headline' => __('site.carousel.tech_headline'),
+            'text' => __('site.carousel.tech_text'),
+            'primary_label' => __('site.carousel.tech_cta'),
             'primary_url' => route('services.it-technology'),
             'secondary_label' => null,
             'secondary_url' => null,
             'image' => $heroImage('images/generated/hero-technology.webp', 'images/services/satellite_land_mapping.jpg'),
-            'alt' => 'Modern enterprise software engineering and technology infrastructure environment',
+            'alt' => __('site.carousel.tech_alt'),
             'accent' => '#06b6d4',
             'btn_class' => 'bg-[#2563eb] hover:bg-[#102a56] focus-visible:ring-[#06b6d4]',
             'overlay' => 'from-[#071426]/94 via-[#102a56]/72 to-[#071426]/24',
@@ -27,16 +27,16 @@
         ],
         [
             'id' => 'agriculture',
-            'tab' => 'Agriculture',
-            'eyebrow' => 'Agriculture & Agritech',
-            'headline' => 'From Farm to Market.',
-            'text' => 'Empowering farmers, FPOs, agripreneurs and businesses through agricultural technology, digital trade and better market access.',
-            'primary_label' => 'Explore Agriculture',
+            'tab' => __('site.carousel.agri_tab'),
+            'eyebrow' => __('site.carousel.agri_eyebrow'),
+            'headline' => __('site.carousel.agri_headline'),
+            'text' => __('site.carousel.agri_text'),
+            'primary_label' => __('site.carousel.agri_cta'),
             'primary_url' => route('services.agriculture'),
             'secondary_label' => null,
             'secondary_url' => null,
             'image' => $heroImage('images/generated/hero-agriculture.webp', 'images/hero/hero_field_panoramic.jpg'),
-            'alt' => 'Lush green Indian agricultural farmland in morning golden sunlight',
+            'alt' => __('site.carousel.agri_alt'),
             'accent' => '#22c55e',
             'btn_class' => 'bg-[#15803d] hover:bg-[#14532d] focus-visible:ring-[#22c55e]',
             'overlay' => 'from-[#082414]/92 via-[#0d3b20]/68 to-[#0d3b20]/20',
@@ -44,16 +44,16 @@
         ],
         [
             'id' => 'packaging',
-            'tab' => 'Packaging',
-            'eyebrow' => 'Packaging & Paper Products',
-            'headline' => 'Packaging for Everyday Business.',
-            'text' => 'Discover practical packaging and disposable products for restaurants, retailers, institutions and commercial businesses.',
-            'primary_label' => 'Explore Packaging',
+            'tab' => __('site.carousel.pack_tab'),
+            'eyebrow' => __('site.carousel.pack_eyebrow'),
+            'headline' => __('site.carousel.pack_headline'),
+            'text' => __('site.carousel.pack_text'),
+            'primary_label' => __('site.carousel.pack_cta'),
             'primary_url' => route('services.food-packaging'),
             'secondary_label' => null,
             'secondary_url' => null,
             'image' => $heroImage('images/generated/hero-packaging.webp', 'images/about/farm_vision.jpg'),
-            'alt' => 'Commercial food packaging arrangement with bagasse tableware, kraft bags, paper cups and aluminium containers',
+            'alt' => __('site.carousel.pack_alt'),
             'accent' => '#ea8a2f',
             'btn_class' => 'bg-[#c65d21] hover:bg-[#292524] focus-visible:ring-[#ea8a2f]',
             'overlay' => 'from-[#1f1916]/92 via-[#292524]/70 to-[#292524]/20',
@@ -61,16 +61,16 @@
         ],
         [
             'id' => 'collaborate',
-            'tab' => 'Collaborate',
-            'eyebrow' => 'Open to Collaboration',
-            'headline' => "Let's Build Something Together.",
-            'text' => "We're open to collaborating with businesses, startups, farmers, FPOs, manufacturers, distributors, technology providers and institutions to create meaningful opportunities across industries.",
-            'primary_label' => 'Partner With Us',
+            'tab' => __('site.carousel.collab_tab'),
+            'eyebrow' => __('site.carousel.collab_eyebrow'),
+            'headline' => __('site.carousel.collab_headline'),
+            'text' => __('site.carousel.collab_text'),
+            'primary_label' => __('site.carousel.collab_cta_primary'),
             'primary_url' => route('partner-network.index'),
-            'secondary_label' => 'Contact Us',
+            'secondary_label' => __('site.carousel.collab_cta_secondary'),
             'secondary_url' => route('contact.index'),
             'image' => $heroImage('images/generated/hero-collaboration.webp', 'images/about/farmer_story.jpg'),
-            'alt' => 'Business representatives collaborating on cross-industry growth opportunities',
+            'alt' => __('site.carousel.collab_alt'),
             'accent' => '#d9a441',
             'btn_class' => 'bg-[#00875a] hover:bg-[#0c365b] focus-visible:ring-[#d9a441]',
             'overlay' => 'from-[#071f37]/94 via-[#0c365b]/72 to-[#071f37]/25',
@@ -83,7 +83,7 @@
          class="relative w-full min-h-[540px] h-[84svh] sm:h-[88svh] max-h-[820px] bg-[#071f37] overflow-hidden select-none"
          role="region"
          aria-roledescription="carousel"
-         aria-label="NxtPerson business verticals and collaboration showcase"
+         aria-label="{{ __('site.carousel.region_label') }}"
          data-interval="3500">
 
     <!-- Slides Stack -->
@@ -158,7 +158,7 @@
     <!-- Bottom Tab Navigation & Pause/Play Control -->
     <div id="hero-controls-bar" class="absolute inset-x-0 bottom-0 z-20 border-t border-white/15 bg-black/35 backdrop-blur-md">
         <div class="agri-container flex items-stretch justify-between gap-2">
-            <div class="grid grid-cols-4 flex-1 max-w-3xl" role="tablist" aria-label="Choose featured slide">
+            <div class="grid grid-cols-4 flex-1 max-w-3xl" role="tablist" aria-label="{{ __('site.carousel.tablist_label') }}">
                 @foreach($slides as $index => $slide)
                     @php $isFirst = $index === 0; @endphp
                     <button type="button"
@@ -183,7 +183,9 @@
                 <button type="button"
                         id="hero-carousel-toggle"
                         aria-pressed="false"
-                        aria-label="Pause slideshow"
+                        aria-label="{{ __('site.carousel.pause') }}"
+                        data-label-pause="{{ __('site.carousel.pause') }}"
+                        data-label-play="{{ __('site.carousel.play') }}"
                         class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-white/85 hover:text-white hover:bg-white/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                     <svg id="hero-icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <rect x="6" y="5" width="4" height="14" rx="1"/>
@@ -228,7 +230,7 @@
     function updateToggleUi() {
         if (!toggleBtn) return;
         toggleBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
-        toggleBtn.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
+        toggleBtn.setAttribute('aria-label', userPaused ? (toggleBtn.dataset.labelPlay || 'Play slideshow') : (toggleBtn.dataset.labelPause || 'Pause slideshow'));
         if (iconPause && iconPlay) {
             iconPause.classList.toggle('hidden', userPaused);
             iconPlay.classList.toggle('hidden', !userPaused);

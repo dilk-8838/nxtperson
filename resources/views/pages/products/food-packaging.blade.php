@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Food Packaging & Disposable Products - Bagasse, Paper, Aluminium, Plastic - Nxtperson')
-@section('meta_description', 'Nxtperson Food Packaging & Disposable Products: Bagasse Bowls, Plates, Paper Cups, Aluminium Foil Containers, and Plastic Food Supplies.')
+@section('title', 'Packaging & Paper Products - Bagasse, Paper, Aluminium, Plastic - NxTPerson')
+@section('meta_description', 'NxTPerson Packaging & Paper Products: Bagasse Bowls, Plates, Paper Cups, Aluminium Foil Containers, and Food Service Supplies.')
 
 @section('content')
 <div class="bg-[#fff8ee] text-[#292524] antialiased selection:bg-[#efe4d2] selection:text-[#292524]">
@@ -15,7 +15,7 @@
                     <span class="text-[#b8a382]">/</span>
                     <a href="{{ route('products.catalogue') }}" class="hover:text-[#c65d21] transition-colors">Products</a>
                     <span class="text-[#b8a382]">/</span>
-                    <span class="text-[#292524] font-bold">Food Packaging Products</span>
+                    <span class="text-[#292524] font-bold">Packaging &amp; Paper Products</span>
                 </nav>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[#292524] border border-[#d4bc99] font-semibold">
                     <span class="h-2 w-2 rounded-full bg-[#c65d21]"></span>
@@ -34,7 +34,7 @@
                         Wholesale Packaging Catalogue
                     </span>
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#292524] tracking-tight leading-[1.14]">
-                        Food Packaging &amp; Disposable Products
+                        Packaging &amp; Paper Products
                     </h1>
                     <p class="text-base sm:text-lg text-[#5c534a] leading-relaxed font-normal max-w-2xl">
                         Wholesale portfolio of sugarcane-fibre bagasse tableware, paper cups and takeaway packaging, aluminium foil containers, and commercial disposables for hospitality and food service.

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Three Core Platform Layers & Integrated Solutions • Nxtperson Private Limited')
-@section('meta_description', 'Explore Nxtperson Private Limited\'s three core platform layers — Marketplace Layer, Procurement Operations Layer, and Intelligence Layer — alongside integrated farmer agronomic services.')
+@section('title', 'Three Core Platform Layers & Integrated Solutions • NxTPerson Private Limited')
+@section('meta_description', 'Explore NxTPerson Private Limited\'s three core platform layers — Marketplace Layer, Procurement Operations Layer, and Intelligence Layer — alongside integrated farmer agronomic services.')
 
 @section('content')
 <div class="bg-slate-50 text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900 min-h-screen">
@@ -34,7 +34,7 @@
                     Three Functional Layers of the Integrated Agri-Ecosystem
                 </h1>
                 <p class="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-                    Nxtperson Private Limited organizes its agricultural technology platform into three distinct, interconnected layers designed to connect farmers, FPOs, suppliers, and institutional buyers — from discovery to physical fulfillment and data-driven intelligence.
+                    NxTPerson Private Limited organizes its agricultural technology platform into three distinct, interconnected layers designed to connect farmers, FPOs, suppliers, and institutional buyers — from discovery to physical fulfillment and data-driven intelligence.
                 </p>
                 <div class="pt-2 flex flex-wrap gap-3">
                     <a href="#platform-layers" class="px-6 py-3 rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2">
@@ -356,7 +356,7 @@
                     Integrated Farmer Services &amp; Agronomic Tools
                 </h2>
                 <p class="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
-                    Comprehensive digital and agronomic services integrated directly into the NxtPerson solutions suite, empowering farmers from soil testing and disease diagnostics to transparent farm-gate produce sales.
+                    Comprehensive digital and agronomic services integrated directly into the NxTPerson solutions suite, empowering farmers from soil testing and disease diagnostics to transparent farm-gate produce sales.
                 </p>
             </div>
 

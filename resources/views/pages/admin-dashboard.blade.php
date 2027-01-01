@@ -4,12 +4,12 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Admin Console</p>
-    <p class="text-[10.5px] text-slate-400 truncate">Platform Oversight</p>
+    <p class="text-[10.5px] text-slate-600 truncate">Platform Oversight</p>
 @endsection
 
 @section('sidebar-extra')
     <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
-        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-600">
             Triage &amp; Operations
         </p>
         <a href="{{ route('admin.index') }}" aria-current="page" class="group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] bg-white text-[#0c365b] font-semibold shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#e3e5e8]">
@@ -40,7 +40,7 @@
     </div>
 
     <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
-        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-600">
             Oversight &amp; Governance
         </p>
         <a href="{{ route('admin.users') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
@@ -132,7 +132,7 @@
                         <h2 class="font-semibold text-[13px] text-amber-950">Supplier Verification Queue</h2>
                         <p class="text-[11.5px] text-amber-800 mt-0.5 tabular-nums">{{ $pendingSuppliers }} application(s) awaiting dealer license review.</p>
                     </div>
-                    <a href="{{ route('admin.suppliers', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[11.5px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700/40">
+                    <a href="{{ route('admin.suppliers', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold text-[11.5px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700/40">
                         Review
                     </a>
                 </div>
@@ -184,7 +184,7 @@
             <tr class="hover:bg-[#f6f7f9]">
                 <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold whitespace-nowrap">
                     <a href="{{ route('advisory.show', $adv->ticket_number) }}" class="text-[#0c365b] hover:underline">{{ $adv->ticket_number }}</a>
-                    <div class="text-[10.5px] text-slate-400 font-normal tabular-nums">{{ $adv->created_at->format('d M, H:i') }}</div>
+                    <div class="text-[10.5px] text-slate-600 font-normal tabular-nums">{{ $adv->created_at->format('d M, H:i') }}</div>
                 </td>
                 <td class="px-4 py-2.5 whitespace-nowrap">
                     <div class="font-medium text-slate-900">{{ $adv->farmer_name }}</div>
@@ -199,7 +199,7 @@
                         <div class="font-medium text-emerald-900">{{ $adv->ai_diagnosis_title }}</div>
                         <div class="text-[10.5px] text-emerald-700 font-mono tabular-nums">{{ $adv->ai_confidence }}% confidence</div>
                     @else
-                        <span class="text-slate-400 italic">Processing</span>
+                        <span class="text-slate-600 italic">Processing</span>
                     @endif
                 </td>
                 <td class="px-4 py-2.5 whitespace-nowrap">

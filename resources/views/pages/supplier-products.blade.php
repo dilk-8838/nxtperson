@@ -127,7 +127,11 @@
                                         </span>
                                     </td>
                                     <td class="py-3 px-4 font-black text-stone-900">
-                                        ₹{{ number_format((float)($prod->unit_price ?? 0), 2) }} <span class="font-normal text-[10px] text-stone-500">/ {{ $prod->unit }}</span>
+                                        @if($prod->hasAuthoritativePrice())
+                                            ₹{{ number_format((float) $prod->unit_price, 2) }} <span class="font-normal text-[10px] text-stone-500">/ {{ $prod->unit }}</span>
+                                        @else
+                                            <span class="text-amber-800 font-bold text-xs">{{ __('messages.farmer_app.price_on_request') }}</span>
+                                        @endif
                                     </td>
                                     <td class="py-3 px-4 text-stone-700">
                                         {{ number_format((float)($prod->min_order_quantity ?? 1), 1) }} {{ $prod->unit }}

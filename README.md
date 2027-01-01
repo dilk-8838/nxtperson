@@ -1,10 +1,10 @@
-# NxtPerson Private Limited
+# NxTPerson Private Limited
 
 **Technology for Progress. Innovation for Impact. Sustainability for the Future.**
 
-NxtPerson Private Limited is a multi-vertical enterprise web platform built with **Laravel 13**, **PHP 8.3**, **Blade**, **Tailwind CSS v4**, **Vite v8**, and **SQLite**.
+NxTPerson Private Limited is a multi-vertical enterprise web platform built with **Laravel 13**, **PHP 8.3**, **Blade**, **Tailwind CSS v4**, **Vite v8**, and **SQLite**.
 
-> **Status:** Active Development (`TASK K5` Handover Checkpoint) · **Production Readiness:** `NO-GO` · **Deployment:** Not Authorized.
+> **Status:** Active Development (`K27B` Handover Checkpoint — **49 migrations, 112 tables, 543/543 PHPUnit tests, 5,834 assertions [Batch 3; Batch 2 was 5,842, Batch 1 was 5,836]**) · **Production Readiness:** `NO-GO` · **Deployment:** Not Authorized.
 
 ---
 
@@ -88,4 +88,4 @@ For manual steps and Linux/macOS guidance, see [docs/development/cross-machine-s
 
 ## Ownership & License
 
-Proprietary software owned by **NxtPerson Private Limited**. All rights reserved. No open-source license is granted.
+Proprietary software owned by **NxTPerson Private Limited**. All rights reserved. No open-source license is granted.

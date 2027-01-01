@@ -10,6 +10,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ReturnController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SupplierDashboardController;
 use App\Http\Controllers\SupplierDirectoryController;
 use App\Models\Crop;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 
 // Home (Database-Driven)
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Language Localization Switcher
 Route::get('/locale/{lang}', function ($lang) {
@@ -542,6 +544,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/grns/{grn}/receipt-events', [GrnController::class, 'storeReceiptEvent'])->name('grns.receipt-events.store');
     Route::post('/grns/{grn}/commercial-decision', [GrnController::class, 'commercialDecision'])->name('grns.commercial-decision');
     Route::post('/grns/{grn}/supersede', [GrnController::class, 'supersede'])->name('grns.supersede');
+    Route::post('/grns/{grn}/supersession-requests', [GrnController::class, 'requestSupersession'])->name('grns.supersession-requests.store');
+    Route::post('/grn-supersession-requests/{supersessionRequest}/approve', [GrnController::class, 'approveSupersessionRequest'])->name('grn-supersession-requests.approve');
+    Route::post('/grn-supersession-requests/{supersessionRequest}/reject', [GrnController::class, 'rejectSupersessionRequest'])->name('grn-supersession-requests.reject');
 
     // Physical Return Lifecycle (Authorize -> Quarantine Receipt -> QA Inspection -> Storage Release/Rejection)
     Route::post('/orders/{order}/returns', [ReturnController::class, 'authorizeReturn'])->name('orders.returns.store');

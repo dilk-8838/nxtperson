@@ -129,6 +129,9 @@
                                         $linkLabel = isset($link['label_key']) && \Illuminate\Support\Facades\Lang::has($link['label_key'])
                                             ? __($link['label_key'])
                                             : ($link['default_label'] ?? $link['label'] ?? '');
+                                        $linkDesc = isset($link['desc_key']) && \Illuminate\Support\Facades\Lang::has($link['desc_key'])
+                                            ? __($link['desc_key'])
+                                            : ($link['desc'] ?? '');
                                         
                                         $url = isset($link['route']) 
                                             ? route($link['route'], $link['params'] ?? []) . (!empty($link['fragment']) ? '#' . $link['fragment'] : '') 
@@ -150,15 +153,15 @@
                                                     <span class="text-xs sm:text-sm font-bold text-stone-800 group-hover/item:text-emerald-900 transition-colors leading-tight">
                                                         {{ $linkLabel }}
                                                     </span>
-                                                    @if(!empty($link['badge']))
-                                                        <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
-                                                            {{ $link['badge'] }}
+                                                    @if(!empty($link['badge']) || !empty($link['badge_key']))
+                                                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                                                            {{ (!empty($link['badge_key']) && \Illuminate\Support\Facades\Lang::has($link['badge_key'])) ? __($link['badge_key']) : ($link['badge'] ?? '') }}
                                                         </span>
                                                     @endif
                                                 </div>
-                                                @if(!empty($link['desc']))
+                                                @if($linkDesc !== '')
                                                     <p class="text-[11px] text-stone-500 group-hover/item:text-stone-600 line-clamp-1 leading-snug mt-0.5">
-                                                        {{ $link['desc'] }}
+                                                        {{ $linkDesc }}
                                                     </p>
                                                 @endif
                                             </div>
@@ -182,7 +185,7 @@
                                     <x-icon :name="$item['featured']['icon'] ?? 'leaf'" class="w-3.5 h-3.5 text-emerald-300" />
                                 </span>
                                 <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                                    Featured Focus
+                                    {{ __('extra.mega_ui.featured_focus') }}
                                 </span>
                             </div>
                             <h4 class="text-sm sm:text-base font-bold text-white mb-1.5 leading-snug">
@@ -210,9 +213,9 @@
             <div class="mt-5 pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
                 <span class="flex items-center gap-1.5">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                    <span>NxtPerson Gujarat Agritech Intelligence • All routes active</span>
+                    <span>{{ __('extra.mega_ui.bottom_status') }}</span>
                 </span>
-                <span class="text-stone-400">Press <kbd class="px-1.5 py-0.5 bg-stone-100 border border-stone-300 rounded font-mono text-[10px] text-stone-600">Esc</kbd> to close</span>
+                <span class="text-stone-400">{{ __('extra.mega_ui.esc_hint') }}</span>
             </div>
         </div>
     </div>

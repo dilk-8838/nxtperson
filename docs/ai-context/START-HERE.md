@@ -23,7 +23,13 @@ Read only the targeted architecture doc for the area you are modifying:
 - [tools-and-skills.md](tools-and-skills.md) — Project-local skills vs optional external AI tooling.
 - [resume-prompt.md](resume-prompt.md) — Copy-paste prompt to start a fresh AI session on a new machine.
 
-## 2. Non-Negotiable Ground Truth
+## 2. Owner-Executed Verification & Publication Scripts (K27B)
+- `scripts/final-preflight.ps1` — Full preflight, DB SHA-256 & isolation check, Vite build, Blade cache, PHPUnit, and optional `-RunBrowser` Playwright run.
+- `scripts/verify-portable-release.ps1` — Disposable `%TEMP%` candidate build (`composer install`, `npm ci`, fresh SQLite migrate, integrity check, PHPUnit).
+- `scripts/publish-development-branch.ps1` — Manifest-based safe GitHub sync (dry-run by default; pass `-Execute` to commit & push non-force to `handover/k5-portable-development`).
+- `scripts/publication-manifest.json` — Explicit 102-path public include list + forbidden regex patterns.
+
+## 3. Non-Negotiable Ground Truth
 - **Mandatory Global Vertical Order (`CF-005`):**
   1. **IT & Technology Service**
   2. **Agriculture & Agritech**

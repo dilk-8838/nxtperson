@@ -316,11 +316,16 @@
                                 <div class="text-[10px] text-slate-500 mt-0.5">{{ $product->package_size ?? '1 Unit' }}</div>
                             </div>
                             <div class="mt-3 pt-2 border-t border-[#d4e4d0] flex items-center justify-between gap-2">
-                                <span class="text-xs font-extrabold text-[#14532d] tabular-nums">₹{{ number_format((float) $product->unit_price) }}</span>
-                                <form action="{{ route('farmer.cart.add', $product) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" aria-label="Add {{ $product->name }} to cart" class="min-w-[34px] min-h-[34px] px-2 rounded-lg bg-[#14532d] text-white hover:bg-[#0d3b20] text-xs font-bold cursor-pointer">+</button>
-                                </form>
+                                @if($product->hasAuthoritativePrice())
+                                    <span class="text-xs font-extrabold text-[#14532d] tabular-nums">₹{{ number_format((float) $product->unit_price, 2) }}</span>
+                                    <form action="{{ route('farmer.cart.add', $product) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" aria-label="Add {{ $product->name }} to cart" class="min-w-[34px] min-h-[34px] px-2 rounded-lg bg-[#14532d] text-white hover:bg-[#0d3b20] text-xs font-bold cursor-pointer">+</button>
+                                    </form>
+                                @else
+                                    <span class="text-[11px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
+                                    <a href="{{ route('contact.index', ['product' => $product->name]) }}" class="px-2 py-1 rounded-lg bg-stone-100 text-slate-800 hover:bg-stone-200 text-[10px] font-bold">{{ __('messages.farmer_app.product_enquiry') }}</a>
+                                @endif
                             </div>
                         </article>
                     @endforeach

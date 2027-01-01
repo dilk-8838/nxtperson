@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Media & Press Releases - Nxtperson Private Limited')
-@section('meta_description', 'Official announcements, company updates, and corporate communications from Nxtperson Private Limited.')
+@section('title', 'Media & Press Releases - NxTPerson Private Limited')
+@section('meta_description', 'Official announcements, company updates, and corporate communications from NxTPerson Private Limited.')
 
 @section('content')
 <div class="bg-[#f8fafc] text-slate-900 antialiased">
@@ -29,7 +29,7 @@
                         News, Milestones &amp; Media Releases
                     </h1>
                     <p class="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
-                        Official announcements, platform releases, and corporate communications from Nxtperson Private Limited across Agriculture, IT &amp; Technology, and Food Packaging.
+                        Official announcements, platform releases, and corporate communications from NxTPerson Private Limited across Agriculture, IT &amp; Technology, and Food Packaging.
                     </p>
                 </div>
                 <div class="lg:col-span-4 lg:text-right">
@@ -63,7 +63,7 @@
                         </p>
                         <div class="pt-2 flex flex-wrap gap-3">
                             <a href="{{ route('about') }}" class="min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm transition-colors">
-                                Read About NxtPerson
+                                Read About NxTPerson
                             </a>
                             <a href="{{ route('contact.index') }}" class="min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#0c365b] border border-slate-300 font-bold text-sm transition-colors">
                                 General Enquiries
@@ -88,7 +88,7 @@
                             </div>
                             <div>
                                 <dt class="text-xs text-slate-400">Company</dt>
-                                <dd class="font-semibold text-slate-100 mt-0.5">Nxtperson Private Limited</dd>
+                                <dd class="font-semibold text-slate-100 mt-0.5">NxTPerson Private Limited</dd>
                             </div>
                         </dl>
                     </div>
@@ -124,7 +124,7 @@
     <!-- Editorial Visual Showcase Strip (3 Vertical Stories linking to live pages) -->
     <section class="py-14 sm:py-16 bg-[#f8fafc]">
         <div class="agri-container">
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight mb-8">Where NxtPerson Operates</h2>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight mb-8">Where NxTPerson Operates</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <a href="{{ route('services.it-technology') }}" class="group block rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-[#2563eb] hover:shadow-lg transition-all">
                     <div class="aspect-[16/10] overflow-hidden bg-[#071426]">

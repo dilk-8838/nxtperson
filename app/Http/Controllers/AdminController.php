@@ -95,10 +95,13 @@ class AdminController extends Controller
     {
         $query = Product::with(['manufacturer', 'category'])->orderBy('id', 'desc');
 
-        if ($request->filled('search')) {
+        if ($request->filled('search') && is_string($request->input('search'))) {
             $search = trim($request->input('search'));
-            $query->where('name', 'like', "%{$search}%")
-                ->orWhere('active_ingredient', 'like', "%{$search}%");
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $query->where(function ($q) use ($escaped): void {
+                $q->whereRaw("name LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                    ->orWhereRaw("active_ingredient LIKE ? ESCAPE '\\'", ["%{$escaped}%"]);
+            });
         }
 
         if ($request->filled('category')) {
@@ -189,7 +192,7 @@ class AdminController extends Controller
             'safety_guidelines' => $validated['safety_guidelines'] ?? null,
             'target_crops' => $request->input('target_crops', []),
             'is_featured' => $request->boolean('is_featured'),
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->boolean('is_active'),
         ]);
 
         return redirect()->route('admin.products')->with('success', "Product '{$product->name}' updated successfully.");
@@ -213,15 +216,20 @@ class AdminController extends Controller
     {
         $query = Distributor::with('products')->orderBy('id', 'desc');
 
-        if ($request->filled('search')) {
+        if ($request->filled('search') && is_string($request->input('search'))) {
             $search = trim($request->input('search'));
-            $query->where('business_name', 'like', "%{$search}%")
-                ->orWhere('name', 'like', "%{$search}%")
-                ->orWhere('pincode', 'like', "%{$search}%");
+            if ($search !== '') {
+                $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+                $query->where(function ($q) use ($escaped): void {
+                    $q->whereRaw("business_name LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("name LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("pincode LIKE ? ESCAPE '\\'", ["%{$escaped}%"]);
+                });
+            }
         }
 
-        if ($request->filled('district')) {
-            $query->where('district', $request->input('district'));
+        if ($request->filled('district') && is_string($request->input('district'))) {
+            $query->where('district', trim($request->input('district')));
         }
 
         $distributors = $query->paginate(15)->withQueryString();
@@ -418,14 +426,17 @@ class AdminController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhere('district', 'like', "%{$search}%");
-            });
+        if ($request->filled('search') && is_string($request->input('search'))) {
+            $search = trim($request->input('search'));
+            if ($search !== '') {
+                $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+                $query->where(function ($q) use ($escaped) {
+                    $q->whereRaw("name LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("email LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("phone LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("district LIKE ? ESCAPE '\\'", ["%{$escaped}%"]);
+                });
+            }
         }
 
         $users = $query->paginate(15)->withQueryString();
@@ -489,14 +500,17 @@ class AdminController extends Controller
             $query->where('category', $request->input('category'));
         }
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('authorized_representative_name', 'like', "%{$search}%")
-                    ->orWhere('district', 'like', "%{$search}%")
-                    ->orWhere('license_number', 'like', "%{$search}%");
-            });
+        if ($request->filled('search') && is_string($request->input('search'))) {
+            $search = trim($request->input('search'));
+            if ($search !== '') {
+                $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+                $query->where(function ($q) use ($escaped) {
+                    $q->whereRaw("name LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("authorized_representative_name LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("district LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("license_number LIKE ? ESCAPE '\\'", ["%{$escaped}%"]);
+                });
+            }
         }
 
         $suppliers = $query->paginate(15)->withQueryString();
@@ -567,14 +581,17 @@ class AdminController extends Controller
             $query->where('verification_status', $request->input('status'));
         }
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('registration_number', 'like', "%{$search}%")
-                    ->orWhere('authorized_representative_name', 'like', "%{$search}%")
-                    ->orWhere('district', 'like', "%{$search}%");
-            });
+        if ($request->filled('search') && is_string($request->input('search'))) {
+            $search = trim($request->input('search'));
+            if ($search !== '') {
+                $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+                $query->where(function ($q) use ($escaped) {
+                    $q->whereRaw("name LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("registration_number LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("authorized_representative_name LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("district LIKE ? ESCAPE '\\'", ["%{$escaped}%"]);
+                });
+            }
         }
 
         $fpos = $query->paginate(15)->withQueryString();
@@ -648,18 +665,21 @@ class AdminController extends Controller
             $query->where('buyer_type', $request->input('type'));
         }
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('company_name', 'like', "%{$search}%")
-                    ->orWhere('gst_number', 'like', "%{$search}%")
-                    ->orWhere('district', 'like', "%{$search}%")
-                    ->orWhereHas('user', function ($uq) use ($search) {
-                        $uq->where('name', 'like', "%{$search}%")
-                            ->orWhere('email', 'like', "%{$search}%")
-                            ->orWhere('phone', 'like', "%{$search}%");
-                    });
-            });
+        if ($request->filled('search') && is_string($request->input('search'))) {
+            $search = trim($request->input('search'));
+            if ($search !== '') {
+                $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+                $query->where(function ($q) use ($escaped) {
+                    $q->whereRaw("company_name LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("gst_number LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereRaw("district LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                        ->orWhereHas('user', function ($uq) use ($escaped) {
+                            $uq->whereRaw("name LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                                ->orWhereRaw("email LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
+                                ->orWhereRaw("phone LIKE ? ESCAPE '\\'", ["%{$escaped}%"]);
+                        });
+                });
+            }
         }
 
         $buyers = $query->paginate(15)->withQueryString();
@@ -761,6 +781,7 @@ class AdminController extends Controller
 
         return $disk->response($target->document_path, basename($target->document_path), [
             'Content-Type' => $mime,
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 }

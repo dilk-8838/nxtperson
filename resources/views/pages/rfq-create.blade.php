@@ -75,6 +75,18 @@
                     </div>
                 </div>
 
+                <!-- Bidding Mode (Decision #4) -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <label for="bidding_mode" class="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                        Bidding Mode <span class="text-red-500">*</span>
+                    </label>
+                    <select id="bidding_mode" name="bidding_mode" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:ring-1 focus:ring-emerald-600">
+                        <option value="private" {{ old('bidding_mode', 'private') === 'private' ? 'selected' : '' }}>Private / Invitation-Only RFQ (only explicitly invited eligible sellers may respond)</option>
+                        <option value="open" {{ old('bidding_mode') === 'open' ? 'selected' : '' }}>Open RFQ (all eligible, active, approved sellers matching this category may respond)</option>
+                    </select>
+                    <p class="text-[11px] text-slate-600">Private is selected by default to protect tender confidentiality. Only active, approved organizations may submit organization-based quotations.</p>
+                </div>
+
                 <!-- Quantity & Target Price -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>

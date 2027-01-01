@@ -112,6 +112,11 @@ class GoodsReceiptNote extends Model
         return $this->hasOne(GrnSupersession::class, 'replacement_grn_id');
     }
 
+    public function supersessionRequests(): HasMany
+    {
+        return $this->hasMany(GrnSupersessionRequest::class, 'original_grn_id')->orderByDesc('id');
+    }
+
     public function returns(): HasMany
     {
         return $this->hasMany(PurchaseOrderReturn::class, 'goods_receipt_note_id');

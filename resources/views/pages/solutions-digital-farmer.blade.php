@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'AI Advisory & Digital Farmer Platform - Nxtperson')
-@section('meta_description', 'Nxtperson\'s Digital Farmer Platform empowering smallholders with localized crop advisories, AI visual leaf diagnostics, expert human escalation, and APMC mandi benchmarks.')
+@section('title', 'AI Advisory & Digital Farmer Platform - NxTPerson')
+@section('meta_description', 'NxTPerson\'s Digital Farmer Platform empowering smallholders with localized crop advisories, AI visual leaf diagnostics, expert human escalation, and APMC mandi benchmarks.')
 
 @section('content')
 <div class="bg-stone-50 text-stone-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
@@ -40,7 +40,7 @@
                         Farmer-First Agronomic Intelligence in Regional Languages
                     </p>
                     <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
-                        Indian agriculture is predominantly driven by small and marginal landholdings where access to timely, scientific crop advice is constrained by distance and language barriers. Nxtperson's Digital Farmer Platform bridges this gap with regional-language crop intelligence, computer-vision diagnostic scans, and direct pathways to certified agronomists.
+                        Indian agriculture is predominantly driven by small and marginal landholdings where access to timely, scientific crop advice is constrained by distance and language barriers. NxTPerson's Digital Farmer Platform bridges this gap with regional-language crop intelligence, computer-vision diagnostic scans, and direct pathways to certified agronomists.
                     </p>
 
                     <div class="pt-2 flex flex-wrap gap-3">

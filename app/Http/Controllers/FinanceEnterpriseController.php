@@ -68,8 +68,9 @@ class FinanceEnterpriseController extends Controller
             ]);
         }
 
-        $amountPaise = Invoice::parseMoneyToPaise((string) $validated['amount']) ?? 0;
-        $caSopApproved = (bool) ($validated['ca_sop_approved'] ?? false);
+        $amountPaise = $this->parseStrictPaise((string) $validated['amount'], 'amount', true);
+        // Never trust a client-supplied boolean to satisfy CA SOP approval gates.
+        $caSopApproved = false;
         $evidencePath = $request->hasFile('evidence')
             ? $request->file('evidence')->store('private/adjustment_evidence')
             : null;
@@ -160,7 +161,7 @@ class FinanceEnterpriseController extends Controller
             ]);
         }
 
-        $amountPaise = Invoice::parseMoneyToPaise((string) $validated['amount']) ?? 0;
+        $amountPaise = $this->parseStrictPaise((string) $validated['amount'], 'amount', true);
         $this->finance->allocatePayment($payment, $invoice, $amountPaise, $validated['notes'] ?? null);
 
         return redirect()->route('invoices.show', $invoice->id)
@@ -178,7 +179,7 @@ class FinanceEnterpriseController extends Controller
             'reason' => ['required', 'string', 'max:1000'],
         ]);
 
-        $amountPaise = Invoice::parseMoneyToPaise((string) $validated['amount']) ?? 0;
+        $amountPaise = $this->parseStrictPaise((string) $validated['amount'], 'amount', true);
         $comp = $this->finance->recordCompensatingRefundOrReversal(
             $payment,
             $user,
@@ -210,13 +211,21 @@ class FinanceEnterpriseController extends Controller
             'transaction_type' => ['required', 'in:refund,reversal'],
             'amount' => ['required', 'numeric', 'min:0.01'],
             'reason' => ['required', 'string', 'max:1000'],
+            'idempotency_key' => ['nullable', 'string', 'max:128'],
             'evidence' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
-        $amountPaise = Invoice::parseMoneyToPaise((string) $validated['amount']) ?? 0;
+        $amountPaise = $this->parseStrictPaise((string) $validated['amount'], 'amount', false);
         $evidencePath = $request->hasFile('evidence')
             ? $request->file('evidence')->store('private/refund_evidence')
             : null;
+
+        $idempotencyKey = $validated['idempotency_key'] ?? $request->header('Idempotency-Key');
+        if ($idempotencyKey !== null && strlen(trim($idempotencyKey)) > 128) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'idempotency_key' => ['The idempotency key may not be greater than 128 characters.'],
+            ]);
+        }
 
         $req = $this->finance->initiateRefundRequest(
             $payment,
@@ -224,7 +233,8 @@ class FinanceEnterpriseController extends Controller
             $validated['transaction_type'],
             $amountPaise,
             $validated['reason'],
-            $evidencePath
+            $evidencePath,
+            $idempotencyKey
         );
 
         $redirect = $payment->invoice_id
@@ -232,6 +242,18 @@ class FinanceEnterpriseController extends Controller
             : route('orders.show', $payment->purchase_order_id);
 
         return redirect($redirect)->with('success', "Refund request #{$req->request_number} submitted for independent approval.");
+    }
+
+    private function parseStrictPaise(string $raw, string $field, bool $allowZero = false): int
+    {
+        $paise = Invoice::parseMoneyToPaise(trim($raw));
+        if ($paise === null || ($allowZero ? $paise < 0 : $paise <= 0)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                $field => ['Please provide a valid monetary amount with at most 2 decimal places.'],
+            ]);
+        }
+
+        return $paise;
     }
 
     public function approveRefundRequest(RefundRequest $refundRequest): RedirectResponse

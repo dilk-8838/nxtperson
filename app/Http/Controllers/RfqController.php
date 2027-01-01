@@ -59,27 +59,8 @@ class RfqController extends Controller
             return view('pages.rfq-buyer-index', compact('rfqs', 'stats', 'user'));
         }
 
-        // Seller Inbox
-        $supplierOrgIds = $user->supplierOrganizations()->pluck('supplier_organizations.id')->toArray();
-        $fpoOrgIds = $user->fpoOrganizations()->pluck('fpo_organizations.id')->toArray();
-
         $query = Rfq::with(['buyer', 'quotations'])
-            ->where(function ($q) use ($user, $supplierOrgIds, $fpoOrgIds) {
-                $q->whereHas('invitations', function ($sub) use ($user, $supplierOrgIds, $fpoOrgIds) {
-                    $sub->where('recipient_user_id', $user->id)
-                        ->orWhereIn('supplier_organization_id', $supplierOrgIds)
-                        ->orWhereIn('fpo_organization_id', $fpoOrgIds);
-                })
-                    ->orWhere(function ($openQ) use ($user) {
-                        if ($user->isFarmer()) {
-                            $openQ->where('item_type', 'produce')->where('status', Rfq::STATUS_OPEN);
-                        } elseif ($user->isSupplier()) {
-                            $openQ->where('item_type', 'supplier_product')->where('status', Rfq::STATUS_OPEN);
-                        } elseif ($user->isFpo()) {
-                            $openQ->whereIn('item_type', ['produce', 'collective_produce'])->where('status', Rfq::STATUS_OPEN);
-                        }
-                    });
-            })
+            ->visibleToSeller($user)
             ->orderBy('id', 'desc');
 
         $rfqs = $query->paginate(10)->withQueryString();
@@ -161,6 +142,7 @@ class RfqController extends Controller
             'target_delivery_date' => 'required|date|after_or_equal:today',
             'specifications' => 'nullable|string|max:2000',
             'notes' => 'nullable|string|max:1000',
+            'bidding_mode' => 'nullable|in:open,private',
             'procurement_requirement_id' => 'nullable|exists:procurement_requirements,id',
             'produce_lot_id' => 'nullable|exists:produce_lots,id',
             'product_id' => 'nullable|exists:products,id',
@@ -206,6 +188,7 @@ class RfqController extends Controller
                 'target_delivery_date' => $validated['target_delivery_date'],
                 'specifications' => $validated['specifications'] ?? null,
                 'status' => Rfq::STATUS_OPEN,
+                'bidding_mode' => $validated['bidding_mode'] ?? Rfq::BIDDING_PRIVATE,
                 'notes' => $validated['notes'] ?? null,
             ]);
 

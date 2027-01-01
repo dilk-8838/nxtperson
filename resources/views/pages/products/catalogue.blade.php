@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Master Products Catalogue - Nxtperson Private Limited')
-@section('meta_description', 'Search and filter Nxtperson products across IT & Technology Service, Agriculture & Agritech, and Packaging & Paper Products.')
+@section('title', 'Master Products Catalogue - NxTPerson Private Limited')
+@section('meta_description', 'Search and filter NxTPerson products across IT & Technology Service, Agriculture & Agritech, and Packaging & Paper Products.')
 
 @section('content')
 <div class="bg-[#f8fafc] text-slate-800 antialiased">
@@ -21,7 +21,7 @@
                         Commercial Products &amp; Solutions
                     </h1>
                     <p class="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
-                        Browse Nxtperson offerings across IT &amp; Technology Service, Agriculture &amp; Agritech, and Packaging &amp; Paper Products.
+                        Browse NxTPerson offerings across IT &amp; Technology Service, Agriculture &amp; Agritech, and Packaging &amp; Paper Products.
                     </p>
                 </div>
 

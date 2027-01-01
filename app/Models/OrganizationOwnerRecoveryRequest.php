@@ -16,6 +16,10 @@ class OrganizationOwnerRecoveryRequest extends Model
 
     public const STATUS_REJECTED = 'rejected';
 
+    public const MODE_ADDITIONAL_OWNER = 'additional_owner';
+
+    public const MODE_COMPROMISED_OWNER = 'compromised_owner';
+
     protected $fillable = [
         'request_number',
         'organization_type',
@@ -27,7 +31,11 @@ class OrganizationOwnerRecoveryRequest extends Model
         'reason',
         'supporting_document_path',
         'status',
+        'recovery_mode',
         'reviewed_by',
+        'granted_user_id',
+        'compromised_user_id',
+        'compromised_owner_email',
         'reviewed_at',
         'resolution_notes',
     ];
@@ -47,5 +55,20 @@ class OrganizationOwnerRecoveryRequest extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function grantedUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'granted_user_id');
+    }
+
+    public function compromisedUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'compromised_user_id');
+    }
+
+    public function auditLogs(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(OrganizationOwnerRecoveryAuditLog::class, 'recovery_request_id');
     }
 }

@@ -39,6 +39,27 @@ class FrontendBatchBTest extends TestCase
         $this->assertStringNotContainsString('90,000', $html);
     }
 
+    public function test_about_page_three_vertical_carousel_is_independent_and_accessible(): void
+    {
+        $html = $this->get(route('about'))->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, 'id="about-vertical-slider"'));
+        $this->assertSame(3, preg_match_all('/data-about-slide="\d+"/', $html));
+        $this->assertSame(3, preg_match_all('/data-about-dot="\d+"/', $html));
+        $this->assertStringContainsString('role="group" aria-label="Choose business vertical slide"', $html);
+        $this->assertStringContainsString('aria-pressed="true"', $html);
+        $this->assertStringContainsString('prefers-reduced-motion: reduce', $html);
+        $this->assertStringContainsString('ArrowRight', $html);
+        $this->assertStringContainsString('ArrowLeft', $html);
+
+        // Verify unique HTML id attributes inside the carousel figure
+        $start = strpos($html, 'id="about-vertical-slider"');
+        $end = strpos($html, '</figure>', $start);
+        $figureHtml = substr($html, $start, $end - $start);
+        preg_match_all('/\bid="([^"]+)"/', $figureHtml, $matches);
+        $this->assertSame(count($matches[1]), count(array_unique($matches[1])));
+    }
+
     public function test_shared_footer_industry_verticals_column_has_exactly_four_links(): void
     {
         $html = $this->get(route('home'))->assertOk()->getContent();

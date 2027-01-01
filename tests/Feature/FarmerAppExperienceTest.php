@@ -211,6 +211,34 @@ class FarmerAppExperienceTest extends TestCase
         // Add Product to Cart
         $product = Product::where('is_active', true)->first();
         $this->assertNotNull($product);
+        if (! $product->supplierOrganization?->supplierMembers()->exists()) {
+            $shopSupplier = User::factory()->create(['role' => 'supplier', 'district' => 'Rajkot']);
+            $shopOrg = \App\Models\SupplierOrganization::create([
+                'name' => 'Gujarat Agro Center Supplier',
+                'slug' => 'gac-supplier-'.rand(100, 999),
+                'business_type' => 'dealer',
+                'operating_address' => 'Gondal Road',
+                'district' => 'Rajkot',
+                'state' => 'Gujarat',
+                'pincode' => '360311',
+                'authorized_representative_name' => $shopSupplier->name,
+                'contact_email' => 'gac-supplier@test.in',
+                'contact_phone' => '9876500121',
+                'verification_status' => \App\Models\SupplierOrganization::STATUS_APPROVED,
+            ]);
+            \App\Models\SupplierMember::create([
+                'supplier_organization_id' => $shopOrg->id,
+                'user_id' => $shopSupplier->id,
+                'role_in_org' => 'owner',
+                'status' => 'active',
+                'is_primary_contact' => true,
+            ]);
+            $product->update(['supplier_organization_id' => $shopOrg->id]);
+        }
+
+        if (! $product->hasAuthoritativePrice()) {
+            $product->update(['unit_price' => 450.00]);
+        }
 
         $addResponse = $this->actingAs($this->farmer)->post(route('farmer.cart.add', $product), [
             'quantity' => 2,

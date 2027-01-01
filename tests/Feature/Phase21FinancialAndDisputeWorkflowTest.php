@@ -233,7 +233,7 @@ class Phase21FinancialAndDisputeWorkflowTest extends TestCase
             $this->assertSame('applied', $adj->fresh()->status);
         }
 
-        // 4. Tax adjustment (Admin + CA SOP) -> bilateral counterparty approves
+        // 4. Tax adjustment: client-supplied ca_sop_approved boolean must NOT grant CA SOP approval (K36-D)
         $this->actingAs($admin)
             ->post(route('invoices.adjustments.store', $invoice->id), [
                 'adjustment_type' => InvoiceAdjustment::TYPE_TAX_ADJUSTMENT,
@@ -241,10 +241,11 @@ class Phase21FinancialAndDisputeWorkflowTest extends TestCase
                 'reason' => 'GST rate reconciliation',
                 'ca_sop_approved' => true,
             ])
-            ->assertRedirect();
-        $taxAdj = InvoiceAdjustment::where('adjustment_type', InvoiceAdjustment::TYPE_TAX_ADJUSTMENT)->firstOrFail();
-        $this->actingAs($admin)->post(route('invoices.adjustments.approve', $taxAdj->id))->assertStatus(403); // Admin cannot self-approve
-        $this->actingAs($buyerOwner)->post(route('invoices.adjustments.approve', $taxAdj->id))->assertRedirect();
+            ->assertSessionHasErrors('ca_sop_approved');
+        $this->assertDatabaseMissing('invoice_adjustments', [
+            'invoice_id' => $invoice->id,
+            'adjustment_type' => InvoiceAdjustment::TYPE_TAX_ADJUSTMENT,
+        ]);
 
         // 5. Write-off -> sellerManager (non-senior) denied approval (403), sellerOwner / buyerOwner allowed
         $this->actingAs($buyerFinance)

@@ -24,13 +24,13 @@ class DownloadAppPageTest extends TestCase
         $response = $this->get(route('download-app'));
 
         $response->assertOk();
-        $response->assertSee('Download NxtPerson App | NxtPerson Agritech');
+        $response->assertSee('Download NxTPerson App | NxTPerson Agritech');
         $response->assertSee('Your Agriculture Marketplace.');
         $response->assertSee('Now in Your Pocket.');
-        $response->assertSee('Choose How You Want to Use NxtPerson');
+        $response->assertSee('Choose How You Want to Use NxTPerson');
         $response->assertSee('Everything You Need, One App');
         $response->assertSee('How to Get Started in 3 Simple Steps');
-        $response->assertSee('Get NxtPerson on Your Phone');
+        $response->assertSee('Get NxTPerson on Your Phone');
         $response->assertSee('Frequently Asked Questions');
 
         // Check All 3 Distribution Options

@@ -75,7 +75,7 @@ class MegaMenuNavigationTest extends TestCase
         $this->get(route('services.agriculture.agripreneur'))->assertOk()->assertSee('For Agripreneurs', false);
         $this->get(route('services.agriculture.institutional-buyers'))->assertOk()->assertSee('Complete Procurement Control', false);
         $this->get(route('services.it-technology'))->assertOk()->assertSee('IT Consulting & Digital Transformation');
-        $this->get(route('services.food-packaging'))->assertOk()->assertSee('Food Packaging & Disposable Solutions');
+        $this->get(route('services.food-packaging'))->assertOk()->assertSee('Packaging & Paper Products');
         $this->get(route('products.catalogue'))->assertOk()->assertSee('Commercial Products & Solutions');
         $this->get(route('products.it'))->assertOk()->assertSee('CCTV Surveillance Systems', false);
         $this->get(route('products.food-packaging'))->assertOk()->assertSee('Bagasse Products', false);

@@ -609,8 +609,9 @@ CODE;
     }
 
     /**
-     * Requirement 12: Verify database journal mode.
-     * Documents and verifies whether SQLite is operating under delete, memory, or WAL journal mode.
+     * Requirement 12: Deterministic SQLite journal mode verification.
+     * Verifies both WAL and DELETE modes on isolated disposable file-backed databases
+     * (never touches existing development or review databases).
      */
     public function test_12_database_journal_mode_verification(): void
     {
@@ -621,13 +622,53 @@ CODE;
             $this->assertContains(strtolower($testJournalMode), ['memory', 'delete', 'wal', 'truncate', 'persist', 'off']);
         }
 
-        // 2. Inspect actual configured production SQLite database file if present
-        $prodDbPath = database_path('database.sqlite');
-        if (file_exists($prodDbPath)) {
-            $prodPdo = new \PDO('sqlite:'.$prodDbPath);
-            $prodJournal = $prodPdo->query('PRAGMA journal_mode')->fetchColumn();
-            $this->assertNotNull($prodJournal);
-            $this->assertSame('delete', strtolower($prodJournal));
+        // 2. Verify fresh-installation default SQLite config (Decision #5: retain WAL)
+        $this->assertSame('WAL', strtoupper((string) config('database.connections.sqlite.journal_mode')));
+
+        // 3. Deterministic file-backed verification of BOTH WAL and DELETE modes
+        foreach (['wal', 'delete'] as $expectedMode) {
+            $tmpDb = tempnam(sys_get_temp_dir(), 'nxt_jm_'.$expectedMode.'_');
+            $this->assertNotFalse($tmpDb);
+
+            try {
+                $pdo = new \PDO('sqlite:'.$tmpDb);
+                $pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+                $pdo->exec('PRAGMA foreign_keys = ON');
+                $actualMode = strtolower((string) $pdo->query('PRAGMA journal_mode = '.strtoupper($expectedMode))->fetchColumn());
+                $this->assertSame($expectedMode, $actualMode);
+                $this->assertSame(1, (int) $pdo->query('PRAGMA foreign_keys')->fetchColumn());
+
+                // Verify transaction integrity under this journal mode
+                $pdo->exec('CREATE TABLE t_parent (id INTEGER PRIMARY KEY)');
+                $pdo->exec('CREATE TABLE t_child (id INTEGER PRIMARY KEY, parent_id INTEGER NOT NULL REFERENCES t_parent(id) ON DELETE RESTRICT)');
+                $pdo->beginTransaction();
+                $pdo->exec('INSERT INTO t_parent (id) VALUES (1)');
+                $pdo->exec('INSERT INTO t_child (id, parent_id) VALUES (10, 1)');
+                $pdo->commit();
+                $this->assertSame(1, (int) $pdo->query('SELECT COUNT(*) FROM t_child')->fetchColumn());
+
+                // Rollback check
+                $pdo->beginTransaction();
+                $pdo->exec('INSERT INTO t_parent (id) VALUES (2)');
+                $pdo->rollBack();
+                $this->assertSame(1, (int) $pdo->query('SELECT COUNT(*) FROM t_parent')->fetchColumn());
+
+                // Foreign key enforcement check
+                $fkBlocked = false;
+                try {
+                    $pdo->exec('INSERT INTO t_child (id, parent_id) VALUES (11, 999)');
+                } catch (\PDOException) {
+                    $fkBlocked = true;
+                }
+                $this->assertTrue($fkBlocked, "FK constraint must be enforced under {$expectedMode} mode.");
+                $pdo = null;
+            } finally {
+                foreach (['', '-wal', '-shm', '-journal'] as $suffix) {
+                    if (file_exists($tmpDb.$suffix)) {
+                        @unlink($tmpDb.$suffix);
+                    }
+                }
+            }
         }
     }
 

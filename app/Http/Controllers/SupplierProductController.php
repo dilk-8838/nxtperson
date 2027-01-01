@@ -159,7 +159,7 @@ class SupplierProductController extends Controller
             'category_slug' => 'required|string|exists:product_categories,slug',
             'manufacturer_id' => 'nullable|exists:manufacturers,id',
             'unit' => 'required|string|max:50',
-            'unit_price' => 'required|numeric|min:0.01|max:1000000',
+            'unit_price' => 'nullable|numeric|decimal:0,2|min:0.01|max:1000000',
             'min_order_quantity' => 'required|numeric|min:1|max:100000',
             'stock_quantity' => 'required|numeric|min:0|max:1000000',
             'active_ingredient' => 'nullable|string|max:200',
@@ -199,7 +199,7 @@ class SupplierProductController extends Controller
             'active_ingredient' => $validated['active_ingredient'] ?? null,
             'package_size' => $validated['package_size'] ?? $validated['unit'],
             'unit' => $validated['unit'],
-            'unit_price' => $validated['unit_price'],
+            'unit_price' => isset($validated['unit_price']) && $validated['unit_price'] !== '' ? $validated['unit_price'] : null,
             'min_order_quantity' => $validated['min_order_quantity'],
             'stock_quantity' => $validated['stock_quantity'],
             'description' => $validated['description'],
@@ -250,7 +250,7 @@ class SupplierProductController extends Controller
             'brand_name' => 'nullable|string|max:100',
             'category_slug' => 'required|string|exists:product_categories,slug',
             'unit' => 'required|string|max:50',
-            'unit_price' => 'required|numeric|min:0.01|max:1000000',
+            'unit_price' => 'nullable|numeric|decimal:0,2|min:0.01|max:1000000',
             'min_order_quantity' => 'required|numeric|min:1|max:100000',
             'stock_quantity' => 'required|numeric|min:0|max:1000000',
             'active_ingredient' => 'nullable|string|max:200',
@@ -279,7 +279,9 @@ class SupplierProductController extends Controller
         $product->brand_name = $validated['brand_name'] ?? $product->brand_name;
         $product->category_slug = $validated['category_slug'];
         $product->unit = $validated['unit'];
-        $product->unit_price = $validated['unit_price'];
+        if (array_key_exists('unit_price', $validated)) {
+            $product->unit_price = $validated['unit_price'] !== '' ? $validated['unit_price'] : null;
+        }
         $product->min_order_quantity = $validated['min_order_quantity'];
         $product->stock_quantity = $validated['stock_quantity'];
         $product->active_ingredient = $validated['active_ingredient'] ?? null;

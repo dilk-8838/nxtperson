@@ -155,7 +155,7 @@
                                     <a href="{{ route('fpo.gate-entries.show', $entry->id) }}" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-600 text-slate-800 font-semibold text-[11px]">
                                         Inspect
                                     </a>
-                                    <a href="{{ route('fpo.reports.show', $entry->id) }}" class="px-2.5 py-1 rounded bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30 font-semibold text-[11px]">
+                                    <a href="{{ route('fpo.reports.show', $entry->id) }}" class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold text-[11px]">
                                         Report
                                     </a>
                                 </td>

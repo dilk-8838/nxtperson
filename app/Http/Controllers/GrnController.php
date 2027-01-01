@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\GoodsReceiptNote;
+use App\Models\GrnSupersessionRequest;
 use App\Models\Shipment;
 use App\Models\User;
 use App\Services\GrnService;
@@ -43,7 +44,7 @@ class GrnController extends Controller
     {
         $this->authorize('view', $grn);
 
-        $grn->load(['purchaseOrder', 'shipment.items', 'warehouse', 'lineItems', 'receiptEvents', 'weightments', 'samples', 'qualityTests', 'approvals']);
+        $grn->load(['purchaseOrder', 'shipment.items', 'warehouse', 'lineItems', 'receiptEvents', 'weightments', 'samples', 'qualityTests', 'approvals', 'supersessionRequests.requester', 'supersessionRequests.reviewer', 'supersessionRequests.replacementGrn']);
 
         return view('pages.enterprise.grn-show', compact('grn'));
     }
@@ -137,29 +138,106 @@ class GrnController extends Controller
         return redirect()->route('grns.show', $grn->id)->with('success', 'Incremental physical receipt recorded.');
     }
 
-    public function supersede(Request $request, GoodsReceiptNote $grn, GrnService $grnService): RedirectResponse
+    /**
+     * Retired single-step supersession endpoint (Decision #1).
+     * Rejects raw secondary_authorizer_email execution in favor of two-step authenticated approval.
+     */
+    public function supersede(Request $request, GoodsReceiptNote $grn): RedirectResponse
+    {
+        Auth::user() ?? abort(401);
+        $this->authorize('supersede', $grn);
+
+        return redirect()->route('grns.show', $grn->id)
+            ->withErrors(['supersession' => 'Single-step GRN supersession is disabled. Submit a supersession request for independent approval by a second authenticated authorizer.']);
+    }
+
+    /**
+     * Step 1: Request GRN supersession (no operational change applied until independently approved).
+     */
+    public function requestSupersession(Request $request, GoodsReceiptNote $grn, GrnService $grnService): RedirectResponse
     {
         $user = Auth::user() ?? abort(401);
         $this->authorize('supersede', $grn);
 
         $validated = $request->validate([
             'replacement_grn_id' => ['required', 'integer', 'exists:goods_receipt_notes,id'],
-            'secondary_authorizer_email' => ['required', 'email', 'exists:users,email'],
             'reason' => ['required', 'string', 'max:1000'],
         ]);
 
         $replacement = GoodsReceiptNote::findOrFail($validated['replacement_grn_id']);
-        $secondary = User::where('email', $validated['secondary_authorizer_email'])->firstOrFail();
+        $supRequest = $grnService->requestSupersession($grn, $replacement, $user, $validated['reason']);
 
-        if (! $secondary->isAdmin()
-            && ! $secondary->can('commercialDecide', $grn)
-            && ! $secondary->can('finalizePhysical', $grn)) {
-            abort(403, 'Secondary authorizer lacks procurement or warehouse governance authority.');
+        return redirect()->route('grns.show', $grn->id)
+            ->with('success', "Supersession request #{$supRequest->request_number} submitted for independent approval.");
+    }
+
+    /**
+     * Step 2 (Approve) & Step 3 (Atomic Execution): Independent eligible actor approves & executes supersession.
+     */
+    public function approveSupersessionRequest(Request $request, GrnSupersessionRequest $supersessionRequest, GrnService $grnService): RedirectResponse
+    {
+        $user = Auth::user() ?? abort(401);
+        $original = $supersessionRequest->originalGrn ?? abort(404);
+
+        if ($user->isSuspended() || (
+            ! $user->isAdmin()
+            && ! $user->can('commercialDecide', $original)
+            && ! $user->can('supersede', $original)
+        )) {
+            abort(403, 'You lack authority to approve this GRN supersession request.');
         }
 
-        $grnService->supersedeGrn($grn, $replacement, $user, $secondary, $validated['reason']);
+        if ((int) $user->id === (int) $supersessionRequest->requested_by) {
+            return redirect()->route('grns.show', $original->id)
+                ->withErrors(['supersession' => 'Separation of duties violation: you cannot approve your own GRN supersession request.']);
+        }
 
-        return redirect()->route('grns.show', $replacement->id)
-            ->with('success', "GRN #{$grn->grn_number} formally superseded by #{$replacement->grn_number}.");
+        $validated = $request->validate([
+            'decision_notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $supersession = $grnService->approveSupersessionRequest(
+            $supersessionRequest,
+            $user,
+            $validated['decision_notes'] ?? null
+        );
+
+        return redirect()->route('grns.show', $supersession->replacement_grn_id)
+            ->with('success', "GRN supersession request #{$supersessionRequest->request_number} approved and executed (#{$supersession->supersession_number}).");
+    }
+
+    /**
+     * Step 2 (Reject): Independent eligible actor rejects pending supersession request.
+     */
+    public function rejectSupersessionRequest(Request $request, GrnSupersessionRequest $supersessionRequest, GrnService $grnService): RedirectResponse
+    {
+        $user = Auth::user() ?? abort(401);
+        $original = $supersessionRequest->originalGrn ?? abort(404);
+
+        if ($user->isSuspended() || (
+            ! $user->isAdmin()
+            && ! $user->can('commercialDecide', $original)
+            && ! $user->can('supersede', $original)
+        )) {
+            abort(403, 'You lack authority to reject this GRN supersession request.');
+        }
+
+        if ((int) $user->id === (int) $supersessionRequest->requested_by) {
+            return redirect()->route('grns.show', $original->id)
+                ->withErrors(['supersession' => 'Separation of duties violation: you cannot review your own GRN supersession request.']);
+        }
+
+        $validated = $request->validate([
+            'decision_notes' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $grnService->rejectSupersessionRequest(
+            $supersessionRequest,
+            $user,
+            $validated['decision_notes']
+        );
+
+        return redirect()->route('grns.show', $original->id)
+            ->with('success', "GRN supersession request #{$supersessionRequest->request_number} rejected.");
     }
 }

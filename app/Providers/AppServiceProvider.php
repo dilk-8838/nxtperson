@@ -54,11 +54,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if ($customHotFile = env('VITE_HOT_FILE')) {
+        if ($customHotFile = config('app.vite_hot_file')) {
             Vite::useHotFile((string) $customHotFile);
         }
 
-        if (filter_var(env('APP_FORCE_HTTPS', false), FILTER_VALIDATE_BOOLEAN)) {
+        if ((bool) config('app.force_https', false)) {
             URL::forceScheme('https');
         }
 

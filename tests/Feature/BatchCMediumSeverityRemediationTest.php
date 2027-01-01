@@ -362,6 +362,13 @@ class BatchCMediumSeverityRemediationTest extends TestCase
             'contact_phone' => '9876500120',
             'verification_status' => SupplierOrganization::STATUS_APPROVED,
         ]);
+        \App\Models\SupplierMember::create([
+            'supplier_organization_id' => $supOrg->id,
+            'user_id' => $supplier->id,
+            'role' => 'owner',
+            'status' => 'active',
+            'is_primary' => true,
+        ]);
 
         $mfg = Manufacturer::create([
             'name' => 'GNFC',

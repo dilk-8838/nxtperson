@@ -56,16 +56,30 @@
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
                         <div class="font-bold">#{{ $rec->request_number }} ({{ $rec->organization_type }} #{{ $rec->organization_id }}) — {{ strtoupper($rec->status) }}</div>
                         <div class="text-slate-600">{{ $rec->requester_name }} &bull; {{ $rec->requester_email }}</div>
+                        <div class="text-[11px] text-slate-600">
+                            Mode: <span class="font-semibold uppercase">{{ str_replace('_', ' ', $rec->recovery_mode ?? 'additional_owner') }}</span>
+                            @if($rec->compromised_owner_email)
+                                &bull; Target Revoke: <span class="font-mono text-rose-700">{{ $rec->compromised_owner_email }}</span>
+                            @endif
+                            @if($rec->granted_user_id)
+                                &bull; Granted User ID: <span class="font-mono text-emerald-700">#{{ $rec->granted_user_id }}</span>
+                            @endif
+                        </div>
                         @if($rec->status === 'pending')
-                            <form action="{{ route('admin.enterprise.recovery.review', $rec->id) }}" method="POST" class="flex flex-wrap gap-2">
+                            <form action="{{ route('admin.enterprise.recovery.review', $rec->id) }}" method="POST" class="flex flex-wrap gap-2" data-confirm="Process organization owner recovery request #{{ $rec->request_number }}? Compromised-owner mode revokes only the specified account and its sessions.">
                                 @csrf
-                                <select name="decision" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                                <select name="decision" aria-label="Decision" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
                                     <option value="approve">Approve</option>
                                     <option value="reject">Reject</option>
                                 </select>
-                                <input type="email" name="target_user_email" value="{{ $rec->requester_email }}" placeholder="Target Email" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
-                                <input type="text" name="resolution_notes" required placeholder="Resolution notes" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
-                                <button type="submit" class="px-3 py-1 rounded-lg bg-[#00875a] text-white font-bold">Process</button>
+                                <select name="recovery_mode" aria-label="Recovery Mode" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                                    <option value="additional_owner" @selected(($rec->recovery_mode ?? 'additional_owner') === 'additional_owner')>Additional Owner</option>
+                                    <option value="compromised_owner" @selected($rec->recovery_mode === 'compromised_owner')>Compromised Owner</option>
+                                </select>
+                                <input type="email" name="target_user_email" value="{{ $rec->requester_email }}" placeholder="Target Grant Email" aria-label="Target Grant Email" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                                <input type="email" name="compromised_owner_email" value="{{ $rec->compromised_owner_email }}" placeholder="Compromised Email (if revoking)" aria-label="Compromised Owner Email" class="rounded-lg border border-rose-300 px-2 py-1 text-xs">
+                                <input type="text" name="resolution_notes" required placeholder="Resolution notes" aria-label="Resolution notes" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                                <button type="submit" class="px-3 py-1 rounded-lg bg-[#00875a] text-white font-bold cursor-pointer">Process</button>
                             </form>
                         @endif
                     </div>

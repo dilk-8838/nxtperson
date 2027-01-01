@@ -214,16 +214,9 @@ class InvoiceController extends Controller
             || $order->items()->exists();
 
         if ($isStructuredOrder) {
-            $hasAcceptedGrn = $order->goodsReceiptNotes()
-                ->where('status', GoodsReceiptNote::STATUS_FINALIZED)
-                ->where('commercial_status', GoodsReceiptNote::COMMERCIAL_ACCEPTED)
-                ->exists();
-
-            if (! $hasAcceptedGrn) {
-                throw ValidationException::withMessages([
-                    'order' => 'Structured warehouse Purchase Orders require a finalized and commercially accepted GRN before invoicing.',
-                ]);
-            }
+            throw ValidationException::withMessages([
+                'order' => 'Structured warehouse Purchase Orders must be invoiced from a finalized, commercially accepted GRN so only accepted quantities are billed.',
+            ]);
         }
 
         try {

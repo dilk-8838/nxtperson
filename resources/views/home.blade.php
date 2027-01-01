@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Nxtperson Private Limited — IT & Technology, Agriculture, Packaging & Paper Products')
-@section('meta_description', 'Nxtperson Private Limited operates across IT & Technology Service, Agriculture & Agritech, and Packaging & Paper Products.')
+@section('title', __('site.meta.home_title'))
+@section('meta_description', __('site.meta.home_description'))
 
 @section('content')
 <!-- ==============================================================================================
@@ -18,14 +18,14 @@
         <div class="max-w-3xl mx-auto text-center mb-10 sm:mb-12">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-[#0c365b] text-xs font-bold tracking-wide uppercase mb-3">
                 <x-icon name="briefcase" class="w-4 h-4 text-[#0c365b]" />
-                <span>Our Business Verticals</span>
+                <span>{{ __('messages.home_corporate.verticals_badge') }}</span>
             </div>
             <h2 class="text-3xl sm:text-4xl lg:text-[2.5rem] font-extrabold text-[#0c365b] tracking-tight leading-[1.15]">
-                Three Distinct Industry Solutions.
-                <span class="block text-[#00875a] mt-1">One Unified Vision for Sustainable Impact.</span>
+                {{ __('messages.home_corporate.verticals_heading_1') }}
+                <span class="block text-[#00875a] mt-1">{{ __('messages.home_corporate.verticals_heading_2') }}</span>
             </h2>
             <p class="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed max-w-2xl mx-auto">
-                Operating across IT &amp; Technology Service, Agriculture &amp; Agritech, and Packaging &amp; Paper Products to bridge traditional practices with modern, measurable execution.
+                {{ __('messages.home_corporate.verticals_subtitle') }}
             </p>
         </div>
 
@@ -35,39 +35,39 @@
                 <div>
                     <div class="relative aspect-[16/9] bg-[#071426] overflow-hidden">
                         <img src="{{ file_exists(public_path('images/generated/hero-technology.webp')) ? asset('images/generated/hero-technology.webp') : asset('images/services/satellite_land_mapping.jpg') }}"
-                             alt="Enterprise IT infrastructure and glass server architecture"
+                             alt="{{ __('site.home.v1_alt') }}"
                              width="1344" height="756"
                              loading="eager"
                              decoding="async"
                              class="w-full h-full object-cover object-right group-hover:scale-[1.03] transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-[#071426]/85 via-[#071426]/20 to-transparent"></div>
-                        <span class="absolute top-3.5 left-3.5 text-[11px] font-extrabold uppercase tracking-wider text-[#eff6ff] bg-[#102a56]/90 border border-[#06b6d4]/40 px-3 py-1 rounded-full">Vertical 01</span>
-                        <span class="absolute bottom-3 left-3.5 right-3.5 text-xs font-semibold text-[#bfdbfe]">Enterprise Software &amp; Security</span>
+                        <span class="absolute top-3.5 left-3.5 text-[11px] font-extrabold uppercase tracking-wider text-[#eff6ff] bg-[#102a56]/90 border border-[#06b6d4]/40 px-3 py-1 rounded-full">{{ __('site.home.v1_badge') }}</span>
+                        <span class="absolute bottom-3 left-3.5 right-3.5 text-xs font-semibold text-[#bfdbfe]">{{ __('site.home.v1_caption') }}</span>
                     </div>
                     <div class="p-6 sm:p-7 space-y-4">
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-[#102a56] leading-snug">IT &amp; Technology Service</h2>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-[#102a56] leading-snug">{{ __('site.home.v1_title') }}</h2>
                         <p class="text-sm text-[#3c4f6b] leading-relaxed">
-                            Empowering startups and enterprises through practical technology: IT consulting, custom supply chain ERP, web development, cloud hosting, design, and hardware integration.
+                            {{ __('site.home.v1_desc') }}
                         </p>
                         <ul class="pt-2 space-y-2 text-xs font-semibold text-[#071426]">
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-[#2563eb] shrink-0"></span>
-                                <a href="{{ route('services.it-technology') }}#consulting" class="hover:text-[#2563eb] focus-visible:outline-hidden focus-visible:underline transition-colors">IT Consulting &amp; Transformation</a>
+                                <a href="{{ route('services.it-technology') }}#consulting" class="hover:text-[#2563eb] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v1_item_1') }}</a>
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-[#2563eb] shrink-0"></span>
-                                <a href="{{ route('services.it-technology') }}#erp" class="hover:text-[#2563eb] focus-visible:outline-hidden focus-visible:underline transition-colors">Custom ERP &amp; Enterprise Software</a>
+                                <a href="{{ route('services.it-technology') }}#erp" class="hover:text-[#2563eb] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v1_item_2') }}</a>
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-[#2563eb] shrink-0"></span>
-                                <a href="{{ route('products.it') }}" class="hover:text-[#2563eb] focus-visible:outline-hidden focus-visible:underline transition-colors">CCTV, POS, Firewalls &amp; LED Displays</a>
+                                <a href="{{ route('products.it') }}" class="hover:text-[#2563eb] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v1_item_3') }}</a>
                             </li>
                         </ul>
                     </div>
                 </div>
                 <div class="px-6 sm:px-7 pb-6 sm:pb-7 pt-5 border-t border-[#d8e4f5]">
                     <a href="{{ route('services.it-technology') }}" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#2563eb] hover:bg-[#102a56] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2563eb]">
-                        <span>Explore IT Solutions</span>
+                        <span>{{ __('site.home.v1_cta') }}</span>
                     </a>
                 </div>
             </article>
@@ -77,39 +77,39 @@
                 <div>
                     <div class="relative aspect-[16/9] bg-[#14532d] overflow-hidden">
                         <img src="{{ asset('images/hero/hero_field_panoramic.jpg') }}"
-                             alt="Indian agricultural farmland representing NxtPerson Agriculture and Agritech"
+                             alt="{{ __('site.home.v2_alt') }}"
                              width="640" height="360"
                              loading="lazy"
                              decoding="async"
                              class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-[#14532d]/85 via-[#14532d]/20 to-transparent"></div>
-                        <span class="absolute top-3.5 left-3.5 text-[11px] font-extrabold uppercase tracking-wider text-white bg-[#14532d]/90 border border-white/25 px-3 py-1 rounded-full backdrop-blur-xs">Vertical 02</span>
-                        <span class="absolute bottom-3 left-3.5 right-3.5 text-xs font-semibold text-[#eaf4e8]">Farm-Gate to Institutional Markets</span>
+                        <span class="absolute top-3.5 left-3.5 text-[11px] font-extrabold uppercase tracking-wider text-white bg-[#14532d]/90 border border-white/25 px-3 py-1 rounded-full backdrop-blur-xs">{{ __('site.home.v2_badge') }}</span>
+                        <span class="absolute bottom-3 left-3.5 right-3.5 text-xs font-semibold text-[#eaf4e8]">{{ __('site.home.v2_caption') }}</span>
                     </div>
                     <div class="p-6 sm:p-7 space-y-4">
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-[#14532d] leading-snug">Agriculture &amp; Agritech</h2>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-[#14532d] leading-snug">{{ __('site.home.v2_title') }}</h2>
                         <p class="text-sm text-[#3f5a47] leading-relaxed">
-                            From seed to market, empowering farmers, FPOs, agripreneurs, and institutional buyers with digital trade, precision agronomy, soil testing, and quality grading.
+                            {{ __('site.home.v2_desc') }}
                         </p>
                         <ul class="pt-2 space-y-2 text-xs font-semibold text-[#14281b]">
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-[#15803d] shrink-0"></span>
-                                <a href="{{ route('services.agriculture.farmer') }}" class="hover:text-[#15803d] focus-visible:outline-hidden focus-visible:underline transition-colors">Farmer Services (Nxtperson Kisan App)</a>
+                                <a href="{{ route('services.agriculture.farmer') }}" class="hover:text-[#15803d] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v2_item_1') }}</a>
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-[#15803d] shrink-0"></span>
-                                <a href="{{ route('services.agriculture.agripreneur') }}" class="hover:text-[#15803d] focus-visible:outline-hidden focus-visible:underline transition-colors">Agripreneur Services (FPO Aggregation)</a>
+                                <a href="{{ route('services.agriculture.agripreneur') }}" class="hover:text-[#15803d] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v2_item_2') }}</a>
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-[#15803d] shrink-0"></span>
-                                <a href="{{ route('services.agriculture.institutional-buyers') }}" class="hover:text-[#15803d] focus-visible:outline-hidden focus-visible:underline transition-colors">Institutional Buyer Procurement Suite</a>
+                                <a href="{{ route('services.agriculture.institutional-buyers') }}" class="hover:text-[#15803d] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v2_item_3') }}</a>
                             </li>
                         </ul>
                     </div>
                 </div>
                 <div class="px-6 sm:px-7 pb-6 sm:pb-7 pt-5 border-t border-[#d4e4d0]/80">
                     <a href="{{ route('services.agriculture') }}" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#15803d] hover:bg-[#14532d] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#15803d]">
-                        <span>Explore Agriculture Services</span>
+                        <span>{{ __('site.home.v2_cta') }}</span>
                     </a>
                 </div>
             </article>
@@ -119,39 +119,39 @@
                 <div>
                     <div class="relative aspect-[16/9] bg-[#292524] overflow-hidden">
                         <img src="{{ file_exists(public_path('images/generated/hero-packaging.webp')) ? asset('images/generated/hero-packaging.webp') : asset('images/about/farm_vision.jpg') }}"
-                             alt="Commercial food packaging arrangement with bagasse tableware, kraft bags, paper cups and aluminium containers"
+                             alt="{{ __('site.home.v3_alt') }}"
                              width="1344" height="756"
                              loading="lazy"
                              decoding="async"
                              class="w-full h-full object-cover object-right group-hover:scale-[1.03] transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-[#292524]/85 via-[#292524]/20 to-transparent"></div>
-                        <span class="absolute top-3.5 left-3.5 text-[11px] font-extrabold uppercase tracking-wider text-white bg-[#292524]/90 border border-[#ea8a2f]/40 px-3 py-1 rounded-full">Vertical 03</span>
-                        <span class="absolute bottom-3 left-3.5 right-3.5 text-xs font-semibold text-[#ffedd5]">Takeaway &amp; Commercial Supplies</span>
+                        <span class="absolute top-3.5 left-3.5 text-[11px] font-extrabold uppercase tracking-wider text-white bg-[#292524]/90 border border-[#ea8a2f]/40 px-3 py-1 rounded-full">{{ __('site.home.v3_badge') }}</span>
+                        <span class="absolute bottom-3 left-3.5 right-3.5 text-xs font-semibold text-[#ffedd5]">{{ __('site.home.v3_caption') }}</span>
                     </div>
                     <div class="p-6 sm:p-7 space-y-4">
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-[#292524] leading-snug">Packaging &amp; Paper Products</h2>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-[#292524] leading-snug">{{ __('site.home.v3_title') }}</h2>
                         <p class="text-sm text-[#5c534a] leading-relaxed">
-                            Commercial packaging and disposable solutions: sugarcane-fibre bagasse tableware, paper cups and wraps, aluminium foil containers, and takeaway essentials.
+                            {{ __('site.home.v3_desc') }}
                         </p>
                         <ul class="pt-2 space-y-2 text-xs font-semibold text-[#292524]">
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-[#c65d21] shrink-0"></span>
-                                <a href="{{ route('products.food-packaging') }}#bagasse" class="hover:text-[#c65d21] focus-visible:outline-hidden focus-visible:underline transition-colors">Bagasse Bowls, Plates &amp; Meal Trays</a>
+                                <a href="{{ route('products.food-packaging') }}#bagasse" class="hover:text-[#c65d21] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v3_item_1') }}</a>
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-[#c65d21] shrink-0"></span>
-                                <a href="{{ route('products.food-packaging') }}#paper" class="hover:text-[#c65d21] focus-visible:outline-hidden focus-visible:underline transition-colors">Paper Cups, Boxes &amp; Carry Bags</a>
+                                <a href="{{ route('products.food-packaging') }}#paper" class="hover:text-[#c65d21] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v3_item_2') }}</a>
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-[#c65d21] shrink-0"></span>
-                                <a href="{{ route('products.food-packaging') }}#aluminium" class="hover:text-[#c65d21] focus-visible:outline-hidden focus-visible:underline transition-colors">Aluminium Foil Containers &amp; Rolls</a>
+                                <a href="{{ route('products.food-packaging') }}#aluminium" class="hover:text-[#c65d21] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v3_item_3') }}</a>
                             </li>
                         </ul>
                     </div>
                 </div>
                 <div class="px-6 sm:px-7 pb-6 sm:pb-7 pt-5 border-t border-[#e5d5bc]">
                     <a href="{{ route('services.food-packaging') }}" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#c65d21] hover:bg-[#292524] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#c65d21]">
-                        <span>Explore Packaging Products</span>
+                        <span>{{ __('site.home.v3_cta') }}</span>
                     </a>
                 </div>
             </article>
@@ -168,23 +168,23 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center">
             <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                 <div class="text-3xl sm:text-4xl font-extrabold text-[#0c365b]">25+</div>
-                <div class="text-sm font-bold text-slate-800 mt-1">Products &amp; Solutions</div>
-                <p class="text-xs text-slate-600 mt-0.5">Across IT, Agriculture &amp; Packaging</p>
+                <div class="text-sm font-bold text-slate-800 mt-1">{{ __('site.home.stat_1_label') }}</div>
+                <p class="text-xs text-slate-600 mt-0.5">{{ __('site.home.stat_1_sub') }}</p>
             </div>
             <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                 <div class="text-3xl sm:text-4xl font-extrabold text-[#0c365b]">20+</div>
-                <div class="text-sm font-bold text-slate-800 mt-1">Projects in 5 Industries</div>
-                <p class="text-xs text-slate-600 mt-0.5">Active enterprise rollouts</p>
+                <div class="text-sm font-bold text-slate-800 mt-1">{{ __('site.home.stat_2_label') }}</div>
+                <p class="text-xs text-slate-600 mt-0.5">{{ __('site.home.stat_2_sub') }}</p>
             </div>
             <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                 <div class="text-3xl sm:text-4xl font-extrabold text-[#00875a]">3</div>
-                <div class="text-sm font-bold text-slate-800 mt-1">Business Verticals</div>
-                <p class="text-xs text-slate-600 mt-0.5">IT, Agriculture &amp; Packaging</p>
+                <div class="text-sm font-bold text-slate-800 mt-1">{{ __('site.home.stat_3_label') }}</div>
+                <p class="text-xs text-slate-600 mt-0.5">{{ __('site.home.stat_3_sub') }}</p>
             </div>
             <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs">
                 <div class="text-3xl sm:text-4xl font-extrabold text-[#00875a]">2026</div>
-                <div class="text-sm font-bold text-slate-800 mt-1">Established</div>
-                <p class="text-xs text-slate-600 mt-0.5">Technology &amp; Innovation</p>
+                <div class="text-sm font-bold text-slate-800 mt-1">{{ __('site.home.stat_4_label') }}</div>
+                <p class="text-xs text-slate-600 mt-0.5">{{ __('site.home.stat_4_sub') }}</p>
             </div>
         </div>
 
@@ -192,14 +192,25 @@
         <div class="pt-6 border-t border-slate-200/80">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-600 shrink-0">
-                    Partner Ecosystem:
+                    {{ __('site.home.partner_ecosystem') }}
                 </span>
                 <div class="flex items-center gap-3 sm:gap-5 flex-wrap justify-center text-xs font-extrabold text-slate-800">
-                    <span class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-2xs">iHub</span>
-                    <span class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-2xs">AIC</span>
-                    <span class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-2xs">Adani</span>
-                    <span class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-2xs">IFFCO</span>
-                    <span class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-2xs">GSFC</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs inline-flex items-center justify-center h-12">
+                        <img src="{{ asset('images/partners/ihub.jpg') }}" alt="{{ __('extra.partners_alt.ihub') }}" width="96" height="40" loading="lazy" decoding="async" class="h-8 w-auto object-contain">
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs inline-flex items-center justify-center h-12">
+                        <img src="{{ asset('images/partners/aic-anand.jpg') }}" alt="AIC Anand Foundation — Anand Agricultural University" width="140" height="40" loading="lazy" decoding="async" class="h-8 w-auto object-contain rounded-sm">
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs inline-flex items-center justify-center h-12">
+                        <img src="{{ asset('images/partners/sgpack.jpg') }}" alt="SG Pack" width="110" height="36" loading="lazy" decoding="async" class="h-8 w-auto object-contain">
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs inline-flex items-center justify-center h-12">
+                        <img src="{{ asset('images/partners/iffco.jpg') }}" alt="{{ __('extra.partners_alt.iffco') }}" width="84" height="44" loading="lazy" decoding="async" class="h-9 w-auto object-contain">
+                    </span>
+                    <span class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-2xs inline-flex items-center justify-center h-12">GSFC</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs inline-flex items-center justify-center h-12">
+                        <img src="{{ asset('images/partners/gnfc.jpg') }}" alt="GNFC" width="44" height="44" loading="lazy" decoding="async" class="h-9 w-auto object-contain">
+                    </span>
                 </div>
             </div>
         </div>
@@ -218,8 +229,8 @@
                     <x-icon name="leaf" class="w-5 h-5" />
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-[#0c365b] leading-snug">Better Market Access</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed mt-0.5">Directly connect with verified buyers and suppliers.</p>
+                    <h3 class="text-sm font-bold text-[#0c365b] leading-snug">{{ __('site.home.b1_title') }}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed mt-0.5">{{ __('site.home.b1_desc') }}</p>
                 </div>
             </div>
 
@@ -229,8 +240,8 @@
                     <x-icon name="shield-check" class="w-5 h-5" />
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-[#0c365b] leading-snug">Transparent Trade</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed mt-0.5">Quality, quantity and pricing with complete transparency.</p>
+                    <h3 class="text-sm font-bold text-[#0c365b] leading-snug">{{ __('site.home.b2_title') }}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed mt-0.5">{{ __('site.home.b2_desc') }}</p>
                 </div>
             </div>
 
@@ -240,8 +251,8 @@
                     <x-icon name="trending-up" class="w-5 h-5" />
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-[#0c365b] leading-snug">Higher Productivity</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed mt-0.5">Access to inputs, services and expert advisory.</p>
+                    <h3 class="text-sm font-bold text-[#0c365b] leading-snug">{{ __('site.home.b3_title') }}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed mt-0.5">{{ __('site.home.b3_desc') }}</p>
                 </div>
             </div>
 
@@ -251,8 +262,8 @@
                     <x-icon name="sprout" class="w-5 h-5" />
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-[#0c365b] leading-snug">Climate Resilience</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed mt-0.5">Data-driven insights for sustainable farming.</p>
+                    <h3 class="text-sm font-bold text-[#0c365b] leading-snug">{{ __('site.home.b4_title') }}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed mt-0.5">{{ __('site.home.b4_desc') }}</p>
                 </div>
             </div>
 
@@ -262,8 +273,8 @@
                     <x-icon name="handshake" class="w-5 h-5" />
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-[#0c365b] leading-snug">Stronger Value Chain</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed mt-0.5">End-to-end support from farm to market.</p>
+                    <h3 class="text-sm font-bold text-[#0c365b] leading-snug">{{ __('site.home.b5_title') }}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed mt-0.5">{{ __('site.home.b5_desc') }}</p>
                 </div>
             </div>
         </div>

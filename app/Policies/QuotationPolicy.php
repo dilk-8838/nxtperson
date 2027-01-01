@@ -2,7 +2,9 @@
 
 namespace App\Policies;
 
+use App\Models\FpoOrganization;
 use App\Models\Quotation;
+use App\Models\SupplierOrganization;
 use App\Models\User;
 
 class QuotationPolicy
@@ -13,30 +15,40 @@ class QuotationPolicy
      */
     public function view(User $user, Quotation $quotation): bool
     {
+        if ($user->isSuspended()) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
 
         // RFQ buyer can view quotations submitted on their RFQ
-        if ($quotation->rfq && $quotation->rfq->buyer_id === $user->id) {
+        if ($quotation->rfq && (int) $quotation->rfq->buyer_id === (int) $user->id) {
             return true;
         }
 
-        // The seller user who submitted the quote
-        if ($quotation->seller_user_id === $user->id) {
-            return true;
+        // Individual (non-organizational) seller user who submitted the quote
+        if (! $quotation->supplier_organization_id && ! $quotation->fpo_organization_id) {
+            return (int) $quotation->seller_user_id === (int) $user->id;
         }
 
-        // Member of supplier organization
+        // Active member of non-suspended supplier organization
         if ($quotation->supplier_organization_id) {
-            if ($user->supplierOrganizations()->where('supplier_organizations.id', $quotation->supplier_organization_id)->exists()) {
+            if ($user->supplierOrganizations()
+                ->where('supplier_organizations.id', $quotation->supplier_organization_id)
+                ->where('supplier_organizations.verification_status', '!=', SupplierOrganization::STATUS_SUSPENDED)
+                ->exists()) {
                 return true;
             }
         }
 
-        // Member of FPO organization
+        // Active member of non-suspended FPO organization
         if ($quotation->fpo_organization_id) {
-            if ($user->fpoOrganizations()->where('fpo_organizations.id', $quotation->fpo_organization_id)->exists()) {
+            if ($user->fpoOrganizations()
+                ->where('fpo_organizations.id', $quotation->fpo_organization_id)
+                ->where('fpo_organizations.verification_status', '!=', FpoOrganization::STATUS_SUSPENDED)
+                ->exists()) {
                 return true;
             }
         }
@@ -49,11 +61,11 @@ class QuotationPolicy
      */
     public function accept(User $user, Quotation $quotation): bool
     {
-        if (! $quotation->isAcceptable()) {
+        if ($user->isSuspended() || ! $quotation->isAcceptable()) {
             return false;
         }
 
-        return $user->isAdmin() || ($quotation->rfq && $quotation->rfq->buyer_id === $user->id);
+        return $user->isAdmin() || ($quotation->rfq && (int) $quotation->rfq->buyer_id === (int) $user->id);
     }
 
     /**
@@ -61,11 +73,11 @@ class QuotationPolicy
      */
     public function reject(User $user, Quotation $quotation): bool
     {
-        if (! $quotation->isPending()) {
+        if ($user->isSuspended() || ! $quotation->isPending()) {
             return false;
         }
 
-        return $user->isAdmin() || ($quotation->rfq && $quotation->rfq->buyer_id === $user->id);
+        return $user->isAdmin() || ($quotation->rfq && (int) $quotation->rfq->buyer_id === (int) $user->id);
     }
 
     /**
@@ -73,7 +85,7 @@ class QuotationPolicy
      */
     public function update(User $user, Quotation $quotation): bool
     {
-        if (! $quotation->isPending()) {
+        if ($user->isSuspended() || ! $quotation->isPending()) {
             return false;
         }
 
@@ -81,16 +93,23 @@ class QuotationPolicy
             return true;
         }
 
-        if ($quotation->seller_user_id === $user->id) {
-            return true;
+        // Individual (non-organizational) seller user who submitted the quote
+        if (! $quotation->supplier_organization_id && ! $quotation->fpo_organization_id) {
+            return (int) $quotation->seller_user_id === (int) $user->id;
         }
 
         if ($quotation->supplier_organization_id) {
-            return $user->supplierOrganizations()->where('supplier_organizations.id', $quotation->supplier_organization_id)->exists();
+            return $user->supplierOrganizations()
+                ->where('supplier_organizations.id', $quotation->supplier_organization_id)
+                ->where('supplier_organizations.verification_status', '!=', SupplierOrganization::STATUS_SUSPENDED)
+                ->exists();
         }
 
         if ($quotation->fpo_organization_id) {
-            return $user->fpoOrganizations()->where('fpo_organizations.id', $quotation->fpo_organization_id)->exists();
+            return $user->fpoOrganizations()
+                ->where('fpo_organizations.id', $quotation->fpo_organization_id)
+                ->where('fpo_organizations.verification_status', '!=', FpoOrganization::STATUS_SUSPENDED)
+                ->exists();
         }
 
         return false;

@@ -73,7 +73,7 @@ class ClientDocumentAlignmentTest extends TestCase
     {
         $response = $this->get(route('ecosystem.index'));
         $response->assertOk();
-        $response->assertSee('The Nxtperson Agricultural Ecosystem', false);
+        $response->assertSee('The NxTPerson Agricultural Ecosystem', false);
         $response->assertSee('Smallholder Farmers', false);
         $response->assertSee('FPOs & Cooperatives', false);
         $response->assertSee('Input Manufacturers', false);

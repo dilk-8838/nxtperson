@@ -1,26 +1,21 @@
-# Current checkpoint — 28 December 2026 (`TASK-K5B` Complete Locally — Push Paused)
-**`TASK K5B` COMPLETE LOCALLY (`Push PAUSED: GitHub repo returned HTTP 200 PUBLIC` | `REM-003B`–`008` paused | Production NO-GO).**
-- **GitHub Handover Branch:** `handover/k5-portable-development`
-  - Last pushed remote SHA: `3c7288d252fd91beb38064b3717d7e21d7b1f981`
-  - **CRITICAL:** Unauthenticated HTTP HEAD probe on `https://github.com/dilk-8838/nxtperson` returned **`HTTP 200` (PUBLIC)**. Further `git push` is **PAUSED** until owner confirms visibility or switches repository to Private.
-  - Git history scan (`git log --all`): **`0` sensitive files, `0` secret patterns**.
-- **Clean-Checkout Portability Rehearsal (`%TEMP%\nxtperson_k5b_clean`, `3c7288d`):**
-  - `composer install --no-interaction --prefer-dist`: **`116` installs, `0` updates, `0` removals**, `package:discover` DONE.
-  - `npm ci --ignore-scripts`: **passed**.
-  - Fresh `.env` + `php artisan key:generate`: **passed**.
-  - Fresh disposable SQLite DB: **all `45` migrations executed cleanly** (`2026_12_23_000001` in `133.23ms`).
-  - SQLite integrity: **`integrity=ok`, `fk_violations=0`, `tables=110`, `triggers=38`, `indexes=201`, `migrations=45`**.
-  - `php artisan route:list --except-vendor`: **`323` lines**.
-  - `npm run build`: **`979ms`** (`app-DozzRQvU.css` `212.91 kB` / `31.77 kB` gzip, `app-BYH7oBn9.js` `0.05 kB`), `manifest.json=True`, `public/hot=False`.
-  - `php artisan view:cache`: **passed** (`Blade templates cached successfully`).
-  - Full PHPUnit suite in clean clone (`task-335`, 512M): **`508/509` passed (`5,626` assertions, `297,285 ms`, exit 1)**; sole failure was **`CommercialPaymentIntegrityTest::test_12_database_journal_mode_verification:630`** (`expected 'delete', actual 'wal'`) — real portability finding: `config/database.php:42` defaults fresh DBs to `WAL` while original dev DB uses `delete` and the test hardcodes `delete` when `database/database.sqlite` exists. *(Do not weaken assertion without owner confirmation on `WAL` vs `DELETE`.)*
-- **Live `database/database.sqlite` SHA-256:** `289E0011E88992BDC3AB614327EBD49CE267E0B744F826AF4BF67EEE7511925E` (unchanged).
-- **All 12 Specialist Agents Completed Across K5 + K5B:**
-  - K5: `context-manager`, `system-architect`, `security-auditor`, `devops-engineer`, `frontend-engineer`, `qa-engineer`.
-  - K5B: `backend-engineer`, `database-engineer`, `business-logic-auditor`, `performance-engineer`, `documentation-agent`, `orchestrator`.
-- **Architecture Docs Suite Complete (8 core docs):** `system-overview`, `frontend-architecture`, `backend-architecture`, `database-architecture`, `authentication-and-authorization`, `business-and-financial-workflows`, `api-and-integrations`, `security-and-deployment`.
-- **Pending Owner Decisions:**
-  1. **URGENT:** Confirm GitHub repo visibility (`https://github.com/dilk-8838/nxtperson` is currently `PUBLIC` HTTP 200) before pushing further commits.
-  2. Confirm `WAL` vs `DELETE` journal mode for fresh production DB & `CommercialPaymentIntegrityTest:630`.
-  3. Existing K5 decisions: distributor dashboard theme (`corporate` vs `agriculture`), buyer delivery confirmation & PO cancellation rules, production demo route policy, legacy preview archival (`DTD-008`, 75 dirty root report/script entries), off-site backup provider (`AUD-006`), missing approved policy PDF `NxtPerson-Policies-and-Terms-Client-Review (1).pdf`, verified LinkedIn URL(s) (`OBS-002`), distributor review DB onboarding & `2026_12_23_000001` rollout (`OBS-001` / `CR-009`), CA sign-off (`DTD-014`), Hindi/Gujarati `CF-005` label review, unsandboxed browser visual acceptance (360–1440px).
-- **Next Recommended Task:** After owner resolves repo visibility, begin **TASK K6 — Security & Authorization Remediation**.
+# Current checkpoint — 29 December 2026 (`K28–K31` Complete Locally)
+**`K28–K31` COMPLETE LOCALLY | Production: `NO-GO` | Full Report: `MASTER-K28-K31-REPORT.md` | No Git commit or push.**
+
+- **GitHub Handover Branch:** `handover/k5-portable-development` (last local commit `089e3f79ed0fbe9974eb245c2fbbc389dc325d70`, last pushed remote SHA `3c7288d252fd91beb38064b3717d7e21d7b1f981`).
+  - **Repository Visibility:** **`PUBLIC` (HTTP 200)** — explicitly **acknowledged owner choice** (do not re-raise as blocker).
+- **Latest Verified Baseline (supersedes historical K5B `45` migrations / `508/509` tests):**
+  - **PHPUnit:** Full run **`549/551` passed (`5,894` assertions)** + 2 updated brand-casing tests re-run **`10/10` passed (`97` assertions)** (`551` total tests verified; owner `final-preflight.ps1 -RunBrowser` captures fresh single-run baseline). Prior Step 1 owner run was `543/543` (`5,827` assertions, `55/55` Chromium smoke checks).
+  - **Database Schema (disposable fresh migrated SQLite):** **`49` migrations, `112` tables (`103` app + `8` framework + `1` internal), `203` explicit indexes (`85` unique), `43` triggers, `278` foreign keys, `integrity_check=ok`, `0` FK violations**.
+  - **Routes:** **`326` unique registrations** (`297` unique URIs; `330` GET/POST/PUT/PATCH/DELETE combos).
+  - **Security Remediation (`K19-F` dedup):** **`21` verified resolved** (`5` Critical, `12` High, `4` Medium), `4` partially resolved, `22` open/owner/CA-gated (`47` unique tracked).
+  - **Image Optimization (`K17-C`):** 27 oversized images reduced **`21.17 MB → 2.83 MB` (`-86.6%`)**; total `public/images/` **`27.36 MB → 9.02 MB` (`-18.34 MB`, `-67.0%`)**.
+  - **Live `database/database.sqlite` SHA-256:** **`F38F79365419CA821D69580B7639CE278964D6391452C5C14FCCE956D5DC633C`** (`size=1,171,456`, `mtime=2026-12-29T15:55:03+05:30`, `INTEGRITY=ok`, `FK_VIOLATIONS=0`, `MIGRATIONS_COUNT=15`, `SESSIONS_MAX_ACTIVITY_IST=2026-12-29T15:55:03+05:30` — normal `SESSION_DRIVER=database` browsing writes during active `php artisan serve`; prior baseline was `A7692B81...`).
+- **Client Items Completed:** `CF-001`–`CF-008`, `OBS-002` (Snehal Talati, Karan Bhatt, Dilkhush Labana `https://www.linkedin.com/in/dilkhushlabana13/`; Rajesh Talati intentionally unset), partner ordering (`i-Hub → AIC Anand Foundation/AAU → SG Pack → IFFCO → GSFC → GNFC`), WCAG 2.2 `Pause`/`Play` toggle.
+- **Remaining Owner / External Gates:**
+  1. Unsandboxed owner browser run: `.\scripts\run-k21-browser-suite.ps1` (`360–1440px`).
+  2. CA sign-off: [docs/planning/CA-REVIEW-REQUIRED.md](file:///c:/Users/Dilkhush%20Labana/Desktop/NXTperson%20website/docs/planning/CA-REVIEW-REQUIRED.md) (`DTD-014` / `FIN-CF-001`–`005`).
+  3. Missing legal PDF: `NxtPerson-Policies-and-Terms-Client-Review (1).pdf`.
+  4. Off-site backup provider (`AUD-006`).
+  5. Distributor verification migration (`2026_12_23_000001`) rollout on dev/review DBs (`OBS-001`).
+  6. Remaining non-CA owner items: `pending`/`rejected` supplier/FPO recovery eligibility, `pending` users on open RFQs, demo routes unregistered vs 403 in prod, Hindi/Gujarati native review.
+- **Consolidated Reports:** `TASK-K27B-REPORT.md`, `MASTER-BATCH-3-K23-K27.md`, `MASTER-BATCH-2-K20-K22.md`, `MASTER-BATCH-1-K17-K19.md`, `PROJECT-METRICS-VERIFIED.md`, `TASK-K16B-REPORT.md`.

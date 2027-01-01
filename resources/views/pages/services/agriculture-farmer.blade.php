@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Farmer Services - Nxtperson Farmer App')
-@section('meta_description', 'Nxtperson Farmer App: Your Complete Farm-to-Market Agriculture Solution. Soil testing, farm tagging, weather alerts, advisory, and market linkages.')
+@section('title', 'Farmer Services - NxTPerson Farmer App')
+@section('meta_description', 'NxTPerson Farmer App: Your Complete Farm-to-Market Agriculture Solution. Soil testing, farm tagging, weather alerts, advisory, and market linkages.')
 
 @section('content')
 <div class="bg-[#fafcf7] text-[#14281b] antialiased selection:bg-[#eaf4e8] selection:text-[#14532d]">
@@ -43,13 +43,13 @@
                     </p>
 
                     <p class="text-base sm:text-lg text-[#dcfce7]/90 leading-relaxed max-w-2xl">
-                        The Nxtperson Farmer App brings soil health, crop planning, advisory, weather alerts, resource management, and market access into one practical workflow built for daily farm decisions.
+                        The NxTPerson Farmer App brings soil health, crop planning, advisory, weather alerts, resource management, and market access into one practical workflow built for daily farm decisions.
                     </p>
 
                     <div class="flex flex-wrap items-center gap-4 pt-2">
                         <a href="{{ route('download-app') }}" class="min-h-[48px] inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-[#052e16] font-extrabold text-sm sm:text-base shadow-md transition-colors">
                             <x-icon name="smartphone" class="w-5 h-5 text-[#052e16]" />
-                            <span>Get Nxtperson Kisan App</span>
+                            <span>Get NxTPerson Kisan App</span>
                         </a>
                         <a href="{{ route('farmer.dashboard') }}" class="min-h-[48px] inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm sm:text-base border border-white/40 transition-colors">
                             <span>Open Web Farmer Portal</span>
@@ -63,7 +63,7 @@
                         <div class="flex items-center justify-between pb-4 border-b border-emerald-800/80">
                             <div>
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Official Mobile App</span>
-                                <h2 class="text-xl font-extrabold text-white">Nxtperson Kisan</h2>
+                                <h2 class="text-xl font-extrabold text-white">NxTPerson Kisan</h2>
                             </div>
                             <span class="px-2.5 py-1 rounded-md bg-[#00875a] text-white text-xs font-bold">Android &amp; PWA</span>
                         </div>

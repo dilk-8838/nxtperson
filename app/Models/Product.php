@@ -61,19 +61,69 @@ class Product extends Model
     }
 
     /**
-     * Resolve effective unit price, falling back to parsed price guide if unit_price column was not populated.
+     * Resolve authoritative persisted unit price only (OD-FIN-001, F1A-REV-002).
+     * Never invent a fallback price, derive a price from price_guide, or silently round
+     * invalid precision (e.g. 0.005, 10.015) into a binding price.
      */
-    public function getUnitPriceAttribute($val): float
+    public function getUnitPriceAttribute($val): ?string
     {
-        if ($val !== null && (float) $val > 0) {
-            return (float) $val;
+        if ($val === null || $val === '' || is_bool($val)) {
+            return null;
         }
 
-        if (! empty($this->price_guide) && preg_match('/₹\s*([0-9,]+(?:\.[0-9]+)?)/u', $this->price_guide, $m)) {
-            return (float) str_replace(',', '', $m[1]);
+        if (is_float($val) && ! is_finite($val)) {
+            return null;
         }
 
-        return 450.00;
+        if (! is_int($val) && ! is_float($val) && ! is_string($val)) {
+            return null;
+        }
+
+        $raw = is_string($val) ? trim($val) : (string) $val;
+        if ($raw === '' || ! preg_match('/^\d+(?:\.(\d+))?$/', $raw, $m)) {
+            return null;
+        }
+
+        $fraction = $m[1] ?? '';
+        if (strlen($fraction) > 2 && rtrim(substr($fraction, 2), '0') !== '') {
+            return null;
+        }
+
+        [$intPart] = explode('.', $raw);
+        $paiseStr = str_pad(substr($fraction, 0, 2), 2, '0', STR_PAD_RIGHT);
+        $normalizedInt = ltrim($intPart, '0');
+        if ($normalizedInt === '') {
+            $normalizedInt = '0';
+        }
+
+        if ($normalizedInt === '0' && $paiseStr === '00') {
+            return null;
+        }
+
+        return "{$normalizedInt}.{$paiseStr}";
+    }
+
+    /**
+     * Determine whether this product has a valid positive authoritative unit price.
+     */
+    public function hasAuthoritativePrice(): bool
+    {
+        return $this->unit_price !== null;
+    }
+
+    /**
+     * Return authoritative unit price in integer paise without floating-point math (OD-FIN-003).
+     */
+    public function unitPricePaise(): ?int
+    {
+        $price = $this->unit_price;
+        if ($price === null) {
+            return null;
+        }
+
+        [$intPart, $paisePart] = explode('.', $price);
+
+        return ((int) $intPart * 100) + (int) $paisePart;
     }
 
     public function category(): BelongsTo
