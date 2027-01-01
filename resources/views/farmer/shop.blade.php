@@ -127,9 +127,11 @@
                 @foreach($recommendedProducts as $product)
                     <div class="bg-white rounded-2xl p-3.5 border border-emerald-200/80 shadow-xs flex flex-col justify-between hover:border-emerald-400 transition-colors">
                         <div>
+                            @if($product->brand_name)
                             <span class="text-[9px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.5 rounded">
                                 {{ $product->brand_name }}
                             </span>
+                            @endif
                             <a href="{{ route('farmer.shop.product', $product) }}" class="block">
                                 <h3 class="text-xs sm:text-sm font-bold text-slate-900 mt-1 line-clamp-2 hover:text-emerald-800">
                                     {{ $product->name }}
@@ -178,9 +180,11 @@
                     <div>
                         <!-- Category / Brand Tag -->
                         <div class="flex items-center justify-between gap-1 mb-1">
+                            @if($product->brand_name)
                             <span class="text-[9px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.5 rounded truncate max-w-[100px]">
                                 {{ $product->brand_name }}
                             </span>
+                            @endif
                             @if($product->is_available)
                                 <span class="text-[9px] text-emerald-700 font-bold">In Stock</span>
                             @endif

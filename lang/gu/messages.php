@@ -321,6 +321,9 @@ return [
         'checkout_insufficient_stock' => "':product' માટે પૂરતો સ્ટોક ઉપલબ્ધ નથી.",
         'minimum_order_quantity' => ':product માટે ન્યૂનતમ ઓર્ડર :minimum યુનિટ છે.',
         'minimum_order_label' => 'ન્યૂનતમ ઓર્ડર: :minimum યુનિટ',
+        'gst_total_label' => 'GST (દરેક ઉત્પાદનના દરે)',
+        'gst_unclassified' => ':product માટે ચેકઆઉટ અટકાવવામાં આવ્યું: તેનો GST દર નક્કી નથી. કૃપા કરીને સપોર્ટનો સંપર્ક કરો.',
+        'tax_rules_pending' => 'GST નિયમો મંજૂર થાય ત્યાં સુધી ઓર્ડર અને ઇન્વૉઇસ ઉપલબ્ધ નથી.',
     ],
 
     // Corporate Homepage Main Section (K38-A — draft pending native-language review)

@@ -25,14 +25,14 @@ class FinanceEnterpriseController extends Controller
         $this->authorize('generateFromGrn', [InvoiceAdjustment::class, $grn]);
 
         $validated = $request->validate([
-            'tax_rate_percent' => ['nullable', 'numeric', 'min:0', 'max:28'],
+            'tax_rate_percent' => ['nullable', 'numeric', 'in:'.implode(',', array_map(fn (int $bps): float => $bps / 100, config('tax.allowed_rates_bps')))],
             'document_type' => ['nullable', 'in:commercial_invoice,proforma_invoice'],
         ]);
 
         $invoice = $this->finance->generateInvoiceFromGrn(
             $grn,
             $user,
-            (float) ($validated['tax_rate_percent'] ?? 0.0),
+            isset($validated['tax_rate_percent']) ? (float) $validated['tax_rate_percent'] : null,
             $validated['document_type'] ?? 'commercial_invoice'
         );
 
@@ -51,7 +51,7 @@ class FinanceEnterpriseController extends Controller
             'reason' => ['required', 'string', 'max:1000'],
             'evidence' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'goods_receipt_note_id' => ['nullable', 'integer', 'exists:goods_receipt_notes,id'],
-            'ca_sop_approved' => ['nullable', 'boolean'],
+            'effect' => ['nullable', 'required_if:adjustment_type,'.implode(',', InvoiceAdjustment::DIRECTIONAL_TYPES), 'in:increase,decrease'],
         ]);
 
         $this->authorize('createAdjustment', [InvoiceAdjustment::class, $invoice, $validated['adjustment_type']]);
@@ -69,8 +69,8 @@ class FinanceEnterpriseController extends Controller
         }
 
         $amountPaise = $this->parseStrictPaise((string) $validated['amount'], 'amount', true);
-        // Never trust a client-supplied boolean to satisfy CA SOP approval gates.
-        $caSopApproved = false;
+        // Tax adjustments depend on the recorded CA approval, never on a value sent by the browser.
+        $caSopApproved = (bool) config('tax.approved');
         $evidencePath = $request->hasFile('evidence')
             ? $request->file('evidence')->store('private/adjustment_evidence')
             : null;
@@ -89,7 +89,8 @@ class FinanceEnterpriseController extends Controller
             $validated['goods_receipt_note_id'] ?? null,
             $caSopApproved,
             $evidencePath,
-            $issuerSide
+            $issuerSide,
+            $validated['effect'] ?? InvoiceAdjustment::EFFECT_INCREASE
         );
 
         return redirect()->route('invoices.show', $invoice->id)
@@ -163,40 +164,6 @@ class FinanceEnterpriseController extends Controller
 
         return redirect()->route('invoices.show', $invoice->id)
             ->with('success', 'Verified payment allocated to invoice.');
-    }
-
-    public function compensatePayment(Request $request, CommercialPayment $payment): RedirectResponse
-    {
-        $user = Auth::user() ?? abort(401);
-        $this->authorize('compensatePayment', [InvoiceAdjustment::class, $payment]);
-
-        $validated = $request->validate([
-            'transaction_type' => ['required', 'in:refund,reversal'],
-            'amount' => ['required', 'numeric', 'min:0.01'],
-            'reason' => ['required', 'string', 'max:1000'],
-        ]);
-
-        $amountPaise = $this->parseStrictPaise((string) $validated['amount'], 'amount', true);
-        $comp = $this->finance->recordCompensatingRefundOrReversal(
-            $payment,
-            $user,
-            $validated['transaction_type'],
-            $amountPaise,
-            $validated['reason']
-        );
-
-        if ($payment->invoice_id) {
-            return redirect()->route('invoices.show', $payment->invoice_id)
-                ->with('success', "Compensating {$validated['transaction_type']} #{$comp->payment_number} recorded.");
-        }
-
-        if ($payment->purchase_order_id) {
-            return redirect()->route('orders.show', $payment->purchase_order_id)
-                ->with('success', "Compensating {$validated['transaction_type']} #{$comp->payment_number} recorded.");
-        }
-
-        return redirect()->route('invoices.index')
-            ->with('success', "Compensating {$validated['transaction_type']} #{$comp->payment_number} recorded.");
     }
 
     public function initiateRefundRequest(Request $request, CommercialPayment $payment): RedirectResponse

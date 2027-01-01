@@ -72,7 +72,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-                            Unit Price (₹)
+                            Unit Price before GST (₹)
                         </label>
                         <input type="number" step="0.01" min="0.01" name="unit_price" value="{{ old('unit_price') }}" placeholder="e.g. 850.00"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">

@@ -79,7 +79,7 @@
                     <span class="text-[10.5px] text-slate-400 tabular-nums">Ordered: {{ $order->created_at->format('d M Y') }}</span>
                 </td>
                 <td class="px-4 py-2.5 text-[11.5px]">
-                    @if($user->isBuyer())
+                    @if($user->isBuyer() || (int) $order->buyer_id === (int) $user->id)
                         <span class="font-medium text-slate-900 block">{{ $order->getSellerDisplayName() }}</span>
                         <span class="text-[10.5px] text-slate-400 capitalize">Seller ({{ $order->seller_type }})</span>
                     @else

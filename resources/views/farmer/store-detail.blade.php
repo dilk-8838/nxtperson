@@ -69,9 +69,11 @@
             @forelse($distributor->products as $product)
                 <div class="border border-stone-200 rounded-2xl p-3.5 bg-stone-50/50 flex flex-col justify-between hover:border-emerald-400 hover:bg-white transition-all">
                     <div>
+                        @if($product->brand_name)
                         <span class="text-[9px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.2 rounded">
                             {{ $product->brand_name }}
                         </span>
+                        @endif
                         <a href="{{ route('farmer.shop.product', $product) }}" class="block">
                             <h3 class="text-xs sm:text-sm font-bold text-slate-900 mt-1 line-clamp-2 hover:text-emerald-800">
                                 {{ $product->name }}

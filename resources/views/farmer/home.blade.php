@@ -311,7 +311,9 @@
                     @foreach($recommendedProducts->take(2) as $product)
                         <article class="border border-[#d4e4d0] rounded-lg p-3 flex flex-col justify-between bg-[#fafcf7]">
                             <div>
+                                @if($product->brand_name)
                                 <span class="text-[9px] font-bold text-[#14532d] uppercase tracking-wider bg-[#eaf4e8] px-1.5 py-0.5 rounded">{{ $product->brand_name }}</span>
+                                @endif
                                 <h3 class="text-xs font-bold text-slate-900 mt-1 line-clamp-2">{{ $product->name }}</h3>
                                 <div class="text-[10px] text-slate-500 mt-0.5">{{ $product->package_size ?? '1 Unit' }}</div>
                             </div>

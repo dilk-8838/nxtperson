@@ -20,9 +20,11 @@
             <div class="w-32 h-32 sm:w-40 sm:h-40 rounded-3xl bg-emerald-50 text-emerald-800 flex items-center justify-center text-6xl shadow-inner mb-4">
                 <x-icon name="leaf" class="w-4 h-4 inline-block" />
             </div>
+            @if($product->brand_name)
             <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-3 py-1 rounded-full">
                 {{ $product->brand_name }}
             </span>
+            @endif
             @if($product->active_ingredient)
                 <p class="text-xs text-stone-500 mt-2 italic max-w-xs">
                     {{ $product->active_ingredient }}
@@ -161,9 +163,11 @@
                 @foreach($relatedProducts as $rel)
                     <div class="border border-stone-200 rounded-2xl p-3 bg-stone-50/50 flex flex-col justify-between">
                         <div>
+                            @if($rel->brand_name)
                             <span class="text-[9px] font-bold text-emerald-800 uppercase bg-emerald-100 px-1.5 py-0.2 rounded">
                                 {{ $rel->brand_name }}
                             </span>
+                            @endif
                             <a href="{{ route('farmer.shop.product', $rel) }}" class="block">
                                 <h3 class="text-xs font-bold text-slate-900 mt-1 line-clamp-2 hover:text-emerald-800">
                                     {{ $rel->name }}

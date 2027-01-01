@@ -82,6 +82,7 @@ class PhaseDFinanceIntegrityTest extends TestCase
                 'adjustment_type' => 'tax_adjustment',
                 'amount' => 500,
                 'reason' => 'Tax test',
+                'effect' => 'increase',
                 'ca_sop_approved' => true,
             ])
             ->assertStatus(403);
@@ -194,13 +195,7 @@ class PhaseDFinanceIntegrityTest extends TestCase
         $invoice->refresh();
         $this->assertEquals(0, $invoice->balanceDuePaise());
 
-        $this->actingAs($seller)
-            ->post(route('payments.compensate', $directPay->id), [
-                'transaction_type' => 'refund',
-                'amount' => 1000,
-                'reason' => 'Shortage refund',
-            ])
-            ->assertRedirect();
+        $this->refundThroughThreePeople($directPay, $seller, 1000, 'Shortage refund');
 
         $invoice->refresh();
         $this->assertEquals(800000, $invoice->totalVerifiedPaidPaise());

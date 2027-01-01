@@ -16,6 +16,8 @@ class Product extends Model
         'manufacturer_id',
         'supplier_organization_id',
         'category_slug',
+        'hsn_code',
+        'gst_rate_bps',
         'name',
         'brand_name',
         'slug',
@@ -45,6 +47,7 @@ class Product extends Model
             'is_active' => 'boolean',
             'is_available' => 'boolean',
             'unit_price' => 'decimal:2',
+            'gst_rate_bps' => 'integer',
             'min_order_quantity' => 'decimal:2',
             'stock_quantity' => 'decimal:2',
         ];

@@ -50,12 +50,15 @@ class PurchaseOrderController extends Controller
                     ->orWhereIn('buyer_organization_id', $buyerOrgIds);
             });
         } else {
-            // Seller view (Farmer / Supplier / FPO)
+            // Sales of this seller plus anything they bought themselves (e.g. a farmer's shop orders)
             $supplierOrgIds = $user->supplierOrganizations()->pluck('supplier_organizations.id')->toArray();
             $fpoOrgIds = $user->fpoOrganizations()->pluck('fpo_organizations.id')->toArray();
 
             $query->where(function ($q) use ($user, $supplierOrgIds, $fpoOrgIds) {
-                $q->where('seller_user_id', $user->id)
+                $q->where(fn ($own) => $own->where('seller_user_id', $user->id)
+                    ->whereNull('supplier_organization_id')
+                    ->whereNull('fpo_organization_id'))
+                    ->orWhere(fn ($bought) => $bought->where('buyer_id', $user->id)->whereNull('buyer_organization_id'))
                     ->orWhereIn('supplier_organization_id', $supplierOrgIds)
                     ->orWhereIn('fpo_organization_id', $fpoOrgIds);
             });

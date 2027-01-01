@@ -39,7 +39,8 @@ class TaskK36ImplementationTest extends TestCase
         $this->assertStringContainsString('FpoOrganization::STATUS_APPROVED', $quote);
 
         $finance = (string) file_get_contents(app_path('Http/Controllers/FinanceEnterpriseController.php'));
-        $this->assertStringContainsString('$caSopApproved = false;', $finance);
+        $this->assertStringContainsString("\$caSopApproved = (bool) config('tax.approved');", $finance);
+        $this->assertStringNotContainsString("validated['ca_sop_approved']", $finance);
 
         $invoice = (string) file_get_contents(app_path('Http/Controllers/InvoiceController.php'));
         $this->assertStringContainsString('must be invoiced from a finalized, commercially accepted GRN', $invoice);

@@ -8,11 +8,12 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\PurchaseOrder;
 use App\Models\User;
+use App\Services\GstService;
 use App\Services\Rating\ReputationCalculationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class FarmerShopController extends Controller
@@ -153,16 +154,45 @@ class FarmerShopController extends Controller
     public function cart(): View
     {
         $user = $this->getActiveFarmer();
-        $cartItems = FarmerCartItem::with('product')
+        $cartItems = FarmerCartItem::with('product.supplierOrganization')
             ->where('user_id', $user->id)
             ->get();
 
         $hasUnpricedItems = $cartItems->contains(fn ($item) => ! $item->product || ! $item->product->hasAuthoritativePrice());
         $requiresReconfirmation = $cartItems->contains(fn ($item) => $item->requiresReconfirmation());
         $confirmationToken = FarmerCartItem::computeCartConfirmationToken($cartItems);
-        $subtotal = $cartItems->sum(fn ($item) => $item->subtotal ?? 0);
+        $lineTotals = $cartItems->mapWithKeys(fn ($item) => [$item->id => $item->product ? $this->lineTotals($item, $item->product, $user) : null]);
+        $subtotalPaise = $lineTotals->sum('subtotal_paise');
+        $taxPaise = $lineTotals->sum('tax_paise');
 
-        return view('farmer.cart', compact('user', 'cartItems', 'subtotal', 'hasUnpricedItems', 'requiresReconfirmation', 'confirmationToken'));
+        return view('farmer.cart', compact('user', 'cartItems', 'lineTotals', 'subtotalPaise', 'taxPaise', 'hasUnpricedItems', 'requiresReconfirmation', 'confirmationToken'));
+    }
+
+    /**
+     * Authoritative totals for one cart line in integer paise. The cart page and checkout both use this.
+     *
+     * @return array{unit_paise: int, subtotal_paise: int, tax_paise: int, hsn: string, rate_bps: int, supply_type: ?string}|null
+     */
+    private function lineTotals(FarmerCartItem $item, Product $product, User $buyer): ?array
+    {
+        $gst = app(GstService::class);
+        $unitPaise = $product->unitPricePaise();
+        $classification = $gst->classify($product);
+        if ($unitPaise === null || $classification === null) {
+            return null;
+        }
+
+        $subtotalPaise = $unitPaise * $item->quantity;
+        $supplyType = $gst->supplyType($product->supplierOrganization?->state, $buyer->state ?? $buyer->farmerProfile?->state);
+
+        return [
+            'unit_paise' => $unitPaise,
+            'subtotal_paise' => $subtotalPaise,
+            'tax_paise' => $gst->taxPaise($subtotalPaise, $classification['rate_bps'], $supplyType),
+            'hsn' => $classification['hsn'],
+            'rate_bps' => $classification['rate_bps'],
+            'supply_type' => $supplyType,
+        ];
     }
 
     /**
@@ -280,6 +310,8 @@ class FarmerShopController extends Controller
             'payment_method' => 'required|string|in:cash_on_delivery,dealer_pickup',
         ]);
 
+        app(GstService::class)->assertTransactionsAllowed('cart');
+
         try {
             $createdOrders = \App\Support\SqliteSerializedWrite::run(function () use ($user, $validated, $request): array {
                 $cartItems = FarmerCartItem::with('product')->where('user_id', $user->id)->get();
@@ -354,7 +386,15 @@ class FarmerShopController extends Controller
 
                     $sellerUserId = $repCheck['user']->id;
 
+                    $totals = $this->lineTotals($item, $lockedProduct, $user);
+                    if ($totals === null) {
+                        $errors[] = __('messages.farmer_app.gst_unclassified', ['product' => $lockedProduct->name]);
+
+                        continue;
+                    }
+
                     $lockedItems[] = [
+                        'totals' => $totals,
                         'item' => $item,
                         'product' => $lockedProduct,
                         'seller_user_id' => $sellerUserId,
@@ -397,12 +437,9 @@ class FarmerShopController extends Controller
                     }
                     $lockedProduct->save();
 
-                    $poNumber = 'PO-INPUT-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -4));
+                    $poNumber = 'PO-INPUT-'.date('Ymd').'-'.Str::upper(Str::random(8));
 
-                    $unitPrice = (float) $lockedProduct->unit_price;
-                    $subtotal = $unitPrice * $item->quantity;
-                    $taxAmount = $subtotal * 0.05; // 5% GST standard agri input estimate
-                    $totalAmount = $subtotal + $taxAmount;
+                    $totals = $entry['totals'];
 
                     PurchaseOrder::create([
                         'po_number' => $poNumber,
@@ -412,13 +449,16 @@ class FarmerShopController extends Controller
                         'supplier_organization_id' => $lockedProduct->supplier_organization_id,
                         'item_type' => 'product',
                         'product_id' => $lockedProduct->id,
-                        'item_description' => "{$lockedProduct->name} ({$lockedProduct->brand_name})",
+                        'item_description' => $lockedProduct->name.($lockedProduct->brand_name ? " ({$lockedProduct->brand_name})" : ''),
                         'quantity' => $item->quantity,
                         'unit' => $lockedProduct->unit ?? 'Unit',
-                        'unit_price' => $unitPrice,
-                        'subtotal' => $subtotal,
-                        'tax_amount' => $taxAmount,
-                        'total_amount' => $totalAmount,
+                        'unit_price' => GstService::formatPaise($totals['unit_paise']),
+                        'subtotal' => GstService::formatPaise($totals['subtotal_paise']),
+                        'tax_amount' => GstService::formatPaise($totals['tax_paise']),
+                        'hsn_code' => $totals['hsn'],
+                        'gst_rate_bps' => $totals['rate_bps'],
+                        'gst_supply_type' => $totals['supply_type'],
+                        'total_amount' => GstService::formatPaise($totals['subtotal_paise'] + $totals['tax_paise']),
                         'delivery_address' => $validated['delivery_address'],
                         'delivery_district' => $user->district ?? $user->farmerProfile?->district ?? 'Rajkot',
                         'status' => PurchaseOrder::STATUS_CONFIRMED,

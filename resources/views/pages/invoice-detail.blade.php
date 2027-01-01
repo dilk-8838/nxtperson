@@ -118,7 +118,7 @@
                             <span class="font-bold text-stone-900">₹{{ number_format((float)$invoice->subtotal, 2) }}</span>
                         </div>
                         <div class="flex justify-between text-stone-600">
-                            <span>Taxes &amp; Statutory Levies:</span>
+                            <span>GST{{ $invoice->gst_rate_bps !== null ? ' @ '.($invoice->gst_rate_bps / 100).'%' : '' }}:</span>
                             <span class="font-bold text-stone-900">₹{{ number_format((float)$invoice->tax_amount, 2) }}</span>
                         </div>
                         <div class="flex justify-between text-stone-600">
@@ -329,8 +329,8 @@
                                         @endif
                                     </div>
                                     <div class="flex items-center gap-2">
-                                        <span class="font-mono font-bold {{ in_array($adj->adjustment_type, \App\Models\InvoiceAdjustment::REDUCING_TYPES, true) ? 'text-amber-700' : 'text-blue-700' }}">
-                                            ₹{{ number_format($adj->amount_paise / 100, 2) }}
+                                        <span class="font-mono font-bold {{ $adj->signedPaise() < 0 ? 'text-amber-700' : 'text-blue-700' }}">
+                                            {{ $adj->signedPaise() < 0 ? '−' : ($adj->signedPaise() > 0 ? '+' : '') }}₹{{ number_format($adj->amount_paise / 100, 2) }}
                                         </span>
                                         @if($adj->status === 'issued')
                                             @can('approveAdjustment', $adj)
@@ -375,11 +375,14 @@
                                 <input type="text" name="reason" required placeholder="Adjustment Reason" class="rounded-xl border border-stone-300 px-3 py-2 bg-stone-50">
                                 <input type="file" name="evidence" accept=".pdf,.jpg,.jpeg,.png" class="rounded-xl border border-stone-300 px-2 py-1.5 bg-stone-50">
                             </div>
-                            @if($user->isAdmin())
-                                <label class="inline-flex items-center gap-2 text-stone-700">
-                                    <input type="checkbox" name="ca_sop_approved" value="1"> Explicit CA SOP Approval Verified
-                                </label>
-                            @endif
+                            <label class="block text-stone-700">
+                                For calculation, pricing or tax corrections, this will
+                                <select name="effect" class="ml-1 rounded-lg border border-stone-300 px-2 py-1 bg-stone-50">
+                                    <option value="">Choose…</option>
+                                    <option value="decrease">lower the invoice</option>
+                                    <option value="increase">raise the invoice</option>
+                                </select>
+                            </label>
                             <div>
                                 <button type="submit" class="px-4 py-2 rounded-xl bg-[#0c365b] text-white font-bold">Submit Adjustment Request</button>
                             </div>

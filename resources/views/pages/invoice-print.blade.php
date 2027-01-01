@@ -33,7 +33,7 @@
         {{-- Invoice Header --}}
         <div class="flex items-start justify-between border-b border-stone-200 pb-8">
             <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 block mb-1">Commercial Tax Invoice</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 block mb-1">{{ $invoice->isTaxInvoice() ? 'Tax Invoice' : 'Commercial Invoice' }}</span>
                 <h1 class="text-3xl font-black text-stone-900 tracking-tight">NxtPerson AgriTech</h1>
                 <p class="text-xs text-stone-500 mt-1 max-w-sm">
                     Verified B2B Agricultural Commercial Trading Exchange<br>
@@ -57,6 +57,9 @@
                 <span class="font-bold uppercase tracking-wider text-stone-400 block mb-2">Seller / Vendor</span>
                 <strong class="text-sm font-black text-stone-900 block">{{ $invoice->getSellerDisplayName() }}</strong>
                 <div class="text-stone-600 mt-1">Category: {{ ucfirst($invoice->seller_type) }}</div>
+                @if($invoice->supplierOrganization?->gst_number)
+                    <div class="text-stone-600">GSTIN: {{ $invoice->supplierOrganization->gst_number }}</div>
+                @endif
                 @if($invoice->sellerUser)
                     <div class="text-stone-600">Representative: {{ $invoice->sellerUser->name }}</div>
                     <div class="text-stone-600">Contact: {{ $invoice->sellerUser->phone ?? '—' }} &bull; {{ $invoice->sellerUser->email ?? '' }}</div>
@@ -67,6 +70,9 @@
             <div>
                 <span class="font-bold uppercase tracking-wider text-stone-400 block mb-2">Billed To (Buyer)</span>
                 <strong class="text-sm font-black text-stone-900 block">{{ $invoice->buyer?->name ?? 'Verified Buyer' }}</strong>
+                @if($invoice->purchaseOrder?->buyerOrganization?->gst_number)
+                    <div class="text-stone-600 mt-1">GSTIN: {{ $invoice->purchaseOrder->buyerOrganization->gst_number }}</div>
+                @endif
                 @if($invoice->buyer)
                     <div class="text-stone-600 mt-1">Contact: {{ $invoice->buyer->phone ?? '—' }} &bull; {{ $invoice->buyer->email ?? '' }}</div>
                     <div class="text-stone-600">Delivery Address: {{ $invoice->purchaseOrder?->delivery_address ?? '—' }}</div>
@@ -82,6 +88,7 @@
                     <tr class="border-b-2 border-stone-800 text-stone-800 font-black uppercase tracking-wider">
                         <th class="py-3 px-2">#</th>
                         <th class="py-3 px-4">Item &amp; Specifications</th>
+                        <th class="py-3 px-4 text-center">HSN</th>
                         <th class="py-3 px-4 text-center">Billed Quantity</th>
                         <th class="py-3 px-4 text-right">Unit Rate (₹)</th>
                         <th class="py-3 px-4 text-right">Total Amount (₹)</th>
@@ -94,6 +101,7 @@
                             <strong class="text-stone-900 font-bold block">{{ $invoice->item_description }}</strong>
                             <span class="text-[11px] text-stone-500">Under Purchase Order #{{ $invoice->purchaseOrder?->po_number }}</span>
                         </td>
+                        <td class="py-4 px-4 text-center text-stone-800">{{ $invoice->hsn_code ?? '—' }}</td>
                         <td class="py-4 px-4 text-center font-bold text-stone-800">
                             {{ number_format((float)$invoice->quantity, 2) }} {{ $invoice->unit }}
                         </td>
@@ -115,10 +123,12 @@
                     <span>Taxable Subtotal:</span>
                     <span class="font-bold text-stone-900">₹{{ number_format((float)$invoice->subtotal, 2) }}</span>
                 </div>
-                <div class="flex justify-between text-stone-600">
-                    <span>Statutory Taxes (GST):</span>
-                    <span class="font-bold text-stone-900">₹{{ number_format((float)$invoice->tax_amount, 2) }}</span>
-                </div>
+                @foreach($invoice->gstLines() as $label => $paise)
+                    <div class="flex justify-between text-stone-600">
+                        <span>{{ $label }}:</span>
+                        <span class="font-bold text-stone-900">₹{{ number_format($paise / 100, 2) }}</span>
+                    </div>
+                @endforeach
                 <div class="flex justify-between text-stone-600">
                     <span>Freight &amp; Handling:</span>
                     <span class="font-bold text-stone-900">₹{{ number_format((float)$invoice->additional_charges, 2) }}</span>

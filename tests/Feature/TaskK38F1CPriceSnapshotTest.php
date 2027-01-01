@@ -121,7 +121,7 @@ class TaskK38F1CPriceSnapshotTest extends TestCase
         $cartRes->assertOk();
         $cartRes->assertSee('₹200.00');
         $cartRes->assertSee('₹250.00');
-        $cartRes->assertSee('₹525.00');
+        $cartRes->assertSee('₹500.00');
         $cartRes->assertSee(__('messages.farmer_app.price_increased_notice'));
 
         $this->checkout()->assertSessionHasErrors('cart');

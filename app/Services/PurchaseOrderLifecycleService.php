@@ -6,9 +6,11 @@ use App\Models\BuyerOrganization;
 use App\Models\CommodityQualitySpec;
 use App\Models\GoodsReceiptNote;
 use App\Models\ProduceReservation;
+use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderStatusLog;
 use App\Models\Shipment;
+use App\Models\SupplierOrganization;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Notifications\PurchaseOrderStatusNotification;
@@ -121,7 +123,8 @@ class PurchaseOrderLifecycleService
                 ];
             }
 
-            $taxAmount = (float) ($data['tax_amount'] ?? 0);
+            $gst = $this->productOrderGst($buyer, $data, $preparedLines);
+            $taxAmount = $gst !== null ? $gst['tax_paise'] / 100 : (float) ($data['tax_amount'] ?? 0);
             $additionalCharges = (float) ($data['additional_charges'] ?? 0);
             $totalAmount = round($subtotal + $taxAmount + $additionalCharges, 2);
 
@@ -157,6 +160,9 @@ class PurchaseOrderLifecycleService
                 'subtotal' => $subtotal,
                 'additional_charges' => $additionalCharges,
                 'tax_amount' => $taxAmount,
+                'hsn_code' => $gst['hsn'] ?? null,
+                'gst_rate_bps' => $gst['rate_bps'] ?? null,
+                'gst_supply_type' => $gst['supply_type'] ?? null,
                 'total_amount' => $totalAmount,
                 'delivery_address' => $data['delivery_address'],
                 'delivery_district' => $data['delivery_district'],
@@ -183,6 +189,49 @@ class PurchaseOrderLifecycleService
 
             return $po->fresh(['items']);
         });
+    }
+
+    /**
+     * Calculate GST for a direct order of catalogue products. Quotations keep the seller's agreed tax, and
+     * produce lines have no catalogue classification, so both return null.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<int, array<string, mixed>>  $lines
+     * @return array{tax_paise: int, hsn: ?string, rate_bps: ?int, supply_type: ?string}|null
+     */
+    private function productOrderGst(User $buyer, array $data, array $lines): ?array
+    {
+        if (! empty($data['quotation_id']) || collect($lines)->contains(fn (array $line): bool => $line['product_id'] === null)) {
+            return null;
+        }
+
+        $gst = app(GstService::class);
+        $gst->assertTransactionsAllowed('items');
+        $products = Product::findMany(array_column($lines, 'product_id'))->keyBy('id');
+        $sellerState = SupplierOrganization::find($data['supplier_organization_id'] ?? null)?->state
+            ?? User::find($data['seller_user_id'])?->state;
+        $buyerState = BuyerOrganization::find($data['buyer_organization_id'] ?? null)?->state ?? $buyer->state;
+        $supplyType = $gst->supplyType($sellerState, $buyerState);
+
+        $taxPaise = 0;
+        $classifications = [];
+        foreach ($lines as $line) {
+            $product = $products[$line['product_id']];
+            $classification = $gst->classify($product)
+                ?? throw ValidationException::withMessages(['items' => [__('messages.farmer_app.gst_unclassified', ['product' => $product->name])]]);
+            $taxPaise += $gst->taxPaise((int) round($line['line_total'] * 100), $classification['rate_bps'], $supplyType);
+            $classifications[] = $classification;
+        }
+
+        // One header rate is only truthful when every line shares it.
+        $uniform = count(array_unique($classifications, SORT_REGULAR)) === 1 ? $classifications[0] : null;
+
+        return [
+            'tax_paise' => $taxPaise,
+            'hsn' => $uniform['hsn'] ?? null,
+            'rate_bps' => $uniform['rate_bps'] ?? null,
+            'supply_type' => $supplyType,
+        ];
     }
 
     /**

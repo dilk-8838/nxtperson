@@ -181,9 +181,9 @@ class Batch4RemediationFinanceInterfaceTest extends TestCase
         $this->assertEquals(300000, $summaryPo2['net_paid_paise']);
         $this->assertEquals(200000, $summaryPo2['remaining_balance_paise']);
 
-        // INV1 shows compensating Refund / Reversal form and Outsider is blocked (403)
+        // An outsider cannot start a refund, and a fully allocated advance has nothing left to refund
         $this->actingAs($outsider)
-            ->post(route('payments.compensate', $pay1->id), [
+            ->post(route('payments.refund-requests.store', $pay1->id), [
                 'transaction_type' => 'refund',
                 'amount' => 500,
                 'reason' => 'Unauthorized',
@@ -191,12 +191,12 @@ class Batch4RemediationFinanceInterfaceTest extends TestCase
             ->assertStatus(403);
 
         $this->actingAs($admin)
-            ->post(route('payments.compensate', $pay1->id), [
+            ->post(route('payments.refund-requests.store', $pay1->id), [
                 'transaction_type' => 'refund',
                 'amount' => 500,
-                'reason' => 'Admin refund verified',
+                'reason' => 'Nothing left to refund',
             ])
-            ->assertRedirect();
+            ->assertSessionHasErrors('amount');
 
         $this->actingAs($buyer)
             ->get(route('invoices.show', $inv2->id))

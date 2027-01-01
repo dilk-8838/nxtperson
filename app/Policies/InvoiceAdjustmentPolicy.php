@@ -120,7 +120,12 @@ class InvoiceAdjustmentPolicy
                         ->exists()
                     : false);
 
-            return $isBuyerSenior || $isSellerSenior;
+            return $adjustment->issuer_side === 'buyer' ? $isSellerSenior : ($isBuyerSenior || $isSellerSenior);
+        }
+
+        // A buyer cannot lower what it owes without the seller's agreement, whatever the correction is called.
+        if ($adjustment->issuer_side === 'buyer' && $adjustment->signedPaise() < 0) {
+            return $isSellerApprover;
         }
 
         if (in_array($adjustment->adjustment_type, InvoiceAdjustment::BILATERAL_TYPES, true)) {
@@ -162,7 +167,7 @@ class InvoiceAdjustmentPolicy
         return app(InvoicePolicy::class)->update($user, $invoice);
     }
 
-    public function compensatePayment(User $user, CommercialPayment $payment): bool
+    private function managesIncomingPayment(User $user, CommercialPayment $payment): bool
     {
         if ($user->isSuspended()) {
             return false;
@@ -193,7 +198,7 @@ class InvoiceAdjustmentPolicy
             return false;
         }
 
-        return $this->compensatePayment($user, $payment);
+        return $this->managesIncomingPayment($user, $payment);
     }
 
     public function approveRefundRequest(User $user, RefundRequest $refundRequest): bool
@@ -241,7 +246,7 @@ class InvoiceAdjustmentPolicy
             return false;
         }
 
-        return $this->compensatePayment($user, $payment);
+        return $this->managesIncomingPayment($user, $payment);
     }
 
     public function executeRefundRequest(User $user, RefundRequest $refundRequest): bool
@@ -268,6 +273,6 @@ class InvoiceAdjustmentPolicy
 
         $payment = $refundRequest->commercialPayment;
 
-        return $payment ? $this->compensatePayment($user, $payment) : false;
+        return $payment ? $this->managesIncomingPayment($user, $payment) : false;
     }
 }

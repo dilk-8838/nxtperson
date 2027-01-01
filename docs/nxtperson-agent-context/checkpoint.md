@@ -1,4 +1,17 @@
-# Current checkpoint — 1 January 2027 (`K38-F1C`, `F2B`, `F2A` complete locally)
+# Current checkpoint — 1 January 2027 (`K38-F1D` built; ready for owner testing)
+**Full suite: `649/649` PHPUnit, `11,416` assertions; JS `8/8` | Production: `NO-GO` | Local commits only, not pushed.**
+
+- **`F1D`:** `GstService` is the only GST calculator, in integer paise. Each order line uses its product's HSN and rate (admin override, else `config/tax.php` category default); CGST/SGST/IGST appear on the invoice when both states are known. Unclassified products block checkout.
+- **CA evidence still missing:** the owner reports verbal CA approval but no document is on file. `config/tax.php` holds published rates as working defaults. Production refuses orders and invoices until `TAX_RULES_APPROVED=true` and `TAX_RULES_APPROVAL_REFERENCE` are set.
+- **Refunds:** `POST /payments/{payment}/compensate` is removed (owner decision, 1 January 2027). Every refund needs three people.
+- **Corrections:** calculation, pricing and tax corrections state whether they raise or lower the invoice. Anything a buyer issues that lowers an invoice, including write-offs, needs the seller's approval.
+- **Orders list:** farmers see their own purchases; organization orders are listed only to current members.
+- **Testing data:** `php artisan db:seed --class=ManualTestingSeeder` (local only).
+- **Open:** CA confirmation, seller-website QR on tax invoices (`FIN-CF-003`, needs a QR library and a website field), native Hindi/Gujarati review, `OD-AUTH-001–003`, off-site backup provider, Firefox/WebKit browser runs on this revision.
+
+---
+
+# Earlier on 1 January 2027 (`K38-F1C`, `F2B`, `F2A`)
 **Full suite: `638/638` PHPUnit, `11,297` assertions | Production: `NO-GO` | Local commits only, not pushed.**
 
 - **`F1C` closed:** legacy cart rows always need price confirmation, a cart changed in another tab is rejected, inactive products cannot be added or ordered. Migration up/down/up rehearsed on disposable SQLite with an existing row; eight simultaneous checkouts produced one set of orders.

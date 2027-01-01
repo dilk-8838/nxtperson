@@ -210,6 +210,7 @@ class Phase21FinancialAndDisputeWorkflowTest extends TestCase
                 'adjustment_type' => InvoiceAdjustment::TYPE_CALCULATION,
                 'amount' => '200.00',
                 'reason' => 'Line rounding fix',
+                'effect' => 'increase',
             ])
             ->assertRedirect();
         $calc = InvoiceAdjustment::where('adjustment_type', InvoiceAdjustment::TYPE_CALCULATION)->firstOrFail();
@@ -229,6 +230,7 @@ class Phase21FinancialAndDisputeWorkflowTest extends TestCase
                     'adjustment_type' => $bilateralType,
                     'amount' => '100.00',
                     'reason' => "Bilateral {$bilateralType}",
+                    'effect' => 'increase',
                 ])
                 ->assertRedirect();
 
@@ -244,6 +246,7 @@ class Phase21FinancialAndDisputeWorkflowTest extends TestCase
                 'adjustment_type' => InvoiceAdjustment::TYPE_TAX_ADJUSTMENT,
                 'amount' => '50.00',
                 'reason' => 'GST rate reconciliation',
+                'effect' => 'increase',
                 'ca_sop_approved' => true,
             ])
             ->assertSessionHasErrors('ca_sop_approved');
@@ -252,7 +255,7 @@ class Phase21FinancialAndDisputeWorkflowTest extends TestCase
             'adjustment_type' => InvoiceAdjustment::TYPE_TAX_ADJUSTMENT,
         ]);
 
-        // 5. Write-off -> sellerManager (non-senior) denied approval (403), sellerOwner / buyerOwner allowed
+        // 5. Write-off -> sellerManager (non-senior) denied approval (403); the buyer's own side cannot forgive its debt (403); sellerOwner allowed
         $this->actingAs($buyerFinance)
             ->post(route('invoices.adjustments.store', $invoice->id), [
                 'adjustment_type' => InvoiceAdjustment::TYPE_WRITE_OFF,
@@ -262,8 +265,43 @@ class Phase21FinancialAndDisputeWorkflowTest extends TestCase
             ->assertRedirect();
         $writeOff = InvoiceAdjustment::where('adjustment_type', InvoiceAdjustment::TYPE_WRITE_OFF)->firstOrFail();
         $this->actingAs($sellerManager)->post(route('invoices.adjustments.approve', $writeOff->id))->assertStatus(403);
+        $this->actingAs($ctx['buyerOwner'])->post(route('invoices.adjustments.approve', $writeOff->id))->assertStatus(403);
         $this->actingAs($sellerOwner)->post(route('invoices.adjustments.approve', $writeOff->id))->assertRedirect();
         $this->assertSame('applied', $writeOff->fresh()->status);
+    }
+
+    public function test_f1d_corrections_can_lower_an_invoice_only_with_the_sellers_agreement(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $submit = fn (User $user, array $extra) => $this->actingAs($user)->post(route('invoices.adjustments.store', $ctx['invoice']->id), $extra + [
+            'adjustment_type' => InvoiceAdjustment::TYPE_CALCULATION, 'amount' => '500.00', 'reason' => 'Quantity counted twice',
+        ]);
+
+        $submit($ctx['buyerFinance'], [])->assertSessionHasErrors('effect');
+        $submit($ctx['buyerFinance'], ['effect' => 'decrease'])->assertSessionHasNoErrors();
+        $adj = InvoiceAdjustment::firstOrFail();
+
+        $this->actingAs($ctx['buyerOwner'])->post(route('invoices.adjustments.approve', $adj->id))->assertStatus(403);
+        $this->actingAs($ctx['sellerOwner'])->post(route('invoices.adjustments.approve', $adj->id))->assertRedirect();
+        $this->assertSame(950000, $ctx['invoice']->fresh()->adjustedTotalPaise());
+
+        $summary = app(FinancialReconciliationService::class)->getOrderReconciliationSummary($ctx['po']);
+        $this->assertSame(50000, $summary['credit_notes_paise']);
+        $this->assertSame(950000, $summary['net_due_paise']);
+
+        // A correction recorded before the effect column existed stays an increase
+        $this->assertSame(100, (new InvoiceAdjustment(['adjustment_type' => InvoiceAdjustment::TYPE_CALCULATION, 'amount_paise' => 100]))->signedPaise());
+    }
+
+    public function test_one_person_refund_route_is_gone(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $payment = $this->makePayment($ctx, '1000.00', CommercialPayment::STATUS_VERIFIED);
+
+        $this->actingAs($ctx['admin'])
+            ->post("/payments/{$payment->id}/compensate", ['transaction_type' => 'refund', 'amount' => 100, 'reason' => 'x'])
+            ->assertNotFound();
+        $this->assertSame(1, CommercialPayment::count());
     }
 
     public function test_fin004_three_stage_refund_lifecycle_sod_and_threshold_escalation(): void

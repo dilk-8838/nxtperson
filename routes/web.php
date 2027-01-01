@@ -592,7 +592,6 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/orders/{order}/advance-payments', [CommercialPaymentController::class, 'storeAdvance'])->name('orders.advance-payments.store');
     Route::post('/payments/{payment}/verify', [CommercialPaymentController::class, 'verify'])->name('payments.verify');
     Route::post('/payments/{payment}/allocate', [FinanceEnterpriseController::class, 'allocatePayment'])->name('payments.allocate');
-    Route::post('/payments/{payment}/compensate', [FinanceEnterpriseController::class, 'compensatePayment'])->name('payments.compensate');
     Route::post('/payments/{payment}/refund-requests', [FinanceEnterpriseController::class, 'initiateRefundRequest'])->name('payments.refund-requests.store');
     Route::post('/refund-requests/{refundRequest}/approve', [FinanceEnterpriseController::class, 'approveRefundRequest'])->name('refund-requests.approve');
     Route::post('/refund-requests/{refundRequest}/reject', [FinanceEnterpriseController::class, 'rejectRefundRequest'])->name('refund-requests.reject');

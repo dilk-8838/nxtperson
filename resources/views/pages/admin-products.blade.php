@@ -154,6 +154,19 @@
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Price Guide</label>
                                                         <input type="text" name="price_guide" value="{{ $prod->price_guide }}" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                     </div>
+                                                    <div>
+                                                        <label class="block text-xs font-bold text-stone-700 mb-1">HSN Code</label>
+                                                        <input type="text" name="hsn_code" value="{{ $prod->hsn_code }}" pattern="\d{4,8}" placeholder="Category default" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-xs font-bold text-stone-700 mb-1">GST Rate</label>
+                                                        <select name="gst_rate_bps" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                            <option value="">Category default</option>
+                                                            @foreach(config('tax.allowed_rates_bps') as $bps)
+                                                                <option value="{{ $bps }}" @selected($prod->gst_rate_bps === $bps)>{{ $bps / 100 }}%</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
                                                 </div>
 
                                                 <div>
@@ -269,6 +282,19 @@
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Price Guide</label>
                     <input type="text" name="price_guide" placeholder="e.g. MRP ₹320 / Bag" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">HSN Code</label>
+                    <input type="text" name="hsn_code" value="" pattern="\d{4,8}" placeholder="Category default" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">GST Rate</label>
+                    <select name="gst_rate_bps" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                        <option value="">Category default</option>
+                        @foreach(config('tax.allowed_rates_bps') as $bps)
+                            <option value="{{ $bps }}" >{{ $bps / 100 }}%</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
 

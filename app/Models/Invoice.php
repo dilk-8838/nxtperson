@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\GstService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,6 +47,9 @@ class Invoice extends Model
         'subtotal',
         'tax_rate_percent',
         'tax_amount',
+        'hsn_code',
+        'gst_rate_bps',
+        'gst_supply_type',
         'additional_charges',
         'total_amount',
         'status',
@@ -64,6 +68,7 @@ class Invoice extends Model
             'subtotal' => 'decimal:2',
             'tax_rate_percent' => 'decimal:2',
             'tax_amount' => 'decimal:2',
+            'gst_rate_bps' => 'integer',
             'additional_charges' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'issue_date' => 'date',
@@ -159,6 +164,37 @@ class Invoice extends Model
         return $paise;
     }
 
+    /**
+     * Only a GST-registered supplier's classified commercial invoice is titled a tax invoice.
+     */
+    public function isTaxInvoice(): bool
+    {
+        return $this->document_type !== 'proforma_invoice'
+            && $this->gst_rate_bps !== null
+            && $this->gst_rate_bps > 0
+            && filled($this->supplierOrganization?->gst_number);
+    }
+
+    /**
+     * GST lines to print. The split appears only when both states were known when the order was placed.
+     *
+     * @return array<string, int>
+     */
+    public function gstLines(): array
+    {
+        $taxPaise = self::parseMoneyToPaise((string) $this->tax_amount) ?? 0;
+        $rate = ($this->gst_rate_bps ?? 0) / 100;
+
+        return match (true) {
+            $this->gst_rate_bps === null || $this->gst_supply_type === null => ['GST'.($rate > 0 ? " @ {$rate}%" : '') => $taxPaise],
+            $this->gst_supply_type === GstService::SUPPLY_INTRA_STATE => [
+                'CGST @ '.($rate / 2).'%' => intdiv($taxPaise, 2),
+                'SGST @ '.($rate / 2).'%' => $taxPaise - intdiv($taxPaise, 2),
+            ],
+            default => ["IGST @ {$rate}%" => $taxPaise],
+        };
+    }
+
     public function totalAmountPaise(): int
     {
         try {
@@ -185,17 +221,10 @@ class Invoice extends Model
         $net = 0;
         $adjustments = $this->adjustments()
             ->where('status', 'applied')
-            ->get(['adjustment_type', 'amount_paise']);
+            ->get(['adjustment_type', 'amount_paise', 'effect']);
 
         foreach ($adjustments as $adj) {
-            if (in_array($adj->adjustment_type, InvoiceAdjustment::ZERO_IMPACT_TYPES, true)) {
-                continue;
-            }
-            if (in_array($adj->adjustment_type, InvoiceAdjustment::REDUCING_TYPES, true)) {
-                $net -= (int) $adj->amount_paise;
-            } else {
-                $net += (int) $adj->amount_paise;
-            }
+            $net += $adj->signedPaise();
         }
 
         return $net;

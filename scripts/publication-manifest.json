@@ -233,8 +233,14 @@
         "tests/Feature/TaskK38F1AAuthoritativePricingTest.php",
         "app/Models/SupplierOrganization.php",
         "tests/Feature/TaskK38F1BSupplierEligibilityTest.php",
+        "app/Services/GstService.php",
+        "config/tax.php",
+        "database/seeders/ManualTestingSeeder.php",
+        "database/migrations/2027_01_01_000002_add_gst_classification_and_adjustment_effect.php",
         "database/migrations/2027_01_01_000001_add_price_snapshot_to_farmer_cart_items_table.php",
-        "tests/Feature/TaskK38F1CPriceSnapshotTest.php"
+        "tests/TestCase.php",
+        "tests/Feature/TaskK38F1CPriceSnapshotTest.php",
+        "tests/Feature/TaskK38F1DTaxAndMoneyTest.php"
     ],
     "retain_local_paths": [
         "docs/nxtperson-agent-context/EXECUTION-CHECKPOINT.md",

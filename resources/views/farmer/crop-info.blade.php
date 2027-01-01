@@ -308,9 +308,11 @@
             @foreach($relatedProducts as $product)
                 <div class="border border-stone-200 rounded-2xl p-3 bg-stone-50/60 flex flex-col justify-between hover:border-emerald-400 transition-colors">
                     <div>
+                        @if($product->brand_name)
                         <span class="text-[9px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.5 rounded">
                             {{ $product->brand_name }}
                         </span>
+                        @endif
                         <a href="{{ route('farmer.shop.product', $product) }}" class="block">
                             <h3 class="text-xs font-bold text-slate-900 mt-1 line-clamp-2 hover:text-emerald-800">
                                 {{ $product->name }}

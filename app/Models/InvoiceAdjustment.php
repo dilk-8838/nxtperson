@@ -56,6 +56,19 @@ class InvoiceAdjustment extends Model
         self::TYPE_WRITE_OFF,
     ];
 
+    public const EFFECT_INCREASE = 'increase';
+
+    public const EFFECT_DECREASE = 'decrease';
+
+    /**
+     * Corrections that can raise or lower an invoice, so the issuer must state which.
+     */
+    public const DIRECTIONAL_TYPES = [
+        self::TYPE_CALCULATION,
+        self::TYPE_PRICING_CORRECTION,
+        self::TYPE_TAX_ADJUSTMENT,
+    ];
+
     public const ZERO_IMPACT_TYPES = [
         self::TYPE_TYPOGRAPHICAL,
     ];
@@ -66,6 +79,7 @@ class InvoiceAdjustment extends Model
         'goods_receipt_note_id',
         'adjustment_type',
         'amount_paise',
+        'effect',
         'reason',
         'evidence_path',
         'ca_sop_approved',
@@ -87,6 +101,21 @@ class InvoiceAdjustment extends Model
             'approved_at' => 'datetime',
             'rejected_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Impact on the invoice total in paise. Corrections recorded before the effect column existed remain increases.
+     */
+    public function signedPaise(): int
+    {
+        if (in_array($this->adjustment_type, self::ZERO_IMPACT_TYPES, true)) {
+            return 0;
+        }
+
+        $reduces = in_array($this->adjustment_type, self::REDUCING_TYPES, true)
+            || (in_array($this->adjustment_type, self::DIRECTIONAL_TYPES, true) && $this->effect === self::EFFECT_DECREASE);
+
+        return $reduces ? -$this->amount_paise : $this->amount_paise;
     }
 
     /**

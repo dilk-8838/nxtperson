@@ -19,6 +19,7 @@ use Illuminate\Validation\ValidationException;
 class FinancialReconciliationService
 {
     public function __construct(
+        protected GstService $gst,
         protected OutboxService $outbox
     ) {}
 
@@ -29,7 +30,7 @@ class FinancialReconciliationService
     public function generateInvoiceFromGrn(
         GoodsReceiptNote $grn,
         User $actor,
-        float $taxRatePercent = 0.0,
+        ?float $taxRatePercent = null,
         string $documentType = 'commercial_invoice'
     ): Invoice {
         if (! $grn->isFinalized() || $grn->commercial_status !== GoodsReceiptNote::COMMERCIAL_ACCEPTED) {
@@ -38,6 +39,7 @@ class FinancialReconciliationService
             ]);
         }
 
+        $this->gst->assertTransactionsAllowed('grn');
         $grn->load(['lineItems', 'purchaseOrder']);
         $po = $grn->purchaseOrder;
 
@@ -54,7 +56,7 @@ class FinancialReconciliationService
         }
 
         $netSubtotalPaise = max(0, $subtotalPaise - $deductionPaise);
-        $taxPaise = (int) round($netSubtotalPaise * ($taxRatePercent / 100));
+        [$taxPaise, $taxRatePercent] = $this->grnInvoiceTax($po, $netSubtotalPaise, $taxRatePercent);
         $totalPaise = $netSubtotalPaise + $taxPaise;
 
         if ($totalPaise <= 0) {
@@ -88,6 +90,9 @@ class FinancialReconciliationService
                 'unit_price' => $po->unit_price,
                 'subtotal' => number_format($netSubtotalPaise / 100, 2, '.', ''),
                 'tax_rate_percent' => $taxRatePercent,
+                'hsn_code' => $po->hsn_code,
+                'gst_rate_bps' => $po->gst_rate_bps,
+                'gst_supply_type' => $po->gst_supply_type,
                 'tax_amount' => number_format($taxPaise / 100, 2, '.', ''),
                 'additional_charges' => 0,
                 'total_amount' => number_format($totalPaise / 100, 2, '.', ''),
@@ -116,7 +121,39 @@ class FinancialReconciliationService
     }
 
     /**
-     * Record a compensating refund or reversal without ever overwriting an existing payment.
+     * Tax for accepted goods: the order's GST classification wins, then an explicit rate, then the order's
+     * agreed tax in proportion to the accepted value.
+     *
+     * @return array{0: int, 1: float}
+     */
+    private function grnInvoiceTax(PurchaseOrder $order, int $netSubtotalPaise, ?float $taxRatePercent): array
+    {
+        if ($order->gst_rate_bps !== null) {
+            return [
+                $this->gst->taxPaise($netSubtotalPaise, $order->gst_rate_bps, $order->gst_supply_type),
+                $order->gst_rate_bps / 100,
+            ];
+        }
+
+        if ($taxRatePercent !== null) {
+            return [$this->gst->taxPaise($netSubtotalPaise, (int) round($taxRatePercent * 100), null), $taxRatePercent];
+        }
+
+        $orderTaxPaise = Invoice::parseMoneyToPaise((string) $order->tax_amount) ?? 0;
+        $orderSubtotalPaise = Invoice::parseMoneyToPaise((string) $order->subtotal) ?? 0;
+        if ($orderTaxPaise === 0 || $orderSubtotalPaise === 0) {
+            return [0, 0.0];
+        }
+
+        return [
+            intdiv(2 * $orderTaxPaise * $netSubtotalPaise + $orderSubtotalPaise, 2 * $orderSubtotalPaise),
+            round($orderTaxPaise / $orderSubtotalPaise * 100, 2),
+        ];
+    }
+
+    /**
+     * Record the payment side of an approved refund or reversal without overwriting the original payment.
+     * Reached only through executeRefundRequest(), which enforces three separate people (OD-FIN-005).
      */
     public function recordCompensatingRefundOrReversal(
         CommercialPayment $originalPayment,
@@ -422,7 +459,8 @@ class FinancialReconciliationService
         ?int $grnId = null,
         bool $caSopApproved = false,
         ?string $evidencePath = null,
-        ?string $issuerSide = null
+        ?string $issuerSide = null,
+        string $effect = InvoiceAdjustment::EFFECT_INCREASE
     ): InvoiceAdjustment {
         if (! in_array($adjustmentType, InvoiceAdjustment::ALL_TYPES, true)) {
             throw ValidationException::withMessages(['adjustment_type' => ['Invalid adjustment type specified.']]);
@@ -443,10 +481,8 @@ class FinancialReconciliationService
         }
 
         // OD-FIN-005: every adjustment starts pending; only approveAdjustment() by a different actor can apply it.
-        return DB::transaction(function () use ($invoice, $actor, $adjustmentType, $amountPaise, $reason, $grnId, $caSopApproved, $evidencePath, $issuerSide): InvoiceAdjustment {
-            $this->assertAdjustmentFitsInvoice($this->lockInvoice($invoice->id), $adjustmentType, $amountPaise);
-
-            return InvoiceAdjustment::create([
+        return DB::transaction(function () use ($invoice, $actor, $adjustmentType, $amountPaise, $reason, $grnId, $caSopApproved, $evidencePath, $issuerSide, $effect): InvoiceAdjustment {
+            $adjustment = new InvoiceAdjustment([
                 'adjustment_number' => 'ADJ-'.date('Ymd').'-'.Str::upper(Str::random(5)),
                 'invoice_id' => $invoice->id,
                 'goods_receipt_note_id' => $grnId,
@@ -458,7 +494,12 @@ class FinancialReconciliationService
                 'status' => 'issued',
                 'issued_by' => $actor->id,
                 'issuer_side' => $issuerSide,
+                'effect' => in_array($adjustmentType, InvoiceAdjustment::DIRECTIONAL_TYPES, true) ? $effect : null,
             ]);
+            $this->assertAdjustmentFitsInvoice($this->lockInvoice($invoice->id), $adjustment);
+            $adjustment->save();
+
+            return $adjustment;
         });
     }
 
@@ -484,7 +525,7 @@ class FinancialReconciliationService
                 ]);
             }
             $this->assertAdminSettlementReviewer($locked, $approver);
-            $this->assertAdjustmentFitsInvoice($this->lockInvoice($locked->invoice_id), $locked->adjustment_type, (int) $locked->amount_paise);
+            $this->assertAdjustmentFitsInvoice($this->lockInvoice($locked->invoice_id), $locked);
 
             $locked->update([
                 'status' => 'applied',
@@ -550,13 +591,13 @@ class FinancialReconciliationService
     /**
      * Cancelled invoices cannot be adjusted, and a reduction cannot exceed what the invoice is still worth.
      */
-    private function assertAdjustmentFitsInvoice(Invoice $invoice, string $adjustmentType, int $amountPaise): void
+    private function assertAdjustmentFitsInvoice(Invoice $invoice, InvoiceAdjustment $adjustment): void
     {
         if ($invoice->status === Invoice::STATUS_CANCELLED) {
             throw ValidationException::withMessages(['adjustment' => ['Cancelled invoices cannot be adjusted.']]);
         }
 
-        if (in_array($adjustmentType, InvoiceAdjustment::REDUCING_TYPES, true) && $amountPaise > $invoice->adjustedTotalPaise()) {
+        if (-$adjustment->signedPaise() > $invoice->adjustedTotalPaise()) {
             throw ValidationException::withMessages(['amount' => ['This reduction exceeds the current adjusted invoice total.']]);
         }
     }
@@ -799,13 +840,11 @@ class FinancialReconciliationService
             $invoicedPaise += $inv->totalAmountPaise();
 
             foreach (InvoiceAdjustment::where('invoice_id', $inv->id)->where('status', 'applied')->get() as $adj) {
-                if (in_array($adj->adjustment_type, InvoiceAdjustment::ZERO_IMPACT_TYPES, true)) {
-                    continue;
-                }
-                if (in_array($adj->adjustment_type, InvoiceAdjustment::REDUCING_TYPES, true)) {
-                    $creditNotesPaise += (int) $adj->amount_paise;
+                $signedPaise = $adj->signedPaise();
+                if ($signedPaise < 0) {
+                    $creditNotesPaise -= $signedPaise;
                 } else {
-                    $debitNotesPaise += (int) $adj->amount_paise;
+                    $debitNotesPaise += $signedPaise;
                 }
             }
         }

@@ -512,7 +512,7 @@ class Phase2RemediationTest extends TestCase
 
         // FIN-004: Payer cannot self-refund (403); advance payment refund (invoice_id = null) redirects cleanly
         $this->actingAs($buyer)
-            ->post(route('payments.compensate', $pendingPay->id), [
+            ->post(route('payments.refund-requests.store', $pendingPay->id), [
                 'transaction_type' => 'refund',
                 'amount' => 500,
                 'reason' => 'Buyer self-refund attempt',
@@ -536,13 +536,8 @@ class Phase2RemediationTest extends TestCase
             'verified_at' => now(),
         ]);
 
-        $this->actingAs($owner)
-            ->post(route('payments.compensate', $advance->id), [
-                'transaction_type' => 'refund',
-                'amount' => 500,
-                'reason' => 'Refund unused advance',
-            ])
-            ->assertRedirect(route('orders.show', $po->id));
+        $this->refundThroughThreePeople($advance, $owner, 500, 'Refund unused advance');
+        $this->assertSame(1, CommercialPayment::where('parent_payment_id', $advance->id)->count());
     }
 
     public function test_dis001_dispute_resolution_enforces_authority_no_self_resolve_and_no_reresolve(): void

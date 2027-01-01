@@ -348,7 +348,7 @@ class PhaseTwoMarketplaceAndTransactionsTest extends TestCase
 
         $printResponse = $this->get(route('invoices.print', $invoice->id));
         $printResponse->assertOk();
-        $printResponse->assertSee('Commercial Tax Invoice');
+        $printResponse->assertSee('Commercial Invoice');
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\GstService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -113,6 +114,7 @@ class FarmerCartItem extends Model
                 'quantity' => (int) $item->quantity,
                 'snapshot_paise' => $item->unit_price_snapshot_paise,
                 'current_paise' => $item->product?->unitPricePaise(),
+                'gst_rate_bps' => $item->product ? (app(GstService::class)->classify($item->product)['rate_bps'] ?? null) : null,
             ];
         })->values()->all();
 

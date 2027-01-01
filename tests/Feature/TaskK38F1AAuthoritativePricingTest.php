@@ -349,8 +349,9 @@ class TaskK38F1AAuthoritativePricingTest extends TestCase
         $cartRes->assertOk();
         $cartRes->assertSee('₹123.45');
         $cartRes->assertSee('₹246.90');
-        $cartRes->assertSee('₹12.35');
-        $cartRes->assertSee('₹259.25');
+        // Seeds are zero-rated, so the total equals the subtotal
+        $cartRes->assertSee('GST 0%');
+        $cartRes->assertSee('₹0.00');
     }
 
     public function test_14_invalid_persisted_precision_and_non_finite_values_rejected(): void
@@ -392,7 +393,9 @@ class TaskK38F1AAuthoritativePricingTest extends TestCase
         $rendered = view('farmer.cart', [
             'user' => $this->farmer,
             'cartItems' => collect([$validItem, $orphanItem]),
-            'subtotal' => 100.00,
+            'lineTotals' => collect(),
+            'subtotalPaise' => 10000,
+            'taxPaise' => 0,
             'hasUnpricedItems' => true,
             'errors' => new \Illuminate\Support\ViewErrorBag,
         ])->render();

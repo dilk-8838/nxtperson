@@ -10,6 +10,7 @@ use App\Models\PurchaseOrder;
 use App\Models\User;
 use App\Notifications\InvoiceGeneratedNotification;
 use App\Services\FinancialReconciliationService;
+use App\Services\GstService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -209,6 +210,8 @@ class InvoiceController extends Controller
             ]);
         }
 
+        app(GstService::class)->assertTransactionsAllowed('order');
+
         $isStructuredOrder = $order->warehouse_id !== null
             || $order->buyer_organization_id !== null
             || $order->items()->exists();
@@ -250,8 +253,11 @@ class InvoiceController extends Controller
                     'unit' => $lockedOrder->unit,
                     'unit_price' => $lockedOrder->unit_price,
                     'subtotal' => $lockedOrder->subtotal,
-                    'tax_rate_percent' => 0,
+                    'tax_rate_percent' => ($lockedOrder->gst_rate_bps ?? 0) / 100,
                     'tax_amount' => $lockedOrder->tax_amount,
+                    'hsn_code' => $lockedOrder->hsn_code,
+                    'gst_rate_bps' => $lockedOrder->gst_rate_bps,
+                    'gst_supply_type' => $lockedOrder->gst_supply_type,
                     'additional_charges' => $lockedOrder->additional_charges,
                     'total_amount' => $lockedOrder->total_amount,
                     'status' => Invoice::STATUS_ISSUED,

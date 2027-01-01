@@ -319,6 +319,9 @@ return [
         'checkout_insufficient_stock' => "Insufficient stock for ':product'.",
         'minimum_order_quantity' => 'The minimum order for :product is :minimum unit(s).',
         'minimum_order_label' => 'Minimum order: :minimum unit(s)',
+        'gst_total_label' => 'GST (at each product\'s rate)',
+        'gst_unclassified' => 'Checkout blocked for :product: its GST rate has not been set. Please contact support.',
+        'tax_rules_pending' => 'Orders and invoices are unavailable until the GST rules are approved.',
     ],
 
     // Corporate Homepage Main Section (K38-A)

@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
 class AdminController extends Controller
@@ -128,6 +129,8 @@ class AdminController extends Controller
             'active_ingredient' => 'nullable|string|max:255',
             'package_size' => 'nullable|string|max:255',
             'price_guide' => 'nullable|string|max:255',
+            'hsn_code' => 'nullable|required_with:gst_rate_bps|regex:/^\d{4,8}$/',
+            'gst_rate_bps' => ['nullable', 'required_with:hsn_code', 'integer', Rule::in(config('tax.allowed_rates_bps'))],
             'description' => 'required|string',
             'usage_instructions' => 'nullable|string',
             'safety_guidelines' => 'nullable|string',
@@ -149,6 +152,8 @@ class AdminController extends Controller
             'active_ingredient' => $validated['active_ingredient'] ?? null,
             'package_size' => $validated['package_size'] ?? null,
             'price_guide' => $validated['price_guide'] ?? null,
+            'hsn_code' => $validated['hsn_code'] ?? null,
+            'gst_rate_bps' => $validated['gst_rate_bps'] ?? null,
             'description' => $validated['description'],
             'usage_instructions' => $validated['usage_instructions'] ?? null,
             'safety_guidelines' => $validated['safety_guidelines'] ?? null,
@@ -172,6 +177,8 @@ class AdminController extends Controller
             'active_ingredient' => 'nullable|string|max:255',
             'package_size' => 'nullable|string|max:255',
             'price_guide' => 'nullable|string|max:255',
+            'hsn_code' => 'nullable|required_with:gst_rate_bps|regex:/^\d{4,8}$/',
+            'gst_rate_bps' => ['nullable', 'required_with:hsn_code', 'integer', Rule::in(config('tax.allowed_rates_bps'))],
             'description' => 'required|string',
             'usage_instructions' => 'nullable|string',
             'safety_guidelines' => 'nullable|string',
@@ -187,6 +194,8 @@ class AdminController extends Controller
             'active_ingredient' => $validated['active_ingredient'] ?? null,
             'package_size' => $validated['package_size'] ?? null,
             'price_guide' => $validated['price_guide'] ?? null,
+            'hsn_code' => $validated['hsn_code'] ?? null,
+            'gst_rate_bps' => $validated['gst_rate_bps'] ?? null,
             'description' => $validated['description'],
             'usage_instructions' => $validated['usage_instructions'] ?? null,
             'safety_guidelines' => $validated['safety_guidelines'] ?? null,

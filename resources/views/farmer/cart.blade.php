@@ -31,9 +31,11 @@
                             </div>
                             <div>
                                 @if($item->product)
+                                    @if($item->product->brand_name)
                                     <span class="text-[9px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.2 rounded">
                                         {{ $item->product->brand_name }}
                                     </span>
+                                    @endif
                                     <h3 class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 line-clamp-1">
                                         {{ $item->product->name }}
                                     </h3>
@@ -46,6 +48,11 @@
                                     @php $priceStatus = $item->priceChangeStatus(); @endphp
                                     @if($item->product && $item->product->hasAuthoritativePrice())
                                         ₹{{ number_format((float) $item->product->unit_price, 2) }} × {{ $item->quantity }}
+                                        @if($line = $lineTotals[$item->id] ?? null)
+                                            <span class="text-[11px] text-stone-500">· HSN {{ $line['hsn'] }} · GST {{ $line['rate_bps'] / 100 }}%</span>
+                                        @else
+                                            <div class="text-[11px] font-bold text-amber-800 mt-0.5">{{ __('messages.farmer_app.gst_unclassified', ['product' => $item->product->name]) }}</div>
+                                        @endif
                                         @if(in_array($priceStatus, ['increased', 'decreased'], true) && $item->unit_price_snapshot_paise !== null)
                                             <div class="text-[11px] font-bold {{ $priceStatus === 'increased' ? 'text-amber-800' : 'text-emerald-800' }} mt-0.5">
                                                 {{ __($priceStatus === 'increased' ? 'messages.farmer_app.price_increased_notice' : 'messages.farmer_app.price_decreased_notice') }}
@@ -104,11 +111,11 @@
                     @else
                         <div class="flex justify-between text-stone-600">
                             <span>Items Subtotal</span>
-                            <span>₹{{ number_format($subtotal, 2) }}</span>
+                            <span>₹{{ number_format($subtotalPaise / 100, 2) }}</span>
                         </div>
                         <div class="flex justify-between text-stone-600">
-                            <span>Estimated Agri GST (5%)</span>
-                            <span>₹{{ number_format($subtotal * 0.05, 2) }}</span>
+                            <span>{{ __('messages.farmer_app.gst_total_label') }}</span>
+                            <span>₹{{ number_format($taxPaise / 100, 2) }}</span>
                         </div>
                         <div class="flex justify-between text-stone-600">
                             <span>Dealer Pickup / Delivery</span>
@@ -116,7 +123,7 @@
                         </div>
                         <div class="pt-2 border-t border-stone-200 flex justify-between text-sm font-extrabold text-slate-900">
                             <span>Total Payable</span>
-                            <span class="text-emerald-800">₹{{ number_format($subtotal * 1.05, 2) }}</span>
+                            <span class="text-emerald-800">₹{{ number_format(($subtotalPaise + $taxPaise) / 100, 2) }}</span>
                         </div>
                     @endif
                 </div>
@@ -128,7 +135,7 @@
                     @if(($requiresReconfirmation ?? false) && ! ($hasUnpricedItems ?? false))
                         <label class="flex items-start gap-2 p-2.5 rounded-xl border border-amber-300 bg-amber-50 text-[11px] font-semibold text-amber-900 cursor-pointer">
                             <input type="checkbox" name="price_reconfirmation_accepted" value="1" required class="mt-0.5 rounded border-amber-400 text-emerald-700 focus:ring-emerald-600">
-                            <span>{{ __('messages.farmer_app.confirm_price_changes_label') }} ({{ __('messages.farmer_app.revised_total_label') }}: ₹{{ number_format($subtotal * 1.05, 2) }})</span>
+                            <span>{{ __('messages.farmer_app.confirm_price_changes_label') }} ({{ __('messages.farmer_app.revised_total_label') }}: ₹{{ number_format(($subtotalPaise + $taxPaise) / 100, 2) }})</span>
                         </label>
                     @endif
                     <div>
