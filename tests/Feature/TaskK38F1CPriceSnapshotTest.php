@@ -232,4 +232,163 @@ class TaskK38F1CPriceSnapshotTest extends TestCase
         ])->assertRedirect(route('farmer.shop'));
         $this->assertDatabaseCount('purchase_orders', 2);
     }
+
+    public function test_07_legacy_null_snapshot_preserved_when_adding_more_units_and_requires_confirmation(): void
+    {
+        $product = $this->makeProduct(180.00, 'Legacy Add Item');
+        $item = FarmerCartItem::create([
+            'user_id' => $this->farmer->id,
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'unit_price_snapshot_paise' => null,
+            'price_snapshotted_at' => null,
+        ]);
+
+        $this->actingAs($this->farmer)->post(route('farmer.cart.add', $product), ['quantity' => 1])
+            ->assertSessionHas('success');
+
+        $item->refresh();
+        $this->assertSame(2, $item->quantity);
+        $this->assertNull($item->unit_price_snapshot_paise);
+        $this->assertNull($item->price_snapshotted_at);
+
+        $this->checkout()->assertSessionHasErrors('cart');
+        $this->assertDatabaseCount('purchase_orders', 0);
+        $this->assertDatabaseCount('farmer_cart_items', 1);
+        $this->assertSame('10.00', number_format((float) $product->fresh()->stock_quantity, 2, '.', ''));
+    }
+
+    public function test_08_stale_token_rejected_when_quantity_changed_with_unchanged_prices(): void
+    {
+        $product = $this->makeProduct(200.00, 'Qty Drift Item');
+        $this->actingAs($this->farmer)->post(route('farmer.cart.add', $product), ['quantity' => 1]);
+        $item = FarmerCartItem::firstOrFail();
+
+        $token = FarmerCartItem::computeCartConfirmationToken(FarmerCartItem::with('product')->get());
+
+        $this->actingAs($this->farmer)->put(route('farmer.cart.update', $item), ['quantity' => 3])
+            ->assertSessionHas('success');
+
+        $this->checkout([
+            'cart_confirmation_token' => $token,
+        ])->assertSessionHasErrors('cart');
+
+        $this->assertStringContainsString(
+            __('messages.farmer_app.checkout_cart_changed'),
+            implode(' ', session('errors')->get('cart'))
+        );
+        $this->assertDatabaseCount('purchase_orders', 0);
+        $this->assertSame(3, $item->fresh()->quantity);
+        $this->assertSame('10.00', number_format((float) $product->fresh()->stock_quantity, 2, '.', ''));
+    }
+
+    public function test_09_stale_token_rejected_when_another_product_added_with_unchanged_prices(): void
+    {
+        $first = $this->makeProduct(120.00, 'First Cart Item');
+        $second = $this->makeProduct(150.00, 'Second Cart Item');
+        $this->actingAs($this->farmer)->post(route('farmer.cart.add', $first), ['quantity' => 1]);
+
+        $token = FarmerCartItem::computeCartConfirmationToken(FarmerCartItem::with('product')->get());
+
+        $this->actingAs($this->farmer)->post(route('farmer.cart.add', $second), ['quantity' => 2])
+            ->assertSessionHas('success');
+
+        $this->checkout([
+            'cart_confirmation_token' => $token,
+        ])->assertSessionHasErrors('cart');
+
+        $this->assertStringContainsString(
+            __('messages.farmer_app.checkout_cart_changed'),
+            implode(' ', session('errors')->get('cart'))
+        );
+        $this->assertDatabaseCount('purchase_orders', 0);
+        $this->assertDatabaseCount('farmer_cart_items', 2);
+        $this->assertSame('10.00', number_format((float) $first->fresh()->stock_quantity, 2, '.', ''));
+        $this->assertSame('10.00', number_format((float) $second->fresh()->stock_quantity, 2, '.', ''));
+    }
+
+    public function test_10_confirmation_token_payload_includes_user_id(): void
+    {
+        $product = $this->makeProduct(100.00, 'User Bound Item');
+        $otherFarmer = User::factory()->create(['role' => 'farmer', 'status' => 'active', 'district' => 'Rajkot']);
+
+        $itemA = new FarmerCartItem([
+            'user_id' => $this->farmer->id,
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'unit_price_snapshot_paise' => 10000,
+        ]);
+        $itemA->id = 1;
+        $itemA->setRelation('product', $product);
+
+        $itemB = new FarmerCartItem([
+            'user_id' => $otherFarmer->id,
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'unit_price_snapshot_paise' => 10000,
+        ]);
+        $itemB->id = 1;
+        $itemB->setRelation('product', $product);
+
+        $this->assertNotSame(
+            FarmerCartItem::computeCartConfirmationToken(collect([$itemA])),
+            FarmerCartItem::computeCartConfirmationToken(collect([$itemB]))
+        );
+    }
+
+    public function test_11_inactive_product_cannot_be_added_to_cart(): void
+    {
+        $product = $this->makeProduct(250.00, 'Inactive Seed');
+        $product->update(['is_active' => false]);
+
+        $this->actingAs($this->farmer)->post(route('farmer.cart.add', $product), ['quantity' => 1])
+            ->assertSessionHasErrors('cart');
+
+        $this->assertDatabaseCount('farmer_cart_items', 0);
+    }
+
+    public function test_12_product_deactivated_after_adding_blocks_entire_checkout_and_names_product(): void
+    {
+        $active = $this->makeProduct(100.00, 'Active Input');
+        $deactivated = $this->makeProduct(220.00, 'Discontinued Input');
+
+        $this->actingAs($this->farmer)->post(route('farmer.cart.add', $active), ['quantity' => 1]);
+        $this->actingAs($this->farmer)->post(route('farmer.cart.add', $deactivated), ['quantity' => 1]);
+
+        $deactivated->update(['is_active' => false]);
+
+        $this->checkout()->assertSessionHasErrors('cart');
+
+        $errorMessage = implode(' ', session('errors')->get('cart'));
+        $this->assertStringContainsString('Discontinued Input', $errorMessage);
+        $this->assertDatabaseCount('purchase_orders', 0);
+        $this->assertDatabaseCount('farmer_cart_items', 2);
+        $this->assertSame('10.00', number_format((float) $active->fresh()->stock_quantity, 2, '.', ''));
+        $this->assertSame('10.00', number_format((float) $deactivated->fresh()->stock_quantity, 2, '.', ''));
+    }
+
+    public function test_13_exception_creating_second_order_rolls_back_first_order_stock_and_cart(): void
+    {
+        $first = $this->makeProduct(100.00, 'Rollback First');
+        $second = $this->makeProduct(200.00, 'Rollback Second');
+
+        $this->actingAs($this->farmer)->post(route('farmer.cart.add', $first), ['quantity' => 2]);
+        $this->actingAs($this->farmer)->post(route('farmer.cart.add', $second), ['quantity' => 3]);
+
+        $createdCount = 0;
+        PurchaseOrder::creating(function () use (&$createdCount): void {
+            $createdCount++;
+            if ($createdCount === 2) {
+                throw new \RuntimeException('Simulated failure on second order');
+            }
+        });
+
+        $this->checkout()->assertSessionHas('warning');
+
+        $this->assertSame(2, $createdCount);
+        $this->assertDatabaseCount('purchase_orders', 0);
+        $this->assertDatabaseCount('farmer_cart_items', 2);
+        $this->assertSame('10.00', number_format((float) $first->fresh()->stock_quantity, 2, '.', ''));
+        $this->assertSame('10.00', number_format((float) $second->fresh()->stock_quantity, 2, '.', ''));
+    }
 }

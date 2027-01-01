@@ -367,7 +367,7 @@ class BatchCMediumSeverityRemediationTest extends TestCase
             'user_id' => $supplier->id,
             'role' => 'owner',
             'status' => 'active',
-            'is_primary' => true,
+            'is_primary_contact' => true,
         ]);
 
         $mfg = Manufacturer::create([

@@ -314,6 +314,11 @@ return [
         'revised_total_label' => 'સુધારેલ કુલ',
         'confirm_price_changes_label' => 'હું વર્તમાન માન્ય ભાવ અને સુધારેલ કુલ રકમની સમીક્ષા કરીને પુષ્ટિ કરું છું.',
         'checkout_reconfirmation_required' => 'કૃપા કરીને ચેકઆઉટ પહેલા આ ઉત્પાદનોના અપડેટ અથવા અપુષ્ટ ભાવોની પુષ્ટિ કરો: :products.',
+        // DRAFT — NATIVE REVIEW REQUIRED (K38-F1C)
+        'product_inactive_cart' => ':product હાલમાં નિષ્ક્રિય છે અને તેને તમારા કાર્ટમાં ઉમેરી શકાતું નથી.',
+        'checkout_product_inactive' => "ચેકઆઉટ અટકાવવામાં આવ્યું: ':product' હવે સક્રિય નથી. આગળ વધવા માટે કૃપા કરીને તેને તમારા કાર્ટમાંથી દૂર કરો.",
+        'checkout_cart_changed' => 'તમારું કાર્ટ બદલાઈ ગયું છે, કૃપા કરીને ઓર્ડર કરતા પહેલા તેની સમીક્ષા કરો.',
+        'checkout_insufficient_stock' => "':product' માટે પૂરતો સ્ટોક ઉપલબ્ધ નથી.",
     ],
 
     // Corporate Homepage Main Section (K38-A — draft pending native-language review)

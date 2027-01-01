@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\CommunityPost;
 use App\Models\Crop;
+use App\Models\FarmerCartItem;
 use App\Models\FarmerProfile;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
@@ -250,10 +251,15 @@ class FarmerAppExperienceTest extends TestCase
             'product_id' => $product->id,
         ]);
 
-        // Checkout cart
+        // Checkout cart (FarmerExperienceSeeder creates a legacy cart row without a price snapshot)
+        $token = FarmerCartItem::computeCartConfirmationToken(
+            FarmerCartItem::with('product')->where('user_id', $this->farmer->id)->get()
+        );
         $checkoutResponse = $this->actingAs($this->farmer)->post(route('farmer.cart.checkout'), [
             'delivery_address' => 'Gondal Farm Plot 4, Rajkot, Gujarat - 360311',
             'payment_method' => 'cash_on_delivery',
+            'price_reconfirmation_accepted' => '1',
+            'cart_confirmation_token' => $token,
         ]);
 
         $checkoutResponse->assertRedirect(route('farmer.my-farm'));

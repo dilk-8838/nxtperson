@@ -108,6 +108,7 @@ class FarmerCartItem extends Model
         $rows = $cartItems->sortBy('id')->map(static function (self $item): array {
             return [
                 'id' => (int) $item->id,
+                'user_id' => (int) $item->user_id,
                 'product_id' => (int) $item->product_id,
                 'quantity' => (int) $item->quantity,
                 'snapshot_paise' => $item->unit_price_snapshot_paise,

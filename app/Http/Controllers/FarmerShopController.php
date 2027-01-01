@@ -177,6 +177,12 @@ class FarmerShopController extends Controller
             $quantity = 1;
         }
 
+        if (! $product->is_active) {
+            return back()->withErrors([
+                'cart' => __('messages.farmer_app.product_inactive_cart', ['product' => $product->name]),
+            ]);
+        }
+
         if (! $product->hasAuthoritativePrice()) {
             return back()->withErrors([
                 'cart' => __('messages.farmer_app.price_unavailable_cart', ['product' => $product->name]),
@@ -197,11 +203,6 @@ class FarmerShopController extends Controller
         }
 
         if ($cartItem) {
-            if ($cartItem->unit_price_snapshot_paise === null) {
-                $cartItem->unit_price_snapshot_paise = $product->unitPricePaise();
-                $cartItem->price_snapshotted_at = now();
-                $cartItem->save();
-            }
             $cartItem->increment('quantity', $quantity);
         } else {
             FarmerCartItem::create([
@@ -284,6 +285,12 @@ class FarmerShopController extends Controller
                         continue;
                     }
 
+                    if (! $lockedProduct->is_active) {
+                        $errors[] = __('messages.farmer_app.checkout_product_inactive', ['product' => $lockedProduct->name]);
+
+                        continue;
+                    }
+
                     if (! $lockedProduct->hasAuthoritativePrice()) {
                         $unpricedNames[] = $lockedProduct->name;
 
@@ -296,7 +303,7 @@ class FarmerShopController extends Controller
                     }
 
                     if (! $lockedProduct->is_available || (float) $lockedProduct->stock_quantity < $item->quantity) {
-                        $errors[] = "Insufficient stock for '{$lockedProduct->name}'.";
+                        $errors[] = __('messages.farmer_app.checkout_insufficient_stock', ['product' => $lockedProduct->name]);
 
                         continue;
                     }
@@ -333,13 +340,16 @@ class FarmerShopController extends Controller
                     $errors[] = __('messages.farmer_app.checkout_blocked_unpriced', ['products' => implode(', ', $unpricedNames)]);
                 }
 
+                $expectedToken = FarmerCartItem::computeCartConfirmationToken($cartItems);
+                $submittedToken = (string) $request->input('cart_confirmation_token', '');
+                $accepted = $request->boolean('price_reconfirmation_accepted');
+
                 if (! empty($reconfirmNames)) {
-                    $expectedToken = FarmerCartItem::computeCartConfirmationToken($cartItems);
-                    $submittedToken = (string) $request->input('cart_confirmation_token', '');
-                    $accepted = $request->boolean('price_reconfirmation_accepted');
                     if (! $accepted || $submittedToken === '' || ! hash_equals($expectedToken, $submittedToken)) {
                         $errors[] = __('messages.farmer_app.checkout_reconfirmation_required', ['products' => implode(', ', $reconfirmNames)]);
                     }
+                } elseif ($submittedToken !== '' && ! hash_equals($expectedToken, $submittedToken)) {
+                    $errors[] = __('messages.farmer_app.checkout_cart_changed');
                 }
 
                 if (! empty($errors)) {

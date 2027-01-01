@@ -313,6 +313,10 @@ return [
         'revised_total_label' => 'Revised total',
         'confirm_price_changes_label' => 'I review and confirm the current authoritative price(s) and revised total.',
         'checkout_reconfirmation_required' => 'Please confirm the updated or unconfirmed prices before checkout for: :products.',
+        'product_inactive_cart' => ':product is currently inactive and cannot be added to your cart.',
+        'checkout_product_inactive' => "Checkout blocked: ':product' is no longer active. Please remove it from your cart to continue.",
+        'checkout_cart_changed' => 'Your cart changed, please review it before placing your order.',
+        'checkout_insufficient_stock' => "Insufficient stock for ':product'.",
     ],
 
     // Corporate Homepage Main Section (K38-A)
