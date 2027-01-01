@@ -411,12 +411,12 @@
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Gross Weight <span class="text-rose-700">*</span></label>
-                                <input type="number" step="0.1" name="gross_weight" required placeholder="e.g. 5200"
+                                <input type="number" step="0.01" name="gross_weight" required placeholder="e.g. 5200"
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-emerald-500">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tare (Empty Vehicle) <span class="text-rose-700">*</span></label>
-                                <input type="number" step="0.1" name="tare_weight" required placeholder="e.g. 2600"
+                                <input type="number" step="0.01" name="tare_weight" required placeholder="e.g. 2600"
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-emerald-500">
                             </div>
                         </div>
@@ -501,12 +501,12 @@
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">New Gross Weight <span class="text-rose-700">*</span></label>
-                                    <input type="number" step="0.1" name="gross_weight" required placeholder="e.g. 5180"
+                                    <input type="number" step="0.01" name="gross_weight" required placeholder="e.g. 5180"
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-emerald-500">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">New Tare Weight <span class="text-rose-700">*</span></label>
-                                    <input type="number" step="0.1" name="tare_weight" required placeholder="e.g. 2600"
+                                    <input type="number" step="0.01" name="tare_weight" required placeholder="e.g. 2600"
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-emerald-500">
                                 </div>
                             </div>
@@ -671,7 +671,7 @@
                                     </div>
                                     <div>
                                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Measured Result <span class="text-rose-700">*</span></label>
-                                        <input type="number" step="0.1" name="measured_value" required placeholder="e.g. 10.5"
+                                        <input type="number" step="0.01" name="measured_value" required placeholder="e.g. 10.5"
                                             class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono">
                                     </div>
                                 </div>
@@ -683,7 +683,7 @@
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-semibold text-slate-500 mb-1">Max Threshold</label>
-                                        <input type="number" step="0.1" name="max_acceptable_value" value="12.0" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono">
+                                        <input type="number" step="0.01" name="max_acceptable_value" value="12.0" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-semibold text-slate-500 mb-1">Outcome <span class="text-rose-700">*</span></label>
@@ -811,12 +811,12 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 hidden" id="partialQtyFields">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Accepted Quantity (kg) <span class="text-rose-700">*</span></label>
-                                <input type="number" step="0.1" name="accepted_quantity" placeholder="e.g. 2000"
+                                <input type="number" step="0.01" name="accepted_quantity" placeholder="e.g. 2000"
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 font-mono focus:border-emerald-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Rejected Quantity (kg) <span class="text-rose-700">*</span></label>
-                                <input type="number" step="0.1" name="rejected_quantity" placeholder="e.g. 500"
+                                <input type="number" step="0.01" name="rejected_quantity" placeholder="e.g. 500"
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 font-mono focus:border-emerald-500">
                             </div>
                         </div>

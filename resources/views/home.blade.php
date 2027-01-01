@@ -188,31 +188,10 @@
             </div>
         </div>
 
-        <!-- Partner Ecosystem Strip -->
-        <div class="pt-6 border-t border-slate-200/80">
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 shrink-0">
-                    {{ __('site.home.partner_ecosystem') }}
-                </span>
-                <div class="flex items-center gap-3 sm:gap-5 flex-wrap justify-center text-xs font-extrabold text-slate-800">
-                    <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs inline-flex items-center justify-center h-12">
-                        <img src="{{ asset('images/partners/ihub.jpg') }}" alt="{{ __('extra.partners_alt.ihub') }}" width="96" height="40" loading="lazy" decoding="async" class="h-8 w-auto object-contain">
-                    </span>
-                    <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs inline-flex items-center justify-center h-12">
-                        <img src="{{ asset('images/partners/aic-anand.jpg') }}" alt="AIC Anand Foundation — Anand Agricultural University" width="140" height="40" loading="lazy" decoding="async" class="h-8 w-auto object-contain rounded-sm">
-                    </span>
-                    <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs inline-flex items-center justify-center h-12">
-                        <img src="{{ asset('images/partners/sgpack.jpg') }}" alt="SG Pack" width="110" height="36" loading="lazy" decoding="async" class="h-8 w-auto object-contain">
-                    </span>
-                    <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs inline-flex items-center justify-center h-12">
-                        <img src="{{ asset('images/partners/iffco.jpg') }}" alt="{{ __('extra.partners_alt.iffco') }}" width="84" height="44" loading="lazy" decoding="async" class="h-9 w-auto object-contain">
-                    </span>
-                    <span class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-2xs inline-flex items-center justify-center h-12">GSFC</span>
-                    <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs inline-flex items-center justify-center h-12">
-                        <img src="{{ asset('images/partners/gnfc.jpg') }}" alt="GNFC" width="44" height="44" loading="lazy" decoding="async" class="h-9 w-auto object-contain">
-                    </span>
-                </div>
-            </div>
+        <!-- Partner Ecosystem -->
+        <div id="partner-ecosystem" class="pt-10 border-t border-slate-200/80 space-y-6">
+            <h2 class="text-center text-xl sm:text-2xl font-extrabold text-[#0c365b] tracking-tight">{{ __('site.home.partner_ecosystem') }}</h2>
+            <x-partner-logos />
         </div>
     </div>
 </section>

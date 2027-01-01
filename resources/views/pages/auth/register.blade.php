@@ -192,7 +192,7 @@
                         </div>
                         <div>
                             <label for="total_acreage" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Total Land Area (Acres)</label>
-                            <input type="number" step="0.1" name="total_acreage" id="total_acreage" value="{{ old('total_acreage', 5.0) }}"
+                            <input type="number" step="0.01" name="total_acreage" id="total_acreage" value="{{ old('total_acreage', 5.0) }}"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] outline-none">
                         </div>
                         <div>
@@ -223,7 +223,7 @@
                         </div>
                         <div>
                             <label for="estimated_harvest_quantity" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Estimated Yield (Quintal)</label>
-                            <input type="number" step="0.1" name="estimated_harvest_quantity" id="estimated_harvest_quantity" value="{{ old('estimated_harvest_quantity') }}" placeholder="e.g. 100"
+                            <input type="number" step="0.01" name="estimated_harvest_quantity" id="estimated_harvest_quantity" value="{{ old('estimated_harvest_quantity') }}" placeholder="e.g. 100"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] outline-none">
                         </div>
                         <div class="sm:col-span-2">

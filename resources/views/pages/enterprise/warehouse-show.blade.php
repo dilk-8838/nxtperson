@@ -775,7 +775,7 @@
                             <option value="chamber">Chamber</option>
                         </select>
                         <label for="wh-comp-cap" class="sr-only">Capacity in kilograms</label>
-                        <input id="wh-comp-cap" type="number" step="0.1" min="0.1" name="capacity_kg" placeholder="Capacity (kg, optional)" class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
+                        <input id="wh-comp-cap" type="number" step="0.01" min="0.1" name="capacity_kg" placeholder="Capacity (kg, optional)" class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                     </div>
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <label class="inline-flex items-center gap-2 text-slate-700 cursor-pointer">

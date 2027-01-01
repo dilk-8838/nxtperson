@@ -106,7 +106,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Dispatched Quantity</label>
                         <div class="flex gap-2">
-                            <input type="number" step="0.1" name="dispatched_quantity" value="{{ old('dispatched_quantity', 0) }}" required
+                            <input type="number" step="0.01" name="dispatched_quantity" value="{{ old('dispatched_quantity', 0) }}" required
                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs font-mono text-slate-900 focus:border-emerald-500">
                             <select name="unit" class="bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-2 text-xs text-slate-900">
                                 <option value="kg">kg</option>

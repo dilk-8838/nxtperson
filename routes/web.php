@@ -183,9 +183,7 @@ use App\Http\Controllers\CorporateEnquiryController;
 // --------------------------------------------------------------------------
 
 // 1. Industry Service Routes
-Route::get('/services', function () {
-    return view('pages.services.agriculture-farmer');
-})->name('services.index');
+Route::redirect('/services', '/services/agriculture/farmer')->name('services.index');
 
 Route::get('/services/agriculture', function () {
     return view('pages.services.agriculture');

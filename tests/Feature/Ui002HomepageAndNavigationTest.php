@@ -27,7 +27,7 @@ class Ui002HomepageAndNavigationTest extends TestCase
         $posNav = strpos($html, 'aria-label="Main Navigation"');
         $posVerticals = strpos($html, 'id="industry-verticals"');
         $posStats = strpos($html, 'Projects in 5 Industries');
-        $posPartners = strpos($html, 'Partner Ecosystem:');
+        $posPartners = strpos($html, 'id="partner-ecosystem"');
         $posBenefits = strpos($html, 'Better Market Access');
         $posFooter = strpos($html, '<footer');
 

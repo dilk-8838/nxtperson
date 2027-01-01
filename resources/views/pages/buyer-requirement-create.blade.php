@@ -99,7 +99,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Target Quantity <span class="text-red-500">*</span>
                         </label>
-                        <input type="number" step="0.1" name="target_quantity" value="{{ old('target_quantity') }}" required placeholder="e.g. 50"
+                        <input type="number" step="0.01" name="target_quantity" value="{{ old('target_quantity') }}" required placeholder="e.g. 50"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                     <div>
@@ -119,7 +119,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Target Price / Unit (₹)
                         </label>
-                        <input type="number" step="0.1" name="target_price_per_unit" value="{{ old('target_price_per_unit') }}" placeholder="e.g. 7200"
+                        <input type="number" step="0.01" name="target_price_per_unit" value="{{ old('target_price_per_unit') }}" placeholder="e.g. 7200"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>

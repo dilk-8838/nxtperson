@@ -213,7 +213,7 @@
                                 <label for="approved_procurement_price_per_kg" class="block text-[11px] font-bold text-stone-700 mb-1">
                                     Procurement Rate (₹/kg)
                                 </label>
-                                <input type="number" step="0.5" name="approved_procurement_price_per_kg" id="approved_procurement_price_per_kg" 
+                                <input type="number" step="0.01" name="approved_procurement_price_per_kg" id="approved_procurement_price_per_kg" 
                                        value="{{ old('approved_procurement_price_per_kg', $lot->approved_procurement_price_per_kg ?? ($pricing['indicative_price_per_kg'] ?? '')) }}" 
                                        required class="w-full bg-white border border-stone-300 rounded-xl py-2 px-3 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-blue-600">
                             </div>
@@ -221,7 +221,7 @@
                                 <label for="buyer_sale_price_per_kg" class="block text-[11px] font-bold text-stone-700 mb-1">
                                     Buyer Sale Rate (₹/kg)
                                 </label>
-                                <input type="number" step="0.5" name="buyer_sale_price_per_kg" id="buyer_sale_price_per_kg" 
+                                <input type="number" step="0.01" name="buyer_sale_price_per_kg" id="buyer_sale_price_per_kg" 
                                        value="{{ old('buyer_sale_price_per_kg', $lot->buyer_sale_price_per_kg ?? (($pricing['indicative_price_per_kg'] ?? null) !== null ? round($pricing['indicative_price_per_kg'] * 1.10, 2) : '')) }}" 
                                        required class="w-full bg-white border border-stone-300 rounded-xl py-2 px-3 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-blue-600">
                             </div>
@@ -244,7 +244,7 @@
                             <label for="confirmed_quantity_kg" class="block text-[11px] font-bold text-stone-700 mb-1">
                                 Confirmed Intake Quantity (kg)
                             </label>
-                            <input type="number" step="1" name="confirmed_quantity_kg" id="confirmed_quantity_kg" 
+                            <input type="number" step="0.01" name="confirmed_quantity_kg" id="confirmed_quantity_kg" 
                                    value="{{ old('confirmed_quantity_kg', $lot->confirmed_quantity_kg ?: $lot->quantity_in_kg) }}" 
                                    required class="w-full bg-white border border-stone-300 rounded-xl py-2 px-3 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-teal-600">
                         </div>
@@ -274,7 +274,7 @@
                                 $basePrice = $lot->approved_procurement_price_per_kg ?? ($pricing['indicative_price_per_kg'] ?? null);
                                 $suggestedSalePrice = $basePrice !== null ? round((float) $basePrice * 1.10, 2) : '';
                             @endphp
-                            <input type="number" step="0.5" name="buyer_sale_price_per_kg" id="publish_sale_price" 
+                            <input type="number" step="0.01" name="buyer_sale_price_per_kg" id="publish_sale_price" 
                                    value="{{ old('buyer_sale_price_per_kg', $lot->buyer_sale_price_per_kg ?? $suggestedSalePrice) }}" 
                                    required class="w-full bg-white border border-stone-300 rounded-xl py-2 px-3 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-emerald-600">
                         </div>

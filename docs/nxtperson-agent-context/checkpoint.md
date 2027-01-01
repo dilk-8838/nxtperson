@@ -1,4 +1,14 @@
-# Current checkpoint — 1 January 2027 (`K38-SERIES`: invoice series and account approval; ready for owner testing)
+# Current checkpoint — 1 January 2027 (`K38-SITETEST`; full-site testing in progress)
+**Production: `NO-GO`. After pulling: `php artisan migrate`, `npm run build`, `php artisan config:clear`.**
+
+- **Whole-site image fault (client report):** an unlayered `height: auto` rule in `app.css`, present since the first commit, cancelled every Tailwind height on images, icons and maps. It now sits in `@layer base`.
+- **Partners:** one component, `<x-partner-logos>`, fed by `config('brand.partners')`; Salesforce, Zoho, Microsoft Dynamics 365 and HubSpot added at the client's request. GSFC and Zoho show as text until logo files are supplied.
+- **Crashes fixed:** farmer advisory result page, advance payment on an order, `/services`.
+- **Rules fixed:** a lot on sale or sold can no longer be rejected, re-graded or re-priced; steps keep their order; a farmer cannot raise an approved quantity; a private RFQ needs at least one invited seller; rejected farmers see the reason; dispute settlements are typed in rupees, not paise; price and weight boxes accept round numbers; the advisory page no longer claims a named agronomist or university verified the result.
+
+---
+
+# Earlier on 1 January 2027 (`K38-SERIES`: invoice series and account approval; ready for owner testing)
 **Full suite: `661/661` PHPUnit, `10,796` assertions | Production: `NO-GO` | Local commits only, not pushed. Run `php artisan migrate` after pulling.**
 
 - **Invoice numbers (owner confirmed):** `INV/26-27/00001`, consecutive per seller and financial year, at most 16 characters, restarting on 1 April India time. `InvoiceNumberService::next()` must run inside the transaction that creates the invoice, so a failure leaves no gap. Invoices issued earlier keep their old number. Migration `2027_01_01_000003` cannot be rolled back once the series is in use.

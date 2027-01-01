@@ -175,7 +175,7 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">
                                 Declared Quantity <span class="text-rose-700">*</span>
                             </label>
-                            <input type="number" step="0.1" name="declared_quantity" value="{{ old('declared_quantity') }}" required
+                            <input type="number" step="0.01" name="declared_quantity" value="{{ old('declared_quantity') }}" required
                                 placeholder="e.g. 2500"
                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 font-mono placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                         </div>

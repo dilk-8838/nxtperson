@@ -27,7 +27,9 @@ class PaymentStatusNotification extends InAppNotification
             'status' => $this->payment->status,
             'title' => "Payment #{$this->payment->payment_number} {$statusText}",
             'message' => "Offline payment reference #{$this->payment->payment_number} (₹".number_format((float) $this->payment->amount, 2).") has been {$statusText}.",
-            'view_url' => route('invoices.show', $this->payment->invoice_id),
+            'view_url' => $this->payment->invoice_id
+                ? route('invoices.show', $this->payment->invoice_id)
+                : route('orders.show', $this->payment->purchase_order_id),
             'action_label' => 'View Invoice & Payments',
             'created_at' => now()->toIso8601String(),
         ];

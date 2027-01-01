@@ -12,12 +12,21 @@ use App\Notifications\FarmerLotStatusUpdatedNotification;
 use App\Notifications\FarmerReservationStatusNotification;
 use App\Services\Pricing\ProducePricingServiceInterface;
 use App\Services\ProduceInventoryService;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class AdminProduceController extends Controller
 {
+    private const BEFORE_SALE = [
+        ProduceLot::STATUS_SUBMITTED,
+        ProduceLot::STATUS_ASSESSED,
+        ProduceLot::STATUS_UNDER_REVIEW,
+        ProduceLot::STATUS_APPROVED_FOR_PROCUREMENT,
+        ProduceLot::STATUS_PURCHASE_CONFIRMED,
+    ];
+
     public function __construct(
         protected ProducePricingServiceInterface $pricingService,
         protected ProduceInventoryService $inventoryService
@@ -71,10 +80,22 @@ class AdminProduceController extends Controller
     }
 
     /**
+     * Each step only applies to lots at the right stage; a lot already on sale or sold cannot be re-graded, re-priced or rejected.
+     *
+     * @param  array<int, string>  $allowed
+     */
+    private function requireStage(ProduceLot $lot, array $allowed): void
+    {
+        Reject::if(! in_array($lot->status, $allowed, true), 'status', fn () => "This step is not available while the lot is '".str_replace('_', ' ', $lot->status)."'.");
+    }
+
+    /**
      * Admin manual grading override or approval.
      */
     public function overrideGrade(Request $request, ProduceLot $lot)
     {
+        $this->requireStage($lot, [...self::BEFORE_SALE, ProduceLot::STATUS_REJECTED]);
+
         $validated = $request->validate([
             'grade' => 'required|in:Good,Intermediate,Bad',
             'override_notes' => 'required|string|max:1000',
@@ -123,6 +144,8 @@ class AdminProduceController extends Controller
      */
     public function approveProcurement(Request $request, ProduceLot $lot)
     {
+        $this->requireStage($lot, self::BEFORE_SALE);
+
         $validated = $request->validate([
             'approved_procurement_price_per_kg' => 'required|numeric|min:0.5',
             'buyer_sale_price_per_kg' => 'required|numeric|min:0.5',
@@ -153,6 +176,8 @@ class AdminProduceController extends Controller
      */
     public function confirmPurchase(Request $request, ProduceLot $lot)
     {
+        $this->requireStage($lot, [ProduceLot::STATUS_APPROVED_FOR_PROCUREMENT, ProduceLot::STATUS_PURCHASE_CONFIRMED]);
+
         $validated = $request->validate([
             'confirmed_quantity_kg' => 'required|numeric|min:0.1',
             'admin_notes' => 'nullable|string|max:1000',
@@ -208,6 +233,8 @@ class AdminProduceController extends Controller
      */
     public function reject(Request $request, ProduceLot $lot)
     {
+        $this->requireStage($lot, self::BEFORE_SALE);
+
         $validated = $request->validate([
             'rejection_reason' => 'required|string|max:1000',
         ]);

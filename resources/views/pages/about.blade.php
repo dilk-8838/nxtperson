@@ -605,32 +605,7 @@
                     </p>
                 </div>
 
-                <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-y border-slate-300 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white">
-                    <li class="px-5 py-5 text-center flex flex-col items-center justify-center">
-                        <img src="{{ asset('images/partners/ihub.jpg') }}" alt="i-Hub (A Gujarat Government Enterprise)" width="96" height="40" loading="lazy" decoding="async" class="h-9 w-auto object-contain mx-auto">
-                        <span class="block text-[11px] text-slate-500 mt-1.5">Partner Organization</span>
-                    </li>
-                    <li class="px-4 py-5 text-center flex flex-col items-center justify-center">
-                        <img src="{{ asset('images/partners/aic-anand.jpg') }}" alt="AIC Anand Foundation — Anand Agricultural University" width="140" height="40" loading="lazy" decoding="async" class="h-9 w-auto object-contain mx-auto rounded-sm">
-                        <span class="block text-[11px] text-slate-500 mt-1.5">Partner Organization</span>
-                    </li>
-                    <li class="px-5 py-5 text-center flex flex-col items-center justify-center">
-                        <img src="{{ asset('images/partners/sgpack.jpg') }}" alt="SG Pack" width="110" height="36" loading="lazy" decoding="async" class="h-9 w-auto object-contain mx-auto">
-                        <span class="block text-[11px] text-slate-500 mt-1.5">Partner Organization</span>
-                    </li>
-                    <li class="px-5 py-5 text-center flex flex-col items-center justify-center">
-                        <img src="{{ asset('images/partners/iffco.jpg') }}" alt="IFFCO — Wholly owned by Cooperatives" width="84" height="44" loading="lazy" decoding="async" class="h-10 w-auto object-contain mx-auto">
-                        <span class="block text-[11px] text-slate-500 mt-1.5">Partner Organization</span>
-                    </li>
-                    <li class="px-5 py-5 text-center flex flex-col items-center justify-center">
-                        <span class="block text-base font-extrabold text-[#9a4617]">GSFC</span>
-                        <span class="block text-[11px] text-slate-500 mt-0.5">Partner Organization</span>
-                    </li>
-                    <li class="px-5 py-5 text-center flex flex-col items-center justify-center">
-                        <img src="{{ asset('images/partners/gnfc.jpg') }}" alt="GNFC" width="44" height="44" loading="lazy" decoding="async" class="h-10 w-auto object-contain mx-auto">
-                        <span class="block text-[11px] text-slate-500 mt-1.5">Partner Organization</span>
-                    </li>
-                </ul>
+                <x-partner-logos />
             </div>
         </div>
     </section>

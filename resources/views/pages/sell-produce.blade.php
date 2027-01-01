@@ -95,7 +95,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label for="quantity" class="block text-xs font-bold text-slate-700 mb-1">Quantity <span class="text-rose-600">*</span></label>
-                            <input type="number" step="0.1" name="quantity" id="quantity" value="{{ old('quantity', $isSellDemo ? '25' : '') }}" required min="0.1" @error('quantity') aria-invalid="true" aria-describedby="err-quantity" @enderror class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm tabular-nums focus:ring-2 focus:ring-[#15803d] focus:bg-white">
+                            <input type="number" step="0.01" name="quantity" id="quantity" value="{{ old('quantity', $isSellDemo ? '25' : '') }}" required min="0.1" @error('quantity') aria-invalid="true" aria-describedby="err-quantity" @enderror class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm tabular-nums focus:ring-2 focus:ring-[#15803d] focus:bg-white">
                             @error('quantity')<p id="err-quantity" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                         </div>
                         <div>
@@ -114,7 +114,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="expected_price_per_kg" class="block text-xs font-bold text-slate-700 mb-1">Expected Price (₹ / kg) <span class="font-normal text-slate-500">(Optional)</span></label>
-                            <input type="number" step="0.5" name="expected_price_per_kg" id="expected_price_per_kg" value="{{ old('expected_price_per_kg') }}" placeholder="e.g. 72.00" class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm tabular-nums focus:ring-2 focus:ring-[#15803d] focus:bg-white">
+                            <input type="number" step="0.01" name="expected_price_per_kg" id="expected_price_per_kg" value="{{ old('expected_price_per_kg') }}" placeholder="e.g. 72.00" class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm tabular-nums focus:ring-2 focus:ring-[#15803d] focus:bg-white">
                         </div>
                         <div>
                             <label for="farming_method" class="block text-xs font-bold text-slate-700 mb-1">Farming Method <span class="text-rose-600">*</span></label>

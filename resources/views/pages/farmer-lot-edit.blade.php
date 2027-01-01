@@ -46,7 +46,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Available Quantity <span class="text-red-500">*</span>
                         </label>
-                        <input type="number" step="0.1" name="quantity" value="{{ old('quantity', $lot->quantity) }}" required
+                        <input type="number" step="0.01" name="quantity" value="{{ old('quantity', $lot->quantity) }}" required
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
                         @php
                             $committedKg = (float)$lot->reserved_quantity_kg + (float)$lot->sold_quantity_kg + (float)$lot->aggregated_quantity_kg;
@@ -112,7 +112,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Farmer Expected Price (₹/kg)
                         </label>
-                        <input type="number" step="0.5" name="expected_price_per_kg" value="{{ old('expected_price_per_kg', $lot->expected_price_per_kg) }}"
+                        <input type="number" step="0.01" name="expected_price_per_kg" value="{{ old('expected_price_per_kg', $lot->expected_price_per_kg) }}"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>

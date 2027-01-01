@@ -394,7 +394,7 @@
                     </div>
                     <div>
                         <label for="input-area_acres" class="block text-xs font-bold text-slate-700 mb-1">Land Area (Acres) *</label>
-                        <input type="number" step="0.1" id="input-area_acres" name="area_acres" value="{{ old('area_acres', $prefill['area_acres'] ?: ($isSoilDemo ? '4.2' : '')) }}" required @error('area_acres') aria-invalid="true" aria-describedby="err-area_acres" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900 tabular-nums">
+                        <input type="number" step="0.01" id="input-area_acres" name="area_acres" value="{{ old('area_acres', $prefill['area_acres'] ?: ($isSoilDemo ? '4.2' : '')) }}" required @error('area_acres') aria-invalid="true" aria-describedby="err-area_acres" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900 tabular-nums">
                         @error('area_acres')<p id="err-area_acres" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>

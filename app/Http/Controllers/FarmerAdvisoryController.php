@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\Advisory;
 use App\Models\Crop;
 use App\Services\Advisory\CropAdvisoryEngineInterface;
+use App\Support\ReferenceNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -35,12 +36,13 @@ class FarmerAdvisoryController extends Controller
         $selectedCrop = $request->query('crop', $myCrops[0] ?? 'cotton');
 
         // Past advisory tickets for this farmer only
-        $pastTickets = Advisory::where('farmer_phone', $user->phone)
+        $pastTickets = Advisory::where(fn ($q) => $q->where('farmer_id', $user->id)
+            ->when($user->phone, fn ($own) => $own->orWhere('farmer_phone', $user->phone)))
             ->orderBy('created_at', 'desc')
             ->take(5)
             ->get();
 
-        $latestResult = session('latest_advisory_result');
+        $latestResult = Advisory::find(session('latest_advisory_id'));
 
         return view('farmer.advisory', compact('allCrops', 'selectedCrop', 'pastTickets', 'latestResult'));
     }
@@ -73,15 +75,16 @@ class FarmerAdvisoryController extends Controller
         $diagnosis = $this->advisoryEngine->diagnose($cropSlug, $symptomKey, $photoPath);
 
         // Generate ticket number
-        $ticketNumber = 'ADV-GJ-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -4));
+        $ticketNumber = ReferenceNumber::make('ADV-GJ');
 
         $isAiAvailable = (bool) ($diagnosis['is_available'] ?? true);
 
         $advisory = Advisory::create([
             'ticket_number' => $ticketNumber,
             'crop_slug' => $cropSlug,
+            'farmer_id' => $user->id,
             'farmer_name' => $user->name,
-            'farmer_phone' => $user->phone ?? '9876543210',
+            'farmer_phone' => $user->phone,
             'farmer_district' => $user->district ?? 'Rajkot',
             'issue_description' => $validated['issue_description'],
             'image_path' => $photoPath,
@@ -91,13 +94,13 @@ class FarmerAdvisoryController extends Controller
             'ai_recommended_solution' => $isAiAvailable ? ($diagnosis['solution'] ?? 'Consult an authorized agricultural extension agronomist.') : 'Automated recommendation unavailable; case queued for authorized agronomist review.',
             'ai_confidence' => $isAiAvailable ? ($diagnosis['confidence'] ?? 'Demonstration Symptom Match') : 'N/A (Pending Review)',
             'status' => $isAiAvailable ? 'analyzed' : 'pending_agronomist',
-            'assigned_agronomist' => $isAiAvailable ? 'Dr. R. K. Patel (Agronomy Lead)' : null,
-            'agronomist_notes' => $isAiAvailable ? 'Automated symptom match verified against Gujarat University extension protocol.' : null,
+            'assigned_agronomist' => null,
+            'agronomist_notes' => null,
             'is_demonstration' => $isAiAvailable ? (bool) ($diagnosis['is_demonstration'] ?? true) : false,
         ]);
 
         return redirect()->route('farmer.advisory')
             ->with('success', "Advisory Ticket #{$ticketNumber} created successfully!")
-            ->with('latest_advisory_result', $advisory);
+            ->with('latest_advisory_id', $advisory->id);
     }
 }

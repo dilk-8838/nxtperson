@@ -582,11 +582,11 @@ class Phase2RemediationTest extends TestCase
             ])
             ->assertStatus(403);
 
-        // Authorized opposing seller leader (owner) resolves and UI field resolved_amount_paise persists
+        // Authorized opposing seller leader (owner) resolves and UI field resolved_amount persists
         $this->actingAs($owner)
             ->get(route('disputes.show', $dispute->id))
             ->assertOk()
-            ->assertSee('name="resolved_amount_paise"', false);
+            ->assertSee('name="resolved_amount"', false);
 
         $this->actingAs($owner)
             ->post(route('disputes.resolve', $dispute->id), [

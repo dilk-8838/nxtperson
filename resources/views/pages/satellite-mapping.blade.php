@@ -53,10 +53,10 @@
             </div>
 
             <!-- Parcel Switcher Dropdown -->
-            <div class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-2xs">
-                <span class="text-xs font-bold text-slate-500 ml-1">Enrolled Parcel:</span>
-                <form method="GET" action="{{ route('satellite.index') }}" id="parcel-form">
-                    <select name="parcel" onchange="document.getElementById('parcel-form').submit()" class="text-xs font-bold rounded-xl border border-slate-300 py-1.5 px-3 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900 cursor-pointer">
+            <div class="flex items-center gap-2 max-w-full bg-white p-2.5 rounded-2xl border border-slate-200 shadow-2xs">
+                <span class="text-xs font-bold text-slate-500 ml-1 shrink-0">Enrolled Parcel:</span>
+                <form method="GET" action="{{ route('satellite.index') }}" id="parcel-form" class="min-w-0">
+                    <select name="parcel" onchange="document.getElementById('parcel-form').submit()" class="w-full text-xs font-bold rounded-xl border border-slate-300 py-1.5 px-3 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900 cursor-pointer">
                         @foreach($parcels as $p)
                             <option value="{{ $p->parcel_code }}" @if($selectedParcel && $selectedParcel->parcel_code === $p->parcel_code) selected @endif>
                                 {{ $p->parcel_code }} — {{ $p->crop_name }} ({{ $p->district }}, {{ $p->area_acres }} Ac)

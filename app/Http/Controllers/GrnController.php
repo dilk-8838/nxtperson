@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\GoodsReceiptNote;
 use App\Models\GrnSupersessionRequest;
 use App\Models\Shipment;
-use App\Models\User;
 use App\Services\GrnService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

@@ -93,7 +93,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Required Quantity <span class="text-red-500">*</span>
                         </label>
-                        <input type="number" step="0.1" name="quantity" value="{{ old('quantity', $requirement?->target_quantity ?? $produceLot?->available_quantity_kg ?? $collectiveListing?->available_quantity_kg ?? 10) }}" required
+                        <input type="number" step="0.01" name="quantity" value="{{ old('quantity', $requirement?->target_quantity ?? $produceLot?->available_quantity_kg ?? $collectiveListing?->available_quantity_kg ?? 10) }}" required
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                     <div>
@@ -107,7 +107,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Target Budget / Unit (₹)
                         </label>
-                        <input type="number" step="0.1" name="target_price_per_unit" value="{{ old('target_price_per_unit', $requirement?->target_price_per_unit ?? '') }}" placeholder="Optional"
+                        <input type="number" step="0.01" name="target_price_per_unit" value="{{ old('target_price_per_unit', $requirement?->target_price_per_unit ?? '') }}" placeholder="Optional"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>

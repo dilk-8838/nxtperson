@@ -235,7 +235,7 @@ class PlatformUpgradeFeaturesTest extends TestCase
         $response->assertSee('Agriculture &amp; Agritech', false);
         $response->assertSee('Packaging &amp; Paper Products', false);
         $response->assertSee('Projects in 5 Industries');
-        $response->assertSee('Partner Ecosystem:');
+        $response->assertSee('Partner Ecosystem');
         $response->assertSee('Better Market Access');
 
         // CR-003: Verify desktop navbar hides Register, Login, and Download App on corporate homepage

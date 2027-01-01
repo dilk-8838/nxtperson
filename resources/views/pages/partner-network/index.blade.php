@@ -40,40 +40,11 @@
     <!-- SECTION 2: APPROVED ECOSYSTEM PARTNERS (Clean Typographic Strip) -->
     <section id="partners" class="py-16 sm:py-20 bg-white border-b border-slate-200">
         <div class="agri-container">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-                <div class="lg:col-span-5 space-y-3">
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">{{ __('pages.partner_network.partners_heading') }}</h2>
-                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                        {{ __('pages.partner_network.partners_desc') }}
-                    </p>
-                </div>
-                <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    <div class="py-5 px-4 rounded-xl bg-white border border-slate-200 text-center flex flex-col items-center justify-center space-y-1.5">
-                        <img src="{{ asset('images/partners/ihub.jpg') }}" alt="i-Hub (A Gujarat Government Enterprise)" width="96" height="40" loading="lazy" decoding="async" class="h-8 w-auto object-contain mx-auto">
-                        <div class="text-[11px] font-medium text-slate-500">Partner</div>
-                    </div>
-                    <div class="py-5 px-3 rounded-xl bg-white border border-slate-200 text-center flex flex-col items-center justify-center space-y-1.5">
-                        <img src="{{ asset('images/partners/aic-anand.jpg') }}" alt="AIC Anand Foundation — Anand Agricultural University" width="140" height="40" loading="lazy" decoding="async" class="h-8 w-auto object-contain mx-auto rounded-sm">
-                        <div class="text-[11px] font-medium text-slate-500">Partner</div>
-                    </div>
-                    <div class="py-5 px-4 rounded-xl bg-white border border-slate-200 text-center flex flex-col items-center justify-center space-y-1.5">
-                        <img src="{{ asset('images/partners/sgpack.jpg') }}" alt="SG Pack" width="110" height="36" loading="lazy" decoding="async" class="h-8 w-auto object-contain mx-auto">
-                        <div class="text-[11px] font-medium text-slate-500">Partner</div>
-                    </div>
-                    <div class="py-5 px-4 rounded-xl bg-white border border-slate-200 text-center flex flex-col items-center justify-center space-y-1.5">
-                        <img src="{{ asset('images/partners/iffco.jpg') }}" alt="IFFCO — Wholly owned by Cooperatives" width="84" height="44" loading="lazy" decoding="async" class="h-9 w-auto object-contain mx-auto">
-                        <div class="text-[11px] font-medium text-slate-500">Partner</div>
-                    </div>
-                    <div class="py-5 px-4 rounded-xl bg-[#f8fafc] border border-slate-200 text-center flex flex-col items-center justify-center space-y-1">
-                        <div class="text-lg font-extrabold text-[#0c365b] tracking-tight">GSFC</div>
-                        <div class="text-[11px] font-medium text-slate-500">Partner</div>
-                    </div>
-                    <div class="py-5 px-4 rounded-xl bg-white border border-slate-200 text-center flex flex-col items-center justify-center space-y-1.5">
-                        <img src="{{ asset('images/partners/gnfc.jpg') }}" alt="GNFC" width="44" height="44" loading="lazy" decoding="async" class="h-9 w-auto object-contain mx-auto">
-                        <div class="text-[11px] font-medium text-slate-500">Partner</div>
-                    </div>
-                </div>
+            <div class="max-w-2xl space-y-3 mb-8">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">{{ __('pages.partner_network.partners_heading') }}</h2>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">{{ __('pages.partner_network.partners_desc') }}</p>
             </div>
+            <x-partner-logos />
         </div>
     </section>
 

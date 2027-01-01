@@ -93,7 +93,7 @@ return [
         'stat_3_sub' => 'IT, Agriculture & Packaging',
         'stat_4_label' => 'Established',
         'stat_4_sub' => 'Technology & Innovation',
-        'partner_ecosystem' => 'Partner Ecosystem:',
+        'partner_ecosystem' => 'Partner Ecosystem',
 
         'b1_title' => 'Better Market Access',
         'b1_desc' => 'Directly connect with verified buyers and suppliers.',

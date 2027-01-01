@@ -90,7 +90,7 @@
                         Quoted Quantity <span class="text-rose-700">*</span>
                     </label>
                     <div class="flex gap-2">
-                        <input type="number" step="0.1" name="quoted_quantity" id="quoted_quantity" value="{{ old('quoted_quantity', $rfq->quantity) }}" required min="0.1" max="10000000"
+                        <input type="number" step="0.01" name="quoted_quantity" id="quoted_quantity" value="{{ old('quoted_quantity', $rfq->quantity) }}" required min="0.1" max="10000000"
                             class="flex-1 rounded-xl bg-[#f8f9fb] border border-[#d6d9de] px-4 py-2.5 text-[#0c365b] focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
                         <input type="text" name="unit" id="unit" value="{{ old('unit', $rfq->unit) }}" required
                             class="w-28 rounded-xl bg-[#f8f9fb] border border-[#d6d9de] px-3 py-2.5 text-[#0c365b] focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-center">

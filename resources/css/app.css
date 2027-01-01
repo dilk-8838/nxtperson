@@ -93,9 +93,12 @@ body {
 }
 
 /* Ensure no elements overflow horizontally */
-img, svg, video, canvas, iframe {
-    max-width: 100%;
-    height: auto;
+/* In the base layer so that size classes such as h-9 on an image still win. */
+@layer base {
+    img, svg, video, canvas, iframe {
+        max-width: 100%;
+        height: auto;
+    }
 }
 
 /* Glassmorphism subtle surface */

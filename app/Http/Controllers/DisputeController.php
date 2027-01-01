@@ -98,6 +98,8 @@ class DisputeController extends Controller
         $user = Auth::user() ?? abort(401);
         $this->authorize('proposeSettlement', $dispute);
 
+        $this->rupeesToPaise($request, 'proposed_amount');
+
         $validated = $request->validate([
             'proposed_amount_paise' => ['required', 'integer', 'min:0'],
             'proposal_summary' => ['required', 'string', 'max:1000'],
@@ -123,6 +125,8 @@ class DisputeController extends Controller
         $user = Auth::user() ?? abort(401);
         $this->authorize('resolve', $dispute);
 
+        $this->rupeesToPaise($request, 'resolved_amount');
+
         $validated = $request->validate([
             'resolved_amount_paise' => ['nullable', 'integer', 'min:0'],
             'resolution_summary' => ['required', 'string', 'max:2000'],
@@ -146,5 +150,16 @@ class DisputeController extends Controller
             : 'Dispute resolved and logged.';
 
         return redirect()->route('disputes.show', $dispute->id)->with('success', $message);
+    }
+
+    /**
+     * People type rupees on the form; the service and ledger work in paise.
+     */
+    private function rupeesToPaise(Request $request, string $field): void
+    {
+        if ($request->filled($field)) {
+            $request->validate([$field => ['numeric', 'min:0', 'decimal:0,2']]);
+            $request->merge(["{$field}_paise" => (int) round((float) $request->input($field) * 100)]);
+        }
     }
 }

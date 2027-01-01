@@ -188,7 +188,7 @@
                                     <div>
                                         <label class="block text-[11px] text-slate-500 mb-0.5">Quantity to Aggregate (kg)</label>
                                         <div class="flex items-center gap-1.5">
-                                            <input type="number" step="0.1" min="1" max="{{ (float)$lot->available_quantity_kg }}"
+                                            <input type="number" step="0.01" min="1" max="{{ (float)$lot->available_quantity_kg }}"
                                                 name="contributions[{{ $index }}][quantity_kg]"
                                                 value="{{ (float)$lot->available_quantity_kg }}"
                                                 disabled

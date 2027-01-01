@@ -94,9 +94,8 @@
                     <h3 class="text-[13px] font-semibold text-[#0c365b]">Propose Settlement</h3>
                     <p class="text-[11px] text-slate-500">Requires counterparty consent before applying.</p>
                     <div>
-                        <label for="dispute-propose-amount" class="block text-[11px] font-medium text-slate-700 mb-1">Proposed Amount (paise)</label>
-                        <input id="dispute-propose-amount" type="number" name="proposed_amount_paise" min="0" required aria-describedby="propose-paise-hint" placeholder="e.g. 10000 for ₹100" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] font-mono tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
-                        <p id="propose-paise-hint" class="text-[10.5px] text-slate-500 mt-0.5">Amount in paise — ₹100 = 10000</p>
+                        <label for="dispute-propose-amount" class="block text-[11px] font-medium text-slate-700 mb-1">Proposed amount (₹)</label>
+                        <input id="dispute-propose-amount" type="number" name="proposed_amount" min="0" step="0.01" required placeholder="e.g. 100.00" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] font-mono tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div>
                         <label for="dispute-propose-summary" class="block text-[11px] font-medium text-slate-700 mb-1">Proposal Terms</label>
@@ -115,9 +114,8 @@
                         <input id="dispute-resolve-summary" type="text" name="resolution_summary" required placeholder="Resolution summary" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/30">
                     </div>
                     <div>
-                        <label for="dispute-resolve-amount" class="block text-[11px] font-medium text-slate-700 mb-1">Settlement (paise, optional)</label>
-                        <input id="dispute-resolve-amount" type="number" name="resolved_amount_paise" min="0" aria-describedby="resolve-paise-hint" placeholder="e.g. 10000 for ₹100" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] font-mono tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/30">
-                        <p id="resolve-paise-hint" class="text-[10.5px] text-slate-500 mt-0.5">Amount in paise — ₹100 = 10000</p>
+                        <label for="dispute-resolve-amount" class="block text-[11px] font-medium text-slate-700 mb-1">Settlement (₹, optional)</label>
+                        <input id="dispute-resolve-amount" type="number" name="resolved_amount" min="0" step="0.01" placeholder="e.g. 100.00" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 text-[12px] font-mono tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/30">
                     </div>
                     <button type="submit" class="w-full h-9 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-semibold cursor-pointer">Resolve &amp; Close</button>
                 </form>

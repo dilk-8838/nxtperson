@@ -467,6 +467,12 @@ class ProduceInventoryService
 
             Reject::if($quantityInKg < $committedKg, 'quantity', fn () => 'Cannot reduce total quantity below currently committed/reserved stock ('.number_format($committedKg, 1).' kg).');
 
+            Reject::if(
+                (float) $lockedLot->confirmed_quantity_kg > 0 && $quantityInKg > (float) $lockedLot->confirmed_quantity_kg,
+                'quantity',
+                fn () => 'This lot was approved for '.number_format((float) $lockedLot->confirmed_quantity_kg, 1).' kg. List extra produce as a new lot.'
+            );
+
             $lockedLot->variety = $validated['variety'];
             $lockedLot->quantity = $validated['quantity'];
             $lockedLot->unit = $validated['unit'];

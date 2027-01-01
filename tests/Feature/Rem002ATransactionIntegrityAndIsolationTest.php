@@ -4,12 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\BuyerOrganization;
 use App\Models\Crop;
-use App\Models\FpoQualityApproval;
 use App\Models\FpoFarmerMembership;
 use App\Models\FpoGateEntry;
 use App\Models\FpoInventoryPosting;
 use App\Models\FpoMember;
 use App\Models\FpoOrganization;
+use App\Models\FpoQualityApproval;
 use App\Models\FpoQualityTest;
 use App\Models\FpoSample;
 use App\Models\LogisticsOrganization;
@@ -252,7 +252,7 @@ class Rem002ATransactionIntegrityAndIsolationTest extends TestCase
 
         // Positive: Buyer 1 converts own open requirement atomically
         $this->actingAs($buyer1)
-            ->post(route('rfqs.store'), array_merge($payload, ['procurement_requirement_id' => $ownOpenReq->id]))
+            ->post(route('rfqs.store'), array_merge($payload, ['procurement_requirement_id' => $ownOpenReq->id, 'bidding_mode' => 'open']))
             ->assertRedirect();
         $this->assertSame(ProcurementRequirement::STATUS_RFQ_CREATED, $ownOpenReq->fresh()->status);
         $this->assertDatabaseHas('rfqs', [

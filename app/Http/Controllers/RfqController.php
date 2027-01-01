@@ -133,9 +133,11 @@ class RfqController extends Controller
             'invited_sellers.*' => 'string',
         ]);
 
+        $isPrivate = ($validated['bidding_mode'] ?? Rfq::BIDDING_PRIVATE) === Rfq::BIDDING_PRIVATE;
+
         $rfqNumber = ReferenceNumber::make('RFQ');
 
-        $rfq = \App\Support\SqliteSerializedWrite::run(function () use ($user, $validated, $rfqNumber) {
+        $rfq = \App\Support\SqliteSerializedWrite::run(function () use ($user, $validated, $rfqNumber, $isPrivate) {
             $lockedRequirement = null;
             if (! empty($validated['procurement_requirement_id'])) {
                 $lockedRequirement = ProcurementRequirement::where('id', $validated['procurement_requirement_id'])
@@ -145,6 +147,8 @@ class RfqController extends Controller
                 abort_if(! $user->isAdmin() && (int) $lockedRequirement->buyer_id !== (int) $user->id, 403, 'You do not own the referenced procurement requirement.');
                 Reject::if($lockedRequirement->status !== ProcurementRequirement::STATUS_OPEN, 'procurement_requirement_id', 'Only open procurement requirements can be converted into an RFQ.');
             }
+
+            Reject::if($isPrivate && empty($validated['invited_sellers']), 'invited_sellers', 'Choose at least one seller to invite, or make this an open RFQ.');
 
             $rfq = Rfq::create([
                 'rfq_number' => $rfqNumber,
@@ -228,7 +232,7 @@ class RfqController extends Controller
         });
 
         return redirect()->route('rfqs.show', $rfq->id)
-            ->with('success', "RFQ #{$rfq->rfq_number} successfully published and dispatched to invited sellers.");
+            ->with('success', "RFQ #{$rfq->rfq_number} ".($isPrivate ? 'sent to the invited sellers.' : 'published to all eligible sellers.'));
     }
 
     /**

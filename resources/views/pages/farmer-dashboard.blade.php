@@ -389,11 +389,11 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label for="modal_total_acreage" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Total Acreage</label>
-                    <input type="number" step="0.1" name="total_acreage" id="modal_total_acreage" value="{{ $profile->total_acreage }}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="number" step="0.01" name="total_acreage" id="modal_total_acreage" value="{{ $profile->total_acreage }}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
                 <div>
                     <label for="modal_cultivated_acreage" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Cultivated Acreage</label>
-                    <input type="number" step="0.1" name="cultivated_acreage" id="modal_cultivated_acreage" value="{{ $profile->cultivated_acreage }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="number" step="0.01" name="cultivated_acreage" id="modal_cultivated_acreage" value="{{ $profile->cultivated_acreage }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
             </div>
 
@@ -417,7 +417,7 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label for="modal_harvest_quantity" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Estimated Harvest</label>
-                    <input type="number" step="0.1" name="estimated_harvest_quantity" id="modal_harvest_quantity" value="{{ $profile->estimated_harvest_quantity }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="number" step="0.01" name="estimated_harvest_quantity" id="modal_harvest_quantity" value="{{ $profile->estimated_harvest_quantity }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
                 <div>
                     <label for="modal_harvest_unit" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Unit</label>

@@ -25,6 +25,10 @@
         </x-slot:actions>
     </x-dashboard.page-header>
 
+        @if($lot->status === \App\Models\ProduceLot::STATUS_REJECTED && $lot->rejection_reason)
+            <x-dashboard.alert-banner variant="danger" :message="'Reason for rejection: '.$lot->rejection_reason.' You can list this produce again once it is corrected.'" />
+        @endif
+
         <!-- Lot Header Card -->
         <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/80 mb-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-100">
