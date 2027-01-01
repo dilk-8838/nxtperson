@@ -6,13 +6,16 @@ use App\Models\BuyerMember;
 use App\Models\BuyerOrganization;
 use App\Models\CommercialPayment;
 use App\Models\Dispute;
+use App\Models\GoodsReceiptNote;
 use App\Models\Invoice;
 use App\Models\InvoiceAdjustment;
 use App\Models\PurchaseOrder;
 use App\Models\RefundRequest;
+use App\Models\Shipment;
 use App\Models\SupplierMember;
 use App\Models\SupplierOrganization;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Services\DisputeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -370,7 +373,7 @@ class Phase21FinancialAndDisputeWorkflowTest extends TestCase
             ])
             ->assertStatus(403);
 
-        // Opposing sellerOwner resolves & consents -> applies ₹1,500 credit note
+        // Opposing sellerOwner resolves & consents -> ₹1,500 credit note is pending until the buyer side approves it
         $this->actingAs($sellerOwner)
             ->post(route('disputes.resolve', $dispute->id), [
                 'resolution_summary' => 'Seller agrees to Rs 1,500 credit note',
@@ -382,7 +385,180 @@ class Phase21FinancialAndDisputeWorkflowTest extends TestCase
         $this->assertNotNull($dispute->applied_adjustment_id);
         $this->assertNotNull($dispute->buyer_consented_by);
         $this->assertNotNull($dispute->seller_consented_by);
+        $this->assertEquals(1000000, $invoice->fresh()->adjustedTotalPaise());
+
+        $this->actingAs($buyerFinance)
+            ->post(route('invoices.adjustments.approve', $dispute->applied_adjustment_id))
+            ->assertRedirect();
         $this->assertEquals(850000, $invoice->fresh()->adjustedTotalPaise());
+    }
+
+    /**
+     * @param  array<string, mixed>  $ctx
+     */
+    private function resolveBuyerDispute(array $ctx, User $resolver, int $amountPaise, ?int $grnId = null): Dispute
+    {
+        $dispute = app(DisputeService::class)->openDispute($ctx['po'], $ctx['buyerOwner'], [
+            'category' => 'quality',
+            'claimed_amount_paise' => $amountPaise,
+            'notes' => 'F2B dispute',
+            'goods_receipt_note_id' => $grnId,
+        ]);
+
+        $this->actingAs($resolver)
+            ->post(route('disputes.resolve', $dispute->id), [
+                'resolved_amount_paise' => $amountPaise,
+                'resolution_summary' => 'F2B settlement',
+                'financial_consequence' => 'Credit note applied.',
+            ])
+            ->assertRedirect();
+
+        return $dispute->fresh();
+    }
+
+    public function test_f2b_dispute_credit_note_is_pending_and_resolver_and_same_side_cannot_approve_it(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $dispute = $this->resolveBuyerDispute($ctx, $ctx['sellerOwner'], 150000);
+        $adj = InvoiceAdjustment::findOrFail($dispute->applied_adjustment_id);
+
+        $this->assertSame('issued', $adj->status);
+        $this->assertSame('seller', $adj->issuer_side);
+        $this->assertNull($adj->approved_by);
+        $this->assertNull($adj->approved_at);
+        $this->assertSame(1000000, $ctx['invoice']->fresh()->adjustedTotalPaise());
+        $this->assertStringContainsString(Dispute::SETTLEMENT_PENDING_NOTE, $dispute->financial_consequence);
+
+        foreach ([$ctx['sellerOwner'], $ctx['sellerManager'], $ctx['buyerStaff'], $ctx['outsider']] as $denied) {
+            $this->actingAs($denied)->post(route('invoices.adjustments.approve', $adj->id))->assertStatus(403);
+        }
+        $this->assertSame('issued', $adj->fresh()->status);
+
+        $this->actingAs($ctx['buyerFinance'])->get(route('disputes.show', $dispute->id))
+            ->assertOk()
+            ->assertSee('not yet applied to the invoice')
+            ->assertSee(route('invoices.show', $ctx['invoice']->id), false);
+    }
+
+    public function test_f2b_counterparty_approval_applies_settlement_once(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $dispute = $this->resolveBuyerDispute($ctx, $ctx['sellerOwner'], 150000);
+        $adjId = $dispute->applied_adjustment_id;
+
+        $this->actingAs($ctx['buyerFinance'])->post(route('invoices.adjustments.approve', $adjId))->assertRedirect();
+        $this->actingAs($ctx['buyerOwner'])->post(route('invoices.adjustments.approve', $adjId))->assertStatus(403);
+
+        $adj = InvoiceAdjustment::findOrFail($adjId);
+        $this->assertSame('applied', $adj->status);
+        $this->assertNotSame((int) $adj->issued_by, (int) $adj->approved_by);
+        $this->assertSame(850000, $ctx['invoice']->fresh()->adjustedTotalPaise());
+
+        $dispute->refresh();
+        $this->assertSame(Dispute::STATUS_RESOLVED, $dispute->status);
+        $this->assertStringContainsString(Dispute::SETTLEMENT_APPLIED_NOTE, $dispute->financial_consequence);
+        $this->assertSame(1, $dispute->logs()->where('action', 'settlement_applied')->count());
+    }
+
+    public function test_f2b_rejected_credit_note_reopens_dispute_and_allows_one_new_settlement(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $dispute = $this->resolveBuyerDispute($ctx, $ctx['sellerOwner'], 50000);
+        $rejectedId = $dispute->applied_adjustment_id;
+
+        $this->actingAs($ctx['buyerFinance'])
+            ->post(route('invoices.adjustments.reject', $rejectedId), ['rejection_reason' => 'Amount too low'])
+            ->assertRedirect();
+
+        $dispute->refresh();
+        $this->assertSame('voided', InvoiceAdjustment::findOrFail($rejectedId)->status);
+        $this->assertSame(1000000, $ctx['invoice']->fresh()->adjustedTotalPaise());
+        $this->assertSame(Dispute::STATUS_UNDER_REVIEW, $dispute->status);
+        $this->assertNull($dispute->applied_adjustment_id);
+        $this->assertNull($dispute->resolved_by);
+        $this->assertNull($dispute->buyer_consented_by);
+        $this->assertNull($dispute->seller_consented_by);
+        $this->assertSame(1, $dispute->logs()->where('action', 'resolved')->count());
+        $this->assertSame(1, $dispute->logs()->where('action', 'settlement_rejected')->count());
+
+        $this->actingAs($ctx['sellerOwner'])
+            ->post(route('disputes.resolve', $dispute->id), ['resolved_amount_paise' => 150000, 'resolution_summary' => 'Revised'])
+            ->assertRedirect();
+        $this->actingAs($ctx['buyerFinance'])
+            ->post(route('invoices.adjustments.approve', $dispute->fresh()->applied_adjustment_id))
+            ->assertRedirect();
+
+        $this->assertSame(2, InvoiceAdjustment::where('invoice_id', $ctx['invoice']->id)->count());
+        $this->assertSame(850000, $ctx['invoice']->fresh()->adjustedTotalPaise());
+    }
+
+    public function test_f2b_mediating_admin_cannot_approve_own_credit_note(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $dispute = $this->resolveBuyerDispute($ctx, $ctx['admin'], 150000);
+        $adjId = $dispute->applied_adjustment_id;
+
+        $this->assertSame('admin', InvoiceAdjustment::findOrFail($adjId)->issuer_side);
+        $this->actingAs($ctx['admin'])->post(route('invoices.adjustments.approve', $adjId))->assertStatus(403);
+        $this->assertSame(1000000, $ctx['invoice']->fresh()->adjustedTotalPaise());
+
+        $secondAdmin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($secondAdmin)->post(route('invoices.adjustments.approve', $adjId))->assertRedirect();
+        $this->assertSame(850000, $ctx['invoice']->fresh()->adjustedTotalPaise());
+    }
+
+    public function test_f2b_settlement_targets_grn_invoice_and_never_guesses_between_invoices(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $warehouse = Warehouse::create([
+            'name' => 'F2B Warehouse',
+            'code' => 'WH-F2B-'.uniqid(),
+            'owner_buyer_org_id' => $ctx['buyerOrg']->id,
+            'operator_buyer_org_id' => $ctx['buyerOrg']->id,
+            'address' => 'Ahmedabad',
+            'district' => 'Ahmedabad',
+        ]);
+        $shipment = Shipment::create([
+            'shipment_number' => 'SHP-F2B-'.uniqid(),
+            'purchase_order_id' => $ctx['po']->id,
+            'warehouse_id' => $warehouse->id,
+            'transporter_name' => 'FastCargo',
+            'vehicle_number' => 'GJ-03-ZZ-1111',
+            'driver_name' => 'Prem',
+            'driver_phone' => '9876543210',
+            'status' => Shipment::STATUS_ARRIVED_AT_GATE,
+        ]);
+        $grn = GoodsReceiptNote::create([
+            'grn_number' => 'GRN-F2B-'.uniqid(),
+            'purchase_order_id' => $ctx['po']->id,
+            'shipment_id' => $shipment->id,
+            'warehouse_id' => $warehouse->id,
+            'created_by' => $ctx['buyerOwner']->id,
+            'status' => GoodsReceiptNote::STATUS_DRAFT,
+            'commercial_status' => GoodsReceiptNote::COMMERCIAL_PENDING,
+        ]);
+        $grnInvoice = $ctx['invoice'];
+        $grnInvoice->update(['goods_receipt_note_id' => $grn->id]);
+        $newer = $grnInvoice->replicate();
+        $newer->invoice_number = 'INV-P21-NEWER-'.uniqid();
+        $newer->goods_receipt_note_id = null;
+        $newer->save();
+
+        // GRN-linked dispute uses that GRN's invoice even though another invoice is newer
+        $linked = $this->resolveBuyerDispute($ctx, $ctx['sellerOwner'], 100000, $grn->id);
+        $this->assertSame($grnInvoice->id, InvoiceAdjustment::findOrFail($linked->applied_adjustment_id)->invoice_id);
+
+        // No GRN link and two active invoices: settle the dispute, but do not guess
+        $ambiguous = $this->resolveBuyerDispute($ctx, $ctx['sellerOwner'], 100000);
+        $this->assertSame(Dispute::STATUS_RESOLVED, $ambiguous->status);
+        $this->assertNull($ambiguous->applied_adjustment_id);
+        $this->assertStringContainsString('No credit note issued', $ambiguous->financial_consequence);
+
+        // No active invoice at all
+        Invoice::query()->update(['status' => Invoice::STATUS_CANCELLED]);
+        $none = $this->resolveBuyerDispute($ctx, $ctx['sellerOwner'], 100000);
+        $this->assertNull($none->applied_adjustment_id);
+        $this->assertSame(1, InvoiceAdjustment::count());
     }
 
     public function test_platform_admin_actions_are_audited_and_file_backed_sqlite_migrations_succeed(): void

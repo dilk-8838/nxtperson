@@ -135,7 +135,8 @@ class Batch6FinanceAndDisputesTest extends TestCase
         $this->assertEquals(-2000.00, (float) $refund->amount);
         $this->assertSame($payment->id, $refund->parent_payment_id);
 
-        $finance->issueAdjustment($invoice, $platformAdmin, InvoiceAdjustment::TYPE_CREDIT_NOTE, 200000, 'Credit Note for Rs 2,000', $grn->id, true);
+        $creditNote = $finance->issueAdjustment($invoice, $platformAdmin, InvoiceAdjustment::TYPE_CREDIT_NOTE, 200000, 'Credit Note for Rs 2,000', $grn->id, true);
+        $finance->approveAdjustment($creditNote, $buyerAdmin);
 
         $summary = $finance->getOrderReconciliationSummary($po);
         $this->assertEquals(1800000, $summary['invoiced_paise']);

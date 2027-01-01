@@ -21,6 +21,10 @@ class Dispute extends Model
 
     public const STATUS_CLOSED = 'closed';
 
+    public const SETTLEMENT_PENDING_NOTE = 'awaiting independent approval, not yet applied to the invoice.';
+
+    public const SETTLEMENT_APPLIED_NOTE = 'independently approved and applied to the invoice.';
+
     public const SLA_DAYS_BY_LEVEL = [
         1 => 2, // Level 1: Operational negotiation (2 business days)
         2 => 3, // Level 2: Organization-level escalation (3 business days)

@@ -88,15 +88,12 @@ class FinanceEnterpriseController extends Controller
             $validated['reason'],
             $validated['goods_receipt_note_id'] ?? null,
             $caSopApproved,
-            false,
             $evidencePath,
             $issuerSide
         );
 
-        $statusLabel = $adj->status === 'applied' ? 'applied cleanly' : 'submitted for independent approval';
-
         return redirect()->route('invoices.show', $invoice->id)
-            ->with('success', "Adjustment #{$adj->adjustment_number} {$statusLabel}.");
+            ->with('success', "Adjustment #{$adj->adjustment_number} submitted for independent approval.");
     }
 
     public function approveAdjustment(InvoiceAdjustment $adjustment): RedirectResponse

@@ -68,7 +68,7 @@ class DisputeController extends Controller
     public function show(Dispute $dispute): View
     {
         $this->authorize('view', $dispute);
-        $dispute->load(['purchaseOrder', 'goodsReceiptNote', 'evidences', 'logs']);
+        $dispute->load(['purchaseOrder', 'goodsReceiptNote', 'evidences', 'logs', 'appliedAdjustment.invoice']);
 
         return view('pages.enterprise.dispute-show', compact('dispute'));
     }
@@ -140,8 +140,11 @@ class DisputeController extends Controller
             ]);
         }
 
-        $disputeService->resolve($dispute, $user, $validated);
+        $resolved = $disputeService->resolve($dispute, $user, $validated);
+        $message = $resolved->applied_adjustment_id
+            ? 'Dispute resolved. The credit note needs independent approval before the invoice changes.'
+            : 'Dispute resolved and logged.';
 
-        return redirect()->route('disputes.show', $dispute->id)->with('success', 'Dispute resolved and logged.');
+        return redirect()->route('disputes.show', $dispute->id)->with('success', $message);
     }
 }

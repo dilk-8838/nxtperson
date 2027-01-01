@@ -189,9 +189,12 @@ class DisputeService
             }
 
             $appliedAdjustmentId = $lockedDispute->applied_adjustment_id;
+            $settlementNote = null;
             if ($resolvedPaise > 0 && $appliedAdjustmentId === null && $po) {
-                $activeInvoice = $po->invoices()->where('status', '!=', Invoice::STATUS_CANCELLED)->latest('id')->first();
-                if ($activeInvoice) {
+                $activeInvoice = $this->findSettlementInvoice($po, $lockedDispute->goods_receipt_note_id);
+                if (! $activeInvoice) {
+                    $settlementNote = 'No credit note issued: no single active invoice matches this dispute. Raise the adjustment on the correct invoice.';
+                } else {
                     $adj = $this->finance->issueAdjustment(
                         $activeInvoice,
                         $actor,
@@ -200,9 +203,11 @@ class DisputeService
                         "Dispute #{$lockedDispute->dispute_number} settlement: {$data['resolution_summary']}",
                         $lockedDispute->goods_receipt_note_id,
                         false,
-                        true
+                        null,
+                        $actor->isAdmin() ? 'admin' : ($isBuyer ? 'buyer' : 'seller')
                     );
                     $appliedAdjustmentId = $adj->id;
+                    $settlementNote = "Credit note #{$adj->adjustment_number} ".Dispute::SETTLEMENT_PENDING_NOTE;
                 }
             }
 
@@ -210,7 +215,9 @@ class DisputeService
                 'status' => Dispute::STATUS_RESOLVED,
                 'resolved_amount_paise' => $resolvedPaise,
                 'resolution_summary' => $data['resolution_summary'],
-                'financial_consequence' => $data['financial_consequence'] ?? ($appliedAdjustmentId ? "Credit note adjustment #{$appliedAdjustmentId} applied." : null),
+                'financial_consequence' => $settlementNote === null
+                    ? ($data['financial_consequence'] ?? null)
+                    : trim($settlementNote.' '.(isset($data['financial_consequence']) ? "Resolver note: {$data['financial_consequence']}" : '')),
                 'inventory_consequence' => $data['inventory_consequence'] ?? null,
                 'resolved_by' => $actor->id,
                 'resolved_at' => now(),
@@ -222,10 +229,28 @@ class DisputeService
                 'level' => $lockedDispute->current_level,
                 'action' => 'resolved',
                 'actor_id' => $actor->id,
-                'notes' => $data['resolution_summary'],
+                'notes' => trim("{$data['resolution_summary']} {$settlementNote}"),
             ]);
 
             return $lockedDispute->fresh(['logs']);
         });
+    }
+
+    /**
+     * Pick the one invoice a settlement credit note can safely target, or null when that is ambiguous.
+     */
+    private function findSettlementInvoice(PurchaseOrder $order, ?int $grnId): ?Invoice
+    {
+        $invoices = $order->invoices()
+            ->where('status', '!=', Invoice::STATUS_CANCELLED)
+            ->get()
+            ->reject(fn (Invoice $invoice): bool => $invoice->document_type === 'proforma_invoice');
+
+        if ($grnId !== null) {
+            $matching = $invoices->where('goods_receipt_note_id', $grnId);
+            $invoices = $matching->isNotEmpty() ? $matching : $invoices->whereNull('goods_receipt_note_id');
+        }
+
+        return $invoices->count() === 1 ? $invoices->first() : null;
     }
 }

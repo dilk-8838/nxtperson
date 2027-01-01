@@ -478,13 +478,15 @@ class Phase2RemediationTest extends TestCase
             ->assertStatus(403);
 
         // FIN-006: Debit note reopens STATUS_PAID invoice, and cancelled invoices are excluded from order reconciliation
-        app(FinancialReconciliationService::class)->issueAdjustment(
+        $debitNote = app(FinancialReconciliationService::class)->issueAdjustment(
             $invoice->fresh(),
             $admin,
             InvoiceAdjustment::TYPE_DEBIT_NOTE,
             50000,
             'Additional freight charge'
         );
+        $this->assertSame(Invoice::STATUS_PAID, $invoice->fresh()->status);
+        app(FinancialReconciliationService::class)->approveAdjustment($debitNote, $buyer);
         $this->assertSame(Invoice::STATUS_PARTIALLY_PAID, $invoice->fresh()->status);
 
         $cancelledInv = Invoice::create([

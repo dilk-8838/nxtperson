@@ -31,6 +31,21 @@
             :message="$dispute->resolution_summary" />
     @endif
 
+    @if($dispute->financial_consequence)
+        <x-dashboard.alert-banner
+            :variant="$dispute->appliedAdjustment?->status === 'issued' ? 'warning' : 'info'"
+            title="Financial Outcome:"
+            :message="$dispute->financial_consequence" />
+    @endif
+
+    @if($dispute->appliedAdjustment?->invoice)
+        @can('view', $dispute->appliedAdjustment->invoice)
+            <a href="{{ route('invoices.show', $dispute->appliedAdjustment->invoice_id) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white text-[12px] font-semibold text-[#0c365b] hover:bg-[#f6f7f9] transition-colors">
+                View credit note on invoice #{{ $dispute->appliedAdjustment->invoice->invoice_number }}
+            </a>
+        @endcan
+    @endif
+
     <section class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#e3e5e8]">
             <h2 class="text-[14px] font-semibold text-[#0c365b]">Audit Timeline</h2>

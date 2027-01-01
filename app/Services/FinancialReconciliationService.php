@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\CommercialPayment;
+use App\Models\Dispute;
+use App\Models\DisputeResolutionLog;
 use App\Models\GoodsReceiptNote;
 use App\Models\Invoice;
 use App\Models\InvoiceAdjustment;
@@ -412,7 +414,6 @@ class FinancialReconciliationService
         string $reason,
         ?int $grnId = null,
         bool $caSopApproved = false,
-        bool $autoApply = true,
         ?string $evidencePath = null,
         ?string $issuerSide = null
     ): InvoiceAdjustment {
@@ -434,8 +435,9 @@ class FinancialReconciliationService
             ]);
         }
 
-        return DB::transaction(function () use ($invoice, $actor, $adjustmentType, $amountPaise, $reason, $grnId, $caSopApproved, $autoApply, $evidencePath, $issuerSide): InvoiceAdjustment {
-            $adjustment = InvoiceAdjustment::create([
+        // OD-FIN-005: every adjustment starts pending; only approveAdjustment() by a different actor can apply it.
+        return DB::transaction(function () use ($invoice, $actor, $adjustmentType, $amountPaise, $reason, $grnId, $caSopApproved, $evidencePath, $issuerSide): InvoiceAdjustment {
+            return InvoiceAdjustment::create([
                 'adjustment_number' => 'ADJ-'.date('Ymd').'-'.Str::upper(Str::random(5)),
                 'invoice_id' => $invoice->id,
                 'goods_receipt_note_id' => $grnId,
@@ -444,16 +446,10 @@ class FinancialReconciliationService
                 'reason' => $reason,
                 'evidence_path' => $evidencePath,
                 'ca_sop_approved' => $caSopApproved,
-                'status' => $autoApply ? 'applied' : 'issued',
+                'status' => 'issued',
                 'issued_by' => $actor->id,
                 'issuer_side' => $issuerSide,
-                'approved_by' => $autoApply ? $actor->id : null,
-                'approved_at' => $autoApply ? now() : null,
             ]);
-
-            $this->syncInvoiceStatusFromBalances($invoice->fresh());
-
-            return $adjustment;
         });
     }
 
@@ -485,6 +481,7 @@ class FinancialReconciliationService
                 'approved_at' => now(),
             ]);
             $this->syncInvoiceStatusFromBalances($locked->invoice?->fresh());
+            $this->recordSettlementApplied($locked, $approver);
 
             return $locked->fresh();
         });
@@ -518,9 +515,76 @@ class FinancialReconciliationService
                 'rejected_at' => now(),
                 'rejection_reason' => $reason,
             ]);
+            $this->reopenDisputeAfterRejectedSettlement($locked, $actor, $reason);
 
             return $locked->fresh();
         });
+    }
+
+    /**
+     * Mark the linked dispute's settlement as applied once its credit note is independently approved.
+     */
+    private function recordSettlementApplied(InvoiceAdjustment $adjustment, User $approver): void
+    {
+        $dispute = Dispute::where('applied_adjustment_id', $adjustment->id)->first();
+        if (! $dispute) {
+            return;
+        }
+
+        $dispute->update([
+            'financial_consequence' => str_replace(
+                Dispute::SETTLEMENT_PENDING_NOTE,
+                Dispute::SETTLEMENT_APPLIED_NOTE,
+                (string) $dispute->financial_consequence
+            ),
+        ]);
+
+        DisputeResolutionLog::create([
+            'dispute_id' => $dispute->id,
+            'level' => $dispute->current_level,
+            'action' => 'settlement_applied',
+            'actor_id' => $approver->id,
+            'notes' => "Credit note #{$adjustment->adjustment_number} approved and applied.",
+        ]);
+    }
+
+    /**
+     * A rejected credit note means no settlement took effect: reopen the dispute for a new proposal.
+     * The voided adjustment and every earlier log entry are preserved.
+     */
+    private function reopenDisputeAfterRejectedSettlement(InvoiceAdjustment $adjustment, User $actor, string $reason): void
+    {
+        $dispute = Dispute::where('applied_adjustment_id', $adjustment->id)->first();
+        if (! $dispute) {
+            return;
+        }
+
+        $dispute->update([
+            'status' => Dispute::STATUS_UNDER_REVIEW,
+            'sla_due_at' => now()->addWeekdays(Dispute::SLA_DAYS_BY_LEVEL[$dispute->current_level]),
+            'applied_adjustment_id' => null,
+            'resolved_amount_paise' => 0,
+            'resolution_summary' => null,
+            'financial_consequence' => null,
+            'inventory_consequence' => null,
+            'resolved_by' => null,
+            'resolved_at' => null,
+            'proposed_amount_paise' => null,
+            'proposed_by' => null,
+            'proposed_side' => null,
+            'buyer_consented_by' => null,
+            'buyer_consented_at' => null,
+            'seller_consented_by' => null,
+            'seller_consented_at' => null,
+        ]);
+
+        DisputeResolutionLog::create([
+            'dispute_id' => $dispute->id,
+            'level' => $dispute->current_level,
+            'action' => 'settlement_rejected',
+            'actor_id' => $actor->id,
+            'notes' => "Credit note #{$adjustment->adjustment_number} rejected, dispute reopened: {$reason}",
+        ]);
     }
 
     protected function syncInvoiceStatusFromBalances(?Invoice $freshInvoice): void
