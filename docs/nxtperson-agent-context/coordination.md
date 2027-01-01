@@ -1,2 +1,0 @@
-# Coordination and token budget
-Use default IDE agent as coordinator until native orchestrator delegation is verified. Select one specialist for routine work, at most three total for complex work. Never recursively delegate. Pass exact task, allowed paths, relevant decision numbers and expected evidence; avoid full handover ingestion. Reviewers read only; one writer per file. No automatic hooks or MCP connections. If native delegation unavailable, use specialist instructions manually in the default agent. Do not infer approval from passing tests.

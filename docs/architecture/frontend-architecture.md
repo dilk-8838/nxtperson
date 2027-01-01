@@ -37,5 +37,4 @@ Driven centrally in:
 - English top-level nav vertical names updated for `CF-005`. **Hindi and Gujarati vertical labels (`food_packaging`) require native-speaker review before final sign-off.**
 
 ## 6. Coverage & Acceptance Status
-- Authoritative count matrix: [frontend-coverage-matrix.md](../nxtperson-agent-context/frontend-coverage-matrix.md) (`91` Class A, `2` Class B preserved, `4` Class E print/PDF, `1` Class F owner decision).
 - **Automated browser verification** (360–1440px) remains **pending** outside the standard sandbox.

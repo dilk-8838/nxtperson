@@ -11,6 +11,7 @@
 - **Pretend features removed:** the photo scanner (`/advisory/upload`) gave every photo the same diagnosis, and two forms said "submitted" without saving. All three now lead to real forms. Still simulated and labelled so: automatic crop diagnosis and grading, satellite and weather-station readings.
 - **Security:** five wrong passwords lock an account for 15 minutes per address; each public form has its own rate limit; a Content-Security-Policy is sent; phone numbers are compared as digits; a direct order cannot name another company or its stock.
 - **Look:** `/crops` page added to the menu; branded error pages; no gap above the footer on About; pale text darkened and 246 form fields labelled; icons no longer squash; "Adani" removed from demo data.
+- **Cleanup:** old screenshots, finished audit reports, Antigravity agent files and one-off test scripts were removed (still in Git history). The client's PDF is kept on the PC only, because this repository is public.
 - **Not tested here:** Firefox and Safari, real email delivery, real SMS or payment gateways, the Windows PC itself.
 - **Open:** credit/debit note series (CGST Rule 53), CA's written GST confirmation, GSFC and Zoho logo files, native Hindi/Gujarati review, an order with rejected goods stays "dispatched" although it can be invoiced and paid.
 

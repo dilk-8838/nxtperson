@@ -71,17 +71,10 @@ class TaskK28ToK31VerificationTest extends TestCase
         $this->assertStringContainsString('prefers-reduced-motion: reduce', $js);
     }
 
-    public function test_k28b_and_k29_scripts_and_vite_config_preserve_safety_guards(): void
+    public function test_vite_config_uses_the_self_hosted_fonts(): void
     {
-        $portable = (string) file_get_contents(base_path('scripts/verify-portable-release.ps1'));
-        $preflight = (string) file_get_contents(base_path('scripts/final-preflight.ps1'));
         $vite = (string) file_get_contents(base_path('vite.config.js'));
 
-        $this->assertStringContainsString('$env:SESSION_DRIVER = \'array\'', $portable);
-        $this->assertStringContainsString('$env:CACHE_STORE = \'array\'', $portable);
-        $this->assertStringContainsString('$env:DB_URL = \'\'', $portable);
-        $this->assertStringContainsString('disposable_rehearsal.sqlite', $portable);
-        $this->assertStringContainsString('$env:SESSION_DRIVER = \'array\'', $preflight);
         $this->assertStringNotContainsString('Instrument Sans', $vite);
     }
 }

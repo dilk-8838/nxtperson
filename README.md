@@ -81,7 +81,6 @@ For manual steps and Linux/macOS guidance, see [docs/development/cross-machine-s
 - `routes/` — Web, API, console routes
 - `scripts/` — Safe PowerShell environment check, setup, and verification scripts
 - `tests/` — Isolated PHPUnit feature and unit suites (`:memory:`)
-- `.agents/` — 12 custom specialist agent definitions, safety rules, and project skills
 - `docs/` — Architecture, development, planning, AI handover context, and historical audit records
 
 ---

@@ -329,14 +329,6 @@ All pages were rendered on a live local server (`http://127.0.0.1:8000`) and vis
 
 | Screenshot File | Page / Component | Key Verified Elements |
 |---|---|---|
-| [`01_homepage_desktop_1440.png`](file:///c:/Users/Dilkhush%20Labana/Desktop/NXTperson%20website/docs/screenshots/01_homepage_desktop_1440.png) | Homepage Hero & Pillars | Official tagline, 3 CTAs, honest metrics, 4 solution cards, 8-stage workflow, and ecosystem hub. |
-| [`02_solutions_overview_1440.png`](file:///c:/Users/Dilkhush%20Labana/Desktop/NXTperson%20website/docs/screenshots/02_solutions_overview_1440.png) | Solutions Overview | Enterprise value-chain narrative, 4 pillar deep-dive links, and 8-stage visual pathway. |
-| [`03_quality_grading_1440.png`](file:///c:/Users/Dilkhush%20Labana/Desktop/NXTperson%20website/docs/screenshots/03_quality_grading_1440.png) | Farm-Gate Grading | ₹90,000 Cr loss context, computer vision explanation, A/B/C grade tiering, and planned capability badge. |
-| [`04_marketplace_overview_1440.png`](file:///c:/Users/Dilkhush%20Labana/Desktop/NXTperson%20website/docs/screenshots/04_marketplace_overview_1440.png) | Marketplace Hub | Clear separation of operational input discovery from future produce offtake & FPO aggregation. |
-| [`05_ecosystem_network_1440.png`](file:///c:/Users/Dilkhush%20Labana/Desktop/NXTperson%20website/docs/screenshots/05_ecosystem_network_1440.png) | Stakeholder Network | 10 distinct stakeholder cards illustrating mutual value flows across the value chain. |
-| [`06_roadmap_timeline_1440.png`](file:///c:/Users/Dilkhush%20Labana/Desktop/NXTperson%20website/docs/screenshots/06_roadmap_timeline_1440.png) | 5-Year Roadmap | 2026–2031 timeline detailing geographic progression from Ahmedabad/North Gujarat to pan-India. |
-| [`07_about_us_desktop_1440.png`](file:///c:/Users/Dilkhush%20Labana/Desktop/NXTperson%20website/docs/screenshots/07_about_us_desktop_1440.png) | About Us Editorial | Clean editorial layout, vision/mission, 6 systemic challenges, leadership bios, and demo disclosure. |
-| [`08_homepage_mobile_375.png`](file:///c:/Users/Dilkhush%20Labana/Desktop/NXTperson%20website/docs/screenshots/08_homepage_mobile_375.png) | Mobile Viewport (375px) | Zero horizontal overflow, mobile drawer integration, stacked cards, and responsive touch targets. |
 
 ---
 

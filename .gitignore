@@ -44,3 +44,7 @@ Thumbs.db
 
 # SQLite migration runtime locks
 /storage/framework/sqlite-mig-*.lock
+
+# Client documents stay on the PC; this repository is public
+/docs/*.pdf
+/docs/*.docx

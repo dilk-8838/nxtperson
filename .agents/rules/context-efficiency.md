@@ -1,4 +1,0 @@
----
-trigger: always_on
----
-Keep one agent active. For chat, notes or follow-ups with sufficient context skip optional reads and delegation. On new coding work or recovery run `node .agents/context/ctx.cjs start` once from project root. Honor required project checks. Reuse current excerpts. Search by symbol and read only changed or missing relevant sections before edits. Never reload archives or scan the whole repository unless explicitly requested. Keep mandatory tests and safety checks. After each implementation request replace CURRENT_TASK.md briefly, then run `node .agents/context/ctx.cjs done unique-id path1 path2` with actual relevant paths. On REFRESH compact PROJECT_SUMMARY.md from deltas and run `node .agents/context/ctx.cjs refreshed`. Refresh major decisions immediately. No automatic delegation. Never store secrets.

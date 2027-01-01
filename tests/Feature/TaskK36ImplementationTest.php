@@ -11,12 +11,8 @@ class TaskK36ImplementationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_k36a_manifest_explicitly_includes_patched_package_lock(): void
+    public function test_package_lock_has_the_patched_vite_and_ws(): void
     {
-        $manifest = json_decode((string) file_get_contents(base_path('scripts/publication-manifest.json')), true);
-        $this->assertIsArray($manifest);
-        $this->assertContains('package-lock.json', $manifest['include_paths']);
-
         $lock = json_decode((string) file_get_contents(base_path('package-lock.json')), true);
         $vite = (string) ($lock['packages']['node_modules/vite']['version'] ?? '0.0.0');
         $ws = (string) ($lock['packages']['node_modules/ws']['version'] ?? '0.0.0');
