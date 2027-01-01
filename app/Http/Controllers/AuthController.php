@@ -9,7 +9,7 @@ use App\Models\FpoOrganization;
 use App\Models\SupplierMember;
 use App\Models\SupplierOrganization;
 use App\Models\User;
-use App\Notifications\BuyerVerificationStatusNotification;
+use App\Notifications\AccountAwaitingApprovalNotification;
 use App\Notifications\FpoRegistrationSubmittedNotification;
 use App\Notifications\SupplierRegistrationSubmittedNotification;
 use Illuminate\Http\Request;
@@ -112,7 +112,7 @@ class AuthController extends Controller
 
             // Handle role-specific profiles and organizations
             if ($userRole === 'farmer') {
-                FarmerProfile::create([
+                $farmerProfile = FarmerProfile::create([
                     'user_id' => $user->id,
                     'farm_name' => $validated['farm_name'] ?? ($user->name."'s Farm"),
                     'village' => $validated['village'] ?? null,
@@ -121,22 +121,21 @@ class AuthController extends Controller
                     'pincode' => $user->pincode,
                     'total_acreage' => $validated['total_acreage'] ?? 0,
                     'cultivated_acreage' => $validated['total_acreage'] ?? 0,
-                    'soil_type' => $validated['soil_type'] ?? 'Medium Black Cotton Soil',
-                    'irrigation_type' => $validated['irrigation_type'] ?? 'borewell',
-                    'crops_cultivated' => $validated['crops_cultivated'] ?? ['cotton'],
+                    'soil_type' => $validated['soil_type'] ?? null,
+                    'irrigation_type' => $validated['irrigation_type'] ?? null,
+                    'crops_cultivated' => $validated['crops_cultivated'] ?? null,
                     'expected_harvest_date' => $validated['expected_harvest_date'] ?? null,
                     'estimated_harvest_quantity' => $validated['estimated_harvest_quantity'] ?? null,
                     'estimated_harvest_unit' => $validated['estimated_harvest_unit'] ?? 'Quintal',
                     'document_path' => $docPath,
-                    'verification_status' => $docPath ? 'pending' : 'verified',
-                    'verified_at' => $docPath ? null : now(),
                 ]);
+                Notification::send(User::where('role', 'admin')->get(), new AccountAwaitingApprovalNotification($farmerProfile));
 
                 Auth::login($user);
                 $request->session()->regenerate();
                 session(['demo_role' => 'farmer']);
 
-                return redirect()->route('dashboard')->with('role_message', 'Welcome to NxtPerson Agritech! Your farmer profile has been established.');
+                return redirect()->route('dashboard')->with('role_message', 'Welcome to NxtPerson Agritech! Your account is waiting for administrator approval; you can browse until then.');
             }
 
             if ($userRole === 'supplier') {
@@ -176,8 +175,6 @@ class AuthController extends Controller
             }
 
             if ($userRole === 'buyer') {
-                $buyerStatus = $docPath ? BuyerProfile::STATUS_PENDING : BuyerProfile::STATUS_APPROVED;
-
                 $buyerProfile = BuyerProfile::create([
                     'user_id' => $user->id,
                     'company_name' => $validated['company_name'] ?? ($user->name.' Procurement'),
@@ -191,24 +188,15 @@ class AuthController extends Controller
                     'state' => $user->state,
                     'pincode' => $user->pincode,
                     'document_path' => $docPath,
-                    'verification_status' => $buyerStatus,
-                    'verified_at' => $docPath ? null : now(),
                 ]);
 
-                // Notify admin of new buyer submission if pending verification
-                if ($docPath) {
-                    Notification::send(User::where('role', 'admin')->get(), new BuyerVerificationStatusNotification($buyerProfile, BuyerProfile::STATUS_PENDING));
-                }
+                Notification::send(User::where('role', 'admin')->get(), new AccountAwaitingApprovalNotification($buyerProfile));
 
                 Auth::login($user);
                 $request->session()->regenerate();
                 session(['demo_role' => 'buyer']);
 
-                $msg = $docPath
-                    ? "Welcome to NxtPerson! Buyer registration submitted for '{$buyerProfile->company_name}'. Credentials are under administrative verification."
-                    : 'Welcome to NxtPerson Agritech! Your buyer procurement account is ready.';
-
-                return redirect()->route('buyer.dashboard')->with('role_message', $msg);
+                return redirect()->route('buyer.dashboard')->with('role_message', "Welcome to NxtPerson! Buyer registration submitted for '{$buyerProfile->company_name}'. It is waiting for administrator approval; you can browse until then.");
             }
 
             if ($userRole === 'fpo') {

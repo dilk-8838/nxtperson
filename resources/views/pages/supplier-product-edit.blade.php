@@ -10,7 +10,7 @@
 @section('dashboard-content')
 <div class="max-w-3xl space-y-5">
     <x-dashboard.page-header
-        title="Edit Product &amp; Stock Level"
+        title="Edit Product & Stock Level"
         :status="$product->isAvailable() ? 'Active in Stock' : 'Inactive / Out of Stock'"
         :status-tone="$product->isAvailable() ? 'active' : 'inactive'"
         :context="$product->name . ' • ' . $organization->name"

@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Support\ReferenceNumber;
 use App\Support\Reject;
 use App\Support\RowLock;
+use App\Support\SqliteSerializedWrite;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -60,7 +61,7 @@ class FinancialReconciliationService
 
         Reject::if($totalPaise <= 0, 'grn', 'Accepted commercial value must be positive to generate an invoice.');
 
-        return DB::transaction(function () use ($grn, $po, $actor, $acceptedQty, $netSubtotalPaise, $taxRatePercent, $taxPaise, $totalPaise, $documentType): Invoice {
+        return SqliteSerializedWrite::run(function () use ($grn, $po, $actor, $acceptedQty, $netSubtotalPaise, $taxRatePercent, $taxPaise, $totalPaise, $documentType): Invoice {
             $existing = Invoice::where('goods_receipt_note_id', $grn->id)
                 ->where('status', '!=', Invoice::STATUS_CANCELLED)
                 ->first();
@@ -69,8 +70,8 @@ class FinancialReconciliationService
                 return $existing;
             }
 
-            $invoice = Invoice::create([
-                'invoice_number' => ReferenceNumber::make('INV'),
+            $issuedOn = now('Asia/Kolkata');
+            $invoice = Invoice::create(app(InvoiceNumberService::class)->next($po, $issuedOn) + [
                 'document_type' => $documentType,
                 'purchase_order_id' => $po->id,
                 'goods_receipt_note_id' => $grn->id,
@@ -93,8 +94,8 @@ class FinancialReconciliationService
                 'total_amount' => number_format($totalPaise / 100, 2, '.', ''),
                 'status' => Invoice::STATUS_ISSUED,
                 'payment_status' => Invoice::PAYMENT_UNPAID,
-                'issue_date' => now()->toDateString(),
-                'due_date' => now()->addDays(15)->toDateString(),
+                'issue_date' => $issuedOn->toDateString(),
+                'due_date' => $issuedOn->copy()->addDays(15)->toDateString(),
             ]);
 
             $this->outbox->enqueue(

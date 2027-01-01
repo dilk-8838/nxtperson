@@ -10,8 +10,8 @@
 @section('dashboard-content')
 <div class="space-y-5">
     <x-dashboard.page-header
-        title="Enterprise Oversight &amp; Governance"
-        context="Corporate Enquiries, Owner Recovery Requests, Buyer &amp; 3PL Organizations, and Warehouse Operator Continuity."
+        title="Enterprise Oversight & Governance"
+        context="Corporate Enquiries, Owner Recovery Requests, Buyer & 3PL Organizations, and Warehouse Operator Continuity."
         :breadcrumbs="[
             ['label' => 'Admin Portal', 'url' => route('admin.index')],
             ['label' => 'Enterprise Oversight'],

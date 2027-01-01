@@ -10,7 +10,7 @@
 @section('dashboard-content')
 <div class="space-y-5">
     <x-dashboard.page-header
-        title="Rating Moderation &amp; Dispute Management"
+        title="Rating Moderation & Dispute Management"
         context="Platform trust integrity and commercial audit console for verified ratings and disputes."
         :breadcrumbs="[
             ['label' => 'Admin Console', 'url' => route('admin.index')],

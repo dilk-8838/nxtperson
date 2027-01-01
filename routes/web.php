@@ -353,7 +353,7 @@ Route::middleware(['role:farmer'])->group(function () {
     Route::post('/farmer/cart/add/{product}', [FarmerShopController::class, 'addToCart'])->name('farmer.cart.add');
     Route::put('/farmer/cart/update/{item}', [FarmerShopController::class, 'updateCart'])->name('farmer.cart.update');
     Route::delete('/farmer/cart/remove/{item}', [FarmerShopController::class, 'removeFromCart'])->name('farmer.cart.remove');
-    Route::post('/farmer/cart/checkout', [FarmerShopController::class, 'checkout'])->name('farmer.cart.checkout');
+    Route::post('/farmer/cart/checkout', [FarmerShopController::class, 'checkout'])->name('farmer.cart.checkout')->middleware('approved');
 
     // Tab 3: Krishi Charcha Community Feed
     Route::get('/farmer/charcha', [KrishiCharchaController::class, 'index'])->name('farmer.charcha');
@@ -466,13 +466,13 @@ Route::middleware(['role:fpo,cooperative,admin'])->prefix('fpo')->name('fpo.')->
 // Farmer Produce Trading & Quality Assessment Routes (Authenticated)
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/sell-produce', [ProduceLotController::class, 'create'])->name('farmer.sell.create');
-    Route::post('/sell-produce', [ProduceLotController::class, 'store'])->name('farmer.sell.store');
+    Route::post('/sell-produce', [ProduceLotController::class, 'store'])->name('farmer.sell.store')->middleware('approved');
     Route::get('/farmer/lots', [ProduceLotController::class, 'index'])->name('farmer.lots.index');
     Route::get('/farmer/lots/{lot}', [ProduceLotController::class, 'show'])->name('farmer.lots.show');
     Route::get('/farmer/lots/{lot}/edit', [ProduceLotController::class, 'edit'])->name('farmer.lots.edit');
     Route::put('/farmer/lots/{lot}', [ProduceLotController::class, 'update'])->name('farmer.lots.update');
     Route::post('/farmer/lots/{lot}/withdraw', [ProduceLotController::class, 'withdraw'])->name('farmer.lots.withdraw');
-    Route::post('/farmer/lots/{lot}/submit', [ProduceLotController::class, 'submitForReview'])->name('farmer.lots.submit');
+    Route::post('/farmer/lots/{lot}/submit', [ProduceLotController::class, 'submitForReview'])->name('farmer.lots.submit')->middleware('approved');
 });
 
 // 4. Buyer Produce Marketplace & Procurement Portal (Role Protected)
@@ -481,7 +481,7 @@ Route::get('/buy-produce/lot/{lot}', [BuyerMarketplaceController::class, 'show']
 
 Route::middleware(['role:buyer'])->group(function () {
     Route::get('/buyer/dashboard', [BuyerMarketplaceController::class, 'dashboard'])->name('buyer.dashboard');
-    Route::post('/buy-produce/lot/{lot}/reserve', [BuyerMarketplaceController::class, 'reserve'])->name('buyer.lot.reserve');
+    Route::post('/buy-produce/lot/{lot}/reserve', [BuyerMarketplaceController::class, 'reserve'])->name('buyer.lot.reserve')->middleware('approved');
     Route::post('/buy-produce/lot/{lot}/interest', [BuyerMarketplaceController::class, 'expressInterest'])->name('buyer.lot.interest');
     Route::post('/buyer/meetings', [BuyerMarketplaceController::class, 'storeMeeting'])->name('buyer.meetings.store');
     Route::post('/buyer/meetings/{meeting}/cancel', [BuyerMarketplaceController::class, 'cancelMeeting'])->name('buyer.meetings.cancel');
@@ -494,7 +494,7 @@ Route::middleware(['role:buyer'])->group(function () {
     Route::prefix('buyer/requirements')->name('buyer.requirements.')->group(function () {
         Route::get('/', [BuyerRequirementController::class, 'index'])->name('index');
         Route::get('/create', [BuyerRequirementController::class, 'create'])->name('create');
-        Route::post('/', [BuyerRequirementController::class, 'store'])->name('store');
+        Route::post('/', [BuyerRequirementController::class, 'store'])->name('store')->middleware('approved');
         Route::get('/{requirement}', [BuyerRequirementController::class, 'show'])->name('show');
         Route::post('/{requirement}/cancel', [BuyerRequirementController::class, 'destroy'])->name('cancel');
     });
@@ -506,24 +506,24 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/rfqs', [RfqController::class, 'index'])->name('rfqs.index');
     Route::get('/rfqs/seller', [RfqController::class, 'index'])->name('rfqs.seller');
     Route::get('/rfqs/create', [RfqController::class, 'create'])->name('rfqs.create');
-    Route::post('/rfqs', [RfqController::class, 'store'])->name('rfqs.store');
+    Route::post('/rfqs', [RfqController::class, 'store'])->name('rfqs.store')->middleware('approved');
     Route::get('/rfqs/{rfq}', [RfqController::class, 'show'])->name('rfqs.show');
     Route::get('/rfqs/{rfq}/compare', [RfqController::class, 'compare'])->name('rfqs.compare');
     Route::post('/rfqs/{rfq}/close', [RfqController::class, 'close'])->name('rfqs.close');
 
     // Quotation Submission, Viewing & Acceptance Routes
     Route::get('/rfqs/{rfq}/quote', [QuotationController::class, 'create'])->name('quotations.create');
-    Route::post('/rfqs/{rfq}/quote', [QuotationController::class, 'store'])->name('quotations.store');
+    Route::post('/rfqs/{rfq}/quote', [QuotationController::class, 'store'])->name('quotations.store')->middleware('approved');
     Route::get('/quotations/{quotation}', [QuotationController::class, 'show'])->name('quotations.show');
-    Route::post('/quotations/{quotation}/accept', [QuotationController::class, 'accept'])->name('quotations.accept');
+    Route::post('/quotations/{quotation}/accept', [QuotationController::class, 'accept'])->name('quotations.accept')->middleware('approved');
     Route::post('/quotations/{quotation}/reject', [QuotationController::class, 'reject'])->name('quotations.reject');
     Route::post('/quotations/{quotation}/withdraw', [QuotationController::class, 'withdraw'])->name('quotations.withdraw');
 
     // Purchase Order Routes
     Route::get('/orders', [PurchaseOrderController::class, 'index'])->name('orders.index');
-    Route::post('/orders', [PurchaseOrderController::class, 'store'])->name('orders.store');
+    Route::post('/orders', [PurchaseOrderController::class, 'store'])->name('orders.store')->middleware('approved');
     Route::get('/orders/{order}', [PurchaseOrderController::class, 'show'])->name('orders.show');
-    Route::post('/orders/{order}/accept', [PurchaseOrderController::class, 'accept'])->name('orders.accept');
+    Route::post('/orders/{order}/accept', [PurchaseOrderController::class, 'accept'])->name('orders.accept')->middleware('approved');
     Route::post('/orders/{order}/reject', [PurchaseOrderController::class, 'reject'])->name('orders.reject');
     Route::post('/orders/{order}/status', [PurchaseOrderController::class, 'updateStatus'])->name('orders.status');
     Route::post('/orders/{order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('orders.cancel');
@@ -659,6 +659,8 @@ Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(functi
     // Buyer Verification & Account Management
     Route::get('/buyers', [AdminController::class, 'buyers'])->name('buyers');
     Route::post('/buyers/{buyerProfile}/review', [AdminController::class, 'reviewBuyer'])->name('buyers.review');
+    Route::get('/farmers', [AdminController::class, 'farmers'])->name('farmers');
+    Route::post('/farmers/{farmerProfile}/review', [AdminController::class, 'reviewFarmer'])->name('farmers.review');
 
     // Product Management CRUD
     Route::get('/products', [AdminController::class, 'products'])->name('products');

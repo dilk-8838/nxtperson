@@ -254,8 +254,7 @@ class PhaseOneVerificationAuditTest extends TestCase
         $docPath = 'verification_documents/farmer_7_12.pdf';
         Storage::disk('local')->put($docPath, '%PDF-1.4 test farmer document');
 
-        $farmerProfile = FarmerProfile::create([
-            'user_id' => $owner->id,
+        $farmerProfile = FarmerProfile::updateOrCreate(['user_id' => $owner->id], [
             'farm_name' => 'Owner Farm',
             'village' => 'Gondal',
             'district' => 'Rajkot',

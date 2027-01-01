@@ -3,13 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\BuyerOrganization;
+use App\Models\FpoCollectiveListing;
+use App\Models\ProduceLot;
+use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderStatusLog;
 use App\Models\Shipment;
+use App\Models\User;
 use App\Notifications\PurchaseOrderStatusNotification;
 use App\Services\FinancialReconciliationService;
 use App\Services\PurchaseOrderLifecycleService;
 use App\Services\Rating\TransactionVerificationService;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -226,10 +231,42 @@ class PurchaseOrderController extends Controller
             abort(403, 'Only authorized buyers can issue purchase orders.');
         }
 
+        $this->assertSellerOwnsOrder($validated);
+
         $po = $lifecycleService->createDirectOrder($user, $validated, $validated['items']);
 
         return redirect()->route('orders.show', $po->id)
             ->with('success', "Direct Purchase Order #{$po->po_number} issued and awaiting seller acceptance.");
+    }
+
+    /**
+     * The named company and every stock line must belong to the named seller: the invoice is issued in that company's name and number series.
+     *
+     * @param  array<string, mixed>  $order
+     */
+    private function assertSellerOwnsOrder(array $order): void
+    {
+        $seller = User::findOrFail($order['seller_user_id']);
+        $supplierId = $order['supplier_organization_id'] ?? null;
+        $fpoId = $order['fpo_organization_id'] ?? null;
+
+        Reject::if(
+            ($supplierId && $fpoId)
+            || ($supplierId && ! $seller->isActiveInSupplier((int) $supplierId))
+            || ($fpoId && ! $seller->isActiveInFpo((int) $fpoId)),
+            'seller_user_id',
+            'This seller does not belong to the selected company.'
+        );
+
+        foreach ($order['items'] as $line) {
+            Reject::if(
+                (! empty($line['produce_lot_id']) && ! ProduceLot::whereKey($line['produce_lot_id'])->where('farmer_id', $seller->id)->exists())
+                || (! empty($line['product_id']) && ! Product::whereKey($line['product_id'])->where('supplier_organization_id', $supplierId ?? 0)->exists())
+                || (! empty($line['fpo_collective_listing_id']) && ! FpoCollectiveListing::whereKey($line['fpo_collective_listing_id'])->where('fpo_organization_id', $fpoId ?? 0)->exists()),
+                'items',
+                'Every item must belong to the selected seller.'
+            );
+        }
     }
 
     /**

@@ -7,12 +7,14 @@ use App\Models\FarmerProfile;
 use App\Models\FpoFarmerMembership;
 use App\Models\FpoMember;
 use App\Models\User;
+use App\Notifications\AccountAwaitingApprovalNotification;
 use App\Notifications\FpoFarmerMembershipNotification;
 use App\Services\OrganizationMembershipService;
 use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 class FpoDashboardController extends Controller
@@ -147,7 +149,7 @@ class FpoDashboardController extends Controller
 
         // Ensure farmer has farm profile
         if (! $farmerUser->farmerProfile()->exists()) {
-            FarmerProfile::create([
+            $farmerProfile = FarmerProfile::create([
                 'user_id' => $farmerUser->id,
                 'farm_name' => "{$farmerUser->name}'s Farm",
                 'district' => $organization->district,
@@ -155,9 +157,8 @@ class FpoDashboardController extends Controller
                 'total_acreage' => $validated['total_acreage'] ?? 0,
                 'cultivated_acreage' => $validated['total_acreage'] ?? 0,
                 'crops_cultivated' => empty($validated['crops']) ? null : array_map('trim', explode(',', $validated['crops'])),
-                'verification_status' => 'verified',
-                'verified_at' => now(),
             ]);
+            Notification::send(User::where('role', 'admin')->get(), new AccountAwaitingApprovalNotification($farmerProfile));
         }
 
         // Generate member code if not provided

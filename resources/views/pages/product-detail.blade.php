@@ -99,7 +99,7 @@
                     @endif
                 </article>
 
-                <x-verified-rating-summary :reputation="$productReputation" title="Verified Field Performance &amp; Farmer Ratings" entity-type="product" />
+                <x-verified-rating-summary :reputation="$productReputation" title="Verified Field Performance & Farmer Ratings" entity-type="product" />
 
                 @if($targetCrops->isNotEmpty())
                     <section class="bg-white rounded-xl border border-[#d4e4d0] p-6 space-y-4">

@@ -14,6 +14,7 @@ use App\Models\ProductCategory;
 use App\Models\SupplierOrganization;
 use App\Models\User;
 use App\Notifications\BuyerVerificationStatusNotification;
+use App\Notifications\FarmerVerificationStatusNotification;
 use App\Notifications\FpoVerificationStatusNotification;
 use App\Notifications\SupplierVerificationStatusNotification;
 use Illuminate\Http\Request;
@@ -34,6 +35,7 @@ class AdminController extends Controller
     {
         $stats = [
             'farmers_count' => User::where('role', 'farmer')->count(),
+            'pending_farmers_count' => FarmerProfile::where('verification_status', FarmerProfile::STATUS_PENDING)->count(),
             'suppliers_count' => SupplierOrganization::count(),
             'pending_suppliers_count' => SupplierOrganization::where('verification_status', SupplierOrganization::STATUS_PENDING)->count(),
             'fpos_count' => FpoOrganization::count(),
@@ -620,87 +622,90 @@ class AdminController extends Controller
     }
 
     /**
-     * Buyer Procurement Organizations & Verification Queue.
+     * Buyers and farmers: same list, same decision.
      */
     public function buyers(Request $request)
     {
-        $query = BuyerProfile::with(['user', 'verifiedBy'])
-            ->orderBy('id', 'desc');
+        return $this->accountQueue($request, BuyerProfile::class, 'buyer', ['company_name', 'gst_number', 'district']);
+    }
 
-        if ($request->filled('status')) {
-            $query->where('verification_status', $request->input('status'));
-        }
+    public function farmers(Request $request)
+    {
+        return $this->accountQueue($request, FarmerProfile::class, 'farmer', ['farm_name', 'village', 'district']);
+    }
 
-        if ($request->filled('type')) {
-            $query->where('buyer_type', $request->input('type'));
-        }
+    public function reviewBuyer(Request $request, BuyerProfile $buyerProfile)
+    {
+        [$status, $reason] = $this->reviewAccount($request, $buyerProfile);
+        $buyerProfile->user?->notify(new BuyerVerificationStatusNotification($buyerProfile, $status, $reason));
 
-        if ($request->filled('search') && is_string($request->input('search'))) {
-            $search = trim($request->input('search'));
-            if ($search !== '') {
-                $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
-                $query->where(function ($q) use ($escaped) {
-                    $q->whereRaw("company_name LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
-                        ->orWhereRaw("gst_number LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
-                        ->orWhereRaw("district LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
-                        ->orWhereHas('user', function ($uq) use ($escaped) {
-                            $uq->whereRaw("name LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
-                                ->orWhereRaw("email LIKE ? ESCAPE '\\'", ["%{$escaped}%"])
-                                ->orWhereRaw("phone LIKE ? ESCAPE '\\'", ["%{$escaped}%"]);
-                        });
-                });
-            }
-        }
+        return redirect()->back()->with('success', "Buyer '{$buyerProfile->company_name}' is now {$status}.");
+    }
 
-        $buyers = $query->paginate(15)->withQueryString();
+    public function reviewFarmer(Request $request, FarmerProfile $farmerProfile)
+    {
+        [$status, $reason] = $this->reviewAccount($request, $farmerProfile);
+        $farmerProfile->user?->notify(new FarmerVerificationStatusNotification($status, $reason));
 
-        $statusCounts = [
-            'all' => BuyerProfile::count(),
-            'pending' => BuyerProfile::where('verification_status', BuyerProfile::STATUS_PENDING)->count(),
-            'verified' => BuyerProfile::where('verification_status', BuyerProfile::STATUS_APPROVED)->count(),
-            'rejected' => BuyerProfile::where('verification_status', BuyerProfile::STATUS_REJECTED)->count(),
-            'suspended' => BuyerProfile::where('verification_status', BuyerProfile::STATUS_SUSPENDED)->count(),
-        ];
-
-        return view('pages.admin-buyers', compact('buyers', 'statusCounts'));
+        return redirect()->back()->with('success', "Farmer '{$farmerProfile->user?->name}' is now {$status}.");
     }
 
     /**
-     * Review, approve, reject, or suspend Buyer profile.
+     * @param  class-string<BuyerProfile|FarmerProfile>  $model
+     * @param  list<string>  $searchColumns
      */
-    public function reviewBuyer(Request $request, BuyerProfile $buyerProfile)
+    private function accountQueue(Request $request, string $model, string $kind, array $searchColumns)
+    {
+        $query = $model::with('user')->orderByDesc('id');
+        if ($request->filled('status')) {
+            $query->where('verification_status', $request->input('status'));
+        }
+        if ($kind === 'buyer' && $request->filled('type')) {
+            $query->where('buyer_type', $request->input('type'));
+        }
+
+        $search = is_string($request->input('search')) ? trim($request->input('search')) : '';
+        if ($search !== '') {
+            $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
+            $match = function ($q, array $columns) use ($like): void {
+                foreach ($columns as $column) {
+                    $q->orWhereRaw("{$column} LIKE ? ESCAPE '\\'", [$like]);
+                }
+            };
+            $query->where(function ($q) use ($match, $searchColumns): void {
+                $match($q, $searchColumns);
+                $q->orWhereHas('user', fn ($user) => $user->where(fn ($u) => $match($u, ['name', 'email', 'phone'])));
+            });
+        }
+
+        $counts = $model::selectRaw('verification_status, COUNT(*) as total')->groupBy('verification_status')->pluck('total', 'verification_status');
+
+        return view('pages.admin-accounts', [
+            'kind' => $kind,
+            'accounts' => $query->paginate(15)->withQueryString(),
+            'statusCounts' => $counts->all() + ['all' => $counts->sum()],
+        ]);
+    }
+
+    /**
+     * @return array{0: string, 1: ?string}  new status and the reason given
+     */
+    private function reviewAccount(Request $request, BuyerProfile|FarmerProfile $profile): array
     {
         $validated = $request->validate([
             'action' => 'required|in:approve,reject,suspend',
             'rejection_reason' => 'nullable|string|max:1000',
         ]);
+        $reason = $validated['rejection_reason'] ?? null;
 
-        $admin = Auth::user();
-        $action = $validated['action'];
-        $newStatus = match ($action) {
-            'approve' => BuyerProfile::STATUS_APPROVED,
-            'reject' => BuyerProfile::STATUS_REJECTED,
-            'suspend' => BuyerProfile::STATUS_SUSPENDED,
-        };
-
-        $buyerProfile->update([
-            'verification_status' => $newStatus,
+        $profile->update([
+            'verification_status' => ['approve' => 'verified', 'reject' => 'rejected', 'suspend' => 'suspended'][$validated['action']],
             'verified_at' => now(),
-            'verified_by' => $admin?->id,
-            'rejection_reason' => $validated['rejection_reason'] ?? null,
+            'verified_by' => Auth::id(),
+            'rejection_reason' => $reason,
         ]);
 
-        if ($buyerProfile->user) {
-            $buyerProfile->user->notify(new BuyerVerificationStatusNotification(
-                $buyerProfile,
-                $newStatus,
-                $validated['rejection_reason'] ?? null
-            ));
-        }
-
-        $actionLabel = $action === 'approve' ? 'Approved' : ucfirst($action).'d';
-
-        return redirect()->back()->with('success', "Buyer '{$buyerProfile->company_name}' {$actionLabel} successfully.");
+        return [$profile->verification_status, $reason];
     }
 
     /**

@@ -7,6 +7,7 @@ use App\Models\FarmerProfile;
 use App\Models\FpoOrganization;
 use App\Models\SupplierOrganization;
 use App\Models\User;
+use App\Notifications\AccountAwaitingApprovalNotification;
 use App\Notifications\BuyerVerificationStatusNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -155,7 +156,7 @@ class PhaseOneUserRolesAndVerificationTest extends TestCase
         Storage::disk('local')->assertExists($profile->document_path);
 
         $admins = User::where('role', 'admin')->get();
-        Notification::assertSentTo($admins, BuyerVerificationStatusNotification::class);
+        Notification::assertSentTo($admins, AccountAwaitingApprovalNotification::class);
     }
 
     /**
@@ -276,8 +277,7 @@ class PhaseOneUserRolesAndVerificationTest extends TestCase
         Notification::fake();
         $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
         $buyerUser = User::factory()->create(['role' => 'buyer', 'status' => 'active']);
-        $buyerProfile = BuyerProfile::create([
-            'user_id' => $buyerUser->id,
+        $buyerProfile = BuyerProfile::updateOrCreate(['user_id' => $buyerUser->id], [
             'company_name' => 'Gujarat Agro Processors',
             'buyer_type' => 'processor',
             'gst_number' => '24AAACG1234M1Z1',
@@ -329,8 +329,7 @@ class PhaseOneUserRolesAndVerificationTest extends TestCase
         $docPath = 'verification_documents/test_gst_cert.pdf';
         Storage::disk('local')->put($docPath, '%PDF-1.4 test document content');
 
-        $profile = BuyerProfile::create([
-            'user_id' => $owner->id,
+        $profile = BuyerProfile::updateOrCreate(['user_id' => $owner->id], [
             'company_name' => 'Owner Agro',
             'buyer_type' => 'exporter',
             'document_path' => $docPath,
@@ -366,8 +365,7 @@ class PhaseOneUserRolesAndVerificationTest extends TestCase
     public function test_resubmit_verification_document_after_rejection(): void
     {
         $user = User::factory()->create(['role' => 'buyer', 'status' => 'active']);
-        $profile = BuyerProfile::create([
-            'user_id' => $user->id,
+        $profile = BuyerProfile::updateOrCreate(['user_id' => $user->id], [
             'company_name' => 'Rejected Agro',
             'buyer_type' => 'processor',
             'verification_status' => BuyerProfile::STATUS_REJECTED,
@@ -400,8 +398,7 @@ class PhaseOneUserRolesAndVerificationTest extends TestCase
             'password' => Hash::make('OldPassword123!'),
         ]);
 
-        $farmerProfile = FarmerProfile::create([
-            'user_id' => $user->id,
+        $farmerProfile = FarmerProfile::updateOrCreate(['user_id' => $user->id], [
             'farm_name' => 'Initial Farm',
             'village' => 'Gondal',
             'total_acreage' => 10,

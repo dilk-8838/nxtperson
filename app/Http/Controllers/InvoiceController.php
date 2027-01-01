@@ -10,7 +10,7 @@ use App\Models\User;
 use App\Notifications\InvoiceGeneratedNotification;
 use App\Services\FinancialReconciliationService;
 use App\Services\GstService;
-use App\Support\ReferenceNumber;
+use App\Services\InvoiceNumberService;
 use App\Support\Reject;
 use App\Support\RowLock;
 use Illuminate\Database\QueryException;
@@ -218,10 +218,9 @@ class InvoiceController extends Controller
                     return ['invoice' => $existing, 'created' => false];
                 }
 
-                $invoiceNumber = ReferenceNumber::make('INV');
+                $issuedOn = now('Asia/Kolkata');
 
-                $newInvoice = Invoice::create([
-                    'invoice_number' => $invoiceNumber,
+                $newInvoice = Invoice::create(app(InvoiceNumberService::class)->next($lockedOrder, $issuedOn) + [
                     'purchase_order_id' => $lockedOrder->id,
                     'buyer_id' => $lockedOrder->buyer_id,
                     'seller_user_id' => $lockedOrder->seller_user_id,
@@ -242,8 +241,8 @@ class InvoiceController extends Controller
                     'total_amount' => $lockedOrder->total_amount,
                     'status' => Invoice::STATUS_ISSUED,
                     'payment_status' => Invoice::PAYMENT_UNPAID,
-                    'issue_date' => now()->toDateString(),
-                    'due_date' => now()->addDays(15)->toDateString(),
+                    'issue_date' => $issuedOn->toDateString(),
+                    'due_date' => $issuedOn->copy()->addDays(15)->toDateString(),
                     'notes' => "Official Commercial Invoice for Purchase Order #{$lockedOrder->po_number}.",
                 ]);
 

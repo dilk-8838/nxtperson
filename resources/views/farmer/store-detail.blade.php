@@ -52,7 +52,7 @@
     </div>
 
     <!-- Verified Store Commercial Reputation -->
-    <x-verified-rating-summary :reputation="$storeReputation" title="Verified Store Commercial Reputation &amp; Service Ratings" entity-type="supplier" />
+    <x-verified-rating-summary :reputation="$storeReputation" title="Verified Store Commercial Reputation & Service Ratings" entity-type="supplier" />
 
     <!-- Store Products & Stock -->
     <div class="bg-white rounded-3xl p-5 sm:p-7 border border-stone-200/90 shadow-sm space-y-4">

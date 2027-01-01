@@ -53,7 +53,7 @@ class ProfileController extends Controller
 
         // Verification metadata
         $verificationStatus = match ($role) {
-            'farmer' => $farmerProfile?->verification_status ?? 'verified',
+            'farmer' => $farmerProfile?->verification_status ?? 'pending',
             'supplier', 'distributor' => $supplierOrg?->verification_status ?? 'pending',
             'buyer' => $buyerProfile?->verification_status ?? 'pending',
             'fpo', 'cooperative' => $fpoOrg?->verification_status ?? 'pending',

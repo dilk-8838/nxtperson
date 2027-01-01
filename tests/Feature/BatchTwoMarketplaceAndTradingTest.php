@@ -48,8 +48,7 @@ class BatchTwoMarketplaceAndTradingTest extends TestCase
             'district' => 'Rajkot',
         ]);
 
-        FarmerProfile::create([
-            'user_id' => $farmer->id,
+        FarmerProfile::updateOrCreate(['user_id' => $farmer->id], [
             'farm_name' => 'Kisan Farm',
             'village' => 'Gondal',
             'district' => 'Rajkot',

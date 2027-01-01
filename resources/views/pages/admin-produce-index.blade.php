@@ -10,7 +10,7 @@
 @section('dashboard-content')
 <div class="space-y-5">
     <x-dashboard.page-header
-        title="Produce Procurement &amp; Inventory Hub"
+        title="Produce Procurement & Inventory Hub"
         context="Review farmer harvest submissions, override/verify quality grades, confirm company purchases, and publish certified inventory to buyers."
         :breadcrumbs="[
             ['label' => 'Admin Portal', 'url' => route('admin.index')],

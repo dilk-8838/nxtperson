@@ -107,6 +107,12 @@
         </div>
     @endif
 
+    @if(auth()->user()?->approvalNotice())
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3 w-full">
+            <x-dashboard.alert-banner variant="warning" :message="auth()->user()->approvalNotice()" />
+        </div>
+    @endif
+
     @if(session('warning'))
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3 w-full">
             <div role="alert" class="bg-amber-600 text-white text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-xs flex items-center justify-between gap-2">

@@ -1,4 +1,17 @@
-# Current checkpoint — 1 January 2027 (`K38-LEAN` whole-code simplification; ready for owner testing)
+# Current checkpoint — 1 January 2027 (`K38-SERIES`: invoice series and account approval; ready for owner testing)
+**Full suite: `661/661` PHPUnit, `10,796` assertions | Production: `NO-GO` | Local commits only, not pushed. Run `php artisan migrate` after pulling.**
+
+- **Invoice numbers (owner confirmed):** `INV/26-27/00001`, consecutive per seller and financial year, at most 16 characters, restarting on 1 April India time. `InvoiceNumberService::next()` must run inside the transaction that creates the invoice, so a failure leaves no gap. Invoices issued earlier keep their old number. Migration `2027_01_01_000003` cannot be rolled back once the series is in use.
+- **Account approval (owner decision):** every new farmer and buyer starts as `pending`, with or without a document, including farmers added by an FPO. Until an administrator approves them they can browse but not trade: the `approved` middleware guards ten routes (checkout, sell, RFQ, quotation, order, requirement, reservation). Rejected and suspended accounts are blocked too. Before this, `pending` had no effect. Accounts already marked verified stay verified.
+- **New screen:** `/admin/farmers`, sharing one view with `/admin/buyers`; administrators are notified of each registration.
+- **Security fix:** a direct order could name a company the seller does not belong to, or another seller's stock, so an invoice could have been issued in someone else's name. `PurchaseOrderController::assertSellerOwnsOrder` refuses both.
+- **Display fixes:** headings on 15 pages showed `&amp;`; the admin advisory list showed "95% Confidence% confidence".
+- **Checked:** migration up, down and up again on a temporary database with existing invoices; twelve simultaneous invoices for one seller, three times, gave 00001-00012 each time; browser registration-to-approval and purchase-to-refund journeys.
+- **Open:** credit and debit notes still use random `ADJ-…` numbers of 19 characters. CGST Rule 53 asks for a similar consecutive serial; format needs owner/CA confirmation.
+
+---
+
+# Earlier on 1 January 2027 (`K38-LEAN` whole-code simplification; ready for owner testing)
 **Full suite: `652/652` PHPUnit, `10,717` assertions; JS `8/8` | Production: `NO-GO` | Local commits only, not pushed.**
 
 - **Method:** Ponytail's rules (`DietrichGebert/ponytail`), PHPStan + Larastan, Rector and jscpd over every PHP file, all run outside the repository. No dependency was added.
@@ -12,7 +25,6 @@
   - The gate-entry PDF button never made a PDF (its library was never installed); it now opens the print page.
 - **Removed:** eleven scripts that only tested the browser test scripts.
 - **Kept on purpose:** about 1,900 lines of SQLite migration and backup protection. They can go if production moves to PostgreSQL or MySQL.
-- **Needs an owner/CA decision:** invoice numbers are random and longer than 16 characters; CGST Rule 46(b) asks for a consecutive serial of at most 16 characters per financial year.
 - **Checked:** old and new versions side by side on the same data, 1,160 page views across all roles, identical except the farmer pages above; browser purchase-to-refund journey; eight simultaneous checkouts, three times.
 
 ---

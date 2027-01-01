@@ -119,11 +119,24 @@
                 <span class="p-2 rounded-xl bg-amber-100 text-amber-800 shrink-0">
                     <x-icon name="clock" class="w-5 h-5" />
                 </span>
-                <div class="space-y-1">
+                <div class="space-y-1 min-w-0 flex-1">
                     <h3 class="font-bold text-sm text-amber-950">Verification in Progress</h3>
                     <p class="text-xs text-amber-800">
-                        Your submitted credentials and certificates are currently being audited by agricultural verification officers. Certain marketplace publishing privileges will unlock automatically once approved.
+                        An administrator is reviewing your account. You can browse now; buying and selling open once it is approved.
                     </p>
+                    @unless($documentPath)
+                    <form action="{{ route('profile.resubmit-verification') }}" method="POST" enctype="multipart/form-data" class="pt-3 border-t border-amber-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        @csrf
+                        <div>
+                            <label for="verification_document" class="block text-xs font-bold text-amber-950 mb-1">Add a document to help the review (PDF, JPG, PNG up to 5MB):</label>
+                            <input type="file" name="verification_document" id="verification_document" required accept=".pdf,.jpg,.jpeg,.png"
+                                   class="max-w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0c365b] file:text-white hover:file:bg-[#071f37] cursor-pointer">
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs transition shadow-xs shrink-0 cursor-pointer">
+                            Upload &rarr;
+                        </button>
+                    </form>
+                    @endunless
                     @if($documentPath)
                         @php
                             $docType = $user->isSupplier() ? 'supplier' : ($user->isFpo() ? 'fpo' : ($user->isBuyer() ? 'buyer' : 'farmer'));

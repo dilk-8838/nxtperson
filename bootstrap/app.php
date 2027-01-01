@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountApproved;
 use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\SecurityHeaders;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'active' => EnsureActiveUser::class,
+            'approved' => EnsureAccountApproved::class,
             'role' => EnsureRole::class,
         ]);
 

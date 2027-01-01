@@ -32,6 +32,7 @@ class Invoice extends Model
     public const PAYMENT_REFUNDED = 'refunded';
 
     protected $fillable = [
+        'seller_key',
         'invoice_number',
         'document_type',
         'purchase_order_id',

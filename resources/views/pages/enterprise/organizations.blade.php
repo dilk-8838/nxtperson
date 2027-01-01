@@ -32,7 +32,7 @@
 
     <x-dashboard.alert-banner
         variant="info"
-        title="Financial &amp; Compliance Boundary:"
+        title="Financial & Compliance Boundary:"
         message="Organization memberships govern access scoping only. Financial settlement, tax, and accounting workflows remain NOT CA APPROVED." />
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">

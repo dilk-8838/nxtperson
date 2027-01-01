@@ -10,6 +10,17 @@ class FarmerProfile extends Model
 {
     use HasFactory;
 
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_APPROVED = 'verified';
+
+    public const STATUS_REJECTED = 'rejected';
+
+    public const STATUS_SUSPENDED = 'suspended';
+
+    /** Nobody is approved until an administrator says so. */
+    protected $attributes = ['verification_status' => 'pending'];
+
     protected $fillable = [
         'user_id',
         'farm_name',

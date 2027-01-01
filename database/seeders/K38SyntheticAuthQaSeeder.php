@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\BuyerProfile;
+use App\Models\FarmerProfile;
 use App\Models\FpoMember;
 use App\Models\FpoOrganization;
 use App\Models\SupplierMember;
@@ -126,6 +128,8 @@ final class K38SyntheticAuthQaSeeder extends Seeder
                     ]
                 );
                 $usersByKey[$fixture['key']] = $user;
+                $profile = ['farmer' => FarmerProfile::class, 'buyer' => BuyerProfile::class][$fixture['role']] ?? null;
+                $profile && $profile::updateOrCreate(['user_id' => $user->id], ['verification_status' => $fixture['status'] === 'active' ? 'verified' : 'pending']);
                 $handoff[$fixture['key']] = [
                     'email' => $fixture['email'],
                     'password' => $plainPassword,

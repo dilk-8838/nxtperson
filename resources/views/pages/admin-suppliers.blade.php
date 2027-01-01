@@ -10,7 +10,7 @@
 @section('dashboard-content')
 <div class="space-y-5">
     <x-dashboard.page-header
-        title="Supplier Verification &amp; Organizations"
+        title="Supplier Verification & Organizations"
         context="Review, approve, reject, or suspend supplier organizations."
         :breadcrumbs="[
             ['label' => 'Admin Portal', 'url' => route('admin.index')],

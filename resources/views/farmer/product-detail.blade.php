@@ -151,7 +151,7 @@
     </div>
 
     <!-- Verified Product Ratings & Farmer Field Reviews -->
-    <x-verified-rating-summary :reputation="$productReputation" title="Verified Farmer Field Reviews &amp; Ratings" entity-type="product" />
+    <x-verified-rating-summary :reputation="$productReputation" title="Verified Farmer Field Reviews & Ratings" entity-type="product" />
 
     <!-- Related Products -->
     @if($relatedProducts->isNotEmpty())

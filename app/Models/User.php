@@ -92,6 +92,25 @@ class User extends Authenticatable
     /**
      * Check if user is a buyer.
      */
+    /**
+     * Why this buyer or farmer may not trade yet, or null when they may. No profile counts as not approved.
+     */
+    public function approvalNotice(): ?string
+    {
+        $profile = match (true) {
+            $this->isFarmer() => $this->farmerProfile,
+            $this->isBuyer() => $this->buyerProfile,
+            default => false,
+        };
+
+        return match ($profile === false ? 'verified' : ($profile?->verification_status ?? 'pending')) {
+            'verified' => null,
+            'rejected' => 'Your account was not approved, so you cannot trade yet. See the reason below and upload a new document.',
+            'suspended' => 'Your account is suspended from trading. Please contact support.',
+            default => 'Your account is waiting for administrator approval. You can browse now; buying and selling open once it is approved.',
+        };
+    }
+
     public function isBuyer(): bool
     {
         return $this->role === 'buyer';

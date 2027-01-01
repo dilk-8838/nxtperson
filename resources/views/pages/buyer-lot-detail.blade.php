@@ -130,7 +130,7 @@
                 </div>
 
                 <!-- Lot-Specific Verified Ratings & Field Evidence -->
-                <x-verified-rating-summary :reputation="$lotReputation" title="Lot #{{ $lot->lot_number }} Quality Verification &amp; Reviews" entity-type="produce_lot" />
+                <x-verified-rating-summary :reputation="$lotReputation" title="Lot #{{ $lot->lot_number }} Quality Verification & Reviews" entity-type="produce_lot" />
             </div>
 
             <!-- Right 1 Col: Reservation & Procurement Card -->

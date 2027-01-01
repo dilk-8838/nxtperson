@@ -18,6 +18,9 @@ class BuyerProfile extends Model
 
     public const STATUS_SUSPENDED = 'suspended';
 
+    /** Nobody is approved until an administrator says so. */
+    protected $attributes = ['verification_status' => 'pending'];
+
     protected $fillable = [
         'user_id',
         'company_name',

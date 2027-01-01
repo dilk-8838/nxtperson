@@ -10,7 +10,7 @@
 @section('dashboard-content')
 <div class="space-y-5">
     <x-dashboard.page-header
-        title="Agricultural Inputs Catalogue &amp; Inventory"
+        title="Agricultural Inputs Catalogue & Inventory"
         :context="'Manage certified hybrid seeds, micronutrients, fertilizers, crop protection, and agricultural machinery stock for ' . $organization->name . '.'"
         :breadcrumbs="[
             ['label' => 'Supplier Dashboard', 'url' => route('supplier.dashboard')],

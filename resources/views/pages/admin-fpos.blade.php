@@ -10,7 +10,7 @@
 @section('dashboard-content')
 <div class="space-y-5">
     <x-dashboard.page-header
-        title="FPO Cooperative Verification &amp; Management"
+        title="FPO Cooperative Verification & Management"
         context="Review, approve, reject, or suspend Farmer Producer Organizations."
         :breadcrumbs="[
             ['label' => 'Admin Portal', 'url' => route('admin.index')],

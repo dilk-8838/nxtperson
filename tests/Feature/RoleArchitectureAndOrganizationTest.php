@@ -28,8 +28,7 @@ class RoleArchitectureAndOrganizationTest extends TestCase
     {
         // 1. Farmer
         $farmer = User::factory()->create(['role' => 'farmer', 'status' => 'active']);
-        FarmerProfile::create([
-            'user_id' => $farmer->id,
+        FarmerProfile::updateOrCreate(['user_id' => $farmer->id], [
             'farm_name' => 'Kisan Farm',
             'village' => 'Gondal',
             'district' => 'Rajkot',
@@ -235,8 +234,7 @@ class RoleArchitectureAndOrganizationTest extends TestCase
     public function test_farmer_can_update_profile(): void
     {
         $farmer = User::factory()->create(['role' => 'farmer', 'status' => 'active']);
-        $profile = FarmerProfile::create([
-            'user_id' => $farmer->id,
+        $profile = FarmerProfile::updateOrCreate(['user_id' => $farmer->id], [
             'farm_name' => 'Initial Farm',
             'district' => 'Rajkot',
             'total_acreage' => 10.0,
@@ -290,8 +288,7 @@ class RoleArchitectureAndOrganizationTest extends TestCase
 
         // Existing Farmer
         $farmer = User::factory()->create(['role' => 'farmer', 'status' => 'active', 'phone' => '9876543999']);
-        FarmerProfile::create([
-            'user_id' => $farmer->id,
+        FarmerProfile::updateOrCreate(['user_id' => $farmer->id], [
             'farm_name' => 'Patel Land',
             'district' => 'Rajkot',
             'total_acreage' => 14.5,

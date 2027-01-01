@@ -29,6 +29,10 @@
             <span class="flex items-center gap-2.5 min-w-0"><x-icon name="shopping-cart" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" /><span class="dash-sidebar-text truncate">Buyers</span></span>
             @if(($stats['pending_buyers_count'] ?? 0) > 0)<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold tabular-nums">{{ $stats['pending_buyers_count'] }}</span>@endif
         </a>
+        <a href="{{ route('admin.farmers') }}" class="group flex items-center justify-between px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
+            <span class="flex items-center gap-2.5 min-w-0"><x-icon name="users" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" /><span class="dash-sidebar-text truncate">Farmers</span></span>
+            @if(($stats['pending_farmers_count'] ?? 0) > 0)<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold tabular-nums">{{ $stats['pending_farmers_count'] }}</span>@endif
+        </a>
         <a href="{{ route('admin.produce.index') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
             <x-icon name="crop" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" />
             <span class="dash-sidebar-text truncate">Quality &amp; Lots</span>
@@ -109,6 +113,10 @@
             Buyers
             @if(($stats['pending_buyers_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] tabular-nums">{{ $stats['pending_buyers_count'] }}</span>@endif
         </a>
+        <a href="{{ route('admin.farmers') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
+            Farmers
+            @if(($stats['pending_farmers_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] tabular-nums">{{ $stats['pending_farmers_count'] }}</span>@endif
+        </a>
         <a href="{{ route('admin.users') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Users</a>
         <a href="{{ route('admin.produce.index') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Quality &amp; Lots</a>
         <a href="{{ route('admin.products') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Catalog</a>
@@ -123,9 +131,10 @@
         $pendingSuppliers = $stats['pending_suppliers_count'] ?? 0;
         $pendingFpos = $stats['pending_fpos_count'] ?? 0;
         $pendingBuyers = $stats['pending_buyers_count'] ?? 0;
+        $pendingFarmers = $stats['pending_farmers_count'] ?? 0;
     @endphp
-    @if($pendingSuppliers > 0 || $pendingFpos > 0 || $pendingBuyers > 0)
-        <section aria-label="Pending verification queues" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+    @if($pendingSuppliers > 0 || $pendingFpos > 0 || $pendingBuyers > 0 || $pendingFarmers > 0)
+        <section aria-label="Pending verification queues" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
             @if($pendingSuppliers > 0)
                 <div class="bg-amber-50/90 border border-amber-300 rounded-xl p-4 flex items-center justify-between gap-3">
                     <div class="min-w-0">
@@ -159,15 +168,26 @@
                     </a>
                 </div>
             @endif
+            @if($pendingFarmers > 0)
+                <div class="bg-emerald-50/90 border border-emerald-300 rounded-xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 class="font-semibold text-[13px] text-emerald-950">Farmer Verification Queue</h2>
+                        <p class="text-[11.5px] text-emerald-800 mt-0.5 tabular-nums">{{ $pendingFarmers }} application(s) waiting before they can trade.</p>
+                    </div>
+                    <a href="{{ route('admin.farmers', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold text-[11.5px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/40">
+                        Review
+                    </a>
+                </div>
+            @endif
         </section>
     @endif
 
     {{-- Operational Queue KPIs (3 cols) + Network Counts (3 cols) --}}
     <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
         <x-dashboard.kpi-card label="Suppliers" :value="$stats['suppliers_count'] ?? 0" :subtitle="$pendingSuppliers . ' pending review'" icon="building" tone="amber" :href="route('admin.suppliers')" />
-        <x-dashboard.kpi-card label="FPOs &amp; Coops" :value="$stats['fpos_count'] ?? 0" :subtitle="$pendingFpos . ' pending review'" icon="handshake" tone="emerald" :href="route('admin.fpos')" />
+        <x-dashboard.kpi-card label="FPOs & Coops" :value="$stats['fpos_count'] ?? 0" :subtitle="$pendingFpos . ' pending review'" icon="handshake" tone="emerald" :href="route('admin.fpos')" />
         <x-dashboard.kpi-card label="Buyer Enterprises" :value="$stats['buyers_count'] ?? 0" :subtitle="$pendingBuyers . ' pending review'" icon="shopping-cart" tone="blue" :href="route('admin.buyers')" />
-        <x-dashboard.kpi-card label="Enrolled Farmers" :value="$stats['farmers_count'] ?? 0" subtitle="Active profiles" icon="users" tone="default" :href="route('admin.users')" />
+        <x-dashboard.kpi-card label="Enrolled Farmers" :value="$stats['farmers_count'] ?? 0" :subtitle="$pendingFarmers . ' pending review'" icon="users" tone="default" :href="route('admin.farmers')" />
         <x-dashboard.kpi-card label="Total Advisories" :value="$stats['advisories_count'] ?? 0" :subtitle="($stats['escalated_advisories_count'] ?? 0) . ' escalated'" icon="microscope" tone="amber" />
         <x-dashboard.kpi-card label="Input Catalog" :value="$stats['products_count'] ?? 0" :subtitle="($stats['distributors_count'] ?? 0) . ' dealerships'" icon="box" tone="default" :href="route('admin.products')" />
     </div>
@@ -197,7 +217,7 @@
                 <td class="px-4 py-2.5">
                     @if($adv->ai_diagnosis_title)
                         <div class="font-medium text-emerald-900">{{ $adv->ai_diagnosis_title }}</div>
-                        <div class="text-[10.5px] text-emerald-700 font-mono tabular-nums">{{ $adv->ai_confidence }}% confidence</div>
+                        <div class="text-[10.5px] text-emerald-700 font-mono tabular-nums">{{ $adv->ai_confidence }}</div>
                     @else
                         <span class="text-slate-600 italic">Processing</span>
                     @endif

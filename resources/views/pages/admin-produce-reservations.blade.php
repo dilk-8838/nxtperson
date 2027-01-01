@@ -10,7 +10,7 @@
 @section('dashboard-content')
 <div class="space-y-5">
     <x-dashboard.page-header
-        title="Buyer Produce Reservations &amp; Allocations"
+        title="Buyer Produce Reservations & Allocations"
         context="Track all institutional buyer orders, allocate warehouse dispatches, and manage inventory holds."
         :breadcrumbs="[
             ['label' => 'Admin Portal', 'url' => route('admin.index')],

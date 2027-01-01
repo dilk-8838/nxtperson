@@ -10,7 +10,7 @@
 @section('dashboard-content')
 <div class="space-y-5">
     <x-dashboard.page-header
-        title="User Accounts &amp; Account Governance"
+        title="User Accounts & Account Governance"
         context="Manage platform accounts, role assignments, and account status."
         :breadcrumbs="[
             ['label' => 'Admin Portal', 'url' => route('admin.index')],

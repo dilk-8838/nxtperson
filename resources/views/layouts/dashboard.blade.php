@@ -126,6 +126,9 @@
 
     <!-- Main Workspace Canvas -->
     <div id="dashboard-workspace" role="region" aria-label="Dashboard Workspace" class="flex-1 min-w-0 px-4 sm:px-6 lg:px-7 py-5 space-y-4">
+        @if(auth()->user()?->approvalNotice())
+            <x-dashboard.alert-banner variant="warning" :message="auth()->user()->approvalNotice()" />
+        @endif
         @if(session('success'))
             <x-dashboard.alert-banner variant="success" :message="session('success')" />
         @endif
