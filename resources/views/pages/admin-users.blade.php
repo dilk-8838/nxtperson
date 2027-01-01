@@ -124,7 +124,7 @@
                                     {{ $user->created_at->format('M d, Y') }}
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
-                                    @if(!$user->isAdmin() || $user->id !== auth()->id())
+                                    @if(! $user->isAdmin())
                                         <form action="{{ route('admin.users.status', $user->id) }}" method="POST" class="inline" data-confirm="Change status of user {{ $user->name }}?">
                                             @csrf
                                             <input type="hidden" name="status" value="{{ $user->status === 'active' ? 'suspended' : 'active' }}">
@@ -133,7 +133,7 @@
                                             </button>
                                         </form>
                                     @else
-                                        <span class="text-slate-500 text-[11px] italic">Current Session</span>
+                                        <a href="{{ route('admin.administrators.index') }}" class="text-[#0c365b] text-[11px] font-semibold hover:underline">Administrators</a>
                                     @endif
                                 </td>
                             </tr>

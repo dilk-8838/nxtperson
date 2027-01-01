@@ -148,11 +148,44 @@ return [
         ],
         'admin' => [
             [
+                'heading' => 'Overview',
+                'items' => [
+                    ['label' => 'Admin Dashboard', 'route' => 'admin.index', 'icon' => 'bar-chart', 'match' => 'admin.index'],
+                ],
+            ],
+            [
+                'heading' => 'Approve accounts',
+                'items' => [
+                    ['label' => 'Farmers', 'route' => 'admin.farmers', 'icon' => 'farmer', 'match' => 'admin.farmers*'],
+                    ['label' => 'Buyers', 'route' => 'admin.buyers', 'icon' => 'shopping-cart', 'match' => 'admin.buyers*'],
+                    ['label' => 'Suppliers', 'route' => 'admin.suppliers', 'icon' => 'building', 'match' => 'admin.suppliers*'],
+                    ['label' => 'FPOs', 'route' => 'admin.fpos', 'icon' => 'handshake', 'match' => 'admin.fpos*'],
+                ],
+            ],
+            [
+                'heading' => 'Website content',
+                'items' => [
+                    ['label' => 'Crops & Prices', 'route' => 'admin.crops.index', 'icon' => 'crop', 'match' => 'admin.crops.*'],
+                    ['label' => 'Products', 'route' => 'admin.products', 'icon' => 'box', 'match' => 'admin.products*'],
+                    ['label' => 'Distributors', 'route' => 'admin.distributors', 'icon' => 'map-pin', 'match' => 'admin.distributors*'],
+                ],
+            ],
+            [
+                'heading' => 'Trading',
+                'items' => [
+                    ['label' => 'Produce & Quality', 'route' => 'admin.produce.index', 'icon' => 'leaf', 'match' => 'admin.produce.*'],
+                    ['label' => 'Gate Operations', 'route' => 'admin.gate-operations.index', 'icon' => 'truck', 'match' => 'admin.gate-operations.*'],
+                    ['label' => 'Disputes', 'route' => 'disputes.index', 'icon' => 'shield-check', 'match' => 'disputes.*'],
+                    ['label' => 'Ratings', 'route' => 'admin.ratings.index', 'icon' => 'chart', 'match' => 'admin.ratings.*'],
+                ],
+            ],
+            [
                 'heading' => 'Administration',
                 'items' => [
-                    ['label' => 'Admin Dashboard', 'route' => 'admin.index', 'icon' => 'shield-check', 'match' => 'admin.index'],
-                    ['label' => 'Enterprise Ops', 'route' => 'admin.enterprise.index', 'icon' => 'building', 'match' => 'admin.enterprise.*'],
-                    ['label' => 'Disputes', 'route' => 'disputes.index', 'icon' => 'shield-check', 'match' => 'disputes.*'],
+                    ['label' => 'All Users', 'route' => 'admin.users', 'icon' => 'users', 'match' => 'admin.users*'],
+                    ['label' => 'Administrators', 'route' => 'admin.administrators.index', 'icon' => 'shield-check', 'match' => 'admin.administrators.*'],
+                    ['label' => 'Enquiries & Companies', 'route' => 'admin.enterprise.index', 'icon' => 'building', 'match' => 'admin.enterprise.*'],
+                    ['label' => 'Policy Drafts', 'route' => 'policies.index', 'icon' => 'file-text', 'match' => 'policies.*'],
                 ],
             ],
             [

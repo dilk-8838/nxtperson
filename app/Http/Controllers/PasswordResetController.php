@@ -42,21 +42,25 @@ class PasswordResetController extends Controller
         $user = User::whereRaw('LOWER(TRIM(email)) = ?', [$normalizedEmail])->first();
 
         if ($user) {
-            $rawToken = Str::random(64);
-
-            DB::table('password_reset_tokens')->updateOrInsert(
-                ['email' => $user->email],
-                [
-                    'token' => Hash::make($rawToken),
-                    'created_at' => now(),
-                ]
-            );
-
-            $user->notify(new PasswordResetLinkNotification($rawToken, $user->email));
+            $user->notify(new PasswordResetLinkNotification(self::issueToken($user), $user->email));
         }
 
         return redirect()->route('password.request')
             ->with('status', 'If an account matches that registered email address, password reset instructions have been issued.');
+    }
+
+    /**
+     * Replace any earlier token of this user and return the new one. Only its hash is stored.
+     */
+    public static function issueToken(User $user): string
+    {
+        $rawToken = Str::random(64);
+        DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $user->email],
+            ['token' => Hash::make($rawToken), 'created_at' => now()]
+        );
+
+        return $rawToken;
     }
 
     public function showResetForm(Request $request, string $token): View
@@ -86,14 +90,15 @@ class PasswordResetController extends Controller
                 ->withErrors(['email' => 'Invalid or expired password reset token.']);
         }
 
-        if (Carbon::parse($record->created_at)->addMinutes(60)->isPast()) {
+        $user = User::whereRaw('LOWER(TRIM(email)) = ?', [$normalizedEmail])->first();
+        $validMinutes = $user?->isAwaitingSetup() ? 24 * 60 : 60;
+        if (Carbon::parse($record->created_at)->addMinutes($validMinutes)->isPast()) {
             DB::table('password_reset_tokens')->whereRaw('LOWER(TRIM(email)) = ?', [$normalizedEmail])->delete();
 
             return back()->withInput($request->only('email'))
                 ->withErrors(['email' => 'This password reset token has expired. Please request a new one.']);
         }
 
-        $user = User::whereRaw('LOWER(TRIM(email)) = ?', [$normalizedEmail])->first();
         if (! $user) {
             return back()->withErrors(['email' => 'Account not found.']);
         }
@@ -102,6 +107,7 @@ class PasswordResetController extends Controller
             $user->forceFill([
                 'password' => Hash::make($validated['password']),
                 'remember_token' => null,
+                'status' => $user->isAwaitingSetup() ? 'active' : $user->status,
             ])->save();
             DB::table('password_reset_tokens')->whereRaw('LOWER(TRIM(email)) = ?', [$normalizedEmail])->delete();
             if (\Illuminate\Support\Facades\Schema::hasTable('sessions')) {

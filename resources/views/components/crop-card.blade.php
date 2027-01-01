@@ -21,7 +21,7 @@
     <div>
         <!-- Crop Photographic Header (Replaces emoji-only illustration) -->
         <div class="relative h-44 w-full overflow-hidden bg-stone-100">
-            <img src="{{ asset('images/crops/' . $crop->slug . '.jpg') }}" 
+            <img src="{{ $crop->imageUrl() }}" 
                  alt="{{ $crop->en_name }} field in Gujarat" 
                  loading="lazy" 
                  class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500">
@@ -32,8 +32,8 @@
                 </span>
             </div>
             <div class="absolute bottom-2.5 left-3 right-3 flex items-baseline justify-between text-white">
-                <span class="text-xs font-semibold text-emerald-200 inline-flex items-center gap-1"><x-icon name="map-pin" class="w-3.5 h-3.5 text-emerald-300" /> {{ $crop->mandi_yard }}</span>
-                <span class="text-xs font-bold text-white bg-emerald-950/70 px-2 py-0.5 rounded-md backdrop-blur-xs border border-emerald-500/30">{{ $crop->mandi_price }}</span>
+                @if($crop->mandi_yard)<span class="text-xs font-semibold text-emerald-200 inline-flex items-center gap-1"><x-icon name="map-pin" class="w-3.5 h-3.5 text-emerald-300" /> {{ $crop->mandi_yard }}</span>@endif
+                @if($crop->mandi_price)<span class="ml-auto text-xs font-bold text-white bg-emerald-950/70 px-2 py-0.5 rounded-md backdrop-blur-xs border border-emerald-500/30">{{ $crop->mandi_price }}</span>@endif
             </div>
         </div>
 
@@ -74,7 +74,7 @@
     <div class="p-5 pt-4 border-t border-stone-100 mt-auto flex flex-wrap items-center justify-between gap-3">
         <div>
             <span class="text-[10px] text-stone-500 block">{{ $crop->mandi_yard }}</span>
-            <span class="text-xs font-extrabold text-stone-900">{{ $crop->mandi_price }}</span>
+            <span class="text-xs font-extrabold text-stone-900">{{ $crop->mandi_price ?: 'Price not added yet' }}</span>
             <span class="text-[10px] font-bold {{ str_starts_with((string) $crop->mandi_trend, '-') ? 'text-rose-700' : 'text-emerald-700' }} ml-1">{{ $crop->mandi_trend }}</span>
         </div>
         <div class="flex items-center gap-1.5">

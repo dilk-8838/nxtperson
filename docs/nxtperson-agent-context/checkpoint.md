@@ -1,4 +1,14 @@
-# Current checkpoint — 1 January 2027 (`K38-FULLTEST`: whole-site test round finished; ready for the owner's own tests)
+# Current checkpoint: 1 January 2027 (`K38-ADMIN`: main admin, technical admin, crops and prices)
+**After pulling: `php artisan migrate`, `npm run build`, `php artisan config:clear`, then once `php artisan admin:setup`.**
+
+- **Two admin levels (owner decision):** Snehal Talati is the main admin and runs the website; Dilkhush Labana is the technical admin, for repairs. `admin:setup` creates both and prints one-time links where they choose their own passwords. Only the main admin adds or removes administrators, on `/admin/administrators`.
+- **One person may approve (owner decision, changes rule 4.2 for admins only):** while no ordinary admin is active, the main admin may also give the second approval on refunds, invoice corrections and dispute settlements. Each is written to `admin_action_logs`, which the database does not let anyone edit. It ends by itself when an ordinary admin becomes active. A technical admin never decides about money. Separation of duties inside companies, warehouses and FPOs is unchanged.
+- **Crops and prices:** `/admin/crops` adds, edits and hides crops, uploads photos and sets prices; the change in percent is worked out from the last price. Crops are never deleted, because lots and orders refer to them.
+- **Going live** is done by Karan Bhatt and is outside this work.
+
+---
+
+# Earlier on 1 January 2027 (`K38-FULLTEST`: whole-site test round finished; ready for the owner's own tests)
 **Full suite: `678/678` PHPUnit, `11,195` assertions; JS `1/1` file | Production: `NO-GO`. After pulling: `php artisan migrate`, `npm run build`, `php artisan config:clear`.**
 
 - **Dead ends removed (the code existed or the rule blocked everyone):**

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AdminActionLog;
 use App\Models\CommercialPayment;
 use App\Models\Dispute;
 use App\Models\DisputeResolutionLog;
@@ -303,9 +304,9 @@ class FinancialReconciliationService
 
     public function approveRefundRequest(RefundRequest $refundRequest, User $approver): RefundRequest
     {
-        Reject::if((int) $refundRequest->initiated_by === (int) $approver->id, 'refund', 'Refund initiator cannot approve their own request.');
+        $alone = $this->needsSecondPerson($approver, [$refundRequest->initiated_by], 'refund', 'Refund initiator cannot approve their own request.');
 
-        return DB::transaction(function () use ($refundRequest, $approver): RefundRequest {
+        return DB::transaction(function () use ($refundRequest, $approver, $alone): RefundRequest {
             $locked = RowLock::acquire(RefundRequest::class, $refundRequest->id);
 
             Reject::if($locked->status !== RefundRequest::STATUS_PENDING_APPROVAL, 'refund', 'Only pending refund requests can be approved.');
@@ -315,6 +316,7 @@ class FinancialReconciliationService
                 'approved_by' => $approver->id,
                 'approved_at' => now(),
             ]);
+            $this->recordApprovedAlone($alone, $approver, 'refund_approved', $locked, "Approved own refund request #{$locked->request_number}, ".self::rupees($locked->amount_paise).'.');
 
             return $locked->fresh();
         });
@@ -322,7 +324,7 @@ class FinancialReconciliationService
 
     public function rejectRefundRequest(RefundRequest $refundRequest, User $actor, string $reason): RefundRequest
     {
-        Reject::if((int) $refundRequest->initiated_by === (int) $actor->id, 'refund', 'Refund initiator cannot reject via approval action.');
+        $this->needsSecondPerson($actor, [$refundRequest->initiated_by], 'refund', 'Refund initiator cannot reject via approval action.');
 
         return DB::transaction(function () use ($refundRequest, $actor, $reason): RefundRequest {
             $locked = RowLock::acquire(RefundRequest::class, $refundRequest->id);
@@ -347,8 +349,8 @@ class FinancialReconciliationService
         return \App\Support\SqliteSerializedWrite::run(function () use ($refundRequest, $executor): RefundRequest {
             $locked = RefundRequest::where('id', $refundRequest->id)->lockForUpdate()->firstOrFail();
 
-            Reject::if((int) $locked->approved_by === (int) $executor->id, 'refund', 'Refund approver cannot execute their own approved refund.');
-            Reject::if((int) $locked->initiated_by === (int) $executor->id, 'refund', 'Refund initiator cannot execute their own refund request.');
+            $alone = $this->needsSecondPerson($executor, [$locked->approved_by], 'refund', 'Refund approver cannot execute their own approved refund.');
+            $alone = $this->needsSecondPerson($executor, [$locked->initiated_by], 'refund', 'Refund initiator cannot execute their own refund request.') || $alone;
             Reject::if($locked->status !== RefundRequest::STATUS_APPROVED, 'refund', 'Only approved refund requests can be executed.');
 
             $comp = $this->recordCompensatingRefundOrReversal(
@@ -369,6 +371,7 @@ class FinancialReconciliationService
                 ]);
 
             Reject::if($updated !== 1, 'refund', 'Refund request was already executed concurrently.');
+            $this->recordApprovedAlone($alone, $executor, 'refund_executed', $locked, "Paid out refund #{$locked->request_number} after approving or requesting it, ".self::rupees($locked->amount_paise).'.');
 
             return $locked->fresh(['executedPayment']);
         });
@@ -424,9 +427,9 @@ class FinancialReconciliationService
 
     public function approveAdjustment(InvoiceAdjustment $adjustment, User $approver): InvoiceAdjustment
     {
-        Reject::if((int) $adjustment->issued_by === (int) $approver->id, 'adjustment', 'Adjustment requester cannot self-approve their own adjustment.');
+        $alone = $this->needsSecondPerson($approver, [$adjustment->issued_by], 'adjustment', 'Adjustment requester cannot self-approve their own adjustment.');
 
-        return DB::transaction(function () use ($adjustment, $approver): InvoiceAdjustment {
+        return DB::transaction(function () use ($adjustment, $approver, $alone): InvoiceAdjustment {
             $locked = RowLock::acquire(InvoiceAdjustment::class, $adjustment->id);
 
             Reject::if($locked->status !== 'issued', 'adjustment', 'Only pending issued adjustments can be approved.');
@@ -439,7 +442,8 @@ class FinancialReconciliationService
                 'approved_at' => now(),
             ]);
             $this->syncInvoiceStatusFromBalances($locked->invoice?->fresh());
-            $this->recordSettlementApplied($locked, $approver);
+            $this->recordSettlementApplied($locked, $approver, $alone);
+            $this->recordApprovedAlone($alone, $approver, 'adjustment_approved', $locked, "Approved own invoice correction #{$locked->adjustment_number}, ".self::rupees($locked->amount_paise).'.');
 
             return $locked->fresh();
         });
@@ -447,7 +451,7 @@ class FinancialReconciliationService
 
     public function rejectAdjustment(InvoiceAdjustment $adjustment, User $actor, string $reason): InvoiceAdjustment
     {
-        Reject::if((int) $adjustment->issued_by === (int) $actor->id, 'adjustment', 'Adjustment requester cannot self-reject via approval action.');
+        $this->needsSecondPerson($actor, [$adjustment->issued_by], 'adjustment', 'Adjustment requester cannot self-reject via approval action.');
 
         return DB::transaction(function () use ($adjustment, $actor, $reason): InvoiceAdjustment {
             $locked = RowLock::acquire(InvoiceAdjustment::class, $adjustment->id);
@@ -465,6 +469,33 @@ class FinancialReconciliationService
 
             return $locked->fresh();
         });
+    }
+
+    /**
+     * Refuse someone who already took an earlier step, unless the main admin has no other admin to ask.
+     *
+     * @param  list<int|string|null>  $earlierActors
+     * @return bool True when the main admin is standing in, which the caller must record.
+     */
+    private function needsSecondPerson(User $actor, array $earlierActors, string $field, string $message): bool
+    {
+        Reject::if($actor->isTechnicalAdmin(), $field, 'A technical admin cannot decide about money.');
+        $tookEarlierStep = in_array((int) $actor->id, array_map('intval', $earlierActors), true);
+        Reject::if($tookEarlierStep && ! $actor->actsAsOnlyAdmin(), $field, $message);
+
+        return $tookEarlierStep;
+    }
+
+    private function recordApprovedAlone(bool $alone, User $actor, string $action, InvoiceAdjustment|RefundRequest $subject, string $details): void
+    {
+        if ($alone) {
+            AdminActionLog::record($actor, AdminActionLog::ALONE.$action, $subject, $details);
+        }
+    }
+
+    private static function rupees(int $paise): string
+    {
+        return '₹'.number_format($paise / 100, 2);
     }
 
     /**
@@ -495,7 +526,7 @@ class FinancialReconciliationService
     /**
      * Mark the linked dispute's settlement as applied once its credit note is independently approved.
      */
-    private function recordSettlementApplied(InvoiceAdjustment $adjustment, User $approver): void
+    private function recordSettlementApplied(InvoiceAdjustment $adjustment, User $approver, bool $alone): void
     {
         $dispute = Dispute::where('applied_adjustment_id', $adjustment->id)->first();
         if (! $dispute) {
@@ -512,7 +543,7 @@ class FinancialReconciliationService
         $dispute->update([
             'financial_consequence' => str_replace(
                 Dispute::SETTLEMENT_PENDING_NOTE,
-                Dispute::SETTLEMENT_APPLIED_NOTE,
+                $alone ? Dispute::SETTLEMENT_APPLIED_ALONE_NOTE : Dispute::SETTLEMENT_APPLIED_NOTE,
                 (string) $dispute->financial_consequence
             ),
             ...$consent,

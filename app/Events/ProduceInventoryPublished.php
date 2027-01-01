@@ -53,7 +53,7 @@ class ProduceInventoryPublished implements ShouldBroadcastNow
     {
         $cropName = $this->lot->crop ? $this->lot->crop->en_name : ucfirst($this->lot->crop_slug);
         $primaryImg = $this->lot->primaryImage;
-        $imageUrl = $primaryImg ? asset($primaryImg->image_path) : asset('images/crops/'.$this->lot->crop_slug.'.jpg');
+        $imageUrl = $primaryImg ? asset($primaryImg->image_path) : \App\Models\Crop::imageUrlFor($this->lot->crop_slug);
 
         return [
             'lot_id' => $this->lot->id,

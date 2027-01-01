@@ -25,6 +25,8 @@ class Dispute extends Model
 
     public const SETTLEMENT_APPLIED_NOTE = 'independently approved and applied to the invoice.';
 
+    public const SETTLEMENT_APPLIED_ALONE_NOTE = 'approved by the main admin alone and applied to the invoice.';
+
     public const SLA_DAYS_BY_LEVEL = [
         1 => 2, // Level 1: Operational negotiation (2 business days)
         2 => 3, // Level 2: Organization-level escalation (3 business days)

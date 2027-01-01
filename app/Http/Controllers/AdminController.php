@@ -435,8 +435,8 @@ class AdminController extends Controller
             'rejection_reason' => 'nullable|string|max:500',
         ]);
 
-        if ($user->isAdmin() && $user->id === Auth::id()) {
-            return redirect()->back()->with('warning', 'You cannot suspend your own administrative account.');
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.administrators.index')->with('warning', 'Administrators are managed on this page, by the main admin.');
         }
 
         $user->update([

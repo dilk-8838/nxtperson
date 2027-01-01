@@ -812,4 +812,55 @@ class Phase21FinancialAndDisputeWorkflowTest extends TestCase
             @unlink($tempDb.'-shm');
         }
     }
+
+    public function test_main_admin_alone_settles_a_dispute_and_it_is_recorded(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $ctx['admin']->forceFill(['admin_level' => User::ADMIN_MAIN])->save();
+        $technical = User::factory()->create(['role' => 'admin']);
+        $technical->forceFill(['admin_level' => User::ADMIN_TECHNICAL])->save();
+        $adjId = $this->resolveBuyerDispute($ctx, $ctx['admin'], 150000)->applied_adjustment_id;
+
+        $this->actingAs($technical)->post(route('invoices.adjustments.approve', $adjId))->assertForbidden();
+
+        $second = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($ctx['admin'])->post(route('invoices.adjustments.approve', $adjId))->assertForbidden();
+        $second->update(['status' => 'suspended']);
+
+        $this->actingAs($ctx['admin'])->post(route('invoices.adjustments.approve', $adjId))->assertRedirect();
+        $this->assertSame('applied', InvoiceAdjustment::findOrFail($adjId)->status);
+        $this->assertSame(850000, $ctx['invoice']->fresh()->adjustedTotalPaise());
+        $this->assertStringContainsString('approved by the main admin alone', (string) Dispute::firstWhere('applied_adjustment_id', $adjId)->financial_consequence);
+        $this->assertDatabaseHas('admin_action_logs', ['actor_user_id' => $ctx['admin']->id, 'action' => 'approved_alone.adjustment_approved', 'subject_id' => $adjId]);
+    }
+
+    public function test_main_admin_alone_completes_a_refund_but_a_technical_admin_cannot(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $ctx['admin']->forceFill(['admin_level' => User::ADMIN_MAIN])->save();
+        $technical = User::factory()->create(['role' => 'admin']);
+        $technical->forceFill(['admin_level' => User::ADMIN_TECHNICAL])->save();
+        $payment = CommercialPayment::create([
+            'payment_number' => 'PAY-ALONE', 'invoice_id' => $ctx['invoice']->id, 'purchase_order_id' => $ctx['po']->id,
+            'payer_user_id' => $ctx['buyerOwner']->id, 'recipient_user_id' => $ctx['sellerRep']->id, 'amount' => 5000,
+            'payment_method' => 'neft', 'transaction_reference' => 'ALONE-1', 'payment_date' => now()->toDateString(),
+            'status' => CommercialPayment::STATUS_VERIFIED,
+        ]);
+        $finance = app(FinancialReconciliationService::class);
+        $refund = $finance->initiateRefundRequest($payment, $ctx['admin'], 'refund', 100000, 'Short delivery');
+
+        $this->actingAs($technical)->post(route('refund-requests.approve', $refund))->assertForbidden();
+        $this->actingAs($ctx['admin'])->post(route('refund-requests.approve', $refund))->assertRedirect();
+        $this->actingAs($technical)->post(route('refund-requests.execute', $refund))->assertForbidden();
+        try {
+            $finance->executeRefundRequest($refund->fresh(), $technical);
+            $this->fail('The service let a technical admin pay a refund.');
+        } catch (ValidationException) {
+            $this->assertSame(RefundRequest::STATUS_APPROVED, $refund->fresh()->status);
+        }
+        $this->actingAs($ctx['admin'])->post(route('refund-requests.execute', $refund))->assertRedirect();
+
+        $this->assertSame(RefundRequest::STATUS_EXECUTED, $refund->fresh()->status);
+        $this->assertSame(2, \App\Models\AdminActionLog::where('action', 'like', 'approved_alone.refund%')->count());
+    }
 }

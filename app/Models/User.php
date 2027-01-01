@@ -13,6 +13,10 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    public const ADMIN_MAIN = 'main';
+
+    public const ADMIN_TECHNICAL = 'technical';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -91,8 +95,51 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user is a buyer.
+     * The one administrator who runs the website and adds or removes the others.
      */
+    public function isMainAdmin(): bool
+    {
+        return $this->isAdmin() && $this->admin_level === self::ADMIN_MAIN;
+    }
+
+    /**
+     * An administrator who repairs the website: sees everything, but decides nothing about money.
+     */
+    public function isTechnicalAdmin(): bool
+    {
+        return $this->isAdmin() && $this->admin_level === self::ADMIN_TECHNICAL;
+    }
+
+    /**
+     * Whether the main admin may give the second approval too. Ends by itself once an ordinary admin is active;
+     * a technical admin does not count, because they cannot approve money.
+     */
+    public function actsAsOnlyAdmin(): bool
+    {
+        return $this->isMainAdmin() && $this->isActive()
+            && ! self::where('role', 'admin')->where('status', 'active')->whereNull('admin_level')->exists();
+    }
+
+    /**
+     * An administrator who has not chosen a password yet.
+     */
+    public function isAwaitingSetup(): bool
+    {
+        return $this->isAdmin() && $this->status === 'pending';
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    public static function adminRules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['required', 'digits_between:10,15', 'unique:users,phone'],
+        ];
+    }
+
     /**
      * Why this buyer or farmer may not trade yet, or null when they may. No profile counts as not approved.
      */

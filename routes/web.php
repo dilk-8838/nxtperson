@@ -77,7 +77,7 @@ Route::get('/weather/stations', function () {
 Route::get('/crops', fn () => view('pages.crops-index', ['crops' => Crop::where('is_active', true)->orderBy('en_name')->get()]))->name('crops.index');
 
 Route::get('/crops/{slug}', function (string $slug) {
-    $crop = Crop::where('slug', $slug)->firstOrFail();
+    $crop = Crop::where('slug', $slug)->where('is_active', true)->firstOrFail();
 
     return view('pages.crop-detail', compact('crop'));
 })->name('crops.show');
@@ -298,7 +298,9 @@ Route::post('/contact', [CorporateEnquiryController::class, 'storeContactEnquiry
     ->name('contact.send');
 
 // Role Protected Portals
+use App\Http\Controllers\AdminAccountController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminCropController;
 use App\Http\Controllers\AdminEnterpriseController;
 use App\Http\Controllers\AdminGateOperationsController;
 use App\Http\Controllers\AdminProduceController;
@@ -644,6 +646,20 @@ Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(functi
     // User Management & Account Suspension / Activation
     Route::get('/users', [AdminController::class, 'users'])->name('users');
     Route::post('/users/{user}/status', [AdminController::class, 'updateUserStatus'])->name('users.status');
+
+    // Administrators: only the main admin can change them
+    Route::get('/administrators', [AdminAccountController::class, 'index'])->name('administrators.index');
+    Route::post('/administrators', [AdminAccountController::class, 'store'])->name('administrators.store');
+    Route::post('/administrators/{admin}/link', [AdminAccountController::class, 'link'])->name('administrators.link');
+    Route::post('/administrators/{admin}/suspend', [AdminAccountController::class, 'suspend'])->name('administrators.suspend');
+
+    // Crops and their market prices
+    Route::get('/crops', [AdminCropController::class, 'index'])->name('crops.index');
+    Route::get('/crops/new', [AdminCropController::class, 'create'])->name('crops.create');
+    Route::post('/crops', [AdminCropController::class, 'store'])->name('crops.store');
+    Route::get('/crops/{crop}/edit', [AdminCropController::class, 'edit'])->name('crops.edit');
+    Route::put('/crops/{crop}', [AdminCropController::class, 'update'])->name('crops.update');
+    Route::post('/crops/{crop}/price', [AdminCropController::class, 'price'])->name('crops.price');
 
     // Supplier Organization Verification & Management
     Route::get('/suppliers', [AdminController::class, 'suppliers'])->name('suppliers');

@@ -55,7 +55,7 @@ class InvoiceAdjustmentPolicy
 
     public function approveAdjustment(User $user, InvoiceAdjustment $adjustment): bool
     {
-        if ($user->isSuspended()) {
+        if ($user->isSuspended() || $user->isTechnicalAdmin()) {
             return false;
         }
 
@@ -63,7 +63,7 @@ class InvoiceAdjustmentPolicy
             return false;
         }
 
-        if ((int) $adjustment->issued_by === (int) $user->id) {
+        if ((int) $adjustment->issued_by === (int) $user->id && ! $user->actsAsOnlyAdmin()) {
             return false;
         }
 
@@ -180,7 +180,7 @@ class InvoiceAdjustmentPolicy
 
     public function approveRefundRequest(User $user, RefundRequest $refundRequest): bool
     {
-        if ($user->isSuspended()) {
+        if ($user->isSuspended() || $user->isTechnicalAdmin()) {
             return false;
         }
 
@@ -188,7 +188,7 @@ class InvoiceAdjustmentPolicy
             return false;
         }
 
-        if ((int) $refundRequest->initiated_by === (int) $user->id) {
+        if ((int) $refundRequest->initiated_by === (int) $user->id && ! $user->actsAsOnlyAdmin()) {
             return false;
         }
 
@@ -220,7 +220,7 @@ class InvoiceAdjustmentPolicy
 
     public function executeRefundRequest(User $user, RefundRequest $refundRequest): bool
     {
-        if ($user->isSuspended()) {
+        if ($user->isSuspended() || $user->isTechnicalAdmin()) {
             return false;
         }
 
@@ -228,11 +228,7 @@ class InvoiceAdjustmentPolicy
             return false;
         }
 
-        if ((int) $refundRequest->approved_by === (int) $user->id) {
-            return false;
-        }
-
-        if ((int) $refundRequest->initiated_by === (int) $user->id) {
+        if (in_array((int) $user->id, [(int) $refundRequest->approved_by, (int) $refundRequest->initiated_by], true) && ! $user->actsAsOnlyAdmin()) {
             return false;
         }
 

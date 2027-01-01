@@ -7,69 +7,6 @@
     <p class="text-[10.5px] text-slate-600 truncate">Platform Oversight</p>
 @endsection
 
-@section('sidebar-extra')
-    <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
-        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-600">
-            Triage &amp; Operations
-        </p>
-        <a href="{{ route('admin.index') }}" aria-current="page" class="group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] bg-white text-[#0c365b] font-semibold shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#e3e5e8]">
-            <span class="hidden lg:block absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#0c365b]" aria-hidden="true"></span>
-            <x-icon name="bar-chart" class="w-4 h-4 shrink-0 text-[#0c365b]" />
-            <span class="dash-sidebar-text truncate">Overview</span>
-        </a>
-        <a href="{{ route('admin.suppliers') }}" class="group flex items-center justify-between px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
-            <span class="flex items-center gap-2.5 min-w-0"><x-icon name="building" class="w-4 h-4 shrink-0 text-slate-500 group-hover:text-[#0c365b]" /><span class="dash-sidebar-text truncate">Suppliers</span></span>
-            @if(($stats['pending_suppliers_count'] ?? 0) > 0)<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold tabular-nums">{{ $stats['pending_suppliers_count'] }}</span>@endif
-        </a>
-        <a href="{{ route('admin.fpos') }}" class="group flex items-center justify-between px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
-            <span class="flex items-center gap-2.5 min-w-0"><x-icon name="handshake" class="w-4 h-4 shrink-0 text-slate-500 group-hover:text-[#0c365b]" /><span class="dash-sidebar-text truncate">FPOs</span></span>
-            @if(($stats['pending_fpos_count'] ?? 0) > 0)<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold tabular-nums">{{ $stats['pending_fpos_count'] }}</span>@endif
-        </a>
-        <a href="{{ route('admin.buyers') }}" class="group flex items-center justify-between px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
-            <span class="flex items-center gap-2.5 min-w-0"><x-icon name="shopping-cart" class="w-4 h-4 shrink-0 text-slate-500 group-hover:text-[#0c365b]" /><span class="dash-sidebar-text truncate">Buyers</span></span>
-            @if(($stats['pending_buyers_count'] ?? 0) > 0)<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold tabular-nums">{{ $stats['pending_buyers_count'] }}</span>@endif
-        </a>
-        <a href="{{ route('admin.farmers') }}" class="group flex items-center justify-between px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
-            <span class="flex items-center gap-2.5 min-w-0"><x-icon name="users" class="w-4 h-4 shrink-0 text-slate-500 group-hover:text-[#0c365b]" /><span class="dash-sidebar-text truncate">Farmers</span></span>
-            @if(($stats['pending_farmers_count'] ?? 0) > 0)<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold tabular-nums">{{ $stats['pending_farmers_count'] }}</span>@endif
-        </a>
-        <a href="{{ route('admin.produce.index') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
-            <x-icon name="crop" class="w-4 h-4 shrink-0 text-slate-500 group-hover:text-[#0c365b]" />
-            <span class="dash-sidebar-text truncate">Quality &amp; Lots</span>
-        </a>
-        <a href="{{ route('admin.gate-operations.index') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
-            <x-icon name="truck" class="w-4 h-4 shrink-0 text-slate-500 group-hover:text-[#0c365b]" />
-            <span class="dash-sidebar-text truncate">Gate Operations</span>
-        </a>
-    </div>
-
-    <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
-        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-600">
-            Oversight &amp; Governance
-        </p>
-        <a href="{{ route('admin.users') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
-            <x-icon name="users" class="w-4 h-4 shrink-0 text-slate-500 group-hover:text-[#0c365b]" />
-            <span class="dash-sidebar-text truncate">Users</span>
-        </a>
-        <a href="{{ route('admin.products') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
-            <x-icon name="box" class="w-4 h-4 shrink-0 text-slate-500 group-hover:text-[#0c365b]" />
-            <span class="dash-sidebar-text truncate">Catalog</span>
-        </a>
-        <a href="{{ route('admin.distributors') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
-            <x-icon name="map-pin" class="w-4 h-4 shrink-0 text-slate-500 group-hover:text-[#0c365b]" />
-            <span class="dash-sidebar-text truncate">Distributors</span>
-        </a>
-        <a href="{{ route('admin.ratings.index') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]">
-            <x-icon name="shield-check" class="w-4 h-4 shrink-0 text-slate-500 group-hover:text-[#0c365b]" />
-            <span class="dash-sidebar-text truncate">Rating Moderation</span>
-        </a>
-        <a href="{{ route('policies.index') }}" class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] text-amber-800 font-medium hover:bg-amber-50">
-            <x-icon name="file-text" class="w-4 h-4 shrink-0 text-amber-700" />
-            <span class="dash-sidebar-text truncate">Policy Drafts</span>
-        </a>
-    </div>
-@endsection
-
 @section('dashboard-content')
     <x-dashboard.page-header
         title="Admin Command Center"

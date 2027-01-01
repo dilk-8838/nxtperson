@@ -30,7 +30,7 @@
             <div class="lg:col-span-8 space-y-5">
                 <div class="flex items-start gap-4 sm:gap-6">
                     <div class="h-24 w-24 sm:h-28 sm:w-28 rounded-xl overflow-hidden border border-[#b6d1b0] shrink-0 bg-stone-100">
-                        <img src="{{ asset('images/crops/' . $crop->slug . '.jpg') }}"
+                        <img src="{{ $crop->imageUrl() }}"
                              alt="{{ $crop->en_name }}"
                              width="112"
                              height="112"
@@ -55,7 +55,7 @@
                             {{ $crop->localized_name }}
                             <span class="block sm:inline text-base sm:text-lg font-medium text-slate-500">({{ $crop->en_name }} / {{ $crop->gu_name }} / {{ $crop->hi_name }})</span>
                         </h1>
-                        <p class="text-xs sm:text-sm text-slate-500 italic font-mono">Botanical: {{ $crop->botanical_name }}</p>
+                        <p class="text-xs sm:text-sm text-slate-500 italic font-mono">Botanical: {{ $crop->botanical_name ?: '—' }}</p>
                     </div>
                 </div>
                 <p class="text-sm sm:text-base text-slate-700 leading-relaxed border-t border-[#d4e4d0] pt-5">
@@ -67,14 +67,14 @@
             <aside class="lg:col-span-4 bg-[#fafcf7] rounded-xl border border-[#d4e4d0] p-5 space-y-3">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">APMC Market Yard Rate</p>
                 <div class="flex flex-wrap items-baseline gap-2.5">
-                    <span class="text-3xl font-extrabold text-[#14532d] tabular-nums">{{ $crop->mandi_price }}</span>
+                    <span class="text-3xl font-extrabold text-[#14532d] tabular-nums">{{ $crop->mandi_price ?: 'Price not added yet' }}</span>
                     <span class="text-xs font-bold text-[#14532d] bg-[#eaf4e8] border border-[#b6d1b0] px-2 py-0.5 rounded tabular-nums">
                         {{ $crop->mandi_trend ?? '—' }}
                     </span>
                 </div>
                 <p class="text-xs text-slate-600 flex items-center gap-1.5">
                     <x-icon name="map-pin" class="w-4 h-4 text-[#15803d]" />
-                    <span>Yard: <strong class="text-slate-800">{{ $crop->mandi_yard ?? 'Rajkot APMC' }}</strong></span>
+                    <span>Yard: <strong class="text-slate-800">{{ $crop->mandi_yard ?: '—' }}</strong></span>
                 </p>
                 <a href="{{ route('mandi.index') }}" class="mt-2 min-h-[42px] inline-flex items-center justify-center w-full rounded-lg bg-white border border-[#b6d1b0] hover:bg-[#eaf4e8] text-[#14532d] text-xs font-bold transition-colors">
                     View All Mandi Rates

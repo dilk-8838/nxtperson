@@ -119,7 +119,7 @@ class CommercialPaymentPolicy
      */
     public function verify(User $user, CommercialPayment $payment): bool
     {
-        if ($user->isSuspended()) {
+        if ($user->isSuspended() || $user->isTechnicalAdmin()) {
             return false;
         }
 
