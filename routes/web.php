@@ -33,23 +33,23 @@ Route::get('/locale/{lang}', function ($lang) {
 // Multi-Role Registration & Production Authentication
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::get('/register/{role}', [AuthController::class, 'showRegister'])->name('register.role');
-Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.submit');
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:60,1,register')->name('register.submit');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:60,1,login')->name('login.submit');
 
 // Password Reset & Sole-Owner Organization Recovery
 Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
-Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:10,1')->name('password.email');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:20,1,forgot-password')->name('password.email');
 Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
-Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.update');
+Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->middleware('throttle:20,1,reset-password')->name('password.update');
 Route::get('/organization-recovery', [PasswordResetController::class, 'showOrgRecoveryForm'])->name('org.recovery.request');
-Route::post('/organization-recovery', [PasswordResetController::class, 'submitOrgRecovery'])->middleware('throttle:10,1')->name('org.recovery.submit');
+Route::post('/organization-recovery', [PasswordResetController::class, 'submitOrgRecovery'])->middleware('throttle:20,1,organization-recovery')->name('org.recovery.submit');
 
 // Demo Role Authentication & Simulated OTP Flow (Server-side guarded by DemoAuthController when demo_mode=false or production)
 Route::post('/demo/switch-role', [DemoAuthController::class, 'switchRole'])->middleware('throttle:15,1')->name('demo.switch-role');
-Route::post('/demo/admin-unlock', [DemoAuthController::class, 'unlockAdmin'])->middleware('throttle:10,1')->name('demo.admin-unlock');
+Route::post('/demo/admin-unlock', [DemoAuthController::class, 'unlockAdmin'])->middleware('throttle:20,1,demo-admin-unlock')->name('demo.admin-unlock');
 Route::get('/login', [DemoAuthController::class, 'showLogin'])->name('login');
-Route::post('/demo/send-otp', [DemoAuthController::class, 'simulateSendOtp'])->middleware('throttle:10,1')->name('demo.send-otp');
-Route::post('/demo/verify-otp', [DemoAuthController::class, 'simulateVerifyOtp'])->middleware('throttle:10,1')->name('demo.verify-otp');
+Route::post('/demo/send-otp', [DemoAuthController::class, 'simulateSendOtp'])->middleware('throttle:20,1,demo-send-otp')->name('demo.send-otp');
+Route::post('/demo/verify-otp', [DemoAuthController::class, 'simulateVerifyOtp'])->middleware('throttle:20,1,demo-verify-otp')->name('demo.verify-otp');
 Route::post('/logout', [DemoAuthController::class, 'logout'])->name('logout');
 
 use App\Http\Controllers\AdvisoryController;
@@ -57,18 +57,14 @@ use App\Http\Controllers\FarmerDashboardController;
 
 // Crop Advisory Workflows (Public submission throttled; private tracking via signed token or auth)
 Route::get('/advisory', [AdvisoryController::class, 'index'])->name('advisory.index');
-Route::post('/advisory', [AdvisoryController::class, 'store'])->middleware('throttle:10,1')->name('advisory.store');
+Route::post('/advisory', [AdvisoryController::class, 'store'])->middleware('throttle:20,1,advisory')->name('advisory.store');
 Route::get('/advisory/history', [AdvisoryController::class, 'history'])->middleware(['auth', 'active'])->name('advisory.history');
 Route::get('/advisory/ticket/{ticket}', [AdvisoryController::class, 'show'])->name('advisory.show');
 Route::post('/advisory/ticket/{ticket}/escalate', [AdvisoryController::class, 'escalate'])->middleware(['auth', 'active'])->name('advisory.escalate');
 
-Route::get('/advisory/expert', function () {
-    return view('pages.advisory-expert');
-})->name('advisory.expert');
+Route::redirect('/advisory/expert', '/contact')->name('advisory.expert');
 
-Route::get('/advisory/upload', function () {
-    return view('pages.advisory-upload');
-})->name('advisory.upload');
+Route::redirect('/advisory/upload', '/advisory')->name('advisory.upload');
 
 use App\Http\Controllers\WeatherController;
 
@@ -77,6 +73,8 @@ Route::get('/weather', [WeatherController::class, 'index'])->name('weather.index
 Route::get('/weather/stations', function () {
     return view('pages.weather-stations');
 })->name('weather.stations');
+
+Route::get('/crops', fn () => view('pages.crops-index', ['crops' => Crop::where('is_active', true)->orderBy('en_name')->get()]))->name('crops.index');
 
 Route::get('/crops/{slug}', function (string $slug) {
     $crop = Crop::where('slug', $slug)->firstOrFail();
@@ -96,7 +94,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 // Know Your Soil (Diagnostic Testing) Routes (Public submission throttled; tracking via signed token or auth)
 Route::redirect('/soil-testing', '/services/know-your-soil', 301)->name('soil.redirect');
 Route::get('/services/know-your-soil', [SoilTestRequestController::class, 'index'])->name('soil.index');
-Route::post('/services/know-your-soil/book', [SoilTestRequestController::class, 'store'])->middleware('throttle:10,1')->name('soil.book');
+Route::post('/services/know-your-soil/book', [SoilTestRequestController::class, 'store'])->middleware('throttle:20,1,services-know-your-soil-book')->name('soil.book');
 Route::get('/services/know-your-soil/{soilTestRequest}', [SoilTestRequestController::class, 'show'])->name('soil.show');
 Route::get('/services/know-your-soil/{soilTestRequest}/report', [SoilTestRequestController::class, 'downloadReport'])->name('soil.report');
 
@@ -271,7 +269,7 @@ Route::get('/partner-network/register-business', function () {
 })->name('partner-network.register');
 
 Route::post('/partner-network/register-business', [CorporateEnquiryController::class, 'storeBusinessRegistration'])
-    ->middleware('throttle:10,1')
+    ->middleware('throttle:20,1,partner-network-register-business')
     ->name('partner-network.register.submit');
 
 Route::get('/partner-network/distribution-centres', function () {
@@ -288,7 +286,7 @@ Route::get('/careers', function () {
 })->name('careers.index');
 
 Route::post('/careers/enquiry', [CorporateEnquiryController::class, 'storeCareerEnquiry'])
-    ->middleware('throttle:10,1')
+    ->middleware('throttle:20,1,careers-enquiry')
     ->name('careers.enquiry');
 
 Route::get('/contact', function () {
@@ -296,7 +294,7 @@ Route::get('/contact', function () {
 })->name('contact.index');
 
 Route::post('/contact', [CorporateEnquiryController::class, 'storeContactEnquiry'])
-    ->middleware('throttle:10,1')
+    ->middleware('throttle:20,1,contact')
     ->name('contact.send');
 
 // Role Protected Portals
@@ -408,6 +406,7 @@ Route::middleware(['role:fpo,cooperative,admin'])->prefix('fpo')->name('fpo.')->
     Route::post('/profile', [FpoDashboardController::class, 'updateProfile'])->name('profile.update');
     Route::post('/members', [FpoDashboardController::class, 'addFarmerMember'])->name('members.store');
     Route::post('/members/{membership}/status', [FpoDashboardController::class, 'updateMemberStatus'])->name('members.status');
+    Route::post('/staff-members', [FpoDashboardController::class, 'addStaffMember'])->name('staff-members.store');
     Route::post('/staff-members/{member}/status', [FpoDashboardController::class, 'updateStaffMemberStatus'])->name('staff-members.status');
 
     // FPO Collective Produce Aggregation & Bulk Sales

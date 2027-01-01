@@ -11,9 +11,9 @@
         <div class="agri-container">
             <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
                 <nav class="flex items-center gap-2 text-[#5c534a]" aria-label="Breadcrumb">
-                    <a href="{{ route('home') }}" class="hover:text-[#c65d21] transition-colors">Home</a>
+                    <a href="{{ route('home') }}" class="hover:text-[#b0511a] transition-colors">Home</a>
                     <span class="text-[#b8a382]">/</span>
-                    <a href="{{ route('products.catalogue') }}" class="hover:text-[#c65d21] transition-colors">Products</a>
+                    <a href="{{ route('products.catalogue') }}" class="hover:text-[#b0511a] transition-colors">Products</a>
                     <span class="text-[#b8a382]">/</span>
                     <span class="text-[#292524] font-bold">Packaging &amp; Paper Products</span>
                 </nav>

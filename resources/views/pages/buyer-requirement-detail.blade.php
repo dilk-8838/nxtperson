@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">{{ $requirement->requirement_number }}</p>
-    <p class="text-[10.5px] text-slate-400 truncate">{{ ucfirst(str_replace('_', ' ', $requirement->status)) }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ ucfirst(str_replace('_', ' ', $requirement->status)) }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -23,6 +23,10 @@
                 <a href="{{ route('rfqs.create', ['requirement_id' => $requirement->id]) }}" class="inline-flex items-center px-3.5 py-2 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold text-xs">
                     Tender RFQ to Sellers
                 </a>
+                <form action="{{ route('buyer.requirements.cancel', $requirement->id) }}" method="POST" onsubmit="return confirm('Cancel this requirement?')">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center px-3.5 py-2 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 font-semibold text-xs cursor-pointer">Cancel requirement</button>
+                </form>
             @endif
         </x-slot:actions>
     </x-dashboard.page-header>
@@ -93,7 +97,7 @@
             </div>
 
             @if($requirement->rfqs->isEmpty())
-                <div class="py-8 text-center text-xs text-stone-400">
+                <div class="py-8 text-center text-xs text-stone-500">
                     No RFQs have been issued for this requirement yet. Click "Tender RFQ to Sellers" above to solicit quotations.
                 </div>
             @else

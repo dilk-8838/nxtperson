@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Seller RFQ Inbox</p>
-    <p class="text-[10.5px] text-slate-400 truncate">Open Tenders</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Open Tenders</p>
 @endsection
 
 @section('dashboard-content')

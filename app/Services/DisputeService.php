@@ -12,6 +12,7 @@ use App\Support\ReferenceNumber;
 use App\Support\Reject;
 use App\Support\RowLock;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class DisputeService
@@ -142,7 +143,8 @@ class DisputeService
     public function resolve(Dispute $dispute, User $actor, array $data): Dispute
     {
         Reject::if($dispute->current_level === 3 && ! $actor->isAdmin(), 'dispute', 'Level 3 disputes require NxtPerson Administrator mediation to resolve.');
-        Reject::if(! $actor->isAdmin() && (int) $dispute->raised_by === (int) $actor->id, 'dispute', 'Dispute initiator cannot unilaterally resolve their own dispute.');
+        $acceptsOffer = in_array($dispute->proposed_side, ['buyer', 'seller'], true) && Gate::forUser($actor)->allows('resolve', $dispute);
+        Reject::if(! $actor->isAdmin() && (int) $dispute->raised_by === (int) $actor->id && ! $acceptsOffer, 'dispute', 'Dispute initiator cannot unilaterally resolve their own dispute.');
 
         return DB::transaction(function () use ($dispute, $actor, $data): Dispute {
             $lockedDispute = $this->lockDispute($dispute->id);

@@ -30,11 +30,11 @@
                 All Roles ({{ $roleCounts['all'] ?? 0 }})
             </a>
             <a href="{{ route('admin.users', ['role' => 'farmer']) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ request('role') === 'farmer' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ request('role') === 'farmer' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 <x-icon name="crop" class="w-4 h-4 inline-block" /> Farmers ({{ $roleCounts['farmer'] ?? 0 }})
             </a>
             <a href="{{ route('admin.users', ['role' => 'supplier']) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ in_array(request('role'), ['supplier', 'distributor']) ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ in_array(request('role'), ['supplier', 'distributor']) ? 'bg-amber-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 <x-icon name="building" class="w-4 h-4 inline-block" /> Suppliers ({{ $roleCounts['supplier'] ?? 0 }})
             </a>
             <a href="{{ route('admin.users', ['role' => 'buyer']) }}" 
@@ -59,9 +59,9 @@
                         <input type="hidden" name="role" value="{{ request('role') }}">
                     @endif
                     <div class="relative">
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name, email, phone..." 
+                        <input aria-label="Search by name, email, phone..." type="text" name="search" value="{{ request('search') }}" placeholder="Search by name, email, phone..." 
                                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#0c365b] outline-none">
-                        <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><x-icon name="search" class="w-3.5 h-3.5 inline-block" /></span>
+                        <span class="absolute left-3 top-2.5 text-slate-500 text-xs"><x-icon name="search" class="w-3.5 h-3.5 inline-block" /></span>
                     </div>
                 </form>
                 <div class="text-xs text-slate-500 font-semibold self-end sm:self-auto">
@@ -87,7 +87,7 @@
                             <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="py-3.5 px-4 font-bold text-slate-900">
                                     <div class="text-sm">{{ $user->name }}</div>
-                                    <div class="text-[11px] text-slate-400 font-normal">ID: #{{ $user->id }}</div>
+                                    <div class="text-[11px] text-slate-500 font-normal">ID: #{{ $user->id }}</div>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     @php
@@ -106,7 +106,7 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-700">
                                     <div>{{ $user->email }}</div>
-                                    <div class="text-slate-400 font-normal">{{ $user->phone ?? '—' }}</div>
+                                    <div class="text-slate-500 font-normal">{{ $user->phone ?? '—' }}</div>
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-600">
                                     {{ $user->district ?? 'Gujarat' }}
@@ -133,13 +133,13 @@
                                             </button>
                                         </form>
                                     @else
-                                        <span class="text-slate-400 text-[11px] italic">Current Session</span>
+                                        <span class="text-slate-500 text-[11px] italic">Current Session</span>
                                     @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="py-8 text-center text-slate-400">
+                                <td colspan="7" class="py-8 text-center text-slate-500">
                                     No users found matching the selected criteria.
                                 </td>
                             </tr>

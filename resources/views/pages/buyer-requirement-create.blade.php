@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">New Requirement</p>
-    <p class="text-[10.5px] text-slate-400 truncate">Procurement Spec</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Procurement Spec</p>
 @endsection
 
 @section('dashboard-content')
@@ -29,7 +29,7 @@
                     </label>
                     <div class="grid grid-cols-2 gap-4">
                         <label class="flex items-center gap-3 p-4 rounded-2xl border border-stone-200 hover:border-emerald-500 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
-                            <input type="radio" name="type" value="produce" checked class="text-emerald-600 focus:ring-emerald-500">
+                            <input type="radio" name="type" value="produce" checked class="text-emerald-700 focus:ring-emerald-500">
                             <div>
                                 <strong class="text-xs font-bold text-stone-900 block"><x-icon name="crop" class="w-4 h-4 inline-block" /> Farm Produce (Crops)</strong>
                                 <span class="text-[11px] text-stone-500">Procure cotton, groundnut, grains, potatoes, etc.</span>
@@ -51,14 +51,14 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Requirement Title <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" name="title" value="{{ old('title') }}" required placeholder="e.g. 100 Tonnes Shankar-6 Raw Cotton"
+                        <input aria-label="Requirement Title" type="text" name="title" value="{{ old('title') }}" required placeholder="e.g. 100 Tonnes Shankar-6 Raw Cotton"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Item / Commodity Name <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" name="item_name" value="{{ old('item_name') }}" required placeholder="e.g. Raw Seed Cotton (Bt-Cotton)"
+                        <input aria-label="Item / Commodity Name" type="text" name="item_name" value="{{ old('item_name') }}" required placeholder="e.g. Raw Seed Cotton (Bt-Cotton)"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>
@@ -69,7 +69,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Target Crop (For Farm Produce)
                         </label>
-                        <select name="crop_slug" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
+                        <select aria-label="Target Crop (For Farm Produce)" name="crop_slug" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                             <option value="">-- Select Crop (Optional) --</option>
                             @foreach($crops as $c)
                                 <option value="{{ $c->slug }}" {{ old('crop_slug') === $c->slug ? 'selected' : '' }}>
@@ -82,7 +82,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Input Category (For Agricultural Inputs)
                         </label>
-                        <select name="category_slug" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
+                        <select aria-label="Input Category (For Agricultural Inputs)" name="category_slug" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                             <option value="">-- Select Category (Optional) --</option>
                             @foreach($categories as $cat)
                                 <option value="{{ $cat->slug }}" {{ old('category_slug') === $cat->slug ? 'selected' : '' }}>
@@ -99,14 +99,14 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Target Quantity <span class="text-red-500">*</span>
                         </label>
-                        <input type="number" step="0.01" name="target_quantity" value="{{ old('target_quantity') }}" required placeholder="e.g. 50"
+                        <input aria-label="Target Quantity" type="number" step="0.01" name="target_quantity" value="{{ old('target_quantity') }}" required placeholder="e.g. 50"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Measurement Unit <span class="text-red-500">*</span>
                         </label>
-                        <select name="unit" required class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
+                        <select aria-label="Measurement Unit" name="unit" required class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                             <option value="tonne">Tonnes (1,000 kg)</option>
                             <option value="quintal">Quintals (100 kg)</option>
                             <option value="kg">Kilograms (kg)</option>
@@ -119,7 +119,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Target Price / Unit (₹)
                         </label>
-                        <input type="number" step="0.01" name="target_price_per_unit" value="{{ old('target_price_per_unit') }}" placeholder="e.g. 7200"
+                        <input aria-label="Target Price / Unit (₹)" type="number" step="0.01" name="target_price_per_unit" value="{{ old('target_price_per_unit') }}" placeholder="e.g. 7200"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>
@@ -130,7 +130,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Destination District <span class="text-red-500">*</span>
                         </label>
-                        <select name="delivery_district" required class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
+                        <select aria-label="Destination District" name="delivery_district" required class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                             @foreach($districts as $d)
                                 <option value="{{ $d }}" {{ old('delivery_district', $buyer->district) === $d ? 'selected' : '' }}>{{ $d }}</option>
                             @endforeach
@@ -140,7 +140,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Desired Fulfilment Date
                         </label>
-                        <input type="date" name="desired_delivery_date" value="{{ old('desired_delivery_date') }}"
+                        <input aria-label="Desired Fulfilment Date" type="date" name="desired_delivery_date" value="{{ old('desired_delivery_date') }}"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>
@@ -150,7 +150,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Required Quality / Grade Specifications
                     </label>
-                    <textarea name="quality_specifications" rows="2" placeholder="e.g. Moisture <= 8%, Staple length >= 28mm, Trash content <= 3%..."
+                    <textarea aria-label="Required Quality / Grade Specifications" name="quality_specifications" rows="2" placeholder="e.g. Moisture <= 8%, Staple length >= 28mm, Trash content <= 3%..."
                               class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">{{ old('quality_specifications') }}</textarea>
                 </div>
 
@@ -158,7 +158,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Additional Delivery Notes / Terms
                     </label>
-                    <textarea name="notes" rows="2" placeholder="e.g. Unloading at GIDC processing mill, APMC weighment certificate required..."
+                    <textarea aria-label="Additional Delivery Notes / Terms" name="notes" rows="2" placeholder="e.g. Unloading at GIDC processing mill, APMC weighment certificate required..."
                               class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">{{ old('notes') }}</textarea>
                 </div>
 

@@ -65,7 +65,7 @@
                 <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
                     Sellers invited to this RFQ have not yet submitted their offers. You will be notified as soon as quotes arrive.
                 </p>
-                <a href="{{ route('rfqs.show', $rfq->id) }}" class="inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition">
+                <a href="{{ route('rfqs.show', $rfq->id) }}" class="inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition">
                     View RFQ Status
                 </a>
             </div>
@@ -160,7 +160,8 @@
                                         @if($quote->isAcceptable() && $rfq->isOpen() && $user->isBuyer() && $rfq->buyer_id === $user->id)
                                             <form action="{{ route('quotations.accept', $quote->id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to ACCEPT this quotation? This will lock in stock and immediately generate Purchase Order #PO. Other bids will be marked closed.')">
                                                 @csrf
-                                                <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm transition">
+                                                <x-deliver-to />
+                                                <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm transition">
                                                     Accept & Issue PO &rarr;
                                                 </button>
                                             </form>

@@ -16,6 +16,7 @@ use App\Models\Warehouse;
 use App\Notifications\PurchaseOrderStatusNotification;
 use App\Support\ReferenceNumber;
 use App\Support\Reject;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class PurchaseOrderLifecycleService
@@ -402,11 +403,23 @@ class PurchaseOrderLifecycleService
     }
 
     /**
+     * Goods receipt notes are made by warehouse staff. Without a warehouse on the order or its shipments,
+     * nobody could make one, so the buyer confirms receipt instead.
+     */
+    public function buyerConfirmsReceipt(PurchaseOrder $order): bool
+    {
+        return $this->isStructuredOrder($order)
+            && $order->warehouse_id === null
+            && $order->shipments->whereNotNull('warehouse_id')->isEmpty()
+            && $order->goodsReceiptNotes->isEmpty();
+    }
+
+    /**
      * Enforce that a structured Purchase Order has dispatched all ordered quantity,
      * has zero in-transit shipments, and has finalized active GRNs covering the full order
      * before transitioning to STATUS_DELIVERED.
      */
-    public function assertEligibleForFullDelivery(PurchaseOrder $order, string $errorKey = 'status'): void
+    public function assertEligibleForFullDelivery(PurchaseOrder $order, string $errorKey = 'status', ?User $confirmedBy = null): void
     {
         if (! $this->isStructuredOrder($order)) {
             return;
@@ -438,6 +451,12 @@ class PurchaseOrderLifecycleService
             ], true)
         );
         Reject::if($hasUnarrivedShipment, $errorKey, 'Structured Purchase Orders cannot be marked delivered while shipments are still in transit or unarrived.');
+
+        if ($confirmedBy !== null && $this->buyerConfirmsReceipt($order)) {
+            Reject::if(! Gate::forUser($confirmedBy)->allows('confirmReceipt', $order), $errorKey, 'The buyer confirms delivery once the goods have been received.');
+
+            return;
+        }
 
         $finalizedGrns = $order->goodsReceiptNotes
             ->where('status', GoodsReceiptNote::STATUS_FINALIZED)

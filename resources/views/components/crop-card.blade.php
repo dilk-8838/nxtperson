@@ -47,18 +47,18 @@
 
             <div class="mt-2.5 space-y-1.5 text-xs text-stone-600">
                 <div class="flex items-center justify-between">
-                    <span class="text-stone-400 inline-flex items-center gap-1"><x-icon name="calendar" class="w-3.5 h-3.5 text-stone-400" /> Season:</span>
+                    <span class="text-stone-500 inline-flex items-center gap-1"><x-icon name="calendar" class="w-3.5 h-3.5 text-stone-500" /> Season:</span>
                     <span class="font-semibold text-stone-800">{{ $crop->season }}</span>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-stone-400 inline-flex items-center gap-1"><x-icon name="cloud-sun" class="w-3.5 h-3.5 text-stone-400" /> Optimal Temp:</span>
+                    <span class="text-stone-500 inline-flex items-center gap-1"><x-icon name="cloud-sun" class="w-3.5 h-3.5 text-stone-500" /> Optimal Temp:</span>
                     <span class="font-semibold text-stone-800">{{ $crop->optimal_temp }}</span>
                 </div>
             </div>
 
             @if(!empty($crop->pests))
                 <div class="mt-3 pt-3 border-t border-stone-100">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 block mb-1">Target Pests / Threats</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 block mb-1">Target Pests / Threats</span>
                     <div class="flex flex-wrap gap-1">
                         @foreach($crop->pests as $pest)
                             <span class="px-1.5 py-0.5 rounded bg-stone-100 text-stone-700 text-[10px] font-medium">
@@ -71,17 +71,17 @@
         </div>
     </div>
 
-    <div class="p-5 pt-0 border-t border-stone-100 mt-auto flex items-center justify-between">
+    <div class="p-5 pt-4 border-t border-stone-100 mt-auto flex flex-wrap items-center justify-between gap-3">
         <div>
-            <span class="text-[10px] text-stone-400 block">{{ $crop->mandi_yard }}</span>
+            <span class="text-[10px] text-stone-500 block">{{ $crop->mandi_yard }}</span>
             <span class="text-xs font-extrabold text-stone-900">{{ $crop->mandi_price }}</span>
-            <span class="text-[10px] font-bold text-emerald-600 ml-1">{{ $crop->mandi_trend }}</span>
+            <span class="text-[10px] font-bold {{ str_starts_with((string) $crop->mandi_trend, '-') ? 'text-rose-700' : 'text-emerald-700' }} ml-1">{{ $crop->mandi_trend }}</span>
         </div>
         <div class="flex items-center gap-1.5">
-            <a href="{{ route('crops.show', $crop->slug) }}" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition-colors">
-                Package →
+            <a href="{{ route('crops.show', $crop->slug) }}" class="whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition-colors">
+                Crop guide →
             </a>
-            <a href="{{ route('advisory.index') }}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition-colors">
+            <a href="{{ route('advisory.index') }}" class="whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition-colors">
                 Advisory →
             </a>
         </div>

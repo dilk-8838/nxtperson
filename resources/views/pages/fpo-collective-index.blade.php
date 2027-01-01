@@ -54,7 +54,7 @@
         <div class="bg-white rounded-2xl border border-[#e3e5e8] p-4">
             <form action="{{ route('fpo.collective.index') }}" method="GET" class="flex flex-wrap items-center gap-4">
                 <div class="flex-1 min-w-[200px]">
-                    <select name="crop" class="w-full rounded-xl bg-[#f8f9fb] border border-[#d6d9de] px-3 py-2 text-[#0c365b] text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    <select aria-label="Crop" name="crop" class="w-full rounded-xl bg-[#f8f9fb] border border-[#d6d9de] px-3 py-2 text-[#0c365b] text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                         <option value="">All Crops</option>
                         @foreach($crops as $crop)
                             <option value="{{ $crop->slug }}" {{ request('crop') === $crop->slug ? 'selected' : '' }}>
@@ -65,7 +65,7 @@
                 </div>
 
                 <div class="w-48">
-                    <select name="status" class="w-full rounded-xl bg-[#f8f9fb] border border-[#d6d9de] px-3 py-2 text-[#0c365b] text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    <select aria-label="Status" name="status" class="w-full rounded-xl bg-[#f8f9fb] border border-[#d6d9de] px-3 py-2 text-[#0c365b] text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                         <option value="">All Statuses</option>
                         <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Published (Active)</option>
                         <option value="partially_sold" {{ request('status') === 'partially_sold' ? 'selected' : '' }}>Partially Committed</option>
@@ -95,7 +95,7 @@
                 <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
                     Aggregate verified member produce into consolidated bulk lots with full farmer traceability to attract wholesale commercial buyers.
                 </p>
-                <a href="{{ route('fpo.collective.create') }}" class="inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition">
+                <a href="{{ route('fpo.collective.create') }}" class="inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition">
                     Aggregate First Bulk Lot &rarr;
                 </a>
             </div>

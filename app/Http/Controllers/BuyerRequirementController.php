@@ -7,6 +7,7 @@ use App\Models\ProcurementRequirement;
 use App\Models\ProductCategory;
 use App\Models\User;
 use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -141,6 +142,8 @@ class BuyerRequirementController extends Controller
         $buyer = $this->getBuyerUser();
 
         abort_if($requirement->buyer_id !== $buyer->id && ! $buyer->isAdmin(), 403, 'Unauthorized.');
+
+        Reject::if($requirement->status !== ProcurementRequirement::STATUS_OPEN, 'requirement', 'Only an open requirement can be cancelled.');
 
         $requirement->update(['status' => ProcurementRequirement::STATUS_CANCELLED]);
 

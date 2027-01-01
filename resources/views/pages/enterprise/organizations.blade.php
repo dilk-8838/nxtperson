@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Enterprise Portal</p>
-    <p class="text-[10.5px] text-slate-400 truncate">Organizations &amp; Facilities</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Organizations &amp; Facilities</p>
 @endsection
 
 @section('dashboard-content')
@@ -79,27 +79,27 @@
                 <h3 class="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-slate-600">Create Buyer Organization</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
                     <div class="space-y-1">
-                        <label for="buyer-org-name" class="block text-[11px] font-medium text-slate-700">Company Name <span class="text-rose-600">*</span></label>
+                        <label for="buyer-org-name" class="block text-[11px] font-medium text-slate-700">Company Name <span class="text-rose-700">*</span></label>
                         <input id="buyer-org-name" type="text" name="name" value="{{ old('name') }}" required placeholder="Company Name" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
-                        <label for="buyer-org-type" class="block text-[11px] font-medium text-slate-700">Buyer Type <span class="text-rose-600">*</span></label>
+                        <label for="buyer-org-type" class="block text-[11px] font-medium text-slate-700">Buyer Type <span class="text-rose-700">*</span></label>
                         <input id="buyer-org-type" type="text" name="buyer_type" value="{{ old('buyer_type', 'processor') }}" required placeholder="processor / exporter" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
-                        <label for="buyer-org-email" class="block text-[11px] font-medium text-slate-700">Corporate Email <span class="text-rose-600">*</span></label>
+                        <label for="buyer-org-email" class="block text-[11px] font-medium text-slate-700">Corporate Email <span class="text-rose-700">*</span></label>
                         <input id="buyer-org-email" type="email" name="contact_email" value="{{ old('contact_email') }}" required placeholder="procurement@company.com" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
-                        <label for="buyer-org-phone" class="block text-[11px] font-medium text-slate-700">Phone <span class="text-rose-600">*</span></label>
+                        <label for="buyer-org-phone" class="block text-[11px] font-medium text-slate-700">Phone <span class="text-rose-700">*</span></label>
                         <input id="buyer-org-phone" type="text" name="contact_phone" value="{{ old('contact_phone') }}" required placeholder="Phone" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 font-mono tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
-                        <label for="buyer-org-address" class="block text-[11px] font-medium text-slate-700">Operating Address <span class="text-rose-600">*</span></label>
+                        <label for="buyer-org-address" class="block text-[11px] font-medium text-slate-700">Operating Address <span class="text-rose-700">*</span></label>
                         <input id="buyer-org-address" type="text" name="operating_address" value="{{ old('operating_address') }}" required placeholder="Address" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
-                        <label for="buyer-org-district" class="block text-[11px] font-medium text-slate-700">District <span class="text-rose-600">*</span></label>
+                        <label for="buyer-org-district" class="block text-[11px] font-medium text-slate-700">District <span class="text-rose-700">*</span></label>
                         <input id="buyer-org-district" type="text" name="district" value="{{ old('district') }}" required placeholder="District" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                 </div>
@@ -144,7 +144,7 @@
                 <h3 class="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-slate-600">Create Logistics / 3PL Organization</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
                     <div class="space-y-1">
-                        <label for="log-org-name" class="block text-[11px] font-medium text-slate-700">3PL Company Name <span class="text-rose-600">*</span></label>
+                        <label for="log-org-name" class="block text-[11px] font-medium text-slate-700">3PL Company Name <span class="text-rose-700">*</span></label>
                         <input id="log-org-name" type="text" name="name" value="{{ old('name') }}" required placeholder="3PL Company Name" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
@@ -152,19 +152,19 @@
                         <input id="log-org-gst" type="text" name="gst_number" value="{{ old('gst_number') }}" placeholder="GSTIN" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 font-mono uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
-                        <label for="log-org-email" class="block text-[11px] font-medium text-slate-700">Operations Email <span class="text-rose-600">*</span></label>
+                        <label for="log-org-email" class="block text-[11px] font-medium text-slate-700">Operations Email <span class="text-rose-700">*</span></label>
                         <input id="log-org-email" type="email" name="contact_email" value="{{ old('contact_email') }}" required placeholder="ops@logistics.com" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
-                        <label for="log-org-phone" class="block text-[11px] font-medium text-slate-700">Phone <span class="text-rose-600">*</span></label>
+                        <label for="log-org-phone" class="block text-[11px] font-medium text-slate-700">Phone <span class="text-rose-700">*</span></label>
                         <input id="log-org-phone" type="text" name="contact_phone" value="{{ old('contact_phone') }}" required placeholder="Phone" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 font-mono tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
-                        <label for="log-org-address" class="block text-[11px] font-medium text-slate-700">Hub Address <span class="text-rose-600">*</span></label>
+                        <label for="log-org-address" class="block text-[11px] font-medium text-slate-700">Hub Address <span class="text-rose-700">*</span></label>
                         <input id="log-org-address" type="text" name="operating_address" value="{{ old('operating_address') }}" required placeholder="Hub Address" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
-                        <label for="log-org-district" class="block text-[11px] font-medium text-slate-700">District <span class="text-rose-600">*</span></label>
+                        <label for="log-org-district" class="block text-[11px] font-medium text-slate-700">District <span class="text-rose-700">*</span></label>
                         <input id="log-org-district" type="text" name="district" value="{{ old('district') }}" required placeholder="District" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                 </div>
@@ -210,19 +210,19 @@
                 <h3 class="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-slate-600">Register Warehouse Facility</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-[12px]">
                     <div class="space-y-1">
-                        <label for="wh-name" class="block text-[11px] font-medium text-slate-700">Warehouse Name <span class="text-rose-600">*</span></label>
+                        <label for="wh-name" class="block text-[11px] font-medium text-slate-700">Warehouse Name <span class="text-rose-700">*</span></label>
                         <input id="wh-name" type="text" name="name" value="{{ old('name') }}" required placeholder="Warehouse Name" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
-                        <label for="wh-address" class="block text-[11px] font-medium text-slate-700">Facility Address <span class="text-rose-600">*</span></label>
+                        <label for="wh-address" class="block text-[11px] font-medium text-slate-700">Facility Address <span class="text-rose-700">*</span></label>
                         <input id="wh-address" type="text" name="address" value="{{ old('address') }}" required placeholder="Facility Address" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
-                        <label for="wh-district" class="block text-[11px] font-medium text-slate-700">District <span class="text-rose-600">*</span></label>
+                        <label for="wh-district" class="block text-[11px] font-medium text-slate-700">District <span class="text-rose-700">*</span></label>
                         <input id="wh-district" type="text" name="district" value="{{ old('district') }}" required placeholder="District" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     </div>
                     <div class="space-y-1">
-                        <label for="wh-owner-select" class="block text-[11px] font-medium text-slate-700">Owner Organization <span class="text-rose-600">*</span></label>
+                        <label for="wh-owner-select" class="block text-[11px] font-medium text-slate-700">Owner Organization <span class="text-rose-700">*</span></label>
                         <input type="hidden" name="owner_type" id="wh-owner-type" value="{{ old('owner_type', $defaultOwnerType) }}">
                         <select id="wh-owner-select" name="owner_id" required
                                 onchange="document.getElementById('wh-owner-type').value = this.selectedOptions[0].dataset.orgType"
@@ -244,7 +244,7 @@
                         </select>
                     </div>
                     <div class="space-y-1">
-                        <label for="wh-operator-select" class="block text-[11px] font-medium text-slate-700">Operator Organization <span class="text-rose-600">*</span></label>
+                        <label for="wh-operator-select" class="block text-[11px] font-medium text-slate-700">Operator Organization <span class="text-rose-700">*</span></label>
                         <input type="hidden" name="operator_type" id="wh-operator-type" value="{{ old('operator_type', $defaultOwnerType) }}">
                         <select id="wh-operator-select" name="operator_id" required
                                 onchange="document.getElementById('wh-operator-type').value = this.selectedOptions[0].dataset.orgType"

@@ -141,6 +141,14 @@ return [
             'badge' => 'Procurement',
                         ],
                         [
+                            'label_key' => 'nav.labels.crops',
+                            'default_label' => 'Crops of Gujarat',
+                            'route' => 'crops.index',
+                            'desc_key' => 'nav.descs.crops',
+                            'desc' => 'Season, temperature, pests and care for each crop',
+                            'icon' => 'crop',
+                        ],
+                        [
                             'label_key' => 'nav.labels.mandi_rates',
                             'default_label' => 'Mandi Rates & Market Linkages',
                             'route' => 'mandi.index',

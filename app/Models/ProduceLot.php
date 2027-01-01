@@ -221,8 +221,8 @@ class ProduceLot extends Model
     public function getGradeBadgeClass(): string
     {
         return match ($this->approved_grade) {
-            'Good' => 'bg-emerald-500 text-white border-emerald-600',
-            'Intermediate' => 'bg-amber-500 text-white border-amber-600',
+            'Good' => 'bg-emerald-700 text-white border-emerald-600',
+            'Intermediate' => 'bg-amber-700 text-white border-amber-600',
             'Bad' => 'bg-red-500 text-white border-red-600',
             default => 'bg-stone-300 text-stone-800 border-stone-400',
         };

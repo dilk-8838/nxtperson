@@ -14,8 +14,8 @@
         <!-- Thumbnail / Icon Container -->
         <div id="toast-icon-wrapper" class="relative shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-stone-100 border border-stone-200 flex items-center justify-center text-2xl">
             <img id="toast-produce-img" src="" alt="Produce Photo" class="hidden w-full h-full object-cover">
-            <span id="toast-fallback-icon" class="flex items-center justify-center"><x-icon name="bell" class="w-7 h-7 text-emerald-600" /></span>
-            <span id="toast-grade-badge" class="hidden absolute bottom-0 inset-x-0 text-center text-[9px] font-bold py-0.5 text-white bg-emerald-600 uppercase tracking-wider">
+            <span id="toast-fallback-icon" class="flex items-center justify-center"><x-icon name="bell" class="w-7 h-7 text-emerald-700" /></span>
+            <span id="toast-grade-badge" class="hidden absolute bottom-0 inset-x-0 text-center text-[9px] font-bold py-0.5 text-white bg-emerald-700 uppercase tracking-wider">
                 Good
             </span>
         </div>
@@ -27,7 +27,7 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
                     <span id="toast-tag-text">New Live Alert</span>
                 </span>
-                <button type="button" id="toast-close-btn" class="text-stone-400 hover:text-stone-700 text-sm p-1 rounded-lg transition-colors cursor-pointer" aria-label="Dismiss Notification">
+                <button type="button" id="toast-close-btn" class="text-stone-500 hover:text-stone-700 text-sm p-1 rounded-lg transition-colors cursor-pointer" aria-label="Dismiss Notification">
                     <x-icon name="info" class="w-4 h-4 inline-block" />
                 </button>
             </div>
@@ -46,16 +46,16 @@
                     <x-icon name="box" class="w-3.5 h-3.5 text-stone-500" /> <span id="toast-quantity">0 kg</span>
                 </div>
                 <div id="toast-price-badge" class="bg-emerald-50 text-emerald-900 px-2 py-0.5 rounded-md font-bold border border-emerald-200 text-[11px] inline-flex items-center gap-1">
-                    <x-icon name="tag" class="w-3.5 h-3.5 text-emerald-600" /> ₹<span id="toast-price">0</span>/kg
+                    <x-icon name="tag" class="w-3.5 h-3.5 text-emerald-700" /> ₹<span id="toast-price">0</span>/kg
                 </div>
                 <div id="toast-district-badge" class="text-[11px] text-stone-500 font-medium inline-flex items-center gap-1">
-                    <x-icon name="map-pin" class="w-3.5 h-3.5 text-stone-400" /> <span id="toast-district">Gujarat</span>
+                    <x-icon name="map-pin" class="w-3.5 h-3.5 text-stone-500" /> <span id="toast-district">Gujarat</span>
                 </div>
             </div>
 
             <!-- Action Button -->
             <div class="mt-3 flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
-                <span id="toast-action-subtext" class="text-[10px] text-stone-400 font-medium">Click to review update</span>
+                <span id="toast-action-subtext" class="text-[10px] text-stone-500 font-medium">Click to review update</span>
                 <a id="toast-view-link" href="#" class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0c365b] hover:bg-[#071f37] text-white rounded-lg text-xs font-bold shadow-xs transition-colors">
                     <span id="toast-view-text">View Details</span>
                     <span>→</span>
@@ -211,19 +211,19 @@
                 itemDiv.className = 'dropdown-item-entry p-3 sm:p-3.5 hover:bg-slate-50 transition-colors flex items-start gap-2.5 text-xs ' + (notif.is_read ? 'opacity-80' : 'bg-emerald-50/30');
 
                 const iconSvg = notif.type === 'produce_stock_available' 
-                    ? '<svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21c-4.418 0-8-3.582-8-8 0-4.97 4.03-9 9-9 4.97 0 9 4.03 9 9 0 4.418-3.582 8-8 8zm0 0v-9m0 0a4 4 0 014-4m-4 4a4 4 0 00-4-4"/></svg>'
+                    ? '<svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21c-4.418 0-8-3.582-8-8 0-4.97 4.03-9 9-9 4.97 0 9 4.03 9 9 0 4.418-3.582 8-8 8zm0 0v-9m0 0a4 4 0 014-4m-4 4a4 4 0 00-4-4"/></svg>'
                     : (notif.type === 'farmer_reservation_received' 
                         ? '<svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>'
                         : (notif.type === 'farmer_interest' 
                             ? '<svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>'
-                            : '<svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>'));
+                            : '<svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>'));
 
                 const defaultNotifUrl = '{{ route("notifications.index") }}';
                 const safeUrl = sanitizeUrl(notif.view_url, defaultNotifUrl);
                 let unreadIndicator = notif.is_read ? '' : '<span class="unread-dot w-2 h-2 rounded-full bg-[#00875a] shrink-0 mt-1"></span>';
 
                 let markReadButton = notif.is_read ? '' : `
-                    <button type="button" class="item-mark-read-btn text-[10px] text-slate-400 hover:text-slate-700 p-0.5 rounded cursor-pointer" title="Mark read" data-id="${escapeHtml(String(notif.id ?? ''))}">
+                    <button type="button" class="item-mark-read-btn text-[10px] text-slate-500 hover:text-slate-700 p-0.5 rounded cursor-pointer" title="Mark read" data-id="${escapeHtml(String(notif.id ?? ''))}">
                         <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     </button>
                 `;
@@ -243,7 +243,7 @@
                         <p class="text-[11px] text-slate-600 line-clamp-2 mt-0.5 leading-snug">
                             ${escapeHtml(notif.message)}
                         </p>
-                        <span class="text-[10px] text-slate-400 mt-1 block font-mono">
+                        <span class="text-[10px] text-slate-500 mt-1 block font-mono">
                             ${escapeHtml(notif.time_ago || '')}
                         </span>
                     </div>
@@ -297,9 +297,9 @@
                 const svgMap = {
                     farmer_reservation_received: '<svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>',
                     farmer_interest: '<svg class="w-7 h-7 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>',
-                    admin_new_lot_submitted: '<svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>'
+                    admin_new_lot_submitted: '<svg class="w-7 h-7 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>'
                 };
-                toastFallbackIcon.innerHTML = svgMap[notif.type] || '<svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>';
+                toastFallbackIcon.innerHTML = svgMap[notif.type] || '<svg class="w-7 h-7 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>';
             }
 
             // Grade badge if present

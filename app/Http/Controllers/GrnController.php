@@ -90,7 +90,8 @@ class GrnController extends Controller
         $user = Auth::user() ?? abort(401);
         $this->authorize('finalizePhysical', $grn);
 
-        $grnService->finalizePhysicalGrn($grn, $user, $request->input('remarks'));
+        $remarks = $request->validate(['remarks' => ['nullable', 'string', 'max:1000']])['remarks'] ?? null;
+        $grnService->finalizePhysicalGrn($grn, $user, $remarks);
 
         return redirect()->route('grns.show', $grn->id)->with('success', "GRN #{$grn->grn_number} physically finalized and locked.");
     }

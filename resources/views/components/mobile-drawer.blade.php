@@ -28,7 +28,7 @@
                 <x-icon name="bell" class="w-5 h-5 text-[#0c365b]" />
                 <span>{{ __('l3.mobile_nav.notifications') }}</span>
             </div>
-            <span class="text-stone-400" aria-hidden="true">→</span>
+            <span class="text-stone-500" aria-hidden="true">→</span>
         </a>
 
         @if(\Illuminate\Support\Facades\Auth::check())
@@ -49,7 +49,7 @@
                     <x-icon name="user" class="w-5 h-5 text-[#0c365b]" />
                     <span>{{ __('l3.mobile_nav.my_profile') }}</span>
                 </div>
-                <span class="text-stone-400" aria-hidden="true">→</span>
+                <span class="text-stone-500" aria-hidden="true">→</span>
             </a>
 
             <div class="grid grid-cols-2 gap-2">
@@ -166,7 +166,7 @@
                         @endif
                         <span>{{ $label }}</span>
                     </div>
-                    <span class="text-stone-400">→</span>
+                    <span class="text-stone-500">→</span>
                 </a>
             @else
                 <!-- Mobile Accordion Section -->
@@ -186,7 +186,7 @@
                                 </span>
                             @endif
                         </div>
-                        <svg class="accordion-chevron w-4 h-4 text-stone-400 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+                        <svg class="accordion-chevron w-4 h-4 text-stone-500 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.25a.75.75 0 01-1.06 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
                         </svg>
                     </button>

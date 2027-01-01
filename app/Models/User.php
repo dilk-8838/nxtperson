@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -314,6 +315,17 @@ class User extends Authenticatable
     public function warehouseStaffMemberships(): HasMany
     {
         return $this->hasMany(WarehouseStaffMembership::class, 'user_id');
+    }
+
+    /**
+     * Active warehouses run by a company this user buys for.
+     */
+    public function procurementWarehouses(): Builder
+    {
+        return Warehouse::query()->where('status', 'active')->whereIn(
+            'operator_buyer_org_id',
+            $this->buyerOrganizations()->where('buyer_organizations.status', 'active')->wherePivotIn('role_in_org', BuyerMember::PROCUREMENT_ROLES)->pluck('buyer_organizations.id')
+        );
     }
 
     public function associatedWarehouses(): BelongsToMany

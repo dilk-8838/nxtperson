@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Commercial RFQs</p>
-    <p class="text-[10.5px] text-slate-400 truncate tabular-nums">{{ number_format($stats['open']) }} open</p>
+    <p class="text-[10.5px] text-slate-500 truncate tabular-nums">{{ number_format($stats['open']) }} open</p>
 @endsection
 
 @section('dashboard-content')

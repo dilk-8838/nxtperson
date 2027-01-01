@@ -41,16 +41,16 @@
         </select>
     @elseif($organization)
         <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $organization->name }}">{{ $organization->name }}</p>
-        <p class="text-[10.5px] text-slate-400 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
+        <p class="text-[10.5px] text-slate-500 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
     @else
         <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $buyer->name }}</p>
-        <p class="text-[10.5px] text-slate-400 truncate">Individual Buyer Account</p>
+        <p class="text-[10.5px] text-slate-500 truncate">Individual Buyer Account</p>
     @endif
 @endsection
 
 @section('sidebar-extra')
     <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
-        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-500">
             Procurement Centre
         </p>
         @foreach($buyerTabs as $bt)
@@ -66,7 +66,7 @@
                 @if($isTabActive)
                     <span class="hidden lg:block absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-emerald-600"></span>
                 @endif
-                <x-icon :name="$bt['icon']" @class(['w-4 h-4 shrink-0', 'text-[#0c365b]' => $isTabActive, 'text-slate-400 group-hover:text-[#0c365b]' => ! $isTabActive]) />
+                <x-icon :name="$bt['icon']" @class(['w-4 h-4 shrink-0', 'text-[#0c365b]' => $isTabActive, 'text-slate-500 group-hover:text-[#0c365b]' => ! $isTabActive]) />
                 <span class="dash-sidebar-text truncate">{{ $bt['label'] }}</span>
             </a>
         @endforeach
@@ -162,7 +162,7 @@
                     empty-message="Create a procurement requirement or accept a quotation to initiate purchase orders.">
                     @if($distTotal > 0)
                         <div class="space-y-3">
-                            <svg viewBox="0 0 100 6" class="w-full h-4 rounded-full overflow-hidden bg-slate-100" role="img" aria-label="Purchase order status distribution">
+                            <svg viewBox="0 0 100 6" preserveAspectRatio="none" class="w-full h-4 rounded-full overflow-hidden bg-slate-100" role="img" aria-label="Purchase order status distribution">
                                 @php $offset = 0; @endphp
                                 @foreach($poDist as $seg)
                                     @php $pct = ($seg['count'] / $distTotal) * 100; @endphp
@@ -223,7 +223,7 @@
                                 <span class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $po->po_number }}</span>
                                 <x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($po->status))" :status="$po->status" :dot="false" />
                             </div>
-                            <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-400">
+                            <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-500">
                                 <span class="truncate">{{ $po->item_description }}</span>
                                 <span class="shrink-0">{{ $po->updated_at?->diffForHumans() }}</span>
                             </div>
@@ -276,11 +276,11 @@
                         </div>
                         <div class="flex justify-between gap-2">
                             <dt>Total Sales / Export</dt>
-                            <dd class="text-slate-400">Unavailable (buyer ledger not modeled)</dd>
+                            <dd class="text-slate-500">Unavailable (buyer ledger not modeled)</dd>
                         </div>
                         <div class="flex justify-between gap-2">
                             <dt>30-Day Spend Growth</dt>
-                            <dd class="font-medium {{ $growthPercent === null ? 'text-slate-400' : 'text-[#0c365b]' }} tabular-nums">
+                            <dd class="font-medium {{ $growthPercent === null ? 'text-slate-500' : 'text-[#0c365b]' }} tabular-nums">
                                 {{ $growthPercent !== null ? ($growthPercent > 0 ? '+' : '') . number_format((float) $growthPercent, 1) . '%' : 'Insufficient prior data' }}
                             </dd>
                         </div>
@@ -290,7 +290,7 @@
                         </div>
                         <div class="flex justify-between gap-2">
                             <dt>Avg Supplier Quality (Platform)</dt>
-                            <dd class="font-medium {{ $avgQualityScore === null ? 'text-slate-400' : 'text-[#0c365b]' }} tabular-nums">
+                            <dd class="font-medium {{ $avgQualityScore === null ? 'text-slate-500' : 'text-[#0c365b]' }} tabular-nums">
                                 {{ $avgQualityScore !== null ? number_format((float) $avgQualityScore, 1) . ' / 5.0' : 'No ratings yet' }}
                             </dd>
                         </div>
@@ -332,7 +332,15 @@
                             @foreach($meetings->take(3) as $meeting)
                                 <div class="py-1.5 flex items-center justify-between gap-2 text-[11px]">
                                     <span class="truncate font-medium text-slate-700">{{ $meeting->title }}</span>
-                                    <span class="text-slate-400 shrink-0">{{ $meeting->scheduled_at?->format('d M') }}</span>
+                                    <span class="text-slate-500 shrink-0">{{ $meeting->scheduled_at?->format('d M') }}</span>
+                                    @if($meeting->status === \App\Models\BuyerMeeting::STATUS_CANCELLED)
+                                        <span class="text-slate-500 shrink-0">Cancelled</span>
+                                    @else
+                                        <form action="{{ route('buyer.meetings.cancel', $meeting->id) }}" method="POST" onsubmit="return confirm('Cancel this meeting?')" class="shrink-0">
+                                            @csrf
+                                            <button type="submit" class="font-semibold text-rose-700 hover:underline cursor-pointer">Cancel</button>
+                                        </form>
+                                    @endif
                                 </div>
                             @endforeach
                         </div>
@@ -488,7 +496,7 @@
                                 </button>
                             </form>
                         @else
-                            <span class="text-[11px] text-slate-400">{{ $member->is_primary_contact ? 'Primary contact' : 'Read-only' }}</span>
+                            <span class="text-[11px] text-slate-500">{{ $member->is_primary_contact ? 'Primary contact' : 'Read-only' }}</span>
                         @endif
                     </td>
                 </tr>

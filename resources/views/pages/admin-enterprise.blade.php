@@ -34,7 +34,7 @@
                         </div>
                         <form action="{{ route('admin.enterprise.enquiries.status', $enq->id) }}" method="POST" class="flex items-center gap-2">
                             @csrf
-                            <select name="status" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                            <select aria-label="Status" name="status" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
                                 @foreach(['new', 'in_review', 'responded', 'closed'] as $st)
                                     <option value="{{ $st }}" @selected($enq->status === $st)>{{ ucfirst(str_replace('_', ' ', $st)) }}</option>
                                 @endforeach
@@ -95,11 +95,11 @@
                         <div class="font-bold">{{ $wh->name }} ({{ $wh->code }}) — {{ $wh->district }}</div>
                         <form action="{{ route('admin.enterprise.warehouses.replace-operator', $wh->id) }}" method="POST" class="flex flex-wrap gap-2">
                             @csrf
-                            <select name="operator_type" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                            <select aria-label="Operator type" name="operator_type" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
                                 <option value="buyer">Buyer Org</option>
                                 <option value="logistics">Logistics Org</option>
                             </select>
-                            <input type="number" name="operator_id" required placeholder="New Operator ID" class="w-32 rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                            <input aria-label="New Operator ID" type="number" name="operator_id" required placeholder="New Operator ID" class="w-32 rounded-lg border border-slate-300 px-2 py-1 text-xs">
                             <button type="submit" class="px-3 py-1 rounded-lg bg-[#0c365b] text-white font-bold">Reassign Operator</button>
                         </form>
                     </div>
@@ -117,17 +117,17 @@
                         <div class="font-bold">#{{ $org->id }} {{ $org->name }} ({{ $org->district }}) — {{ strtoupper($org->status) }} / {{ strtoupper($org->verification_status) }}</div>
                         <form action="{{ route('admin.enterprise.buyer-orgs.review', $org->id) }}" method="POST" class="flex flex-wrap gap-2">
                             @csrf
-                            <select name="status" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                            <select aria-label="Status" name="status" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
                                 @foreach(['active', 'suspended', 'deactivated'] as $st)
                                     <option value="{{ $st }}" @selected($org->status === $st)>{{ ucfirst($st) }}</option>
                                 @endforeach
                             </select>
-                            <select name="verification_status" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                            <select aria-label="Verification status" name="verification_status" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
                                 @foreach(['pending', 'verified', 'rejected'] as $vst)
                                     <option value="{{ $vst }}" @selected($org->verification_status === $vst)>{{ ucfirst($vst) }}</option>
                                 @endforeach
                             </select>
-                            <input type="text" name="rejection_reason" placeholder="Reason (optional)" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                            <input aria-label="Reason (optional)" type="text" name="rejection_reason" placeholder="Reason (optional)" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
                             <button type="submit" class="px-3 py-1 rounded-lg bg-[#00875a] text-white font-bold">Review Buyer Org</button>
                         </form>
                     </div>
@@ -143,17 +143,17 @@
                         <div class="font-bold">#{{ $org->id }} {{ $org->name }} ({{ $org->district }}) — {{ strtoupper($org->status) }} / {{ strtoupper($org->verification_status) }}</div>
                         <form action="{{ route('admin.enterprise.logistics-orgs.review', $org->id) }}" method="POST" class="flex flex-wrap gap-2">
                             @csrf
-                            <select name="status" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                            <select aria-label="Status" name="status" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
                                 @foreach(['active', 'suspended', 'deactivated'] as $st)
                                     <option value="{{ $st }}" @selected($org->status === $st)>{{ ucfirst($st) }}</option>
                                 @endforeach
                             </select>
-                            <select name="verification_status" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                            <select aria-label="Verification status" name="verification_status" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
                                 @foreach(['pending', 'verified', 'rejected'] as $vst)
                                     <option value="{{ $vst }}" @selected($org->verification_status === $vst)>{{ ucfirst($vst) }}</option>
                                 @endforeach
                             </select>
-                            <input type="text" name="rejection_reason" placeholder="Reason (optional)" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                            <input aria-label="Reason (optional)" type="text" name="rejection_reason" placeholder="Reason (optional)" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
                             <button type="submit" class="px-3 py-1 rounded-lg bg-[#0c365b] text-white font-bold">Review 3PL Org</button>
                         </form>
                     </div>

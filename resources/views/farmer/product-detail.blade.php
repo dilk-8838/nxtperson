@@ -36,7 +36,7 @@
         <div class="flex flex-col justify-between space-y-4">
             <div>
                 <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-xs font-bold text-stone-400 uppercase tracking-wider">
+                    <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">
                         {{ ucfirst(str_replace('-', ' ', $product->category_slug)) }}
                     </span>
                     @if($product->is_available)
@@ -56,7 +56,7 @@
                         <span class="text-2xl sm:text-3xl font-extrabold text-emerald-800">
                             ₹{{ number_format((float) $product->unit_price, 2) }}
                         </span>
-                        <span class="text-xs text-stone-400">inclusive of all agri taxes</span>
+                        <span class="text-xs text-stone-500">inclusive of all agri taxes</span>
                     @else
                         <span class="text-lg sm:text-xl font-extrabold text-amber-800">
                             {{ __('messages.farmer_app.price_on_request') }}
@@ -98,7 +98,7 @@
                     <div class="flex items-center gap-3">
                         <div class="w-24">
                             <label class="block text-[10px] font-bold text-stone-500 uppercase mb-0.5">Quantity</label>
-                            <input type="number" name="quantity" value="{{ $product->minimumOrderUnits() }}" min="{{ $product->minimumOrderUnits() }}" max="{{ max(50, $product->minimumOrderUnits()) }}" class="w-full px-3 py-2 border border-stone-200 rounded-xl text-center text-sm font-bold bg-stone-50">
+                            <input aria-label="Quantity" type="number" name="quantity" value="{{ $product->minimumOrderUnits() }}" min="{{ $product->minimumOrderUnits() }}" max="{{ max(50, $product->minimumOrderUnits()) }}" class="w-full px-3 py-2 border border-stone-200 rounded-xl text-center text-sm font-bold bg-stone-50">
                         </div>
                         <button type="submit" class="flex-1 py-3 bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 mt-3.5">
                             <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>

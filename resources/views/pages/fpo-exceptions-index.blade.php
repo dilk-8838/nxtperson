@@ -36,7 +36,7 @@
                 <span class="text-xs text-slate-500 mt-1 block">Awaiting documented review</span>
             </div>
             <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] p-5">
-                <span class="text-xs uppercase tracking-wider text-rose-500 font-bold block">Critical Severity</span>
+                <span class="text-xs uppercase tracking-wider text-rose-700 font-bold block">Critical Severity</span>
                 <span class="text-2xl font-extrabold text-rose-700 mt-1 block">{{ number_format($stats['critical']) }}</span>
                 <span class="text-xs text-slate-500 mt-1 block">Requires manager sign-off</span>
             </div>
@@ -51,11 +51,11 @@
         <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] p-5">
             <form method="GET" action="{{ route('fpo.exceptions.index') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div class="sm:col-span-2">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search Exception Number, Title, Description..."
+                    <input aria-label="Search Exception Number, Title, Description..." type="text" name="search" value="{{ request('search') }}" placeholder="Search Exception Number, Title, Description..."
                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                 </div>
                 <div>
-                    <select name="severity" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                    <select aria-label="Severity" name="severity" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                         <option value="">All Severities</option>
                         <option value="critical" {{ request('severity') === 'critical' ? 'selected' : '' }}>Critical</option>
                         <option value="medium" {{ request('severity') === 'medium' ? 'selected' : '' }}>Medium</option>
@@ -63,7 +63,7 @@
                     </select>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-xl text-xs transition">
+                    <button type="submit" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-3 rounded-xl text-xs transition">
                         Filter
                     </button>
                     @if(request()->hasAny(['search', 'severity', 'status', 'type']))
@@ -141,17 +141,17 @@
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
                                             <label class="block text-[11px] font-semibold text-slate-700 mb-1">Action Taken <span class="text-rose-700">*</span></label>
-                                            <input type="text" name="resolution_action" required placeholder="e.g. Approved tolerance variance after supervisor re-inspection..."
+                                            <input aria-label="Action Taken" type="text" name="resolution_action" required placeholder="e.g. Approved tolerance variance after supervisor re-inspection..."
                                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                                         </div>
                                         <div>
                                             <label class="block text-[11px] font-semibold text-slate-700 mb-1">Resolution Reason & Justification <span class="text-rose-700">*</span></label>
-                                            <input type="text" name="resolution_reason" required placeholder="e.g. Moisture shrinkage within seasonal allowance..."
+                                            <input aria-label="Resolution Reason & Justification" type="text" name="resolution_reason" required placeholder="e.g. Moisture shrinkage within seasonal allowance..."
                                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                                         </div>
                                     </div>
                                     <div class="flex justify-end">
-                                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition shadow">
+                                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition shadow">
                                             Sign & Resolve Exception
                                         </button>
                                     </div>

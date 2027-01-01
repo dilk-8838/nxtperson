@@ -43,7 +43,7 @@
                 </a>
                 @if($distributor->whatsapp)
                     <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $distributor->whatsapp) }}" target="_blank"
-                       class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center gap-1.5">
+                       class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center gap-1.5">
                         <span><x-icon name="chat" class="w-4 h-4 inline-block" /></span> WhatsApp
                     </a>
                 @endif

@@ -30,7 +30,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <!-- Reviewer Info -->
             <div class="bg-white p-5 rounded-3xl border border-stone-200/90 shadow-xs space-y-2">
-                <span class="text-[10px] uppercase font-bold text-stone-400 tracking-wider block">Reviewing Party</span>
+                <span class="text-[10px] uppercase font-bold text-stone-500 tracking-wider block">Reviewing Party</span>
                 <div class="font-extrabold text-stone-900 text-base">{{ $rating->reviewer?->name ?? 'Verified Buyer' }}</div>
                 <div class="text-xs text-stone-500">Role: <strong class="capitalize text-stone-700">{{ $rating->reviewer?->role }}</strong></div>
                 <div class="text-xs text-stone-500">Contact: {{ $rating->reviewer?->phone ?? '—' }} &bull; {{ $rating->reviewer?->district }}</div>
@@ -38,7 +38,7 @@
 
             <!-- Target Entity Info -->
             <div class="bg-white p-5 rounded-3xl border border-stone-200/90 shadow-xs space-y-2">
-                <span class="text-[10px] uppercase font-bold text-stone-400 tracking-wider block">Target Entity Being Rated</span>
+                <span class="text-[10px] uppercase font-bold text-stone-500 tracking-wider block">Target Entity Being Rated</span>
                 <div class="font-extrabold text-stone-900 text-base">{{ $rating->getTargetDisplayName() }}</div>
                 <div class="text-xs text-stone-500">Category: <strong class="capitalize text-stone-700">{{ str_replace('_', ' ', $rating->getTargetEntityCategory()) }}</strong></div>
                 <div class="text-xs text-stone-500">Type: <span class="font-mono text-[11px]">{{ class_basename($rating->target_type) }} #{{ $rating->target_id }}</span></div>
@@ -46,7 +46,7 @@
 
             <!-- Originating Transaction Info -->
             <div class="bg-white p-5 rounded-3xl border border-stone-200/90 shadow-xs space-y-2">
-                <span class="text-[10px] uppercase font-bold text-stone-400 tracking-wider block">Completed Transaction Reference</span>
+                <span class="text-[10px] uppercase font-bold text-stone-500 tracking-wider block">Completed Transaction Reference</span>
                 <div class="font-extrabold text-emerald-900 text-base">
                     <a href="{{ route('orders.show', $rating->transaction_id) }}" class="hover:underline">
                         Order #{{ $rating->transaction?->po_number ?? $rating->transaction_id }} &rarr;
@@ -61,7 +61,7 @@
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/90 shadow-xs space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-100">
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Overall Assigned Rating</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Overall Assigned Rating</span>
                     <div class="flex items-center gap-3 mt-1">
                         <div class="flex text-amber-400 text-2xl font-bold gap-0.5">
                             @for($s = 1; $s <= 5; $s++)
@@ -92,7 +92,7 @@
                             <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/70 flex items-center justify-between">
                                 <span class="text-xs font-bold text-stone-800">{{ $score->category?->name ?? 'Criterion' }}</span>
                                 <span class="text-xs font-black text-emerald-800 bg-white px-2 py-0.5 rounded-md border border-stone-200 inline-flex items-center">
-                                    {{ $score->score }}<x-icon name="star" class="w-3 h-3 inline-block ml-0.5 text-amber-500" />
+                                    {{ $score->score }}<x-icon name="star" class="w-3 h-3 inline-block ml-0.5 text-amber-700" />
                                 </span>
                             </div>
                         @endforeach
@@ -129,7 +129,7 @@
                 </h3>
 
                 @if($rating->evidence->isEmpty())
-                    <p class="text-xs text-stone-400 italic bg-stone-50 p-4 rounded-2xl border border-stone-200/60">
+                    <p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded-2xl border border-stone-200/60">
                         No photographic or document evidence attached to this review record.
                     </p>
                 @else
@@ -147,7 +147,7 @@
                                 <div class="text-[10px] text-stone-500 truncate" title="{{ $ev->original_filename }}">
                                     {{ $ev->original_filename }}
                                 </div>
-                                <div class="text-[9px] text-stone-400">
+                                <div class="text-[9px] text-stone-500">
                                     {{ number_format($ev->file_size / 1024, 1) }} KB &bull; {{ $ev->mime_type }}
                                 </div>
                             </div>
@@ -163,7 +163,7 @@
                         <span class="font-extrabold text-emerald-950 flex items-center gap-1.5">
                             <span><x-icon name="chat" class="w-4 h-4 inline-block" /></span> Official Right of Reply from {{ $rating->response->responder?->name ?? 'Rated Party' }}
                         </span>
-                        <span class="text-stone-400 font-mono text-[10px]">
+                        <span class="text-stone-500 font-mono text-[10px]">
                             {{ $rating->response->created_at->format('d M Y, h:i A') }}
                         </span>
                     </div>
@@ -214,7 +214,7 @@
                                     @csrf
                                     <div>
                                         <label class="block text-[11px] font-semibold text-stone-600 mb-1">Resolution Decision <span class="text-red-500">*</span></label>
-                                        <select name="decision" required class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800">
+                                        <select aria-label="Resolution Decision" name="decision" required class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800">
                                             <option value="" disabled selected>— Select Official Outcome —</option>
                                             <option value="resolved_reviewer">Uphold Review (Resolved in Reviewer's Favor — Verified Evidence Stands)</option>
                                             <option value="resolved_seller">Overturn Review (Resolved in Rated Party's Favor — Exclude from Reputation Scores)</option>
@@ -223,7 +223,7 @@
 
                                     <div>
                                         <label class="block text-[11px] font-semibold text-stone-600 mb-1">Resolution Notes &amp; Findings <span class="text-red-500">*</span></label>
-                                        <textarea name="resolution_notes" rows="2" required placeholder="Explain findings based on photos, weighbridge records, and delivery logs..."
+                                        <textarea aria-label="Resolution Notes &amp; Findings" name="resolution_notes" rows="2" required placeholder="Explain findings based on photos, weighbridge records, and delivery logs..."
                                             class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800"></textarea>
                                     </div>
 
@@ -238,7 +238,7 @@
                             <div class="p-3 rounded-xl bg-stone-100 text-xs space-y-1">
                                 <span class="font-bold text-stone-800 block">Decision Recorded by {{ $dispute->resolver?->name ?? 'Admin' }}:</span>
                                 <p class="text-stone-600 italic">{{ $dispute->resolution_notes }}</p>
-                                <span class="text-[10px] text-stone-400 block">{{ $dispute->resolved_at?->format('d M Y, h:i A') }}</span>
+                                <span class="text-[10px] text-stone-500 block">{{ $dispute->resolved_at?->format('d M Y, h:i A') }}</span>
                             </div>
                         @endif
                     </div>
@@ -260,7 +260,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-[11px] font-semibold text-stone-600 mb-1">Action to Take <span class="text-red-500">*</span></label>
-                        <select name="action" required class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2.5 px-3 text-stone-800">
+                        <select aria-label="Action to Take" name="action" required class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2.5 px-3 text-stone-800">
                             <option value="approve" {{ $rating->status === 'published' ? 'disabled' : '' }}>Approve &amp; Publish (Include in Public Reputation)</option>
                             <option value="hide" {{ $rating->status === 'under_review' ? 'disabled' : '' }}>Hide for Investigation (Exclude from Public Reputation)</option>
                             <option value="reject" {{ $rating->status === 'rejected' ? 'disabled' : '' }}>Reject / Invalidate Review (Exclude from Public Reputation)</option>
@@ -270,7 +270,7 @@
 
                     <div>
                         <label class="block text-[11px] font-semibold text-stone-600 mb-1">Moderation Audit Reason / Notes</label>
-                        <input type="text" name="notes" placeholder="e.g. Verified genuine weighbridge mismatch photograph"
+                        <input aria-label="Moderation Audit Reason / Notes" type="text" name="notes" placeholder="e.g. Verified genuine weighbridge mismatch photograph"
                             class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2.5 px-3 text-stone-800">
                     </div>
                 </div>
@@ -290,19 +290,19 @@
             </h2>
 
             @if($rating->moderationLogs->isEmpty())
-                <p class="text-xs text-stone-400 italic">No administrative moderation actions recorded yet.</p>
+                <p class="text-xs text-stone-500 italic">No administrative moderation actions recorded yet.</p>
             @else
                 <div class="space-y-3">
                     @foreach($rating->moderationLogs as $log)
                         <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/70 text-xs flex items-start justify-between gap-3">
                             <div>
                                 <span class="font-bold text-stone-800 capitalize">{{ str_replace('_', ' ', $log->action) }}</span>
-                                <span class="text-stone-400">&bull; {{ $log->previous_status }} &rarr; <strong>{{ $log->new_status }}</strong></span>
+                                <span class="text-stone-500">&bull; {{ $log->previous_status }} &rarr; <strong>{{ $log->new_status }}</strong></span>
                                 @if($log->notes)
                                     <p class="text-stone-600 mt-1 italic">{{ $log->notes }}</p>
                                 @endif
                             </div>
-                            <span class="text-[10px] text-stone-400 shrink-0 text-right">
+                            <span class="text-[10px] text-stone-500 shrink-0 text-right">
                                 {{ $log->admin?->name ?? 'Admin' }}<br>
                                 {{ $log->created_at->format('d M Y, h:i A') }}
                             </span>

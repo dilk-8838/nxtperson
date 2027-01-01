@@ -11,6 +11,7 @@ use App\Notifications\InvoiceGeneratedNotification;
 use App\Services\FinancialReconciliationService;
 use App\Services\GstService;
 use App\Services\InvoiceNumberService;
+use App\Services\PurchaseOrderLifecycleService;
 use App\Support\Reject;
 use App\Support\RowLock;
 use Illuminate\Database\QueryException;
@@ -201,11 +202,16 @@ class InvoiceController extends Controller
 
         app(GstService::class)->assertTransactionsAllowed('order');
 
-        $isStructuredOrder = $order->warehouse_id !== null
+        $needsGoodsReceipt = $order->warehouse_id !== null
             || $order->buyer_organization_id !== null
             || $order->items()->exists();
 
-        Reject::if($isStructuredOrder, 'order', 'Structured warehouse Purchase Orders must be invoiced from a finalized, commercially accepted GRN so only accepted quantities are billed.');
+        if ($needsGoodsReceipt) {
+            $buyerConfirmsReceipt = app(PurchaseOrderLifecycleService::class)->buyerConfirmsReceipt($order);
+
+            Reject::if(! $buyerConfirmsReceipt, 'order', 'Structured warehouse Purchase Orders must be invoiced from a finalized, commercially accepted GRN so only accepted quantities are billed.');
+            Reject::if($order->status !== PurchaseOrder::STATUS_DELIVERED, 'order', 'The invoice can be issued once the buyer has confirmed receiving the goods.');
+        }
 
         try {
             $result = DB::transaction(function () use ($order) {

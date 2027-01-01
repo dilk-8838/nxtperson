@@ -80,7 +80,7 @@
             <label class="block text-xs font-bold text-stone-700 mb-1.5">
                 Select Affected Crop <span class="text-red-500">*</span>
             </label>
-            <select name="crop_slug" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500">
+            <select aria-label="Select Affected Crop" name="crop_slug" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500">
                 @foreach($allCrops as $c)
                     <option value="{{ $c->slug }}" {{ $selectedCrop === $c->slug ? 'selected' : '' }}>
                         {{ $c->localized_name }} ({{ $c->en_name }})
@@ -119,20 +119,20 @@
             <label class="block text-xs font-bold text-stone-700 mb-1.5">
                 Describe the Problem <span class="text-red-500">*</span>
             </label>
-            <textarea name="issue_description" 
+            <textarea aria-label="Describe the Problem" name="issue_description" 
                       rows="3" 
                       required
                       placeholder="e.g. પાંદડા પીળા પડીને કિનારીથી સુકાઈ રહ્યા છે. નવી કળીઓ ખરી પડે છે..." 
                       class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500"></textarea>
-            <span class="text-[11px] text-stone-400">Accepted in Gujarati, Hindi or English.</span>
+            <span class="text-[11px] text-stone-500">Accepted in Gujarati, Hindi or English.</span>
         </div>
 
         <!-- Photo Upload -->
         <div>
             <label class="block text-xs font-bold text-stone-700 mb-1.5">
-                Upload Plant Photograph <span class="text-stone-400 font-normal">(Optional, max 4MB)</span>
+                Upload Plant Photograph <span class="text-stone-500 font-normal">(Optional, max 4MB)</span>
             </label>
-            <input type="file" name="photo" accept="image/*" class="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer border border-stone-200 rounded-xl p-1 bg-stone-50">
+            <input aria-label="Upload Plant Photograph (Optional, max 4MB)" type="file" name="photo" accept="image/*" class="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer border border-stone-200 rounded-xl p-1 bg-stone-50">
         </div>
 
         <!-- Submit Button -->
@@ -169,7 +169,7 @@
                             </p>
                         </div>
                         <div class="text-left sm:text-right flex-shrink-0">
-                            <span class="text-[10px] text-stone-400 block">{{ $ticket->created_at->format('M d, Y') }}</span>
+                            <span class="text-[10px] text-stone-500 block">{{ $ticket->created_at->format('M d, Y') }}</span>
                             <span class="text-[11px] font-bold text-emerald-700"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Reviewed</span>
                         </div>
                     </div>

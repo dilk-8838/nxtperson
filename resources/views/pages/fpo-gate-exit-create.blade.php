@@ -26,7 +26,7 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">
                         Outgoing Movement Type <span class="text-rose-700">*</span>
                     </label>
-                    <select name="movement_type" id="movementTypeSelect" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                    <select aria-label="Outgoing Movement Type" name="movement_type" id="movementTypeSelect" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                         <option value="empty_exit" {{ (old('movement_type') === 'empty_exit' || ($gateEntry && $gateEntry->status === 'inventory_posted')) ? 'selected' : '' }}>
                             Empty Vehicle Departure (Inbound delivery unloaded and completed)
                         </option>
@@ -47,7 +47,7 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">
                         Linked Inbound Delivery Vehicle (Optional)
                     </label>
-                    <select name="fpo_gate_entry_id" id="gateEntrySelect" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                    <select aria-label="Linked Inbound Delivery Vehicle (Optional)" name="fpo_gate_entry_id" id="gateEntrySelect" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                         <option value="">No Inbound Entry (Standalone outgoing vehicle)</option>
                         @foreach($vehiclesInside as $insideEntry)
                             <option value="{{ $insideEntry->id }}" data-vehicle="{{ $insideEntry->vehicle_number }}" data-driver="{{ $insideEntry->driver_name }}" data-phone="{{ $insideEntry->driver_phone }}"
@@ -63,7 +63,7 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">
                         Target Buyer Purchase Order <span class="text-rose-700">*</span>
                     </label>
-                    <select name="purchase_order_id" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                    <select aria-label="Target Buyer Purchase Order" name="purchase_order_id" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                         <option value="">Select Confirmed Purchase Order...</option>
                         @foreach($eligibleOrders as $order)
                             <option value="{{ $order->id }}" {{ old('purchase_order_id') == $order->id ? 'selected' : '' }}>
@@ -77,19 +77,19 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Vehicle Registration #</label>
-                        <input type="text" name="vehicle_number" id="vehicleNumber" value="{{ old('vehicle_number', $gateEntry?->vehicle_number) }}"
+                        <input aria-label="Vehicle Registration #" type="text" name="vehicle_number" id="vehicleNumber" value="{{ old('vehicle_number', $gateEntry?->vehicle_number) }}"
                             placeholder="e.g. GJ-03-BW-4821"
                             class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs font-mono text-slate-900 focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Driver Name</label>
-                        <input type="text" name="driver_name" id="driverName" value="{{ old('driver_name', $gateEntry?->driver_name) }}"
+                        <input aria-label="Driver Name" type="text" name="driver_name" id="driverName" value="{{ old('driver_name', $gateEntry?->driver_name) }}"
                             placeholder="e.g. Ramesh Patel"
                             class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Driver Phone</label>
-                        <input type="tel" name="driver_phone" id="driverPhone" value="{{ old('driver_phone', $gateEntry?->driver_phone) }}"
+                        <input aria-label="Driver Phone" type="tel" name="driver_phone" id="driverPhone" value="{{ old('driver_phone', $gateEntry?->driver_phone) }}"
                             placeholder="e.g. 9876543210"
                             class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:border-emerald-500">
                     </div>
@@ -99,16 +99,16 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="sm:col-span-2">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Destination Facility / Delivery Address</label>
-                        <input type="text" name="destination" value="{{ old('destination') }}"
-                            placeholder="e.g. Adani Agri Logistics Warehouse, Gandhidham Port"
+                        <input aria-label="Destination Facility / Delivery Address" type="text" name="destination" value="{{ old('destination') }}"
+                            placeholder="e.g. Saurashtra Agro Logistics Warehouse, Gandhidham Port"
                             class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Dispatched Quantity</label>
                         <div class="flex gap-2">
-                            <input type="number" step="0.01" name="dispatched_quantity" value="{{ old('dispatched_quantity', 0) }}" required
+                            <input aria-label="Dispatched Quantity" type="number" step="0.01" name="dispatched_quantity" value="{{ old('dispatched_quantity', 0) }}" required
                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs font-mono text-slate-900 focus:border-emerald-500">
-                            <select name="unit" class="bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-2 text-xs text-slate-900">
+                            <select aria-label="Unit" name="unit" class="bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-2 text-xs text-slate-900">
                                 <option value="kg">kg</option>
                                 <option value="quintal">qtl</option>
                                 <option value="tonne">MT</option>
@@ -119,7 +119,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Authorization Instructions / Gate Pass Notes</label>
-                    <textarea name="notes" rows="2" placeholder="e.g. Authorized to depart. Verified empty tare container..."
+                    <textarea aria-label="Authorization Instructions / Gate Pass Notes" name="notes" rows="2" placeholder="e.g. Authorized to depart. Verified empty tare container..."
                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl p-3 text-xs text-slate-900 focus:border-emerald-500">{{ old('notes') }}</textarea>
                 </div>
 
@@ -127,7 +127,7 @@
                     <a href="{{ route('fpo.gate-exits.index') }}" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 transition">
                         Cancel
                     </a>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-500 shadow-lg shadow-amber-900/30 transition">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 shadow-lg shadow-amber-900/30 transition">
                         Sign & Authorize Gate Exit Pass &rarr;
                     </button>
                 </div>

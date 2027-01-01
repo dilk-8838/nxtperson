@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $organization->name }}">{{ $organization->name }}</p>
-    <p class="text-[10.5px] text-slate-400 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -48,10 +48,10 @@
     <div class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600">
         <span class="inline-flex items-center gap-1.5"><x-icon name="map-pin" class="w-3.5 h-3.5 text-[#15803d]" />{{ $organization->registered_address }}, {{ $organization->district }}, {{ $organization->state }}</span>
         @if($organization->incorporation_year)
-            <span class="inline-flex items-center gap-1.5 tabular-nums"><x-icon name="calendar" class="w-3.5 h-3.5 text-slate-400" />Est: <strong class="text-slate-800">{{ $organization->incorporation_year }}</strong></span>
+            <span class="inline-flex items-center gap-1.5 tabular-nums"><x-icon name="calendar" class="w-3.5 h-3.5 text-slate-500" />Est: <strong class="text-slate-800">{{ $organization->incorporation_year }}</strong></span>
         @endif
         @if($organization->bank_name)
-            <span class="inline-flex items-center gap-1.5"><x-icon name="landmark" class="w-3.5 h-3.5 text-slate-400" />Bank: <strong class="text-slate-800">{{ $organization->bank_name }}</strong></span>
+            <span class="inline-flex items-center gap-1.5"><x-icon name="landmark" class="w-3.5 h-3.5 text-slate-500" />Bank: <strong class="text-slate-800">{{ $organization->bank_name }}</strong></span>
         @endif
     </div>
 
@@ -79,7 +79,7 @@
                 <span class="truncate">Collective Lots</span>
             </a>
             <a href="{{ route('fpo.exceptions.index') }}" class="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-[#d4e4d0] bg-[#fafcf7] hover:bg-[#eaf4e8] text-xs font-semibold text-[#14532d] transition-colors">
-                <x-icon name="info" class="w-4 h-4 text-rose-600 shrink-0" />
+                <x-icon name="info" class="w-4 h-4 text-rose-700 shrink-0" />
                 <span class="truncate">Exceptions</span>
             </a>
             <a href="{{ route('fpo.reconciliation') }}" class="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-[#d4e4d0] bg-[#fafcf7] hover:bg-[#eaf4e8] text-xs font-semibold text-[#14532d] transition-colors">
@@ -143,7 +143,7 @@
                                         @endforeach
                                     </div>
                                 @else
-                                    <span class="text-slate-400">—</span>
+                                    <span class="text-slate-500">—</span>
                                 @endif
                             </td>
                             <td class="py-3 px-4 text-right font-bold text-slate-700 tabular-nums">{{ $mem->share_units }}</td>
@@ -211,6 +211,45 @@
         @endif
     </section>
 
+    <section id="fpo-team" class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs p-4 sm:p-5 space-y-4 mt-5">
+        <div>
+            <h2 class="text-[14px] font-semibold text-[#0c365b]">FPO team</h2>
+            <p class="text-[12px] text-slate-500">The person who tests quality cannot approve it, so keep at least two people here.</p>
+        </div>
+        <ul class="divide-y divide-[#f0f1f3]">
+            @foreach($staff as $person)
+                <li class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                    <div class="min-w-0">
+                        <span class="font-semibold text-slate-800">{{ $person->user?->name }}</span>
+                        <span class="text-slate-500">· {{ $person->user?->email }} · {{ ucwords(str_replace('_', ' ', $person->role_in_fpo)) }}</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <x-dashboard.status-badge :label="ucfirst($person->status)" :status="$person->status" />
+                        @unless($person->is_primary)
+                            <form action="{{ route('fpo.staff-members.status', $person->id) }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="status" value="{{ $person->status === 'active' ? 'inactive' : 'active' }}">
+                                <button type="submit" class="font-semibold hover:underline cursor-pointer {{ $person->status === 'active' ? 'text-rose-700' : 'text-emerald-700' }}">{{ $person->status === 'active' ? 'Deactivate' : 'Reactivate' }}</button>
+                            </form>
+                        @endunless
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+        <form action="{{ route('fpo.staff-members.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-[12px]">
+            @csrf
+            @foreach(['name' => ['text', 'Full name'], 'email' => ['email', 'Email'], 'phone' => ['tel', 'Phone']] as $field => [$type, $label])
+                <input type="{{ $type }}" name="{{ $field }}" value="{{ old($field) }}" required placeholder="{{ $label }}" aria-label="{{ $label }}" class="h-9 rounded-lg border border-[#d6d9de] px-3">
+            @endforeach
+            <select name="role_in_fpo" aria-label="Role" class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2">
+                <option value="ceo">CEO (can approve quality)</option>
+                <option value="board_director">Board director (can approve quality)</option>
+                <option value="staff">Staff (gate, weighing, testing)</option>
+            </select>
+            <button type="submit" class="h-9 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold cursor-pointer">Add to team</button>
+        </form>
+    </section>
+
     {{-- Accessible Modal: Link Member Farmer --}}
     <div id="add-farmer-modal" role="dialog" aria-modal="true" aria-labelledby="add-farmer-modal-title"
          onclick="if(event.target === this) closeFpoModal('add-farmer-modal')"
@@ -224,7 +263,7 @@
             <form action="{{ route('fpo.members.store') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="farmer_identifier" class="block text-xs font-bold text-slate-700 mb-1">Farmer Phone, Email, or User ID <span class="text-rose-600">*</span></label>
+                    <label for="farmer_identifier" class="block text-xs font-bold text-slate-700 mb-1">Farmer Phone, Email, or User ID <span class="text-rose-700">*</span></label>
                     <input type="text" name="farmer_identifier" id="farmer_identifier" required placeholder="e.g. 9876543210 or email" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#15803d]">
                     <p class="text-[11px] text-slate-500 mt-1">Links an existing farmer profile without duplicating records.</p>
                 </div>
@@ -292,25 +331,25 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="modal_district" class="block text-xs font-bold text-slate-700 mb-1">District <span class="text-rose-600">*</span></label>
+                        <label for="modal_district" class="block text-xs font-bold text-slate-700 mb-1">District <span class="text-rose-700">*</span></label>
                         <input type="text" name="district" id="modal_district" value="{{ $organization->district }}" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
                     </div>
                     <div>
-                        <label for="modal_state" class="block text-xs font-bold text-slate-700 mb-1">State <span class="text-rose-600">*</span></label>
+                        <label for="modal_state" class="block text-xs font-bold text-slate-700 mb-1">State <span class="text-rose-700">*</span></label>
                         <input type="text" name="state" id="modal_state" value="{{ $organization->state }}" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
                     </div>
                 </div>
                 <div>
-                    <label for="modal_auth_rep" class="block text-xs font-bold text-slate-700 mb-1">Authorized Representative Name <span class="text-rose-600">*</span></label>
+                    <label for="modal_auth_rep" class="block text-xs font-bold text-slate-700 mb-1">Authorized Representative Name <span class="text-rose-700">*</span></label>
                     <input type="text" name="authorized_representative_name" id="modal_auth_rep" value="{{ $organization->authorized_representative_name }}" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="modal_contact_email" class="block text-xs font-bold text-slate-700 mb-1">Contact Email <span class="text-rose-600">*</span></label>
+                        <label for="modal_contact_email" class="block text-xs font-bold text-slate-700 mb-1">Contact Email <span class="text-rose-700">*</span></label>
                         <input type="email" name="contact_email" id="modal_contact_email" value="{{ $organization->contact_email }}" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
                     </div>
                     <div>
-                        <label for="modal_contact_phone" class="block text-xs font-bold text-slate-700 mb-1">Contact Phone <span class="text-rose-600">*</span></label>
+                        <label for="modal_contact_phone" class="block text-xs font-bold text-slate-700 mb-1">Contact Phone <span class="text-rose-700">*</span></label>
                         <input type="tel" name="contact_phone" id="modal_contact_phone" value="{{ $organization->contact_phone }}" minlength="10" maxlength="20" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono tabular-nums">
                     </div>
                 </div>

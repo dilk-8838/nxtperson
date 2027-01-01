@@ -67,7 +67,7 @@
                     </legend>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="crop_slug" class="block text-xs font-bold text-slate-700 mb-1">Select Crop <span class="text-rose-600">*</span></label>
+                            <label for="crop_slug" class="block text-xs font-bold text-slate-700 mb-1">Select Crop <span class="text-rose-700">*</span></label>
                             <select name="crop_slug" id="crop_slug" required @error('crop_slug') aria-invalid="true" aria-describedby="err-crop_slug" @enderror class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm focus:ring-2 focus:ring-[#15803d] focus:bg-white">
                                 <option value="">-- Choose Crop --</option>
                                 @foreach($crops as $crop)
@@ -79,7 +79,7 @@
                             @error('crop_slug')<p id="err-crop_slug" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label for="variety" class="block text-xs font-bold text-slate-700 mb-1">Crop Variety <span class="text-rose-600">*</span></label>
+                            <label for="variety" class="block text-xs font-bold text-slate-700 mb-1">Crop Variety <span class="text-rose-700">*</span></label>
                             <input type="text" name="variety" id="variety" value="{{ old('variety', $isSellDemo ? 'Shankar-6 Bt' : '') }}" required @error('variety') aria-invalid="true" aria-describedby="err-variety" @enderror placeholder="e.g. Shankar-6, Grand Naine, Kufri Jyoti" class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm focus:ring-2 focus:ring-[#15803d] focus:bg-white">
                             @error('variety')<p id="err-variety" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                         </div>
@@ -94,12 +94,12 @@
                     </legend>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <label for="quantity" class="block text-xs font-bold text-slate-700 mb-1">Quantity <span class="text-rose-600">*</span></label>
+                            <label for="quantity" class="block text-xs font-bold text-slate-700 mb-1">Quantity <span class="text-rose-700">*</span></label>
                             <input type="number" step="0.01" name="quantity" id="quantity" value="{{ old('quantity', $isSellDemo ? '25' : '') }}" required min="0.1" @error('quantity') aria-invalid="true" aria-describedby="err-quantity" @enderror class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm tabular-nums focus:ring-2 focus:ring-[#15803d] focus:bg-white">
                             @error('quantity')<p id="err-quantity" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label for="unit" class="block text-xs font-bold text-slate-700 mb-1">Unit <span class="text-rose-600">*</span></label>
+                            <label for="unit" class="block text-xs font-bold text-slate-700 mb-1">Unit <span class="text-rose-700">*</span></label>
                             <select name="unit" id="unit" required class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm focus:ring-2 focus:ring-[#15803d] focus:bg-white">
                                 <option value="quintal" {{ old('unit', 'quintal') === 'quintal' ? 'selected' : '' }}>Quintal (100 kg)</option>
                                 <option value="tonne" {{ old('unit') === 'tonne' ? 'selected' : '' }}>Tonne (1,000 kg)</option>
@@ -107,7 +107,7 @@
                             </select>
                         </div>
                         <div>
-                            <label for="harvest_date" class="block text-xs font-bold text-slate-700 mb-1">Harvest Date <span class="text-rose-600">*</span></label>
+                            <label for="harvest_date" class="block text-xs font-bold text-slate-700 mb-1">Harvest Date <span class="text-rose-700">*</span></label>
                             <input type="date" name="harvest_date" id="harvest_date" value="{{ old('harvest_date', now()->toDateString()) }}" required class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm focus:ring-2 focus:ring-[#15803d] focus:bg-white">
                         </div>
                     </div>
@@ -117,7 +117,7 @@
                             <input type="number" step="0.01" name="expected_price_per_kg" id="expected_price_per_kg" value="{{ old('expected_price_per_kg') }}" placeholder="e.g. 72.00" class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm tabular-nums focus:ring-2 focus:ring-[#15803d] focus:bg-white">
                         </div>
                         <div>
-                            <label for="farming_method" class="block text-xs font-bold text-slate-700 mb-1">Farming Method <span class="text-rose-600">*</span></label>
+                            <label for="farming_method" class="block text-xs font-bold text-slate-700 mb-1">Farming Method <span class="text-rose-700">*</span></label>
                             <select name="farming_method" id="farming_method" required class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm focus:ring-2 focus:ring-[#15803d] focus:bg-white">
                                 <option value="conventional" {{ old('farming_method') === 'conventional' ? 'selected' : '' }}>Conventional GAP</option>
                                 <option value="organic" {{ old('farming_method') === 'organic' ? 'selected' : '' }}>Certified Organic</option>
@@ -136,7 +136,7 @@
                     </legend>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <label for="district" class="block text-xs font-bold text-slate-700 mb-1">District <span class="text-rose-600">*</span></label>
+                            <label for="district" class="block text-xs font-bold text-slate-700 mb-1">District <span class="text-rose-700">*</span></label>
                             <select name="district" id="district" required class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm focus:ring-2 focus:ring-[#15803d] focus:bg-white">
                                 @foreach($districts as $dist)
                                     <option value="{{ $dist }}" {{ old('district', $farmer->district ?? ($isSellDemo ? 'Rajkot' : '')) === $dist ? 'selected' : '' }}>{{ $dist }}</option>
@@ -148,7 +148,7 @@
                             <input type="text" name="taluka" id="taluka" value="{{ old('taluka', $isSellDemo ? 'Gondal' : '') }}" placeholder="e.g. Gondal, Deesa, Petlad" class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm focus:ring-2 focus:ring-[#15803d] focus:bg-white">
                         </div>
                         <div>
-                            <label for="pincode" class="block text-xs font-bold text-slate-700 mb-1">6-Digit Pincode <span class="text-rose-600">*</span></label>
+                            <label for="pincode" class="block text-xs font-bold text-slate-700 mb-1">6-Digit Pincode <span class="text-rose-700">*</span></label>
                             <input type="text" name="pincode" id="pincode" value="{{ old('pincode', $farmer->pincode ?? ($isSellDemo ? '360001' : '')) }}" required pattern="[0-9]{6}" maxlength="6" @error('pincode') aria-invalid="true" aria-describedby="err-pincode" @enderror class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm font-mono tabular-nums focus:ring-2 focus:ring-[#15803d] focus:bg-white">
                             @error('pincode')<p id="err-pincode" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                         </div>
@@ -159,7 +159,7 @@
                 <fieldset class="p-6 space-y-3">
                     <legend class="text-base font-extrabold text-[#0c365b] flex items-center gap-2.5">
                         <span class="h-6 w-6 rounded-full bg-[#14532d] text-white inline-flex items-center justify-center text-xs tabular-nums">4</span>
-                        <span>Upload Produce Photographs (1 to 5 Images) <span class="text-rose-600">*</span></span>
+                        <span>Upload Produce Photographs (1 to 5 Images) <span class="text-rose-700">*</span></span>
                     </legend>
                     <p class="text-xs text-slate-600">Natural lighting photos (top, side, cross-section). Max 10 MB per file (JPG, PNG, WEBP).</p>
 

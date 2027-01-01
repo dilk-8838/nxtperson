@@ -71,7 +71,7 @@
                     <a href="{{ route('admin.produce.index') }}" class="px-3 py-1.5 rounded-xl font-bold {{ $status === 'all' ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200' }}">
                         All Lots
                     </a>
-                    <a href="{{ route('admin.produce.index', ['status' => 'assessed']) }}" class="px-3 py-1.5 rounded-xl font-bold {{ $status === 'assessed' ? 'bg-amber-600 text-white' : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200' }}">
+                    <a href="{{ route('admin.produce.index', ['status' => 'assessed']) }}" class="px-3 py-1.5 rounded-xl font-bold {{ $status === 'assessed' ? 'bg-amber-700 text-white' : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200' }}">
                         Assessed Queue
                     </a>
                     <a href="{{ route('admin.produce.index', ['status' => 'under_review']) }}" class="px-3 py-1.5 rounded-xl font-bold {{ $status === 'under_review' ? 'bg-indigo-600 text-white' : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200' }}">
@@ -83,7 +83,7 @@
                     <a href="{{ route('admin.produce.index', ['status' => 'purchase_confirmed']) }}" class="px-3 py-1.5 rounded-xl font-bold {{ $status === 'purchase_confirmed' ? 'bg-teal-600 text-white' : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200' }}">
                         Purchase Confirmed
                     </a>
-                    <a href="{{ route('admin.produce.index', ['status' => 'inventory_available']) }}" class="px-3 py-1.5 rounded-xl font-bold {{ $status === 'inventory_available' ? 'bg-emerald-600 text-white' : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200' }}">
+                    <a href="{{ route('admin.produce.index', ['status' => 'inventory_available']) }}" class="px-3 py-1.5 rounded-xl font-bold {{ $status === 'inventory_available' ? 'bg-emerald-700 text-white' : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200' }}">
                         Live Stock
                     </a>
                 </div>
@@ -148,7 +148,7 @@
                                             Grade {{ $lot->approved_grade }}
                                         </span>
                                     @else
-                                        <span class="text-stone-400 italic text-[11px]">Pending</span>
+                                        <span class="text-stone-500 italic text-[11px]">Pending</span>
                                     @endif
                                 </td>
 
@@ -160,7 +160,7 @@
                                             <span class="text-[10px] text-stone-500 block">Sale: ₹{{ number_format((float)$lot->buyer_sale_price_per_kg, 2) }}/kg</span>
                                         @endif
                                     @else
-                                        <span class="text-stone-400 text-[11px]">Unapproved</span>
+                                        <span class="text-stone-500 text-[11px]">Unapproved</span>
                                     @endif
                                 </td>
 
@@ -181,7 +181,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="py-12 text-center text-stone-400 italic">
+                                <td colspan="7" class="py-12 text-center text-stone-500 italic">
                                     No produce lots found in this queue.
                                 </td>
                             </tr>

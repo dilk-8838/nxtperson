@@ -97,6 +97,7 @@ class FpoGateExitController extends Controller
         $vehiclesInside = FpoGateEntry::where('fpo_organization_id', $organization->id)
             ->where('entry_type', FpoGateEntry::ENTRY_TYPE_VEHICLE)
             ->whereNotIn('status', [FpoGateEntry::STATUS_EXITED, FpoGateEntry::STATUS_CANCELLED])
+            ->whereDoesntHave('gateExits', fn ($exit) => $exit->where('status', FpoGateExit::STATUS_EXITED))
             ->get();
 
         return view('pages.fpo-gate-exit-create', compact('gateEntry', 'eligibleOrders', 'vehiclesInside', 'organization'));
@@ -172,7 +173,7 @@ class FpoGateExitController extends Controller
             abort_if(! $user->isAdmin() && (int) $gateEntry->fpo_organization_id !== (int) $organization->id, 403, 'Gate entry does not belong to your FPO organization.');
 
             // If entry is vehicle delivery, cannot exit if already exited
-            Reject::if($gateEntry->status === FpoGateEntry::STATUS_EXITED, 'fpo_gate_entry_id', fn () => "Gate Entry #{$gateEntry->entry_number} vehicle has already exited premises.");
+            Reject::if($gateEntry->hasVehicleLeft(), 'fpo_gate_entry_id', fn () => "Gate Entry #{$gateEntry->entry_number} vehicle has already exited premises.");
         }
 
         $exitNumber = ReferenceNumber::make('EXIT');
@@ -201,7 +202,7 @@ class FpoGateExitController extends Controller
             // If attached to a gate entry, update status to exit_authorized
             if ($exit->fpo_gate_entry_id) {
                 $entry = FpoGateEntry::find($exit->fpo_gate_entry_id);
-                if ($entry) {
+                if ($entry?->isSettled()) {
                     $entry->update(['status' => FpoGateEntry::STATUS_EXIT_AUTHORIZED]);
                 }
             }
@@ -256,7 +257,7 @@ class FpoGateExitController extends Controller
             // Update attached gate entry status
             if ($exit->fpo_gate_entry_id) {
                 $entry = FpoGateEntry::find($exit->fpo_gate_entry_id);
-                if ($entry) {
+                if ($entry?->isSettled()) {
                     $entry->update(['status' => FpoGateEntry::STATUS_EXITED]);
                 }
             }

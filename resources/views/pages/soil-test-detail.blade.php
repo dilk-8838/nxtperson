@@ -17,7 +17,7 @@
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs mb-8">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 mb-6">
                 <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Diagnostic Request Status</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Diagnostic Request Status</span>
                     <h1 class="text-2xl font-black text-[#0c365b]">{{ $soilTestRequest->request_number }}</h1>
                     <p class="text-xs text-slate-500 mt-0.5">Submitted on {{ $soilTestRequest->created_at->format('M d, Y h:i A') }}</p>
                 </div>
@@ -57,8 +57,8 @@
                             $isDone = $stepIdx <= $currentIndex;
                             $isCurrent = $soilTestRequest->status === $key;
                         @endphp
-                        <div class="p-2.5 rounded-2xl border @if($isDone) bg-emerald-50 border-emerald-300 text-emerald-950 font-bold @else bg-slate-50 border-slate-200 text-slate-400 @endif">
-                            <div class="w-6 h-6 mx-auto mb-1 rounded-full @if($isDone) bg-emerald-600 text-white @else bg-slate-200 text-slate-600 @endif flex items-center justify-center text-xs font-bold">
+                        <div class="p-2.5 rounded-2xl border @if($isDone) bg-emerald-50 border-emerald-300 text-emerald-950 font-bold @else bg-slate-50 border-slate-200 text-slate-500 @endif">
+                            <div class="w-6 h-6 mx-auto mb-1 rounded-full @if($isDone) bg-emerald-700 text-white @else bg-slate-200 text-slate-600 @endif flex items-center justify-center text-xs font-bold">
                                 @if($isDone) <x-icon name="check-circle" class="w-4 h-4 inline-block" /> @else {{ $stepIdx + 1 }} @endif
                             </div>
                             <span class="text-[11px] block">{{ $label }}</span>

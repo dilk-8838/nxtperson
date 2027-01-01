@@ -153,7 +153,7 @@
                                         <div class="w-full bg-stone-100 h-1.5 rounded-full overflow-hidden">
                                             <div class="bg-emerald-600 h-full w-4/5 rounded-full"></div>
                                         </div>
-                                        <span class="text-[8px] text-stone-400 block text-right">800 kg Reserved by Adani Agri</span>
+                                        <span class="text-[8px] text-stone-500 block text-right">800 kg Reserved by Saurashtra Agro</span>
                                     </div>
 
                                     {{-- Mock Commercial Order Card --}}
@@ -351,7 +351,7 @@
 
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
-                            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shadow-sm">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center text-2xl shadow-sm">
                                 <x-icon name="bolt" class="w-4 h-4 inline-block" />
                             </div>
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-200 text-emerald-950 border border-emerald-300">
@@ -613,7 +613,7 @@
 
                         {{-- Direct URL Fallback Card with Copy Link --}}
                         <div class="p-3.5 rounded-2xl bg-[#071f37]/80 border border-white/15 space-y-2">
-                            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+                            <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
                                 Direct Destination Link:
                             </span>
                             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -686,11 +686,11 @@
                     Reach out to our agritech support team or talk directly to our senior advisory experts.
                 </p>
                 <div class="pt-1 flex items-center justify-center gap-3">
-                    <a href="{{ route('advisory.expert') }}" class="text-xs font-bold text-[#0c365b] hover:text-[#00875a] underline">
+                    <a href="{{ route('advisory.expert') }}" class="text-xs font-bold text-[#0c365b] hover:text-[#007a51] underline">
                         Talk to Agri Expert →
                     </a>
                     <span class="text-stone-300">•</span>
-                    <a href="{{ route('about') }}" class="text-xs font-bold text-[#0c365b] hover:text-[#00875a] underline">
+                    <a href="{{ route('about') }}" class="text-xs font-bold text-[#0c365b] hover:text-[#007a51] underline">
                         About NxTPerson →
                     </a>
                 </div>

@@ -115,13 +115,13 @@
 
                     <div class="p-5 sm:p-6 border-r border-[#d4e4d0] space-y-1">
                         <dt class="text-xs font-semibold text-slate-500">Dew Point</dt>
-                        <dd class="text-base font-bold text-slate-400 pt-1">Unavailable</dd>
+                        <dd class="text-base font-bold text-slate-500 pt-1">Unavailable</dd>
                         <dd class="text-[11px] text-slate-500">Not provided by feed</dd>
                     </div>
 
                     <div class="p-5 sm:p-6 space-y-1">
                         <dt class="text-xs font-semibold text-slate-500">UV Radiation</dt>
-                        <dd class="text-base font-bold text-slate-400 pt-1">Unavailable</dd>
+                        <dd class="text-base font-bold text-slate-500 pt-1">Unavailable</dd>
                         <dd class="text-[11px] text-slate-500">Not provided by feed</dd>
                     </div>
                 </dl>
@@ -189,7 +189,7 @@
                                 <td class="py-3.5 px-4 font-bold text-slate-900">{{ $fc['day'] }}</td>
                                 <td class="py-3.5 px-4">
                                     <div class="flex items-center gap-2">
-                                        <x-icon :name="str_contains($fc['icon'] ?? '', 'sun') ? 'sun' : 'cloud-sun'" class="w-4 h-4 text-amber-600 shrink-0" />
+                                        <x-icon :name="str_contains($fc['icon'] ?? '', 'sun') ? 'sun' : 'cloud-sun'" class="w-4 h-4 text-amber-700 shrink-0" />
                                         <span class="font-medium text-slate-700">{{ $fc['condition'] ?? 'Condition unavailable' }}</span>
                                     </div>
                                 </td>
@@ -212,7 +212,7 @@
                     <article class="border border-[#d4e4d0] rounded-lg p-3.5 bg-[#fafcf7] space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="font-bold text-sm text-slate-900 flex items-center gap-2">
-                                <x-icon :name="str_contains($fc['icon'] ?? '', 'sun') ? 'sun' : 'cloud-sun'" class="w-4 h-4 text-amber-600" />
+                                <x-icon :name="str_contains($fc['icon'] ?? '', 'sun') ? 'sun' : 'cloud-sun'" class="w-4 h-4 text-amber-700" />
                                 <span>{{ $fc['day'] }}</span>
                             </span>
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ ($fc['spray'] ?? '') === 'Optimal' ? 'bg-[#eaf4e8] text-[#14532d]' : 'bg-slate-200 text-slate-700' }}">

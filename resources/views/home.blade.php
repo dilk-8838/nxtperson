@@ -22,7 +22,7 @@
             </div>
             <h2 class="text-3xl sm:text-4xl lg:text-[2.5rem] font-extrabold text-[#0c365b] tracking-tight leading-[1.15]">
                 {{ __('messages.home_corporate.verticals_heading_1') }}
-                <span class="block text-[#00875a] mt-1">{{ __('messages.home_corporate.verticals_heading_2') }}</span>
+                <span class="block text-[#007a51] mt-1">{{ __('messages.home_corporate.verticals_heading_2') }}</span>
             </h2>
             <p class="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed max-w-2xl mx-auto">
                 {{ __('messages.home_corporate.verticals_subtitle') }}
@@ -136,21 +136,21 @@
                         <ul class="pt-2 space-y-2 text-xs font-semibold text-[#292524]">
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-[#c65d21] shrink-0"></span>
-                                <a href="{{ route('products.food-packaging') }}#bagasse" class="hover:text-[#c65d21] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v3_item_1') }}</a>
+                                <a href="{{ route('products.food-packaging') }}#bagasse" class="hover:text-[#b0511a] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v3_item_1') }}</a>
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-[#c65d21] shrink-0"></span>
-                                <a href="{{ route('products.food-packaging') }}#paper" class="hover:text-[#c65d21] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v3_item_2') }}</a>
+                                <a href="{{ route('products.food-packaging') }}#paper" class="hover:text-[#b0511a] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v3_item_2') }}</a>
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="h-1.5 w-1.5 rounded-full bg-[#c65d21] shrink-0"></span>
-                                <a href="{{ route('products.food-packaging') }}#aluminium" class="hover:text-[#c65d21] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v3_item_3') }}</a>
+                                <a href="{{ route('products.food-packaging') }}#aluminium" class="hover:text-[#b0511a] focus-visible:outline-hidden focus-visible:underline transition-colors">{{ __('site.home.v3_item_3') }}</a>
                             </li>
                         </ul>
                     </div>
                 </div>
                 <div class="px-6 sm:px-7 pb-6 sm:pb-7 pt-5 border-t border-[#e5d5bc]">
-                    <a href="{{ route('services.food-packaging') }}" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#c65d21] hover:bg-[#292524] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#c65d21]">
+                    <a href="{{ route('services.food-packaging') }}" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#b0511a] hover:bg-[#292524] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#c65d21]">
                         <span>{{ __('site.home.v3_cta') }}</span>
                     </a>
                 </div>
@@ -177,12 +177,12 @@
                 <p class="text-xs text-slate-600 mt-0.5">{{ __('site.home.stat_2_sub') }}</p>
             </div>
             <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-                <div class="text-3xl sm:text-4xl font-extrabold text-[#00875a]">3</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-[#007a51]">3</div>
                 <div class="text-sm font-bold text-slate-800 mt-1">{{ __('site.home.stat_3_label') }}</div>
                 <p class="text-xs text-slate-600 mt-0.5">{{ __('site.home.stat_3_sub') }}</p>
             </div>
             <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-                <div class="text-3xl sm:text-4xl font-extrabold text-[#00875a]">2026</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-[#007a51]">2026</div>
                 <div class="text-sm font-bold text-slate-800 mt-1">{{ __('site.home.stat_4_label') }}</div>
                 <p class="text-xs text-slate-600 mt-0.5">{{ __('site.home.stat_4_sub') }}</p>
             </div>
@@ -204,7 +204,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 items-start">
             <!-- 1. Better Market Access -->
             <div class="flex items-start gap-3">
-                <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center shrink-0">
+                <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center shrink-0">
                     <x-icon name="leaf" class="w-5 h-5" />
                 </div>
                 <div>
@@ -215,7 +215,7 @@
 
             <!-- 2. Transparent Trade -->
             <div class="flex items-start gap-3">
-                <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center shrink-0">
+                <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center shrink-0">
                     <x-icon name="shield-check" class="w-5 h-5" />
                 </div>
                 <div>
@@ -226,7 +226,7 @@
 
             <!-- 3. Higher Productivity -->
             <div class="flex items-start gap-3">
-                <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center shrink-0">
+                <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center shrink-0">
                     <x-icon name="trending-up" class="w-5 h-5" />
                 </div>
                 <div>
@@ -237,7 +237,7 @@
 
             <!-- 4. Climate Resilience -->
             <div class="flex items-start gap-3">
-                <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center shrink-0">
+                <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center shrink-0">
                     <x-icon name="sprout" class="w-5 h-5" />
                 </div>
                 <div>
@@ -248,7 +248,7 @@
 
             <!-- 5. Stronger Value Chain -->
             <div class="flex items-start gap-3 sm:col-span-2 lg:col-span-1">
-                <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center shrink-0">
+                <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center shrink-0">
                     <x-icon name="handshake" class="w-5 h-5" />
                 </div>
                 <div>

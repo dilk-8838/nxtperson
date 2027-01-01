@@ -11,7 +11,7 @@ Pages always use `<x-icon name="..." />`; the switch decides which set is drawn.
 
 ## When the client has decided
 
-**Keeping classic:** delete `config/icons.php`, `resources/css/icons-illustrated.css` (and its `@import` in `app.css`), `components/icon-illustrated.blade.php`, `components/icon-badge.blade.php`, `pages/partials/about-values-illustrated.blade.php` and the `@if` around it in `pages/about.blade.php`; then replace `components/icon.blade.php` with `icon-classic.blade.php`. Or simply `git revert` the commit named `K38-ICONS`.
+**Keeping classic:** delete `config/icons.php`, `resources/css/icons-illustrated.css` (and its `@import` in `app.css`), `components/icon-illustrated.blade.php`, `components/icon-badge.blade.php`, `pages/partials/about-values-illustrated.blade.php` and the `@if` around it in `pages/about.blade.php`; then replace `components/icon.blade.php` with `icon-classic.blade.php`.
 
 **Keeping illustrated:** delete `components/icon-classic.blade.php`, the `@else` branches in `components/icon.blade.php` and `pages/about.blade.php`, and the `style` setting.
 

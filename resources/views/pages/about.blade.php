@@ -2,6 +2,7 @@
 
 @section('title', __('pages.about.title'))
 @section('meta_description', __('pages.about.meta_description'))
+@section('footer_top_spacing', 'none')
 
 @section('content')
 <div class="bg-white text-slate-900 antialiased">
@@ -51,7 +52,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
                 <div class="lg:col-span-7 space-y-6">
                     <div class="space-y-3">
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#00875a]">{{ __('pages.about.profile_eyebrow') }}</p>
+                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('pages.about.profile_eyebrow') }}</p>
                         <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight leading-[1.14]">
                             {{ __('pages.about.profile_heading') }}
                         </h2>
@@ -68,7 +69,7 @@
                             <x-icon name="leaf" class="w-5 h-5 text-[#15803d] shrink-0" />
                             <span>{{ __('extra.about.tagline') }}</span>
                         </div>
-                        <a href="#verticals" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#0c365b] hover:text-[#00875a] transition-colors">
+                        <a href="#verticals" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#0c365b] hover:text-[#007a51] transition-colors">
                             <span>{{ __('extra.about.explore_verticals') }}</span>
                             <x-icon name="arrow-right" class="w-4 h-4" />
                         </a>
@@ -82,7 +83,7 @@
                         </div>
                         <div>
                             <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wide">{{ __('extra.about.fact_vert') }}</dt>
-                            <dd class="text-2xl sm:text-3xl font-extrabold text-[#00875a] tabular-nums mt-1">3</dd>
+                            <dd class="text-2xl sm:text-3xl font-extrabold text-[#007a51] tabular-nums mt-1">3</dd>
                         </div>
                         <div>
                             <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wide">{{ __('extra.about.fact_focus') }}</dt>
@@ -232,7 +233,7 @@
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
                 <div class="lg:col-span-5 space-y-3">
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#00875a]">{{ __('l3.about_story.eyebrow') }}</p>
+                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('l3.about_story.eyebrow') }}</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight leading-[1.15]">
                         {{ __('l3.about_story.heading') }}
                     </h2>
@@ -296,7 +297,7 @@
     <section id="verticals" class="py-16 sm:py-20 bg-white border-b border-slate-200">
         <div class="agri-container">
             <div class="max-w-2xl mb-12 space-y-2">
-                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#00875a]">{{ __('l3.about_story.vert_eyebrow') }}</p>
+                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('l3.about_story.vert_eyebrow') }}</p>
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
                     {{ __('l3.about_story.vert_heading') }}
                 </h2>
@@ -354,18 +355,18 @@
                         <img src="{{ asset('images/generated/hero-packaging.webp') }}" alt="{{ __('site.home.v3_title') }}" width="1344" height="756" loading="lazy" decoding="async" class="w-full h-48 object-cover">
                     </div>
                     <div class="lg:col-span-5 space-y-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-[#c65d21]">{{ __('l3.about_story.v3_kicker') }}</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#b0511a]">{{ __('l3.about_story.v3_kicker') }}</span>
                         <h3 class="text-2xl font-extrabold text-[#292524]">{{ __('site.home.v3_title') }}</h3>
                         <p class="text-sm text-slate-600 leading-relaxed">
                             {{ __('l3.about_story.v3_desc') }}
                         </p>
                     </div>
                     <div class="lg:col-span-3 flex flex-col sm:flex-row lg:flex-col gap-3 lg:items-end">
-                        <a href="{{ route('services.food-packaging') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#c65d21] hover:bg-[#9a4617] text-white text-sm font-bold transition-colors">
+                        <a href="{{ route('services.food-packaging') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#b0511a] hover:bg-[#9a4617] text-white text-sm font-bold transition-colors">
                             <span>{{ __('l3.about_story.v3_cta') }}</span>
                             <x-icon name="arrow-right" class="w-4 h-4" />
                         </a>
-                        <a href="#about-problem-tabs" class="text-xs font-semibold text-[#c65d21] hover:underline">{{ __('l3.about_story.view_challenges') }}</a>
+                        <a href="#about-problem-tabs" class="text-xs font-semibold text-[#b0511a] hover:underline">{{ __('l3.about_story.view_challenges') }}</a>
                     </div>
                 </article>
             </div>
@@ -382,7 +383,7 @@
                 {{-- Left 5 cols: People, Profit & Planet --}}
                 <div class="lg:col-span-5 space-y-6">
                     <div class="space-y-2">
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#00875a]">{{ __('l3.about_story.tbl_eyebrow') }}</p>
+                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('l3.about_story.tbl_eyebrow') }}</p>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
                             {{ __('extra.about.philosophy_heading') }}
                         </h2>
@@ -393,7 +394,7 @@
 
                     <ol class="divide-y divide-slate-200 border-y border-slate-200">
                         <li class="py-5 flex gap-4">
-                            <span class="text-lg font-extrabold text-[#00875a] tabular-nums shrink-0">01</span>
+                            <span class="text-lg font-extrabold text-[#007a51] tabular-nums shrink-0">01</span>
                             <div class="space-y-1">
                                 <h3 class="text-base font-extrabold text-[#0c365b]">{{ __('extra.about.pillar_people_t') }}</h3>
                                 <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.pillar_people_d') }}</p>
@@ -449,7 +450,7 @@
                             <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.val_sustainability_d') }}</p>
                         </div>
                         <div class="p-6 sm:p-7 space-y-2.5">
-                            <x-icon name="lightbulb" class="w-5 h-5 text-[#c65d21]" />
+                            <x-icon name="lightbulb" class="w-5 h-5 text-[#b0511a]" />
                             <h3 class="text-lg font-extrabold text-[#0c365b]">{{ __('extra.about.val_innovation_t') }}</h3>
                             <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.val_innovation_d') }}</p>
                         </div>
@@ -466,7 +467,7 @@
             {{-- Leadership Team --}}
             <div class="space-y-10">
                 <div class="max-w-2xl space-y-2">
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#00875a]">{{ __('extra.about.leadership_eyebrow') }}</p>
+                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('extra.about.leadership_eyebrow') }}</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
                         {{ __('extra.about.leadership_heading') }}
                     </h2>
@@ -587,12 +588,12 @@
                     <p class="text-xs text-slate-500">Active enterprise and sector rollouts</p>
                 </div>
                 <div class="p-6 sm:p-8 space-y-1">
-                    <div class="text-3xl sm:text-4xl font-extrabold text-[#00875a] tabular-nums">3</div>
+                    <div class="text-3xl sm:text-4xl font-extrabold text-[#007a51] tabular-nums">3</div>
                     <div class="text-sm font-bold text-slate-800">Business Verticals</div>
                     <p class="text-xs text-slate-500">IT &amp; Technology, Agriculture &amp; Packaging</p>
                 </div>
                 <div class="p-6 sm:p-8 space-y-1">
-                    <div class="text-3xl sm:text-4xl font-extrabold text-[#00875a] tabular-nums">2026</div>
+                    <div class="text-3xl sm:text-4xl font-extrabold text-[#007a51] tabular-nums">2026</div>
                     <div class="text-sm font-bold text-slate-800">Established</div>
                     <p class="text-xs text-slate-500">AI, Technology &amp; Innovation Startup</p>
                 </div>
@@ -601,7 +602,7 @@
             <div class="space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                     <div>
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#00875a]">Collaborative Reach</p>
+                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">Collaborative Reach</p>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">Partner Ecosystem</h2>
                     </div>
                     <p class="text-xs sm:text-sm text-slate-600 max-w-md">

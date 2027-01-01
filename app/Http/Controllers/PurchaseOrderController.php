@@ -157,7 +157,7 @@ class PurchaseOrderController extends Controller
         }
 
         if ($isStructuredOrder && $newStatus === PurchaseOrder::STATUS_DELIVERED) {
-            app(PurchaseOrderLifecycleService::class)->assertEligibleForFullDelivery($order, 'status');
+            app(PurchaseOrderLifecycleService::class)->assertEligibleForFullDelivery($order, 'status', $user);
         }
 
         DB::transaction(function () use ($order, $newStatus, $previousStatus, $validated, $user) {
@@ -277,7 +277,8 @@ class PurchaseOrderController extends Controller
         $user = $this->getActiveUser();
         $this->authorize('updateStatus', [$order, PurchaseOrder::STATUS_CONFIRMED]);
 
-        $lifecycleService->acceptOrder($order, $user, $request->input('notes'));
+        $notes = $request->validate(['notes' => ['nullable', 'string', 'max:500']])['notes'] ?? null;
+        $lifecycleService->acceptOrder($order, $user, $notes);
 
         return redirect()->route('orders.show', $order->id)
             ->with('success', "Purchase Order #{$order->po_number} confirmed.");

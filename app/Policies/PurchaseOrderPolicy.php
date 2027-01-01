@@ -111,6 +111,11 @@ class PurchaseOrderPolicy
         return (int) $po->buyer_id === (int) $user->id;
     }
 
+    public function confirmReceipt(User $user, PurchaseOrder $po): bool
+    {
+        return $user->isAdmin() || $this->isBuyer($user, $po);
+    }
+
     /**
      * Determine whether the user can update the purchase order status.
      * Enforces strict counterparty role boundaries:

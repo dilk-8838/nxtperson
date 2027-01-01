@@ -254,7 +254,7 @@ class PlatformUpgradeSeeder extends Seeder
                     'additional_charges' => 12000.00,
                     'tax_amount' => 0.00,
                     'total_amount' => 792000.00,
-                    'delivery_address' => 'Adani Agri Logistics Hub, Terminal 3, Mundra Road, Rajkot, Gujarat',
+                    'delivery_address' => 'Saurashtra Agro Logistics Hub, Terminal 3, Mundra Road, Rajkot, Gujarat',
                     'delivery_district' => 'Rajkot',
                     'status' => PurchaseOrder::STATUS_CONFIRMED,
                     'payment_status' => PurchaseOrder::PAYMENT_ESCROW_HELD,

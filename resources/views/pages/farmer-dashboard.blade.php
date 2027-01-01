@@ -69,7 +69,7 @@
                             <div class="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200">
                                 <div class="bg-gradient-to-r from-[#0c365b] to-[#00875a] h-full rounded-full transition-all duration-500" style="width: {{ $profile->completionPercentage() }}%;"></div>
                             </div>
-                            <span class="text-xs font-bold text-[#00875a] shrink-0">{{ $profile->completionPercentage() }}% Profile Completed</span>
+                            <span class="text-xs font-bold text-[#007a51] shrink-0">{{ $profile->completionPercentage() }}% Profile Completed</span>
                         </div>
                     </div>
                 </div>
@@ -263,19 +263,19 @@
 
                     <div class="grid grid-cols-2 gap-2 text-xs bg-stone-50 p-3 rounded-2xl mb-4">
                         <div>
-                            <span class="text-[10px] text-stone-400 uppercase font-bold block">Humidity</span>
+                            <span class="text-[10px] text-stone-500 uppercase font-bold block">Humidity</span>
                             <span class="font-bold text-stone-800">{{ $weather['humidity'] }}%</span>
                         </div>
                         <div>
-                            <span class="text-[10px] text-stone-400 uppercase font-bold block">Wind</span>
+                            <span class="text-[10px] text-stone-500 uppercase font-bold block">Wind</span>
                             <span class="font-bold text-stone-800">{{ $weather['wind_speed'] }} km/h ({{ $weather['wind_direction'] ?? 'NW' }})</span>
                         </div>
                         <div>
-                            <span class="text-[10px] text-stone-400 uppercase font-bold block">Rain Chance</span>
+                            <span class="text-[10px] text-stone-500 uppercase font-bold block">Rain Chance</span>
                             <span class="font-bold text-stone-800">{{ $weather['rainfall_probability'] }}%</span>
                         </div>
                         <div>
-                            <span class="text-[10px] text-stone-400 uppercase font-bold block">Soil Moisture</span>
+                            <span class="text-[10px] text-stone-500 uppercase font-bold block">Soil Moisture</span>
                             <span class="font-bold text-stone-800">{{ $weather['soil_moisture'] ?? 'N/A' }}</span>
                         </div>
                     </div>
@@ -318,8 +318,8 @@
                     @else
                         <div class="text-center py-4 text-xs text-slate-500 bg-slate-50 rounded-2xl border border-slate-100">
                             <p class="font-bold text-slate-700">No FPO Linked Yet</p>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Join a local Farmer Producer Co. to pool harvests and access wholesale seed pricing.</p>
-                            <a href="{{ route('solutions.digital-farmer') }}" class="inline-block mt-2 text-xs font-bold text-[#00875a] hover:underline">Explore FPOs →</a>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Join a local Farmer Producer Co. to pool harvests and access wholesale seed pricing.</p>
+                            <a href="{{ route('solutions.digital-farmer') }}" class="inline-block mt-2 text-xs font-bold text-[#007a51] hover:underline">Explore FPOs →</a>
                         </div>
                     @endif
                 </div>
@@ -344,7 +344,7 @@
                                 <div class="text-right">
                                     <div class="font-extrabold text-emerald-800 text-sm">₹{{ number_format($m->modal_price) }}</div>
                                     @if(! empty($m->trend_percentage))
-                                        <div class="text-[10px] text-emerald-600 font-bold">{{ $m->trend_percentage }}</div>
+                                        <div class="text-[10px] text-emerald-700 font-bold">{{ $m->trend_percentage }}</div>
                                     @endif
                                 </div>
                             </div>
@@ -365,7 +365,7 @@
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold text-[#0c365b]">Edit Farm Land & Crop Profile</h3>
-            <button type="button" onclick="document.getElementById('edit-farmer-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">×</button>
+            <button type="button" onclick="document.getElementById('edit-farmer-modal').classList.add('hidden')" class="text-slate-500 hover:text-slate-600 text-xl font-bold">×</button>
         </div>
 
         <form action="{{ route('farmer.profile.update') }}" method="POST" class="space-y-4">

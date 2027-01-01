@@ -27,8 +27,9 @@
                 </a>
             @endif
             @can('accept', $quotation)
-                <form action="{{ route('quotations.accept', $quotation->id) }}" method="POST" data-confirm="Accept this quotation? This locks in stock and issues a Purchase Order.">
+                <form action="{{ route('quotations.accept', $quotation->id) }}" method="POST" class="flex flex-wrap items-center gap-2" data-confirm="Accept this quotation? This locks in stock and issues a Purchase Order.">
                     @csrf
+                    <x-deliver-to />
                     <button type="submit" class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-semibold cursor-pointer">
                         Accept Quotation &amp; Issue PO
                     </button>
@@ -68,7 +69,7 @@
                         </p>
                     </div>
                 </div>
-                <a href="{{ route('orders.show', $quotation->purchaseOrder->id) }}" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition">
+                <a href="{{ route('orders.show', $quotation->purchaseOrder->id) }}" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition">
                     View PO #{{ $quotation->purchaseOrder->po_number }} &rarr;
                 </a>
             </div>

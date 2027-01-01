@@ -26,22 +26,22 @@
         {{-- 1. Metrics & Statistics Bar --}}
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs">
-                <span class="text-[10px] uppercase font-bold text-stone-400 block tracking-wider">Total Ratings</span>
+                <span class="text-[10px] uppercase font-bold text-stone-500 block tracking-wider">Total Ratings</span>
                 <span class="text-2xl font-black text-stone-900">{{ $stats['total'] }}</span>
             </div>
 
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs">
-                <span class="text-[10px] uppercase font-bold text-stone-400 block tracking-wider">Avg Platform Score</span>
-                <span class="text-2xl font-black text-emerald-700 inline-flex items-center gap-1">{{ $stats['average_rating'] }}<x-icon name="star" class="w-5 h-5 text-amber-500" /></span>
+                <span class="text-[10px] uppercase font-bold text-stone-500 block tracking-wider">Avg Platform Score</span>
+                <span class="text-2xl font-black text-emerald-700 inline-flex items-center gap-1">{{ $stats['average_rating'] }}<x-icon name="star" class="w-5 h-5 text-amber-700" /></span>
             </div>
 
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs">
-                <span class="text-[10px] uppercase font-bold text-amber-600 block tracking-wider">Pending Moderation</span>
+                <span class="text-[10px] uppercase font-bold text-amber-700 block tracking-wider">Pending Moderation</span>
                 <span class="text-2xl font-black text-amber-700">{{ $stats['pending_moderation'] }}</span>
             </div>
 
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs">
-                <span class="text-[10px] uppercase font-bold text-rose-600 block tracking-wider">Disputed Ratings</span>
+                <span class="text-[10px] uppercase font-bold text-rose-700 block tracking-wider">Disputed Ratings</span>
                 <span class="text-2xl font-black text-rose-700">{{ $stats['disputed'] }}</span>
             </div>
 
@@ -51,7 +51,7 @@
             </div>
 
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs">
-                <span class="text-[10px] uppercase font-bold text-stone-400 block tracking-wider">Reported Reviews</span>
+                <span class="text-[10px] uppercase font-bold text-stone-500 block tracking-wider">Reported Reviews</span>
                 <span class="text-2xl font-black text-stone-800">{{ $stats['reported'] }}</span>
             </div>
         </div>
@@ -61,7 +61,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <div>
                     <label class="block text-[11px] font-bold text-stone-600 mb-1">Moderation Status</label>
-                    <select name="status" class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800">
+                    <select aria-label="Moderation Status" name="status" class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800">
                         <option value="all">All Statuses</option>
                         <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Published (Active in Scores)</option>
                         <option value="pending_moderation" {{ request('status') === 'pending_moderation' ? 'selected' : '' }}>Pending Moderation</option>
@@ -73,7 +73,7 @@
 
                 <div>
                     <label class="block text-[11px] font-bold text-stone-600 mb-1">Entity Type</label>
-                    <select name="entity_type" class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800">
+                    <select aria-label="Entity Type" name="entity_type" class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800">
                         <option value="all">All Entities</option>
                         <option value="farmer" {{ request('entity_type') === 'farmer' ? 'selected' : '' }}>Farmer Accounts</option>
                         <option value="buyer" {{ request('entity_type') === 'buyer' ? 'selected' : '' }}>Buyer Accounts</option>
@@ -85,7 +85,7 @@
 
                 <div>
                     <label class="block text-[11px] font-bold text-stone-600 mb-1">Star Score</label>
-                    <select name="score" class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800">
+                    <select aria-label="Star Score" name="score" class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800">
                         <option value="">Any Score</option>
                         @for($s = 5; $s >= 1; $s--)
                             <option value="{{ $s }}" {{ request('score') == $s ? 'selected' : '' }}>{{ $s }} {{ Str::plural('Star', $s) }}</option>
@@ -95,7 +95,7 @@
 
                 <div>
                     <label class="block text-[11px] font-bold text-stone-600 mb-1">Evidence Required</label>
-                    <select name="has_evidence" class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800">
+                    <select aria-label="Evidence Required" name="has_evidence" class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800">
                         <option value="">All Reviews</option>
                         <option value="1" {{ request('has_evidence') === '1' ? 'selected' : '' }}>With Photographic Evidence</option>
                     </select>
@@ -134,7 +134,7 @@
                                     <div class="font-extrabold text-stone-900">
                                         #{{ $rating->id }} &bull; {{ $rating->getTargetDisplayName() }}
                                     </div>
-                                    <span class="text-[10px] text-stone-400 capitalize">
+                                    <span class="text-[10px] text-stone-500 capitalize">
                                         Category: {{ str_replace('_', ' ', $rating->getTargetEntityCategory()) }}
                                     </span>
                                 </td>
@@ -143,17 +143,17 @@
                                     <div class="font-bold text-stone-800">
                                         {{ $rating->reviewer?->name ?? 'Verified User' }}
                                     </div>
-                                    <span class="text-[10px] text-stone-400">
+                                    <span class="text-[10px] text-stone-500">
                                         {{ $rating->reviewer?->role ? ucfirst($rating->reviewer->role) : 'Participant' }} &bull; 
                                         PO #{{ $rating->transaction_id }}
                                     </span>
                                 </td>
 
                                 <td class="py-3.5 px-4">
-                                    <div class="flex text-amber-500 font-bold text-xs gap-0.5">
+                                    <div class="flex text-amber-700 font-bold text-xs gap-0.5">
                                         @for($s = 1; $s <= 5; $s++)
                                             @if($s <= $rating->overall_rating)
-                                                <x-icon name="star" class="w-3.5 h-3.5 text-amber-500" />
+                                                <x-icon name="star" class="w-3.5 h-3.5 text-amber-700" />
                                             @else
                                                 <x-icon name="star-outline" class="w-3.5 h-3.5 text-stone-300" />
                                             @endif
@@ -168,7 +168,7 @@
                                             <x-icon name="camera" class="w-4 h-4 inline-block" /> {{ $rating->evidence->count() }} Attached
                                         </span>
                                     @else
-                                        <span class="text-[10px] text-stone-400 italic">No files</span>
+                                        <span class="text-[10px] text-stone-500 italic">No files</span>
                                     @endif
                                 </td>
 
@@ -190,7 +190,7 @@
                                         {{ ucfirst(str_replace('_', ' ', $rating->status)) }}
                                     </span>
                                     @if($rating->activeDispute)
-                                        <span class="block text-[9px] text-rose-600 font-bold mt-1"><x-icon name="info" class="w-4 h-4 inline-block" /> Active Dispute</span>
+                                        <span class="block text-[9px] text-rose-700 font-bold mt-1"><x-icon name="info" class="w-4 h-4 inline-block" /> Active Dispute</span>
                                     @endif
                                 </td>
 

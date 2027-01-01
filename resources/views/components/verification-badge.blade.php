@@ -4,7 +4,7 @@
 
 @if($variant === 'verified')
     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#e6f6ee] text-[#065f46] border border-emerald-300">
-        <x-icon name="shield-check" class="w-3.5 h-3.5 text-[#00875a]" />
+        <x-icon name="shield-check" class="w-3.5 h-3.5 text-[#007a51]" />
         <span>{{ __('extra.badges.verified') }}</span>
     </span>
 @else

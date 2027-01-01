@@ -12,7 +12,7 @@
             <nav class="flex items-center gap-2 text-xs text-[#3f5a47]" aria-label="{{ __('site.nav_ui.breadcrumb_aria') }}">
                 <a href="{{ route('home') }}" class="hover:text-[#15803d] transition-colors">{{ __('messages.nav.home') }}</a>
                 <span aria-hidden="true">/</span>
-                <span class="text-[#3f5a47]/80">{{ __('pages.agriculture.breadcrumb_parent') }}</span>
+                <span class="text-[#3f5a47]">{{ __('pages.agriculture.breadcrumb_parent') }}</span>
                 <span aria-hidden="true">/</span>
                 <span class="text-[#14532d] font-bold">{{ __('pages.agriculture.breadcrumb_current') }}</span>
             </nav>
@@ -46,101 +46,101 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 <a href="{{ route('services.agriculture.farmer') }}" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#00875a] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div class="space-y-2">
-                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center">
+                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center">
                             <x-icon name="smartphone" class="w-5 h-5" />
                         </div>
                         <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.agriculture.c1_t') }}</h3>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ __('pages.agriculture.c1_d') }}</p>
                     </div>
-                    <span class="mt-4 text-xs font-bold text-[#00875a]">{{ __('pages.agriculture.c1_cta') }}</span>
+                    <span class="mt-4 text-xs font-bold text-[#007a51]">{{ __('pages.agriculture.c1_cta') }}</span>
                 </a>
 
                 <a href="{{ route('services.agriculture.agripreneur') }}" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#00875a] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div class="space-y-2">
-                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center">
+                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center">
                             <x-icon name="users" class="w-5 h-5" />
                         </div>
                         <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.agriculture.c2_t') }}</h3>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ __('pages.agriculture.c2_d') }}</p>
                     </div>
-                    <span class="mt-4 text-xs font-bold text-[#00875a]">{{ __('pages.agriculture.c2_cta') }}</span>
+                    <span class="mt-4 text-xs font-bold text-[#007a51]">{{ __('pages.agriculture.c2_cta') }}</span>
                 </a>
 
                 <a href="{{ route('services.agriculture.institutional-buyers') }}" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#00875a] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div class="space-y-2">
-                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center">
+                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center">
                             <x-icon name="building" class="w-5 h-5" />
                         </div>
                         <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.agriculture.c3_t') }}</h3>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ __('pages.agriculture.c3_d') }}</p>
                     </div>
-                    <span class="mt-4 text-xs font-bold text-[#00875a]">{{ __('pages.agriculture.c3_cta') }}</span>
+                    <span class="mt-4 text-xs font-bold text-[#007a51]">{{ __('pages.agriculture.c3_cta') }}</span>
                 </a>
 
                 <a href="{{ route('suppliers.directory') }}" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#00875a] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div class="space-y-2">
-                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center">
+                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center">
                             <x-icon name="store" class="w-5 h-5" />
                         </div>
                         <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.agriculture.c4_t') }}</h3>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ __('pages.agriculture.c4_d') }}</p>
                     </div>
-                    <span class="mt-4 text-xs font-bold text-[#00875a]">{{ __('pages.agriculture.c4_cta') }}</span>
+                    <span class="mt-4 text-xs font-bold text-[#007a51]">{{ __('pages.agriculture.c4_cta') }}</span>
                 </a>
 
                 <a href="{{ route('products.index') }}" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#00875a] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div class="space-y-2">
-                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center">
+                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center">
                             <x-icon name="shopping-bag" class="w-5 h-5" />
                         </div>
                         <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.agriculture.c5_t') }}</h3>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ __('pages.agriculture.c5_d') }}</p>
                     </div>
-                    <span class="mt-4 text-xs font-bold text-[#00875a]">{{ __('pages.agriculture.c5_cta') }}</span>
+                    <span class="mt-4 text-xs font-bold text-[#007a51]">{{ __('pages.agriculture.c5_cta') }}</span>
                 </a>
 
                 <a href="{{ route('marketplace.index') }}" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#00875a] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div class="space-y-2">
-                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center">
+                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center">
                             <x-icon name="shopping-cart" class="w-5 h-5" />
                         </div>
                         <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.agriculture.c6_t') }}</h3>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ __('pages.agriculture.c6_d') }}</p>
                     </div>
-                    <span class="mt-4 text-xs font-bold text-[#00875a]">{{ __('pages.agriculture.c6_cta') }}</span>
+                    <span class="mt-4 text-xs font-bold text-[#007a51]">{{ __('pages.agriculture.c6_cta') }}</span>
                 </a>
 
                 <a href="{{ route('partner-network.centres') }}" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#00875a] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div class="space-y-2">
-                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center">
+                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center">
                             <x-icon name="truck" class="w-5 h-5" />
                         </div>
                         <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.agriculture.c7_t') }}</h3>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ __('pages.agriculture.c7_d') }}</p>
                     </div>
-                    <span class="mt-4 text-xs font-bold text-[#00875a]">{{ __('pages.agriculture.c7_cta') }}</span>
+                    <span class="mt-4 text-xs font-bold text-[#007a51]">{{ __('pages.agriculture.c7_cta') }}</span>
                 </a>
 
                 <a href="{{ route('mandi.index') }}" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#00875a] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div class="space-y-2">
-                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center">
+                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center">
                             <x-icon name="trending-up" class="w-5 h-5" />
                         </div>
                         <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.agriculture.c8_t') }}</h3>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ __('pages.agriculture.c8_d') }}</p>
                     </div>
-                    <span class="mt-4 text-xs font-bold text-[#00875a]">{{ __('pages.agriculture.c8_cta') }}</span>
+                    <span class="mt-4 text-xs font-bold text-[#007a51]">{{ __('pages.agriculture.c8_cta') }}</span>
                 </a>
 
                 <a href="{{ route('soil.index') }}" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#00875a] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div class="space-y-2">
-                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center">
+                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center">
                             <x-icon name="microscope" class="w-5 h-5" />
                         </div>
                         <h3 class="text-base font-bold text-[#0c365b]">{{ __('pages.agriculture.c9_t') }}</h3>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ __('pages.agriculture.c9_d') }}</p>
                     </div>
-                    <span class="mt-4 text-xs font-bold text-[#00875a]">{{ __('pages.agriculture.c9_cta') }}</span>
+                    <span class="mt-4 text-xs font-bold text-[#007a51]">{{ __('pages.agriculture.c9_cta') }}</span>
                 </a>
             </div>
         </div>

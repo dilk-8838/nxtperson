@@ -11,7 +11,7 @@
             <span aria-hidden="true">/</span>
             <a href="{{ route('services.agriculture') }}" class="hover:text-[#15803d] transition-colors">Agriculture</a>
             <span aria-hidden="true">/</span>
-            <span class="text-[#3f5a47]/80">Farmer Services</span>
+            <span class="text-[#3f5a47]">Farmer Services</span>
             <span aria-hidden="true">/</span>
             <span class="text-[#14532d] font-bold">Know Your Soil</span>
         </nav>
@@ -47,7 +47,7 @@
                     <div class="pt-2 flex flex-wrap items-center gap-3">
                         <button type="button"
                                 onclick="openBooking(null, this)"
-                                class="min-h-[48px] px-6 py-3 rounded-lg bg-[#c65d21] hover:bg-[#9a4617] text-white font-extrabold text-sm sm:text-base transition-colors inline-flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden cursor-pointer">
+                                class="min-h-[48px] px-6 py-3 rounded-lg bg-[#b0511a] hover:bg-[#9a4617] text-white font-extrabold text-sm sm:text-base transition-colors inline-flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden cursor-pointer">
                             <x-icon name="microscope" class="w-5 h-5 text-white" />
                             <span>Book a Request</span>
                         </button>
@@ -108,7 +108,7 @@
                 </li>
                 <li class="lg:px-6 space-y-2 relative">
                     <div class="flex items-center gap-3">
-                        <span class="w-8 h-8 rounded-full bg-[#c65d21] text-white font-extrabold flex items-center justify-center text-xs tabular-nums shrink-0">03</span>
+                        <span class="w-8 h-8 rounded-full bg-[#b0511a] text-white font-extrabold flex items-center justify-center text-xs tabular-nums shrink-0">03</span>
                         <h3 class="text-base font-extrabold text-[#0c365b]">Laboratory Testing</h3>
                     </div>
                     <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-11">NABL-accredited diagnostic analysis for N-P-K, pH, EC, Zinc, Iron, and Organic Carbon content.</p>
@@ -161,7 +161,7 @@
                     <div>
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-[#15803d]">Complete Panel</span>
-                            <span class="px-2.5 py-0.5 rounded bg-[#c65d21] text-white font-bold text-[10px] uppercase tracking-wider">Most Popular</span>
+                            <span class="px-2.5 py-0.5 rounded bg-[#b0511a] text-white font-bold text-[10px] uppercase tracking-wider">Most Popular</span>
                         </div>
                         <h3 class="text-xl font-extrabold text-[#14532d] mt-1">Comprehensive Micronutrient</h3>
                         <p class="my-4 border-y border-[#d4e4d0] py-3">
@@ -220,7 +220,7 @@
                 </div>
                 <button type="button"
                         onclick="openBooking(null, this)"
-                        class="min-h-[44px] px-5 py-2.5 bg-[#c65d21] hover:bg-[#9a4617] text-white font-bold rounded-lg text-xs sm:text-sm transition-colors inline-flex items-center justify-center gap-2 shrink-0 focus-visible:ring-2 focus-visible:ring-[#c65d21] cursor-pointer">
+                        class="min-h-[44px] px-5 py-2.5 bg-[#b0511a] hover:bg-[#9a4617] text-white font-bold rounded-lg text-xs sm:text-sm transition-colors inline-flex items-center justify-center gap-2 shrink-0 focus-visible:ring-2 focus-visible:ring-[#c65d21] cursor-pointer">
                     <x-icon name="microscope" class="w-4 h-4 text-white" />
                     <span>Book a Request</span>
                 </button>
@@ -332,7 +332,7 @@
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-[#d4e4d0] max-h-[90vh] flex flex-col overflow-hidden">
         <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#fafcf7]">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#c65d21]">Farmer Sourcing Service</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#b0511a]">Farmer Sourcing Service</span>
                 <h2 id="booking-modal-title" class="text-lg sm:text-xl font-extrabold text-[#14532d] flex items-center gap-2">
                     <x-icon name="microscope" class="w-5 h-5 text-[#15803d]" />
                     <span>Book a Soil Testing Request</span>
@@ -454,7 +454,7 @@
                 <button type="button" onclick="closeBooking()" class="min-h-[40px] px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs transition-colors cursor-pointer">
                     Cancel
                 </button>
-                <button type="submit" class="min-h-[40px] px-6 py-2 bg-[#c65d21] hover:bg-[#9a4617] text-white font-extrabold rounded-lg text-xs transition-colors cursor-pointer">
+                <button type="submit" class="min-h-[40px] px-6 py-2 bg-[#b0511a] hover:bg-[#9a4617] text-white font-extrabold rounded-lg text-xs transition-colors cursor-pointer">
                     Submit Booking Request
                 </button>
             </div>

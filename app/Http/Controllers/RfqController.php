@@ -293,6 +293,7 @@ class RfqController extends Controller
     {
         $this->getActiveUser();
         $this->authorize('update', $rfq);
+        Reject::if(! $rfq->isOpen(), 'rfq', 'Only an open request can be closed.');
 
         $rfq->update(['status' => Rfq::STATUS_CLOSED]);
 

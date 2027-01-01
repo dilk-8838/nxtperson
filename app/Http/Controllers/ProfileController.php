@@ -96,6 +96,10 @@ class ProfileController extends Controller
     {
         $user = $this->getActiveUser();
 
+        if (is_string($request->input('phone'))) {
+            $request->merge(['phone' => preg_replace('/[^0-9]/', '', $request->input('phone'))]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],

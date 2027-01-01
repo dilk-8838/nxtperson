@@ -114,6 +114,19 @@ class FpoGateEntry extends Model
         return $this->belongsTo(FpoCollectiveListing::class, 'fpo_collective_listing_id');
     }
 
+    /**
+     * The lorry often leaves before the lab has finished. Its exit may only close an entry that has nothing left to decide.
+     */
+    public function isSettled(): bool
+    {
+        return in_array($this->status, [self::STATUS_REJECTED, self::STATUS_INVENTORY_POSTED, self::STATUS_EXIT_AUTHORIZED, self::STATUS_CANCELLED], true);
+    }
+
+    public function hasVehicleLeft(): bool
+    {
+        return $this->status === self::STATUS_EXITED || $this->gateExits()->where('status', FpoGateExit::STATUS_EXITED)->exists();
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(FpoGateEntryItem::class, 'fpo_gate_entry_id');
@@ -203,7 +216,7 @@ class FpoGateEntry extends Model
             self::STATUS_QUALITY_PENDING_APPROVAL => 'bg-yellow-100 text-yellow-900 border-yellow-300 font-bold',
             self::STATUS_APPROVED => 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold',
             self::STATUS_PARTIALLY_ACCEPTED => 'bg-teal-50 text-teal-800 border-teal-300 font-semibold',
-            self::STATUS_INVENTORY_POSTED => 'bg-emerald-600 text-white border-emerald-700 font-bold',
+            self::STATUS_INVENTORY_POSTED => 'bg-emerald-700 text-white border-emerald-700 font-bold',
             self::STATUS_EXIT_AUTHORIZED => 'bg-cyan-100 text-cyan-800 border-cyan-300',
             self::STATUS_EXITED => 'bg-stone-200 text-stone-700 border-stone-300',
             self::STATUS_REJECTED, self::STATUS_CANCELLED => 'bg-rose-100 text-rose-800 border-rose-300 font-bold',

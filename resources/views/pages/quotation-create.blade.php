@@ -92,7 +92,7 @@
                     <div class="flex gap-2">
                         <input type="number" step="0.01" name="quoted_quantity" id="quoted_quantity" value="{{ old('quoted_quantity', $rfq->quantity) }}" required min="0.1" max="10000000"
                             class="flex-1 rounded-xl bg-[#f8f9fb] border border-[#d6d9de] px-4 py-2.5 text-[#0c365b] focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
-                        <input type="text" name="unit" id="unit" value="{{ old('unit', $rfq->unit) }}" required
+                        <input aria-label="Unit" type="text" name="unit" id="unit" value="{{ old('unit', $rfq->unit) }}" required
                             class="w-28 rounded-xl bg-[#f8f9fb] border border-[#d6d9de] px-3 py-2.5 text-[#0c365b] focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-center">
                     </div>
                     <span class="text-xs text-slate-500 mt-1 block">Specify how much volume you are committing to supply.</span>
@@ -194,7 +194,7 @@
                 <a href="{{ route('rfqs.show', $rfq->id) }}" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-[#d6d9de] transition">
                     Cancel
                 </a>
-                <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 transition">
+                <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-lg shadow-emerald-900/30 transition">
                     Submit Quotation &rarr;
                 </button>
             </div>

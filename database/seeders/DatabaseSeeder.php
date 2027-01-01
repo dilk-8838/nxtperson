@@ -179,7 +179,7 @@ class DatabaseSeeder extends Seeder
         $buyer = User::updateOrCreate(
             ['email' => 'buyer.procurement@demo.nxtperson.farm'],
             [
-                'name' => 'Adani Agri Fresh / Saurashtra Agro (Demo Buyer)',
+                'name' => 'Saurashtra Agro (Demo Buyer)',
                 'phone' => '9876543240',
                 'role' => 'buyer',
                 'status' => 'active',

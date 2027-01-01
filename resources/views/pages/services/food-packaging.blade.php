@@ -10,9 +10,9 @@
     <div class="bg-[#efe4d2]/80 border-b border-[#e5d5bc] py-3">
         <div class="agri-container">
             <nav class="flex items-center gap-2 text-xs text-[#5c534a]" aria-label="{{ __('site.nav_ui.breadcrumb_aria') }}">
-                <a href="{{ route('home') }}" class="hover:text-[#c65d21] transition-colors">{{ __('messages.nav.home') }}</a>
+                <a href="{{ route('home') }}" class="hover:text-[#b0511a] transition-colors">{{ __('messages.nav.home') }}</a>
                 <span aria-hidden="true">/</span>
-                <span class="text-[#5c534a]/80">{{ __('pages.food_packaging.breadcrumb_parent') }}</span>
+                <span class="text-[#5c534a]">{{ __('pages.food_packaging.breadcrumb_parent') }}</span>
                 <span aria-hidden="true">/</span>
                 <span class="text-[#292524] font-bold">{{ __('pages.food_packaging.breadcrumb_current') }}</span>
             </nav>
@@ -25,13 +25,13 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div class="lg:col-span-6 space-y-5 theme-fade-up">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#efe4d2] text-[#292524] border border-[#d4bc99] text-xs font-bold uppercase tracking-wider">
-                        <x-icon name="package" class="w-4 h-4 text-[#c65d21]" />
+                        <x-icon name="package" class="w-4 h-4 text-[#b0511a]" />
                         <span>{{ __('pages.food_packaging.badge') }}</span>
                     </div>
 
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#292524] tracking-tight leading-[1.14]">
                         {{ __('messages.pages_public.pack_h1_1') }}
-                        <span class="text-[#c65d21] block mt-1">{{ __('messages.pages_public.pack_h1_2') }}</span>
+                        <span class="text-[#b0511a] block mt-1">{{ __('messages.pages_public.pack_h1_2') }}</span>
                     </h1>
 
                     <p class="text-base sm:text-lg text-[#5c534a] leading-relaxed max-w-xl">
@@ -39,7 +39,7 @@
                     </p>
 
                     <div class="flex flex-wrap items-center gap-3 pt-2">
-                        <a href="{{ route('products.food-packaging') }}" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#c65d21] hover:bg-[#292524] text-white font-bold text-sm shadow-md shadow-orange-950/15 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#c65d21]">
+                        <a href="{{ route('products.food-packaging') }}" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#b0511a] hover:bg-[#292524] text-white font-bold text-sm shadow-md shadow-orange-950/15 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#c65d21]">
                             <span>{{ __('pages.food_packaging.cta_browse') }}</span>
                         </a>
                         <a href="{{ route('contact.index') }}" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-white hover:bg-[#efe4d2]/60 text-[#292524] font-bold text-sm border border-[#d4bc99] transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#c65d21]">
@@ -81,7 +81,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <article id="bagasse" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#00875a]/60 transition-colors flex flex-col justify-between space-y-4">
                     <div class="space-y-3">
-                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#00875a] flex items-center justify-center">
+                        <div class="h-10 w-10 rounded-xl bg-[#e6f6ee] text-[#007a51] flex items-center justify-center">
                             <x-icon name="leaf" class="w-5 h-5" />
                         </div>
                         <h3 class="text-lg font-bold text-[#0c365b]">{{ __('pages.food_packaging.c1_t') }}</h3>
@@ -94,12 +94,12 @@
                             <li>• {{ __('extra.pack_items.meal_trays') }}</li>
                         </ul>
                     </div>
-                    <a href="{{ route('products.food-packaging') }}#bagasse" class="text-xs font-bold text-[#00875a] hover:underline">{{ __('pages.food_packaging.c1_cta') }}</a>
+                    <a href="{{ route('products.food-packaging') }}#bagasse" class="text-xs font-bold text-[#007a51] hover:underline">{{ __('pages.food_packaging.c1_cta') }}</a>
                 </article>
 
                 <article id="paper" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-orange-400 transition-colors flex flex-col justify-between space-y-4">
                     <div class="space-y-3">
-                        <div class="h-10 w-10 rounded-xl bg-[#fff4ea] text-[#ea580c] flex items-center justify-center">
+                        <div class="h-10 w-10 rounded-xl bg-[#fff4ea] text-[#c2410c] flex items-center justify-center">
                             <x-icon name="file-text" class="w-5 h-5" />
                         </div>
                         <h3 class="text-lg font-bold text-[#0c365b]">{{ __('pages.food_packaging.c2_t') }}</h3>
@@ -112,7 +112,7 @@
                             <li>• {{ __('extra.pack_items.paper_bowls') }}</li>
                         </ul>
                     </div>
-                    <a href="{{ route('products.food-packaging') }}#paper" class="text-xs font-bold text-[#ea580c] hover:underline">{{ __('pages.food_packaging.c2_cta') }}</a>
+                    <a href="{{ route('products.food-packaging') }}#paper" class="text-xs font-bold text-[#c2410c] hover:underline">{{ __('pages.food_packaging.c2_cta') }}</a>
                 </article>
 
                 <article id="aluminium" class="p-6 rounded-2xl bg-white border border-slate-200 hover:border-slate-400 transition-colors flex flex-col justify-between space-y-4">
@@ -184,7 +184,7 @@
                     <p class="text-sm text-slate-700 leading-relaxed">
                         {{ __('pages.food_packaging.bulk_desc') }}
                     </p>
-                    <a href="{{ route('contact.index') }}" class="min-h-[44px] w-full inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#ea580c] hover:bg-orange-700 text-white font-bold text-sm transition-colors">
+                    <a href="{{ route('contact.index') }}" class="min-h-[44px] w-full inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#c2410c] hover:bg-orange-700 text-white font-bold text-sm transition-colors">
                         {{ __('pages.food_packaging.bulk_cta') }}
                     </a>
                 </div>

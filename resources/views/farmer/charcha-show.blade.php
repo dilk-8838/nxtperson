@@ -15,7 +15,7 @@
             <form action="{{ route('farmer.charcha.report', $post) }}" method="POST" onsubmit="return confirm('Do you want to report this post to agricultural moderators?');">
                 @csrf
                 <input type="hidden" name="reason" value="User flagged inappropriate or misleading agronomic advice">
-                <button type="submit" class="text-xs text-stone-400 hover:text-red-600 transition-colors">
+                <button type="submit" class="text-xs text-stone-500 hover:text-red-600 transition-colors">
                     <x-icon name="bell" class="w-4 h-4 inline-block" /> Report
                 </button>
             </form>
@@ -77,7 +77,7 @@
                 @csrf
                 <button type="submit" 
                         class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-bold transition-all {{ $isLiked ? 'text-red-600 bg-red-50/50 border-red-200' : 'text-stone-700' }}">
-                    <span><x-icon name="star" class="w-4 h-4 inline-block {{ $isLiked ? 'text-amber-500' : '' }}" /></span>
+                    <span><x-icon name="star" class="w-4 h-4 inline-block {{ $isLiked ? 'text-amber-700' : '' }}" /></span>
                     <span>{{ $post->likes_count }}</span>
                     <span>{{ __('messages.farmer_app.like') }}</span>
                 </button>
@@ -145,7 +145,7 @@
                                 </span>
                             @endif
                         </div>
-                        <span class="text-[10px] text-stone-400">{{ $comment->created_at->diffForHumans() }}</span>
+                        <span class="text-[10px] text-stone-500">{{ $comment->created_at->diffForHumans() }}</span>
                     </div>
                     <p class="text-xs sm:text-sm text-stone-700 leading-relaxed pl-9 whitespace-pre-line">
                         {{ $comment->content }}
@@ -164,7 +164,7 @@
             <label class="block text-xs font-bold text-stone-700 mb-1.5">
                 Add Your Reply or Experience
             </label>
-            <textarea name="content" 
+            <textarea aria-label="Add Your Reply or Experience" name="content" 
                       rows="3" 
                       required
                       placeholder="Type your agricultural advice or experience here (Gujarati, Hindi, English)..." 

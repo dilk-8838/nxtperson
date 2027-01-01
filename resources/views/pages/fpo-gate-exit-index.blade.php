@@ -20,7 +20,7 @@
             <a href="{{ route('fpo.gate-entries.index') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
                 Gate Entries
             </a>
-            <a href="{{ route('fpo.gate-exits.create') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-[12px] font-semibold text-white">
+            <a href="{{ route('fpo.gate-exits.create') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-[12px] font-semibold text-white">
                 + Authorize Gate Exit
             </a>
         </x-slot:actions>
@@ -54,11 +54,11 @@
         <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] p-5">
             <form method="GET" action="{{ route('fpo.gate-exits.index') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div class="sm:col-span-2">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search Exit Number, Vehicle Number, Driver..."
+                    <input aria-label="Search Exit Number, Vehicle Number, Driver..." type="text" name="search" value="{{ request('search') }}" placeholder="Search Exit Number, Vehicle Number, Driver..."
                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                 </div>
                 <div>
-                    <select name="movement_type" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                    <select aria-label="Movement type" name="movement_type" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                         <option value="">All Movement Types</option>
                         <option value="order_dispatch" {{ request('movement_type') === 'order_dispatch' ? 'selected' : '' }}>Buyer Order Dispatch</option>
                         <option value="transfer" {{ request('movement_type') === 'transfer' ? 'selected' : '' }}>Center Transfer</option>
@@ -67,7 +67,7 @@
                     </select>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-xl text-xs transition">
+                    <button type="submit" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-3 rounded-xl text-xs transition">
                         Filter
                     </button>
                     @if(request()->hasAny(['search', 'movement_type', 'status']))
@@ -139,7 +139,7 @@
                                     @if($exit->status === \App\Models\FpoGateExit::STATUS_AUTHORIZED)
                                         <form method="POST" action="{{ route('fpo.gate-exits.confirm-exit', $exit->id) }}" class="inline-block">
                                             @csrf
-                                            <button type="submit" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500">
+                                            <button type="submit" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800">
                                                 Confirm Physical Exit &rarr;
                                             </button>
                                         </form>

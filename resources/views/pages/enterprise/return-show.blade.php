@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $return->return_number }}</p>
-    <p class="text-[10.5px] text-slate-400 truncate">{{ str_replace('_', ' ', ucfirst($return->status)) }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ str_replace('_', ' ', ucfirst($return->status)) }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -40,7 +40,7 @@
             <li @class([
                 'px-3 py-2 rounded-xl border font-semibold flex items-center gap-2',
                 'bg-emerald-50 border-emerald-300 text-emerald-900' => $done,
-                'bg-white border-[#e3e5e8] text-slate-400' => ! $done,
+                'bg-white border-[#e3e5e8] text-slate-500' => ! $done,
             ])>
                 <span class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 tabular-nums {{ $done ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-600' }}">{{ $num }}</span>
                 <span class="truncate">{{ $label }}</span>
@@ -114,7 +114,7 @@
                     <label for="ret-qa-notes" class="block text-[11px] font-medium text-slate-700 mb-1">QA Findings &amp; Moisture / Damage Notes</label>
                     <input id="ret-qa-notes" type="text" name="inspection_notes" placeholder="QA findings & moisture/damage notes" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                 </div>
-                <button type="submit" class="h-9 px-4 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer">Record QA Inspection</button>
+                <button type="submit" class="h-9 px-4 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold cursor-pointer">Record QA Inspection</button>
             </form>
         @endcan
     @elseif(in_array($return->status, ['inspected', 'rejected'], true) && ! $return->posted_to_ledger)

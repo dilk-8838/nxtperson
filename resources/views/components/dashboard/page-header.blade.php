@@ -11,7 +11,7 @@
 
 <header class="pb-1 flex flex-col gap-2">
     @if(!empty($breadcrumbs))
-        <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-1.5 text-[11px] font-medium text-slate-500">
+        <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-1.5 text-[11px] font-medium text-slate-600">
             @foreach($breadcrumbs as $crumb)
                 @if(!$loop->first)
                     <svg class="w-3 h-3 text-slate-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -39,7 +39,7 @@
                 @endif
             </div>
             @if($context || $description)
-                <div class="flex items-center flex-wrap gap-x-3 gap-y-0.5 text-[12px] text-slate-500">
+                <div class="flex items-center flex-wrap gap-x-3 gap-y-0.5 text-[12px] text-slate-600">
                     @if($context)
                         <span class="font-medium text-slate-600 truncate">{{ $context }}</span>
                     @endif

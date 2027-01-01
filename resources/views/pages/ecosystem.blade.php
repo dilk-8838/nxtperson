@@ -53,7 +53,7 @@
                     <div class="h-16 w-16 mx-auto rounded-full bg-white flex items-center justify-center p-2.5 mb-3 shadow-md hover:scale-105 transition-transform">
                         <x-logo variant="icon-only" size="md" />
                     </div>
-                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-[#00875a] bg-emerald-950/40 px-3 py-1 rounded-full border border-emerald-500/30 inline-block mb-2">Central Ecosystem Hub</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-300 bg-emerald-950/40 px-3 py-1 rounded-full border border-emerald-500/30 inline-block mb-2">Central Ecosystem Hub</span>
                     <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">NxTPerson Private Limited</h2>
                     <p class="text-xs text-slate-200 mt-2 max-w-md mx-auto">
                         Unified digital platform orchestrating data, AI quality grading, advisory intelligence, and marketplace transactions across all participants.

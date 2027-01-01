@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=820">
     <title>Print Gate Entry Report — {{ $entry->entry_number }} — NxtPerson Agritech</title>
     @vite(['resources/css/app.css'])
     <style>
@@ -22,7 +22,7 @@
                 &larr; Back to Entry Report
             </a>
             <div class="flex items-center gap-2">
-                <button onclick="window.print()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg shadow transition">
+                <button onclick="window.print()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-lg shadow transition">
                     <x-icon name="file-text" class="w-4 h-4 inline-block" />️ Print Report
                 </button>
             </div>
@@ -118,7 +118,7 @@
                                 <td class="p-2">{{ $wm->discrepancy_flag ? $wm->discrepancy_percentage.'% variance' : 'In Tolerance' }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="p-3 text-center text-slate-400">No weightment recorded.</td></tr>
+                            <tr><td colspan="6" class="p-3 text-center text-slate-500">No weightment recorded.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -147,7 +147,7 @@
                 </div>
             </div>
 
-            <div class="text-[10px] text-slate-400 text-center border-t border-slate-100 pt-3">
+            <div class="text-[10px] text-slate-500 text-center border-t border-slate-100 pt-3">
                 Generated via NxtPerson Agritech Operations &bull; Certified Record &bull; {{ $generatedAt->format('d M Y, h:i A') }}
             </div>
         </div>

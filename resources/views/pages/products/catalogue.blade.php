@@ -103,7 +103,7 @@
                     'card' => 'bg-white border-[#e5d5bc] hover:border-[#c65d21]',
                     'topBar' => 'bg-[#c65d21]',
                     'badge' => 'bg-[#efe4d2] text-[#292524] border-[#d4bc99]',
-                    'link' => 'text-[#c65d21]',
+                    'link' => 'text-[#b0511a]',
                 ],
                 default => [
                     'section' => 'bg-[#fafcf7] border-b border-[#d4e4d0]',

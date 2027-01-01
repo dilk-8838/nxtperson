@@ -191,12 +191,17 @@ class QuotationController extends Controller
     /**
      * Buyer accepts quotation: locks RFQ, commits inventory, and creates Purchase Order.
      */
-    public function accept(Quotation $quotation)
+    public function accept(Request $request, Quotation $quotation)
     {
         $user = $this->getActiveUser();
         $this->authorize('accept', $quotation);
 
-        $purchaseOrder = \App\Support\SqliteSerializedWrite::run(function () use ($quotation, $user) {
+        // Optional: receive the goods at a warehouse the buyer's own company operates.
+        $warehouseId = $request->validate(['warehouse_id' => ['nullable', 'integer']])['warehouse_id'] ?? null;
+        $warehouse = $warehouseId ? $user->procurementWarehouses()->find($warehouseId) : null;
+        Reject::if($warehouseId && ! $warehouse, 'warehouse_id', 'Choose one of your own active warehouses.');
+
+        $purchaseOrder = \App\Support\SqliteSerializedWrite::run(function () use ($quotation, $user, $warehouse) {
             // 1. Concurrency-safe row locking
             $lockedQuote = Quotation::where('id', $quotation->id)->lockForUpdate()->firstOrFail();
             $lockedRfq = Rfq::where('id', $quotation->rfq_id)->lockForUpdate()->firstOrFail();
@@ -235,6 +240,8 @@ class QuotationController extends Controller
 
             return app(\App\Services\PurchaseOrderLifecycleService::class)->createDirectOrder($buyer, [
                 'quotation_id' => $lockedQuote->id,
+                'buyer_organization_id' => $warehouse?->operator_buyer_org_id,
+                'warehouse_id' => $warehouse?->id,
                 'rfq_id' => $lockedRfq->id,
                 'error_key' => 'quotation',
                 'seller_user_id' => $lockedQuote->seller_user_id,
@@ -243,7 +250,7 @@ class QuotationController extends Controller
                 'fpo_organization_id' => $lockedQuote->fpo_organization_id,
                 'tax_amount' => (float) ($lockedQuote->tax_amount ?? 0),
                 'additional_charges' => (float) ($lockedQuote->additional_charges ?? 0),
-                'delivery_address' => $lockedRfq->delivery_address ?: "{$lockedRfq->delivery_district}, Gujarat",
+                'delivery_address' => $warehouse?->address ?: $lockedRfq->delivery_address ?: "{$lockedRfq->delivery_district}, Gujarat",
                 'delivery_district' => $lockedRfq->delivery_district,
                 'estimated_delivery_date' => $lockedQuote->estimated_delivery_date,
                 'payment_terms' => 'Standard Commercial Terms (Payment due within 15 days of verified delivery)',

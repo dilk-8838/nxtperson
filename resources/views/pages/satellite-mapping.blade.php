@@ -9,7 +9,7 @@
         <nav class="flex items-center gap-2 text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:text-[#0c365b] transition-colors">Home</a>
             <span>/</span>
-            <span class="text-slate-400">Services</span>
+            <span class="text-slate-500">Services</span>
             <span>/</span>
             <span class="text-[#0c365b] font-bold">Satellite-Based Land Mapping</span>
         </nav>
@@ -56,7 +56,7 @@
             <div class="flex items-center gap-2 max-w-full bg-white p-2.5 rounded-2xl border border-slate-200 shadow-2xs">
                 <span class="text-xs font-bold text-slate-500 ml-1 shrink-0">Enrolled Parcel:</span>
                 <form method="GET" action="{{ route('satellite.index') }}" id="parcel-form" class="min-w-0">
-                    <select name="parcel" onchange="document.getElementById('parcel-form').submit()" class="w-full text-xs font-bold rounded-xl border border-slate-300 py-1.5 px-3 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900 cursor-pointer">
+                    <select aria-label="Parcel" name="parcel" onchange="document.getElementById('parcel-form').submit()" class="w-full text-xs font-bold rounded-xl border border-slate-300 py-1.5 px-3 focus:ring-2 focus:ring-[#0c365b] bg-slate-50 text-slate-900 cursor-pointer">
                         @foreach($parcels as $p)
                             <option value="{{ $p->parcel_code }}" @if($selectedParcel && $selectedParcel->parcel_code === $p->parcel_code) selected @endif>
                                 {{ $p->parcel_code }} — {{ $p->crop_name }} ({{ $p->district }}, {{ $p->area_acres }} Ac)
@@ -75,7 +75,7 @@
                     <!-- Layer Switcher Bar -->
                     <div class="p-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
                         <div class="flex items-center gap-1.5 font-bold text-slate-700">
-                            <x-icon name="satellite" class="w-4 h-4 text-[#00875a]" />
+                            <x-icon name="satellite" class="w-4 h-4 text-[#007a51]" />
                             <span>Map Layer:</span>
                         </div>
                         <div class="flex items-center gap-1.5" id="layer-toggles">
@@ -113,7 +113,7 @@
                     @if($selectedParcel)
                     <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
                         <div>
-                            <span class="text-[11px] font-mono font-bold text-[#00875a] uppercase">Cadastral Record</span>
+                            <span class="text-[11px] font-mono font-bold text-[#007a51] uppercase">Cadastral Record</span>
                             <h2 class="text-xl font-black text-[#0c365b]">{{ $selectedParcel->farm_name }}</h2>
                         </div>
                         <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
@@ -126,11 +126,11 @@
                         <!-- Parcel Identifier & Area -->
                         <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                             <div>
-                                <span class="text-slate-400 block text-[10px] font-bold uppercase">Parcel Code</span>
+                                <span class="text-slate-500 block text-[10px] font-bold uppercase">Parcel Code</span>
                                 <span class="font-mono font-bold text-[#0c365b] text-sm">{{ $selectedParcel->parcel_code }}</span>
                             </div>
                             <div>
-                                <span class="text-slate-400 block text-[10px] font-bold uppercase">Total Surveyed Area</span>
+                                <span class="text-slate-500 block text-[10px] font-bold uppercase">Total Surveyed Area</span>
                                 <span class="font-bold text-slate-800 text-sm">
                                     {{ $selectedParcel->area_acres }} Acres 
                                     <span class="text-[10px] text-slate-500 font-normal">({{ number_format($selectedParcel->area_acres * 0.404686, 2) }} Ha)</span>
@@ -140,7 +140,7 @@
 
                         <!-- Location & Administrative Boundaries -->
                         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                            <span class="text-slate-400 block text-[10px] font-bold uppercase">Geographic Location</span>
+                            <span class="text-slate-500 block text-[10px] font-bold uppercase">Geographic Location</span>
                             <p class="font-semibold text-slate-800">
                                 Village: {{ $selectedParcel->village }}, Taluka: {{ $selectedParcel->taluka }}, District: {{ $selectedParcel->district }}, Gujarat
                             </p>
@@ -151,7 +151,7 @@
 
                         <!-- Soil & Irrigation Information -->
                         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                            <span class="text-slate-400 block text-[10px] font-bold uppercase">Soil & Agronomic Profile</span>
+                            <span class="text-slate-500 block text-[10px] font-bold uppercase">Soil & Agronomic Profile</span>
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-600">Soil Texture / Type:</span>
                                 <span class="font-bold text-slate-800">{{ $selectedParcel->soil_type }}</span>
@@ -164,7 +164,7 @@
 
                         <!-- Crop & Phenological Stage -->
                         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                            <span class="text-slate-400 block text-[10px] font-bold uppercase">Enrolled Crop</span>
+                            <span class="text-slate-500 block text-[10px] font-bold uppercase">Enrolled Crop</span>
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-600">Cultivated Crop:</span>
                                 <span class="font-bold text-slate-900">{{ $selectedParcel->crop_name }}</span>
@@ -185,12 +185,12 @@
                                 <div class="bg-white p-2.5 rounded-xl border border-purple-100 shadow-2xs">
                                     <span class="text-[10px] text-slate-500 block">Mean NDVI (Canopy Vigor)</span>
                                     <span class="text-lg font-black text-emerald-700 font-mono">{{ $selectedParcel->ndvi_mean ?? '0.680' }}</span>
-                                    <span class="text-[9px] text-slate-400 block">Healthy Canopy (>0.50)</span>
+                                    <span class="text-[9px] text-slate-500 block">Healthy Canopy (>0.50)</span>
                                 </div>
                                 <div class="bg-white p-2.5 rounded-xl border border-purple-100 shadow-2xs">
                                     <span class="text-[10px] text-slate-500 block">NDWI (Water Content)</span>
                                     <span class="text-lg font-black text-blue-700 font-mono">{{ $selectedParcel->ndwi_mean ?? '0.410' }}</span>
-                                    <span class="text-[9px] text-slate-400 block">Moisture Adequate</span>
+                                    <span class="text-[9px] text-slate-500 block">Moisture Adequate</span>
                                 </div>
                             </div>
                         </div>
@@ -215,7 +215,7 @@
                                 onclick="document.getElementById('enrol-modal').classList.remove('hidden')" 
                                 id="request-mapping-modal-btn"
                                 class="w-full py-2.5 bg-slate-50 hover:bg-slate-100 text-[#0c365b] border border-slate-300 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-pointer">
-                            <x-icon name="satellite" class="w-4 h-4 text-[#00875a]" />
+                            <x-icon name="satellite" class="w-4 h-4 text-[#007a51]" />
                             <span>Request Satellite Land Mapping for New Parcel</span>
                         </button>
                     </div>
@@ -255,39 +255,6 @@
             } else {
                 polygonLayer.setStyle({ fillColor: '#00875a', fillOpacity: 0.25, color: '#ff7a00' });
             }
-        }
-    };
-
-    window.handleEnrolSubmit = function(e) {
-        e.preventDefault();
-        const btn = document.getElementById('enrol-submit-btn');
-        const spinner = document.getElementById('enrol-btn-spinner');
-        const icon = document.getElementById('enrol-btn-icon');
-        const text = document.getElementById('enrol-btn-text');
-        const msg = document.getElementById('enrol-success-msg');
-
-        if (btn && msg) {
-            btn.disabled = true;
-            if (spinner) spinner.classList.remove('hidden');
-            if (icon) icon.classList.add('hidden');
-            if (text) text.textContent = 'Processing Geofencing...';
-
-            setTimeout(function() {
-                btn.classList.add('hidden');
-                msg.classList.remove('hidden');
-
-                setTimeout(function() {
-                    const modal = document.getElementById('enrol-modal');
-                    if (modal) modal.classList.add('hidden');
-
-                    btn.disabled = false;
-                    btn.classList.remove('hidden');
-                    if (spinner) spinner.classList.add('hidden');
-                    if (icon) icon.classList.remove('hidden');
-                    if (text) text.textContent = 'Submit for Satellite Mapping';
-                    msg.classList.add('hidden');
-                }, 2200);
-            }, 600);
         }
     };
 
@@ -417,63 +384,29 @@
                 </span>
                 <div>
                     <h3 class="text-base font-extrabold text-[#0c365b]">Request Satellite Land Mapping</h3>
-                    <p class="text-[11px] text-slate-500">Demarcate new farm boundaries via Sentinel-2 orbit</p>
+                    <p class="text-[11px] text-slate-500">Add a new plot to your farm map</p>
                 </div>
             </div>
-            <button type="button" onclick="document.getElementById('enrol-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-lg font-bold cursor-pointer">&times;</button>
+            <button type="button" onclick="document.getElementById('enrol-modal').classList.add('hidden')" class="text-slate-500 hover:text-slate-700 text-lg font-bold cursor-pointer">&times;</button>
         </div>
 
-        <form onsubmit="handleEnrolSubmit(event)" class="space-y-4 text-xs">
-            <div>
-                <label class="block font-bold text-slate-700 uppercase tracking-wider text-[10px] mb-1">Farm / Land Holding Name *</label>
-                <input type="text" required placeholder="e.g. Patel Organic Farm" class="w-full rounded-xl border border-slate-300 p-2.5 focus:ring-2 focus:ring-[#0c365b]">
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase tracking-wider text-[10px] mb-1">Survey / Khasra No. *</label>
-                    <input type="text" required placeholder="e.g. 142/A" class="w-full rounded-xl border border-slate-300 p-2.5 focus:ring-2 focus:ring-[#0c365b]">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase tracking-wider text-[10px] mb-1">Total Acreage *</label>
-                    <input type="number" step="0.1" required placeholder="e.g. 5.5" class="w-full rounded-xl border border-slate-300 p-2.5 focus:ring-2 focus:ring-[#0c365b]">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase tracking-wider text-[10px] mb-1">District (Gujarat) *</label>
-                    <input type="text" required placeholder="e.g. Rajkot" class="w-full rounded-xl border border-slate-300 p-2.5 focus:ring-2 focus:ring-[#0c365b]">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase tracking-wider text-[10px] mb-1">Taluka / Village *</label>
-                    <input type="text" required placeholder="e.g. Gondal" class="w-full rounded-xl border border-slate-300 p-2.5 focus:ring-2 focus:ring-[#0c365b]">
-                </div>
-            </div>
-
-            <div>
-                <label class="block font-bold text-slate-700 uppercase tracking-wider text-[10px] mb-1">Current Cultivated Crop</label>
-                <input type="text" placeholder="e.g. Bt-Cotton, Groundnut, Wheat" class="w-full rounded-xl border border-slate-300 p-2.5 focus:ring-2 focus:ring-[#0c365b]">
-            </div>
-
-            <div id="enrol-success-msg" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-                <x-icon name="check-circle" class="w-4 h-4 inline-block text-emerald-600 mr-1" />
-                Parcel submitted successfully! Satellite boundary geofencing telemetry will initialize within 24 hours.
-            </div>
-
+        <form action="{{ route('contact.send') }}" method="POST" class="space-y-4 text-xs">
+            @csrf
+            <input type="hidden" name="name" value="{{ auth()->user()->name }}">
+            <input type="hidden" name="phone" value="{{ auth()->user()->phone }}">
+            <input type="hidden" name="subject" value="Satellite mapping for a new farm plot">
+            <p class="text-slate-600 leading-relaxed">Tell us about the plot. Our team will contact you to mark its boundary.</p>
+            <label class="block space-y-1">
+                <span class="font-bold text-slate-700">Email for our reply *</span>
+                <input type="email" name="email" required value="{{ auth()->user()->email }}" class="w-full rounded-xl border border-slate-300 p-2.5 focus:ring-2 focus:ring-[#0c365b]">
+            </label>
+            <label class="block space-y-1">
+                <span class="font-bold text-slate-700">Plot details *</span>
+                <textarea name="message" rows="4" required maxlength="3000" placeholder="Farm name, survey number, acres, village and taluka, current crop" class="w-full rounded-xl border border-slate-300 p-2.5 focus:ring-2 focus:ring-[#0c365b]"></textarea>
+            </label>
             <div class="pt-2 flex items-center justify-end gap-3">
-                <button type="button" onclick="document.getElementById('enrol-modal').classList.add('hidden')" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 transition cursor-pointer">
-                    Cancel
-                </button>
-                <button type="submit" id="enrol-submit-btn" class="px-5 py-2.5 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
-                    <span id="enrol-btn-spinner" class="hidden">
-                        <svg class="w-4 h-4 inline-block animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
-                    </span>
-                    <span id="enrol-btn-icon">
-                        <x-icon name="satellite" class="w-4 h-4 text-white" />
-                    </span>
-                    <span id="enrol-btn-text">Submit for Satellite Mapping</span>
-                </button>
+                <button type="button" onclick="document.getElementById('enrol-modal').classList.add('hidden')" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 transition cursor-pointer">Cancel</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold transition cursor-pointer">Send request</button>
             </div>
         </form>
     </div>

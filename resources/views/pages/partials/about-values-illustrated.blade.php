@@ -2,7 +2,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
     <div class="lg:col-span-5 space-y-6">
         <div class="space-y-2">
-            <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#00875a]">{{ __('l3.about_story.tbl_eyebrow') }}</p>
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('l3.about_story.tbl_eyebrow') }}</p>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">{{ __('extra.about.philosophy_heading') }}</h2>
             <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.philosophy_lead') }}</p>
         </div>

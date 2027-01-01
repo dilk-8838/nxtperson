@@ -9,7 +9,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=820">
     <title>Invoice {{ $invoice->invoice_number }} — NxtPerson AgriTech</title>
     @vite(['resources/css/app.css'])
     <style>
@@ -61,7 +61,7 @@
         {{-- Counterparty Grid --}}
         <div class="grid grid-cols-2 gap-8 text-xs border-b border-stone-200 pb-8">
             <div>
-                <span class="font-bold uppercase tracking-wider text-stone-400 block mb-2">Seller / Vendor</span>
+                <span class="font-bold uppercase tracking-wider text-stone-500 block mb-2">Seller / Vendor</span>
                 <strong class="text-sm font-black text-stone-900 block">{{ $invoice->getSellerDisplayName() }}</strong>
                 <div class="text-stone-600 mt-1">Category: {{ ucfirst($invoice->seller_type) }}</div>
                 @if($invoice->supplierOrganization?->gst_number)
@@ -75,7 +75,7 @@
             </div>
 
             <div>
-                <span class="font-bold uppercase tracking-wider text-stone-400 block mb-2">Billed To (Buyer)</span>
+                <span class="font-bold uppercase tracking-wider text-stone-500 block mb-2">Billed To (Buyer)</span>
                 <strong class="text-sm font-black text-stone-900 block">{{ $invoice->buyer?->name ?? 'Verified Buyer' }}</strong>
                 @if($invoice->purchaseOrder?->buyerOrganization?->gst_number)
                     <div class="text-stone-600 mt-1">GSTIN: {{ $invoice->purchaseOrder->buyerOrganization->gst_number }}</div>
@@ -200,7 +200,7 @@
             </div>
             <div class="text-right space-y-8">
                 <div class="font-semibold text-stone-700">For {{ $invoice->getSellerDisplayName() }}</div>
-                <div class="pt-10 border-t border-stone-400 inline-block w-48 text-center text-[11px] text-stone-400">
+                <div class="pt-10 border-t border-stone-400 inline-block w-48 text-center text-[11px] text-stone-500">
                     Authorised Signatory
                 </div>
             </div>

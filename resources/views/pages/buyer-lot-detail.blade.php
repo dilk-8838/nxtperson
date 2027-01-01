@@ -34,7 +34,7 @@
                         @if($primary)
                             <img id="main-lot-img" src="{{ asset($primary->image_path) }}" alt="{{ $lot->variety }}" class="w-full h-full object-cover">
                         @else
-                            <div class="w-full h-full flex items-center justify-center text-emerald-600">
+                            <div class="w-full h-full flex items-center justify-center text-emerald-700">
                                 <x-icon :name="$lot->crop->icon ?? 'crop'" class="w-16 h-16" />
                             </div>
                         @endif
@@ -78,7 +78,7 @@
                         <div class="p-4 rounded-2xl mb-4 {{ $assessment->grade === 'Good' ? 'bg-emerald-50 border border-emerald-200' : 'bg-amber-50 border border-amber-200' }}">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold uppercase tracking-wider text-stone-800">Assessed Quality Class</span>
-                                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full {{ $assessment->grade === 'Good' ? 'bg-emerald-700 text-white' : 'bg-amber-600 text-white' }}">
+                                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full {{ $assessment->grade === 'Good' ? 'bg-emerald-700 text-white' : 'bg-amber-700 text-white' }}">
                                     {{ $assessment->getGradeTitle() }}
                                 </span>
                             </div>
@@ -137,7 +137,7 @@
             <div class="lg:col-span-1 space-y-6">
                 <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-stone-200/80 sticky top-24">
                     <div class="pb-4 border-b border-stone-100 mb-5">
-                        <span class="text-[10px] font-mono text-stone-400 block">{{ $lot->lot_number }}</span>
+                        <span class="text-[10px] font-mono text-stone-500 block">{{ $lot->lot_number }}</span>
                         <h2 class="text-xl font-extrabold text-stone-900 mt-0.5">
                             {{ $lot->variety }}
                         </h2>
@@ -196,7 +196,7 @@
 
                             <div>
                                 <label for="notes" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
-                                    Procurement / Delivery Notes <span class="text-stone-400 font-normal">(Optional)</span>
+                                    Procurement / Delivery Notes <span class="text-stone-500 font-normal">(Optional)</span>
                                 </label>
                                 <textarea name="notes" id="notes" rows="2" placeholder="Destination depot, preferred dispatch date, or quality tolerances..." class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">{{ old('notes') }}</textarea>
                             </div>
@@ -206,7 +206,7 @@
                                 <span>Confirm Produce Reservation</span>
                             </button>
 
-                            <p class="text-[10px] text-stone-400 text-center leading-snug">
+                            <p class="text-[10px] text-stone-500 text-center leading-snug">
                                 Concurrency-protected transaction. Quantity is atomically reserved upon confirmation.
                             </p>
                         </form>
@@ -224,7 +224,7 @@
                                         Send Inquiry
                                     </button>
                                 </div>
-                                <span class="text-[10px] text-stone-400 block">Notifies the producer securely without disclosing private phone numbers.</span>
+                                <span class="text-[10px] text-stone-500 block">Notifies the producer securely without disclosing private phone numbers.</span>
                             </form>
                         </div>
                     @else
@@ -239,7 +239,7 @@
                                     <span><x-icon name="user" class="w-4 h-4 inline-block" /></span> Producer Overall Reputation
                                 </span>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 inline-flex items-center">
-                                    {{ number_format($farmerReputation['average_rating'], 1) }}<x-icon name="star" class="w-3 h-3 inline-block ml-0.5 text-amber-500" />
+                                    {{ number_format($farmerReputation['average_rating'], 1) }}<x-icon name="star" class="w-3 h-3 inline-block ml-0.5 text-amber-700" />
                                 </span>
                             </div>
                             <p class="text-[11px] text-stone-500">

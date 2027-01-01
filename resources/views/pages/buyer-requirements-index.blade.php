@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Requirements</p>
-    <p class="text-[10.5px] text-slate-400 truncate tabular-nums">{{ number_format($stats['open']) }} open</p>
+    <p class="text-[10.5px] text-slate-500 truncate tabular-nums">{{ number_format($stats['open']) }} open</p>
 @endsection
 
 @section('dashboard-content')
@@ -55,7 +55,7 @@
                     @if($req->target_price_per_unit)
                         ₹{{ number_format((float) $req->target_price_per_unit, 2) }} / {{ $req->unit }}
                     @else
-                        <span class="text-slate-400">Negotiable</span>
+                        <span class="text-slate-500">Negotiable</span>
                     @endif
                 </td>
                 <td class="px-4 py-2.5 text-slate-700 font-medium">{{ $req->delivery_district }}</td>

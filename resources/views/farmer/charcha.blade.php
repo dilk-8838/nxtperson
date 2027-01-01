@@ -33,12 +33,12 @@
             <input type="hidden" name="crop" value="{{ request('crop', 'all') }}">
             <input type="hidden" name="category" value="{{ request('category', 'all') }}">
             
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-500">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                 </svg>
             </span>
-            <input type="text" 
+            <input aria-label="Q" type="text" 
                    name="q" 
                    value="{{ request('q') }}" 
                    placeholder="Search questions or keywords (e.g. yellow leaves, bollworm, ડુંગળી)..." 
@@ -151,7 +151,7 @@
                             @csrf
                             <button type="submit" 
                                     class="inline-flex items-center gap-1.5 hover:text-emerald-700 transition-colors {{ $post->isLikedByUser($user) ? 'text-red-600 font-bold' : '' }}">
-                                <span><x-icon name="star" class="w-4 h-4 inline-block {{ $post->isLikedByUser($user) ? 'text-amber-500' : '' }}" /></span>
+                                <span><x-icon name="star" class="w-4 h-4 inline-block {{ $post->isLikedByUser($user) ? 'text-amber-700' : '' }}" /></span>
                                 <span>{{ $post->likes_count }}</span>
                                 <span class="hidden sm:inline">{{ __('messages.farmer_app.like') }}</span>
                             </button>
@@ -167,7 +167,7 @@
                     </div>
 
                     <!-- Share / Report Dropdown -->
-                    <div class="flex items-center gap-3 text-stone-400">
+                    <div class="flex items-center gap-3 text-stone-500">
                         <a href="{{ route('farmer.charcha.show', $post) }}" class="text-xs font-bold text-emerald-700 hover:text-emerald-800">
                             Reply & Discuss →
                         </a>

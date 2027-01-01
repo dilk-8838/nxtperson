@@ -49,7 +49,7 @@
                             <tr class="hover:bg-stone-50/70 transition-colors">
                                 <td class="py-3.5 px-4 font-mono font-bold text-stone-900">
                                     {{ $res->reservation_number }}
-                                    <span class="text-[10px] text-stone-400 block font-normal">{{ $res->created_at->format('M d, H:i') }}</span>
+                                    <span class="text-[10px] text-stone-500 block font-normal">{{ $res->created_at->format('M d, H:i') }}</span>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <strong class="text-stone-900 block">{{ $res->buyer->name ?? 'Demo Buyer' }}</strong>
@@ -93,13 +93,13 @@
                                             </form>
                                         </div>
                                     @else
-                                        <span class="text-stone-400 text-[11px] italic">Completed</span>
+                                        <span class="text-stone-500 text-[11px] italic">Completed</span>
                                     @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="py-12 text-center text-stone-400 italic">
+                                <td colspan="7" class="py-12 text-center text-stone-500 italic">
                                     No buyer reservations recorded.
                                 </td>
                             </tr>

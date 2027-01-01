@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">{{ $rfq->rfq_number }}</p>
-    <p class="text-[10.5px] text-slate-400 truncate">{{ ucfirst(str_replace('_', ' ', $rfq->status)) }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ ucfirst(str_replace('_', ' ', $rfq->status)) }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -25,6 +25,12 @@
                         <x-icon name="scale" class="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Compare {{ $rfq->quotations->count() }} Quotes</span>
                     </a>
+                @endif
+                @if($rfq->isOpen())
+                    <form action="{{ route('rfqs.close', $rfq->id) }}" method="POST" onsubmit="return confirm('Close this request? Sellers will no longer be able to quote.')">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center px-3.5 py-2 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 font-semibold text-xs cursor-pointer">Close RFQ</button>
+                    </form>
                 @endif
             @elseif($rfq->isOpen())
                 @if($existingQuotation)
@@ -116,7 +122,7 @@
                 </div>
 
                 @if($rfq->quotations->isEmpty())
-                    <p class="text-xs text-stone-400 py-6 text-center">
+                    <p class="text-xs text-stone-500 py-6 text-center">
                         No quotations submitted yet by invited sellers.
                     </p>
                 @else
@@ -148,7 +154,7 @@
                                         @if($quote->isPending() && ($rfq->buyer_id === $user->id || $user->isAdmin()))
                                             <form action="{{ route('quotations.reject', $quote->id) }}" method="POST" data-confirm="Decline Quotation #{{ $quote->quotation_number }}?" onsubmit="return confirm(this.dataset.confirm)">
                                                 @csrf
-                                                <button type="submit" class="text-rose-600 hover:text-rose-800 font-bold text-[11px]">
+                                                <button type="submit" class="text-rose-700 hover:text-rose-800 font-bold text-[11px]">
                                                     Decline
                                                 </button>
                                             </form>

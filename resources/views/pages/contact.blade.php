@@ -69,14 +69,14 @@
                             <a href="https://www.google.com/search?kgmid=%2Fg%2F11g81ctb7h"
                                target="_blank"
                                rel="noopener noreferrer"
-                               class="inline-flex items-center gap-1.5 text-sm font-bold text-[#00875a] hover:text-[#0c365b] transition-colors">
+                               class="inline-flex items-center gap-1.5 text-sm font-bold text-[#007a51] hover:text-[#0c365b] transition-colors">
                                 {{ __('pages.contact.open_maps') }}
                             </a>
                         </div>
 
                         <div class="py-6 space-y-1.5">
                             <h3 class="text-base font-extrabold text-[#0c365b]">{{ __('pages.contact.email_heading') }}</h3>
-                            <a href="mailto:info@nxtperson.com" class="text-base font-bold text-[#00875a] hover:text-[#0c365b] transition-colors">
+                            <a href="mailto:info@nxtperson.com" class="text-base font-bold text-[#007a51] hover:text-[#0c365b] transition-colors">
                                 info@nxtperson.com
                             </a>
                         </div>
@@ -129,7 +129,7 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div>
-                                <label for="contact_phone" class="block text-sm font-semibold text-[#0c365b] mb-1.5">{{ __('pages.contact.label_phone') }} <span class="text-slate-400 font-normal">{{ __('pages.contact.optional') }}</span></label>
+                                <label for="contact_phone" class="block text-sm font-semibold text-[#0c365b] mb-1.5">{{ __('pages.contact.label_phone') }} <span class="text-slate-500 font-normal">{{ __('pages.contact.optional') }}</span></label>
                                 <input id="contact_phone" type="tel" name="phone" value="{{ old('phone') }}" autocomplete="tel"
                                        class="w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden">
                             </div>

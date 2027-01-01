@@ -1,4 +1,22 @@
-# Current checkpoint — 1 January 2027 (`K38-SITETEST` and `K38-ICONS`; full-site testing in progress)
+# Current checkpoint — 1 January 2027 (`K38-FULLTEST`: whole-site test round finished; ready for the owner's own tests)
+**Full suite: `678/678` PHPUnit, `11,195` assertions; JS `1/1` file | Production: `NO-GO`. After pulling: `php artisan migrate`, `npm run build`, `php artisan config:clear`.**
+
+- **Dead ends removed (the code existed or the rule blocked everyone):**
+  - A buyer without a warehouse confirms receipt himself (`buyerConfirmsReceipt`); the invoice can then be issued. Orders with a warehouse still need a goods receipt note.
+  - Accepting a quotation can send the goods to the buyer's own company warehouse (`<x-deliver-to>`), which is how the goods-receipt process is reached.
+  - Advance payments can be verified on the order page.
+  - FPOs can add a second person (`fpo.staff-members.store`), needed because a tester may not approve quality. A lorry leaving no longer closes an entry that still awaits a decision.
+  - Either side can accept the other side's settlement offer. Same-side consent is still refused.
+  - Buttons added: cart quantity, close RFQ, cancel requirement, cancel meeting.
+- **Pretend features removed:** the photo scanner (`/advisory/upload`) gave every photo the same diagnosis, and two forms said "submitted" without saving. All three now lead to real forms. Still simulated and labelled so: automatic crop diagnosis and grading, satellite and weather-station readings.
+- **Security:** five wrong passwords lock an account for 15 minutes per address; each public form has its own rate limit; a Content-Security-Policy is sent; phone numbers are compared as digits; a direct order cannot name another company or its stock.
+- **Look:** `/crops` page added to the menu; branded error pages; no gap above the footer on About; pale text darkened and 246 form fields labelled; icons no longer squash; "Adani" removed from demo data.
+- **Not tested here:** Firefox and Safari, real email delivery, real SMS or payment gateways, the Windows PC itself.
+- **Open:** credit/debit note series (CGST Rule 53), CA's written GST confirmation, GSFC and Zoho logo files, native Hindi/Gujarati review, an order with rejected goods stays "dispatched" although it can be invoiced and paid.
+
+---
+
+# Earlier on 1 January 2027 (`K38-SITETEST` and `K38-ICONS`; full-site testing in progress)
 **Production: `NO-GO`. After pulling: `php artisan migrate`, `npm run build`, `php artisan config:clear`.**
 
 - **Whole-site image fault (client report):** an unlayered `height: auto` rule in `app.css`, present since the first commit, cancelled every Tailwind height on images, icons and maps. It now sits in `@layer base`.

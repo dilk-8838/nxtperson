@@ -87,7 +87,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between text-[11px] text-stone-400">
+                    <div class="flex items-center justify-between text-[11px] text-stone-500">
                         <span>Transmission: {{ $s['signal'] }}</span>
                         <span class="text-emerald-700 font-medium">Updated 3m ago</span>
                     </div>

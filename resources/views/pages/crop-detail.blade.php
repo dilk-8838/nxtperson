@@ -141,7 +141,7 @@
                     <ul role="list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         @foreach($crop->pests as $pest)
                             <li class="p-3.5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0] flex items-center gap-2.5 text-sm font-bold text-slate-900">
-                                <x-icon name="info" class="w-4 h-4 text-rose-600 shrink-0" />
+                                <x-icon name="info" class="w-4 h-4 text-rose-700 shrink-0" />
                                 <span>{{ $pest }}</span>
                             </li>
                         @endforeach

@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\WarehouseStaffMembership;
 use App\Support\Reject;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class OrganizationMembershipService
@@ -189,5 +190,30 @@ class OrganizationMembershipService
     protected function runSerializedWrite(callable $callback): mixed
     {
         return \App\Support\SqliteSerializedWrite::run($callback);
+    }
+
+    /**
+     * Find the person to add to a company's team, or open a new account for them. New members set their own password
+     * through "Forgot password".
+     *
+     * @param  array{name: string, email: string, phone: string}  $person
+     */
+    public function findOrCreateTeamUser(array $person, string $role, ?string $district, ?string $state): User
+    {
+        $user = User::where('email', $person['email'])->first();
+        Reject::if($user && $user->role !== $role, 'email', 'This email already belongs to another type of account.');
+
+        if ($user) {
+            return $user;
+        }
+
+        $phone = preg_replace('/[^0-9]/', '', $person['phone']);
+        Reject::if(strlen($phone) < 10, 'phone', 'Enter a valid phone number.');
+        Reject::if(User::where('phone', $phone)->exists(), 'phone', 'This phone number is already used by another account.');
+
+        return User::create([
+            'name' => $person['name'], 'email' => $person['email'], 'phone' => $phone, 'role' => $role, 'status' => 'active',
+            'district' => $district, 'state' => $state, 'password' => Hash::make(Str::random(32)),
+        ]);
     }
 }

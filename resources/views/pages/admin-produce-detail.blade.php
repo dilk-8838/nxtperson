@@ -114,7 +114,7 @@
                         <div class="p-4 rounded-2xl my-4 {{ $latest->grade === 'Good' ? 'bg-emerald-50 border border-emerald-200' : ($latest->grade === 'Intermediate' ? 'bg-amber-50 border border-amber-200' : 'bg-red-50 border border-red-200') }}">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold uppercase text-stone-700">System Assessed Grade</span>
-                                <span class="text-xs font-black px-3 py-1 rounded-full text-white {{ $latest->grade === 'Good' ? 'bg-emerald-600' : ($latest->grade === 'Intermediate' ? 'bg-amber-600' : 'bg-red-600') }}">
+                                <span class="text-xs font-black px-3 py-1 rounded-full text-white {{ $latest->grade === 'Good' ? 'bg-emerald-700' : ($latest->grade === 'Intermediate' ? 'bg-amber-700' : 'bg-red-600') }}">
                                     Grade {{ $latest->grade }}
                                 </span>
                             </div>
@@ -291,7 +291,7 @@
                 <div class="pt-2">
                     <form action="{{ route('admin.produce.reject', $lot->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to reject this produce lot?');" class="flex items-center gap-2">
                         @csrf
-                        <input type="text" name="rejection_reason" placeholder="Rejection reason..." required class="flex-1 bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900">
+                        <input aria-label="Rejection reason..." type="text" name="rejection_reason" placeholder="Rejection reason..." required class="flex-1 bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900">
                         <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-colors shrink-0">
                             Reject Lot
                         </button>

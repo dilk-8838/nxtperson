@@ -300,7 +300,7 @@
                             </article>
                         @empty
                             <div class="col-span-full bg-white rounded-xl p-10 text-center text-slate-500 border border-[#d4e4d0]">
-                                <x-icon name="shopping-cart" class="w-8 h-8 mx-auto mb-2 text-slate-400" />
+                                <x-icon name="shopping-cart" class="w-8 h-8 mx-auto mb-2 text-slate-500" />
                                 <h2 class="text-base font-bold text-slate-800">No Produce Lots Found</h2>
                                 <p class="text-xs text-slate-500 mt-1">No available produce matches these criteria. Try adjusting your filters.</p>
                             </div>
@@ -356,7 +356,7 @@
                             </article>
                         @empty
                             <div class="p-10 text-center text-slate-500">
-                                <x-icon name="flask" class="w-8 h-8 mx-auto mb-2 text-slate-400" />
+                                <x-icon name="flask" class="w-8 h-8 mx-auto mb-2 text-slate-500" />
                                 <h2 class="text-base font-bold text-slate-800">No Supplier Products Found</h2>
                                 <p class="text-xs text-slate-500 mt-1">No available agricultural inputs match your criteria.</p>
                             </div>
@@ -401,7 +401,7 @@
                             </article>
                         @empty
                             <div class="bg-white rounded-xl p-10 text-center text-slate-500 border border-[#d4e4d0]">
-                                <x-icon name="building" class="w-8 h-8 mx-auto mb-2 text-slate-400" />
+                                <x-icon name="building" class="w-8 h-8 mx-auto mb-2 text-slate-500" />
                                 <h2 class="text-base font-bold text-slate-800">No FPO Collective Lots Found</h2>
                                 <p class="text-xs text-slate-500 mt-1">No collective bulk pools match your criteria.</p>
                             </div>

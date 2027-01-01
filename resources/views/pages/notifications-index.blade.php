@@ -23,7 +23,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Notifications</p>
-    <p class="text-[10.5px] text-slate-400 truncate tabular-nums">{{ $unreadCount }} unread</p>
+    <p class="text-[10.5px] text-slate-500 truncate tabular-nums">{{ $unreadCount }} unread</p>
 @endsection
 
 @section('dashboard-content')
@@ -122,7 +122,7 @@
                             @if(!empty($data['total_price']))
                                 <span>Total: <strong class="text-emerald-800">₹{{ number_format((float) $data['total_price'], 2) }}</strong></span>
                             @endif
-                            <span class="font-mono text-slate-400">{{ $notif->created_at->diffForHumans() }} ({{ $notif->created_at->format('M d, H:i') }})</span>
+                            <span class="font-mono text-slate-500">{{ $notif->created_at->diffForHumans() }} ({{ $notif->created_at->format('M d, H:i') }})</span>
                         </div>
                     </div>
                 </div>

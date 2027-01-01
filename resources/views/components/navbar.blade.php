@@ -57,11 +57,11 @@
                 <!-- Role Switcher Form -->
                 <form action="{{ route('demo.switch-role') }}" method="POST" class="hidden sm:flex items-center gap-1.5">
                     @csrf
-                    <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Persona:</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Persona:</span>
                     <select name="role" onchange="this.form.submit()" class="bg-[#0c365b] text-white text-[11px] font-semibold rounded-lg border border-slate-600/60 py-0.5 px-2 focus:ring-1 focus:ring-[#34d399] cursor-pointer max-w-[150px] sm:max-w-none truncate" aria-label="Select Demo Persona">
                         <option value="farmer" {{ $currentRole === 'farmer' ? 'selected' : '' }}>Farmer (Suresh)</option>
                         <option value="supplier" {{ in_array($currentRole, ['supplier', 'distributor']) ? 'selected' : '' }}>Supplier (Kisan Seva)</option>
-                        <option value="buyer" {{ $currentRole === 'buyer' ? 'selected' : '' }}>Buyer (Adani Agri)</option>
+                        <option value="buyer" {{ $currentRole === 'buyer' ? 'selected' : '' }}>Buyer (Saurashtra Agro)</option>
                         <option value="fpo" {{ in_array($currentRole, ['fpo', 'cooperative']) ? 'selected' : '' }}>FPO (Saurashtra Kisan)</option>
                         @if(config('app.demo_admin_enabled', false) || session('preview_admin_authorized') || ($authUser && $authUser->hasRole('admin')))
                             <option value="admin" {{ $currentRole === 'admin' ? 'selected' : '' }}>Admin (Dr. Alok)</option>
@@ -141,14 +141,14 @@
                                     <x-icon name="bell" class="w-8 h-8 text-slate-300" />
                                 </div>
                                 <p class="font-bold text-slate-700">No unread notifications</p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">You're caught up with your updates.</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">You're caught up with your updates.</p>
                             </div>
                         </div>
 
                         <!-- Footer -->
                         <div class="p-2.5 bg-slate-50 border-t border-slate-100 text-center">
                             <a href="{{ route('notifications.index') }}" 
-                               class="text-xs font-bold text-[#0c365b] hover:text-[#00875a] inline-flex items-center gap-1 transition-colors">
+                               class="text-xs font-bold text-[#0c365b] hover:text-[#007a51] inline-flex items-center gap-1 transition-colors">
                                 <span>View all notification history</span>
                                 <span>→</span>
                             </a>
@@ -233,9 +233,9 @@
                 @if(!request()->routeIs('home') || $authUser)
                 <a href="{{ $ctaRoute }}" 
                    id="header-primary-cta" 
-                   class="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-9 px-2.5 sm:px-3.5 text-xs font-bold rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white shadow-xs hover:shadow-md transition-all whitespace-nowrap shrink-0 group">
+                   class="inline-flex items-center justify-center min-w-0 gap-1 sm:gap-1.5 h-9 px-2 sm:px-2.5 sm:px-3.5 text-xs font-bold rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white shadow-xs hover:shadow-md transition-all whitespace-nowrap shrink-0 group">
                     <x-icon :name="$ctaIcon" class="w-3.5 h-3.5 shrink-0" />
-                    <span>{{ $ctaLabel }}</span>
+                    <span class="truncate">{{ $ctaLabel }}</span>
                     <span aria-hidden="true" class="hidden sm:inline group-hover:translate-x-0.5 transition-transform">→</span>
                 </a>
                 @endif

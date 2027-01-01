@@ -28,7 +28,7 @@
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">
                             Gate / Entry Point <span class="text-rose-700">*</span>
                         </label>
-                        <select name="gate_point" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                        <select aria-label="Gate / Entry Point" name="gate_point" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                             <option value="Main Gate 1" {{ old('gate_point') === 'Main Gate 1' ? 'selected' : '' }}>Main Gate 1 (Primary Inbound)</option>
                             <option value="Weighbridge Gate 2" {{ old('gate_point') === 'Weighbridge Gate 2' ? 'selected' : '' }}>Weighbridge Gate 2</option>
                             <option value="North Delivery Bay" {{ old('gate_point') === 'North Delivery Bay' ? 'selected' : '' }}>North Delivery Bay</option>
@@ -40,7 +40,7 @@
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">
                             Delivery Movement Type <span class="text-rose-700">*</span>
                         </label>
-                        <select name="entry_type" id="entryTypeSelect" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                        <select aria-label="Delivery Movement Type" name="entry_type" id="entryTypeSelect" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                             <option value="vehicle_delivery" {{ old('entry_type', 'vehicle_delivery') === 'vehicle_delivery' ? 'selected' : '' }}>Vehicle Delivery (Truck / Tractor / Mini-Van)</option>
                             <option value="walk_in" {{ old('entry_type') === 'walk_in' ? 'selected' : '' }}>Walk-in / Manual Delivery (Cart / Bullock / Headload)</option>
                             <option value="transfer" {{ old('entry_type') === 'transfer' ? 'selected' : '' }}>Internal FPO Center Transfer</option>
@@ -57,21 +57,21 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">
                                 Vehicle Registration Number <span class="text-rose-700" id="vehicleReqStar">*</span>
                             </label>
-                            <input type="text" name="vehicle_number" id="vehicleNumberInput" value="{{ old('vehicle_number') }}"
+                            <input aria-label="Vehicle Registration Number" type="text" name="vehicle_number" id="vehicleNumberInput" value="{{ old('vehicle_number') }}"
                                 placeholder="e.g. GJ-03-BW-4821"
                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 font-mono placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Driver Name</label>
-                            <input type="text" name="driver_name" value="{{ old('driver_name') }}"
+                            <input aria-label="Driver Name" type="text" name="driver_name" value="{{ old('driver_name') }}"
                                 placeholder="e.g. Ramesh Patel"
                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Driver Mobile Phone</label>
-                            <input type="tel" name="driver_phone" value="{{ old('driver_phone') }}"
+                            <input aria-label="Driver Mobile Phone" type="tel" name="driver_phone" value="{{ old('driver_phone') }}"
                                 placeholder="e.g. 9876543210"
                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                         </div>
@@ -86,7 +86,7 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">
                                 Delivering Party Type <span class="text-rose-700">*</span>
                             </label>
-                            <select name="delivering_party_type" id="partyTypeSelect" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                            <select aria-label="Delivering Party Type" name="delivering_party_type" id="partyTypeSelect" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                                 <option value="farmer" {{ old('delivering_party_type', 'farmer') === 'farmer' ? 'selected' : '' }}>Enrolled FPO Member Farmer</option>
                                 <option value="supplier" {{ old('delivering_party_type') === 'supplier' ? 'selected' : '' }}>Input Supplier / Vendor</option>
                                 <option value="transporter" {{ old('delivering_party_type') === 'transporter' ? 'selected' : '' }}>Third-Party Transporter</option>
@@ -98,7 +98,7 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">
                                 Enrolled Member Farmer (if applicable)
                             </label>
-                            <select name="farmer_user_id" id="farmerSelect" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                            <select aria-label="Enrolled Member Farmer (if applicable)" name="farmer_user_id" id="farmerSelect" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                                 <option value="">Select Enrolled Farmer...</option>
                                 @foreach($memberFarmers as $farmer)
                                     <option value="{{ $farmer->id }}" data-name="{{ $farmer->name }}" data-phone="{{ $farmer->phone }}" {{ old('farmer_user_id') == $farmer->id ? 'selected' : '' }}>
@@ -112,7 +112,7 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">
                                 Delivering Party Name <span class="text-rose-700">*</span>
                             </label>
-                            <input type="text" name="delivering_party_name" id="partyNameInput" value="{{ old('delivering_party_name') }}"
+                            <input aria-label="Delivering Party Name" type="text" name="delivering_party_name" id="partyNameInput" value="{{ old('delivering_party_name') }}"
                                 required placeholder="e.g. Ramesh Patel"
                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                         </div>
@@ -128,7 +128,7 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">
                                 Source Produce Lot (Optional Traceability Link)
                             </label>
-                            <select name="source_produce_lot_id" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                            <select aria-label="Source Produce Lot (Optional Traceability Link)" name="source_produce_lot_id" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                                 <option value="">Direct Entry (No Pre-existing Lot)</option>
                                 @foreach($sourceLots as $lot)
                                     <option value="{{ $lot->id }}" {{ old('source_produce_lot_id') == $lot->id ? 'selected' : '' }}>
@@ -143,7 +143,7 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">
                                 Related Purchase Order (Optional)
                             </label>
-                            <select name="purchase_order_id" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                            <select aria-label="Related Purchase Order (Optional)" name="purchase_order_id" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                                 <option value="">No Purchase Order (Farmer Gate Offtake)</option>
                                 @foreach($purchaseOrders as $po)
                                     <option value="{{ $po->id }}" {{ old('purchase_order_id') == $po->id ? 'selected' : '' }}>
@@ -159,14 +159,14 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">
                                 Crop / Produce <span class="text-rose-700">*</span>
                             </label>
-                            <input type="text" name="crop_name" value="{{ old('crop_name') }}" required
+                            <input aria-label="Crop / Produce" type="text" name="crop_name" value="{{ old('crop_name') }}" required
                                 placeholder="e.g. Cotton, Groundnut, Cumin"
                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Variety</label>
-                            <input type="text" name="variety" value="{{ old('variety') }}"
+                            <input aria-label="Variety" type="text" name="variety" value="{{ old('variety') }}"
                                 placeholder="e.g. Shankar-6, GG-20"
                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                         </div>
@@ -175,7 +175,7 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">
                                 Declared Quantity <span class="text-rose-700">*</span>
                             </label>
-                            <input type="number" step="0.01" name="declared_quantity" value="{{ old('declared_quantity') }}" required
+                            <input aria-label="Declared Quantity" type="number" step="0.01" name="declared_quantity" value="{{ old('declared_quantity') }}" required
                                 placeholder="e.g. 2500"
                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 font-mono placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                         </div>
@@ -184,7 +184,7 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">
                                 Declared Unit <span class="text-rose-700">*</span>
                             </label>
-                            <select name="declared_unit" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                            <select aria-label="Declared Unit" name="declared_unit" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                                 <option value="kg" {{ old('declared_unit', 'kg') === 'kg' ? 'selected' : '' }}>Kilograms (kg)</option>
                                 <option value="quintal" {{ old('declared_unit') === 'quintal' ? 'selected' : '' }}>Quintals (qtl)</option>
                                 <option value="tonne" {{ old('declared_unit') === 'tonne' ? 'selected' : '' }}>Metric Tonnes (MT)</option>
@@ -197,13 +197,13 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Initial Condition & Visual Observations</label>
-                        <textarea name="initial_condition" rows="3" placeholder="e.g. Gunny bags intact, dry produce, no visible moisture leakage..."
+                        <textarea aria-label="Initial Condition & Visual Observations" name="initial_condition" rows="3" placeholder="e.g. Gunny bags intact, dry produce, no visible moisture leakage..."
                             class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl p-3 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500">{{ old('initial_condition') }}</textarea>
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Internal Gate Notes (Optional)</label>
-                        <textarea name="notes" rows="3" placeholder="e.g. Instructed driver to proceed to Weighbridge Scale 01..."
+                        <textarea aria-label="Internal Gate Notes (Optional)" name="notes" rows="3" placeholder="e.g. Instructed driver to proceed to Weighbridge Scale 01..."
                             class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl p-3 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500">{{ old('notes') }}</textarea>
                     </div>
                 </div>
@@ -214,7 +214,7 @@
                         Cancel
                     </a>
 
-                    <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 transition flex items-center gap-2">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-lg shadow-emerald-900/30 transition flex items-center gap-2">
                         <span>Register Gate Entry & Vehicle Inbound &rarr;</span>
                     </button>
                 </div>

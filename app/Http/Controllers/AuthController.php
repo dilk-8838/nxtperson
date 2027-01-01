@@ -12,11 +12,13 @@ use App\Models\User;
 use App\Notifications\AccountAwaitingApprovalNotification;
 use App\Notifications\FpoRegistrationSubmittedNotification;
 use App\Notifications\SupplierRegistrationSubmittedNotification;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -41,6 +43,11 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
+        // Phones are stored as digits, so compare digits too: '98765-43210' is the same number.
+        if (is_string($request->input('phone'))) {
+            $request->merge(['phone' => preg_replace('/[^0-9]/', '', $request->input('phone'))]);
+        }
+
         // Strict role validation - admin role is explicitly forbidden from self-registration
         $validated = $request->validate([
             'role' => ['required', 'string', Rule::in(['farmer', 'supplier', 'buyer', 'fpo'])],
@@ -253,10 +260,16 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $login = $credentials['login'];
-        $user = User::where('email', $login)
-            ->orWhere('phone', preg_replace('/[^0-9]/', '', $login))
-            ->first();
+        $login = trim($credentials['login']);
+
+        // Five tries per account and address, then a 15 minute wait.
+        $attempts = 'login:'.Str::lower($login).'|'.$request->ip();
+        Reject::if(RateLimiter::tooManyAttempts($attempts, 5), 'login', fn () => 'Too many wrong attempts. Please try again in '.max(1, (int) ceil(RateLimiter::availableIn($attempts) / 60)).' minutes.');
+        RateLimiter::hit($attempts, 900);
+
+        $user = str_contains($login, '@')
+            ? User::where('email', $login)->first()
+            : User::where('phone', preg_replace('/[^0-9]/', '', $login))->first();
 
         if (! $user) {
             return back()->withInput($request->only('login'))->withErrors([
@@ -317,6 +330,7 @@ class AuthController extends Controller
             ]);
         }
 
+        RateLimiter::clear($attempts);
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 

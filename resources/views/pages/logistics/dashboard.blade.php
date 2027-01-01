@@ -39,13 +39,13 @@
         </select>
     @else
         <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $organization->name }}">{{ $organization->name }}</p>
-        <p class="text-[10.5px] text-slate-400 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
+        <p class="text-[10.5px] text-slate-500 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
     @endif
 @endsection
 
 @section('sidebar-extra')
     <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
-        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-500">
             Transport Centre
         </p>
         @foreach($logisticsTabs as $lt)
@@ -61,7 +61,7 @@
                 @if($isTabActive)
                     <span class="hidden lg:block absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-emerald-600"></span>
                 @endif
-                <x-icon :name="$lt['icon']" @class(['w-4 h-4 shrink-0', 'text-[#0c365b]' => $isTabActive, 'text-slate-400 group-hover:text-[#0c365b]' => ! $isTabActive]) />
+                <x-icon :name="$lt['icon']" @class(['w-4 h-4 shrink-0', 'text-[#0c365b]' => $isTabActive, 'text-slate-500 group-hover:text-[#0c365b]' => ! $isTabActive]) />
                 <span class="dash-sidebar-text truncate">{{ $lt['label'] }}</span>
             </a>
         @endforeach
@@ -188,7 +188,7 @@
                     empty-message="Once shipments are assigned to this logistics organization, status distribution will appear here.">
                     @if($distTotal > 0)
                         <div class="space-y-3">
-                            <svg viewBox="0 0 100 6" class="w-full h-4 rounded-full overflow-hidden bg-slate-100" role="img" aria-label="Shipment status distribution bar">
+                            <svg viewBox="0 0 100 6" preserveAspectRatio="none" class="w-full h-4 rounded-full overflow-hidden bg-slate-100" role="img" aria-label="Shipment status distribution bar">
                                 @php $offset = 0; @endphp
                                 @foreach($statusDist as $seg)
                                     @php $pct = ($seg['count'] / $distTotal) * 100; @endphp
@@ -202,7 +202,7 @@
                                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ $seg['color'] }}"></span>
                                         <span class="font-medium text-slate-700">{{ $seg['label'] }}</span>
                                         <span class="font-bold text-[#0c365b] tabular-nums">{{ $seg['count'] }}</span>
-                                        <span class="text-slate-400 tabular-nums">({{ number_format(($seg['count'] / $distTotal) * 100, 1) }}%)</span>
+                                        <span class="text-slate-500 tabular-nums">({{ number_format(($seg['count'] / $distTotal) * 100, 1) }}%)</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -260,7 +260,7 @@
                                 <a href="{{ route('shipments.show', $ship->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline truncate">{{ $ship->shipment_number }}</a>
                                 <x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($ship->status))" :status="$ship->status" :dot="false" />
                             </div>
-                            <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-400">
+                            <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-500">
                                 <span class="truncate">{{ $ship->warehouse?->code ?? 'Direct' }} {{ $ship->vehicle_number ? '• ' . $ship->vehicle_number : '' }}</span>
                                 <span class="shrink-0">{{ $ship->updated_at?->diffForHumans() }}</span>
                             </div>
@@ -333,7 +333,7 @@
                     <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold text-[#0c365b]">{{ $ship->shipment_number }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->purchaseOrder?->po_number ?? '—' }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->warehouse?->name ?? 'Direct Delivery' }}</td>
-                    <td class="px-4 py-2.5 text-slate-600">{{ $ship->vehicle_number ?: '—' }} <span class="text-slate-400">{{ $ship->driver_name ? '• ' . $ship->driver_name : '' }}</span></td>
+                    <td class="px-4 py-2.5 text-slate-600">{{ $ship->vehicle_number ?: '—' }} <span class="text-slate-500">{{ $ship->driver_name ? '• ' . $ship->driver_name : '' }}</span></td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($ship->status))" :status="$ship->status" /></td>
                     <td class="px-4 py-2.5 text-[11px] text-slate-500 whitespace-nowrap">{{ $ship->updated_at?->format('d M Y, H:i') }}</td>
                     <td class="px-4 py-2.5"><a href="{{ route('shipments.show', $ship->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">Track / View</a></td>
@@ -494,7 +494,7 @@
                         @elseif($member->is_primary_contact)
                             <span class="text-[11px] font-medium text-slate-500">Primary contact</span>
                         @else
-                            <span class="text-[11px] text-slate-400">Read-only</span>
+                            <span class="text-[11px] text-slate-500">Read-only</span>
                         @endif
                     </td>
                 </tr>

@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Commercial Billing</p>
-    <p class="text-[10.5px] text-slate-400 truncate">Invoices &amp; Settlements</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Invoices &amp; Settlements</p>
 @endsection
 
 @section('dashboard-content')
@@ -80,21 +80,21 @@
                             #{{ $invoice->purchaseOrder->po_number }}
                         </a>
                     @else
-                        <span class="text-slate-400">—</span>
+                        <span class="text-slate-500">—</span>
                     @endif
                 </td>
                 <td class="px-4 py-2.5 text-slate-700">
                     @if($user->isBuyer())
                         <span class="font-medium block">{{ $invoice->getSellerDisplayName() }}</span>
-                        <span class="text-[10.5px] text-slate-400 capitalize">Seller ({{ $invoice->seller_type }})</span>
+                        <span class="text-[10.5px] text-slate-500 capitalize">Seller ({{ $invoice->seller_type }})</span>
                     @else
                         <span class="font-medium block">{{ $invoice->buyer?->name ?? 'Buyer' }}</span>
-                        <span class="text-[10.5px] text-slate-400">Buyer</span>
+                        <span class="text-[10.5px] text-slate-500">Buyer</span>
                     @endif
                 </td>
                 <td class="px-4 py-2.5 text-slate-600 whitespace-nowrap">
                     <div class="text-[11.5px]">Issued: <span class="tabular-nums">{{ $invoice->issue_date?->format('d M Y') ?? '—' }}</span></div>
-                    <div class="text-[10.5px] text-slate-400">Due: <span class="tabular-nums">{{ $invoice->due_date?->format('d M Y') ?? '—' }}</span></div>
+                    <div class="text-[10.5px] text-slate-500">Due: <span class="tabular-nums">{{ $invoice->due_date?->format('d M Y') ?? '—' }}</span></div>
                 </td>
                 <td class="px-4 py-2.5 text-right font-mono font-bold text-[#0c365b] tabular-nums whitespace-nowrap">
                     ₹{{ number_format((float) $invoice->total_amount, 2) }}

@@ -45,13 +45,13 @@
         </select>
     @else
         <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $warehouse->name }}">{{ $warehouse->name }}</p>
-        <p class="text-[10.5px] font-mono text-slate-400 truncate">{{ $warehouse->code }}</p>
+        <p class="text-[10.5px] font-mono text-slate-500 truncate">{{ $warehouse->code }}</p>
     @endif
 @endsection
 
 @section('sidebar-extra')
     <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
-        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-500">
             Warehouse Centre
         </p>
         @foreach($warehouseTabs as $whTab)
@@ -67,7 +67,7 @@
                 @if($isTabActive)
                     <span class="hidden lg:block absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-emerald-600"></span>
                 @endif
-                <x-icon :name="$whTab['icon']" @class(['w-4 h-4 shrink-0', 'text-[#0c365b]' => $isTabActive, 'text-slate-400 group-hover:text-[#0c365b]' => ! $isTabActive]) />
+                <x-icon :name="$whTab['icon']" @class(['w-4 h-4 shrink-0', 'text-[#0c365b]' => $isTabActive, 'text-slate-500 group-hover:text-[#0c365b]' => ! $isTabActive]) />
                 <span class="dash-sidebar-text truncate">{{ $whTab['label'] }}</span>
             </a>
         @endforeach
@@ -214,7 +214,7 @@
                     empty-message="Once goods receipt notes are finalized and posted to the ledger, storage distribution will appear here.">
                     @if($distTotal > 0)
                         <div class="space-y-3">
-                            <svg viewBox="0 0 100 6" class="w-full h-4 rounded-full overflow-hidden bg-slate-100" role="img" aria-label="Inventory distribution bar">
+                            <svg viewBox="0 0 100 6" preserveAspectRatio="none" class="w-full h-4 rounded-full overflow-hidden bg-slate-100" role="img" aria-label="Inventory distribution bar">
                                 @php $offset = 0; @endphp
                                 @foreach($lotDist as $seg)
                                     @php $pct = ($seg['count'] / $distTotal) * 100; @endphp
@@ -228,7 +228,7 @@
                                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ $seg['color'] }}"></span>
                                         <span class="font-medium text-slate-700">{{ $seg['label'] }}</span>
                                         <span class="font-bold text-[#0c365b] tabular-nums">{{ $seg['count'] }}</span>
-                                        <span class="text-slate-400 tabular-nums">({{ number_format(($seg['count'] / $distTotal) * 100, 1) }}%)</span>
+                                        <span class="text-slate-500 tabular-nums">({{ number_format(($seg['count'] / $distTotal) * 100, 1) }}%)</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -325,7 +325,7 @@
                                     {{ $entry->entry_type === 'debit' ? '+' : '-' }}{{ number_format(\App\Models\InventoryLedgerEntry::fromMicroUnits((int) $entry->quantity_micro_units), 2) }} {{ $entry->canonical_unit }}
                                 </span>
                             </div>
-                            <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-400">
+                            <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-500">
                                 <span class="truncate">{{ str_replace('_', ' ', $entry->account_type) }}</span>
                                 <span class="shrink-0">{{ $entry->created_at?->diffForHumans() }}</span>
                             </div>
@@ -403,10 +403,10 @@
                 <tr class="hover:bg-[#f6f7f9] transition-colors">
                     <td class="px-4 py-2.5 font-medium text-[#0c365b]">
                         {{ $bal->commodity_name }}
-                        <span class="block text-[10.5px] font-normal text-slate-400">Grade: {{ $bal->assigned_grade ?: 'Standard' }}</span>
+                        <span class="block text-[10.5px] font-normal text-slate-500">Grade: {{ $bal->assigned_grade ?: 'Standard' }}</span>
                     </td>
                     <td class="px-4 py-2.5 font-mono text-[11px] text-slate-600">{{ $bal->produceLot?->lot_number ?? ('#' . $bal->produce_lot_id) }}</td>
-                    <td class="px-4 py-2.5 text-slate-700">{{ $bal->compartment?->code ?? '—' }} <span class="text-slate-400">{{ $bal->compartment?->name ? '• ' . $bal->compartment->name : '' }}</span></td>
+                    <td class="px-4 py-2.5 text-slate-700">{{ $bal->compartment?->code ?? '—' }} <span class="text-slate-500">{{ $bal->compartment?->name ? '• ' . $bal->compartment->name : '' }}</span></td>
                     <td class="px-4 py-2.5 font-semibold text-[#0c365b] tabular-nums">{{ number_format($bal->balanceDecimal(), 4) }} <span class="font-normal text-slate-500">{{ $bal->canonical_unit }}</span></td>
                     <td class="px-4 py-2.5">
                         <x-dashboard.status-badge :label="$bal->is_quarantined ? 'Quarantined' : 'Available'" :status="$bal->is_quarantined ? 'quarantine' : 'active'" />
@@ -513,7 +513,7 @@
                 <tr class="hover:bg-[#f6f7f9] transition-colors">
                     <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold text-[#0c365b]">{{ $ship->shipment_number }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->purchaseOrder?->po_number ?? '—' }}</td>
-                    <td class="px-4 py-2.5 text-slate-600">{{ $ship->vehicle_number ?: '—' }} <span class="text-slate-400">{{ $ship->transporter_name ? '• ' . $ship->transporter_name : '' }}</span></td>
+                    <td class="px-4 py-2.5 text-slate-600">{{ $ship->vehicle_number ?: '—' }} <span class="text-slate-500">{{ $ship->transporter_name ? '• ' . $ship->transporter_name : '' }}</span></td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($ship->status))" :status="$ship->status" /></td>
                     <td class="px-4 py-2.5"><a href="{{ route('shipments.show', $ship->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">View</a></td>
                 </tr>
@@ -581,7 +581,7 @@
                         @if($po->shipments->isNotEmpty())
                             <a href="{{ route('shipments.show', $po->shipments->first()->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">View Shipment</a>
                         @else
-                            <span class="text-[11px] text-slate-400">No shipment yet</span>
+                            <span class="text-[11px] text-slate-500">No shipment yet</span>
                         @endif
                     </td>
                 </tr>
@@ -619,7 +619,7 @@
             empty-icon="shield-check">
             @foreach($quarantinedBalances as $bal)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-medium text-[#0c365b]">{{ $bal->commodity_name }} <span class="text-slate-400">({{ $bal->assigned_grade ?: 'Std' }})</span></td>
+                    <td class="px-4 py-2.5 font-medium text-[#0c365b]">{{ $bal->commodity_name }} <span class="text-slate-500">({{ $bal->assigned_grade ?: 'Std' }})</span></td>
                     <td class="px-4 py-2.5 font-mono text-[11px] text-slate-600">{{ $bal->produceLot?->lot_number ?? ('#' . $bal->produce_lot_id) }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $bal->compartment?->code ?? '—' }}</td>
                     <td class="px-4 py-2.5 font-semibold text-amber-800 tabular-nums">{{ number_format($bal->balanceDecimal(), 4) }} {{ $bal->canonical_unit }}</td>
@@ -847,7 +847,7 @@
                                 </form>
                             @endif
                         @else
-                            <span class="text-[11px] text-slate-400">Read-only</span>
+                            <span class="text-[11px] text-slate-500">Read-only</span>
                         @endif
                     </td>
                 </tr>

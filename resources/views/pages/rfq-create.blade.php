@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Issue RFQ</p>
-    <p class="text-[10.5px] text-slate-400 truncate">Tender Creation</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Tender Creation</p>
 @endsection
 
 @section('dashboard-content')
@@ -60,14 +60,14 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             RFQ Tender Title <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" name="title" value="{{ old('title', $requirement?->title ?? $produceLot?->variety ?? $product?->name ?? '') }}" required placeholder="e.g. Procurement of 500 Quintal Organic Groundnut"
+                        <input aria-label="RFQ Tender Title" type="text" name="title" value="{{ old('title', $requirement?->title ?? $produceLot?->variety ?? $product?->name ?? '') }}" required placeholder="e.g. Procurement of 500 Quintal Organic Groundnut"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Commodity Category <span class="text-red-500">*</span>
                         </label>
-                        <select name="item_type" required class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
+                        <select aria-label="Commodity Category" name="item_type" required class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                             <option value="produce" {{ old('item_type', $produceLot ? 'produce' : ($requirement && $requirement->type === 'produce' ? 'produce' : '')) === 'produce' ? 'selected' : '' }}>Farm Produce</option>
                             <option value="supplier_product" {{ old('item_type', $product ? 'supplier_product' : ($requirement && $requirement->type === 'input' ? 'supplier_product' : '')) === 'supplier_product' ? 'selected' : '' }}>Agricultural Input</option>
                             <option value="collective_produce" {{ old('item_type', $collectiveListing ? 'collective_produce' : '') === 'collective_produce' ? 'selected' : '' }}>FPO Collective Bulk</option>
@@ -93,21 +93,21 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Required Quantity <span class="text-red-500">*</span>
                         </label>
-                        <input type="number" step="0.01" name="quantity" value="{{ old('quantity', $requirement?->target_quantity ?? $produceLot?->available_quantity_kg ?? $collectiveListing?->available_quantity_kg ?? 10) }}" required
+                        <input aria-label="Required Quantity" type="number" step="0.01" name="quantity" value="{{ old('quantity', $requirement?->target_quantity ?? $produceLot?->available_quantity_kg ?? $collectiveListing?->available_quantity_kg ?? 10) }}" required
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Unit <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" name="unit" value="{{ old('unit', $requirement?->unit ?? $produceLot?->unit ?? $product?->unit ?? 'kg') }}" required
+                        <input aria-label="Unit" type="text" name="unit" value="{{ old('unit', $requirement?->unit ?? $produceLot?->unit ?? $product?->unit ?? 'kg') }}" required
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Target Budget / Unit (₹)
                         </label>
-                        <input type="number" step="0.01" name="target_price_per_unit" value="{{ old('target_price_per_unit', $requirement?->target_price_per_unit ?? '') }}" placeholder="Optional"
+                        <input aria-label="Target Budget / Unit (₹)" type="number" step="0.01" name="target_price_per_unit" value="{{ old('target_price_per_unit', $requirement?->target_price_per_unit ?? '') }}" placeholder="Optional"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>
@@ -118,7 +118,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Destination District <span class="text-red-500">*</span>
                         </label>
-                        <select name="delivery_district" required class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
+                        <select aria-label="Destination District" name="delivery_district" required class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                             @foreach($districts as $d)
                                 <option value="{{ $d }}" {{ old('delivery_district', $requirement?->delivery_district ?? $user->district) === $d ? 'selected' : '' }}>{{ $d }}</option>
                             @endforeach
@@ -128,7 +128,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Delivery Required By <span class="text-red-500">*</span>
                         </label>
-                        <input type="date" name="target_delivery_date" value="{{ old('target_delivery_date', $requirement?->desired_delivery_date?->format('Y-m-d') ?? now()->addDays(14)->format('Y-m-d')) }}" required
+                        <input aria-label="Delivery Required By" type="date" name="target_delivery_date" value="{{ old('target_delivery_date', $requirement?->desired_delivery_date?->format('Y-m-d') ?? now()->addDays(14)->format('Y-m-d')) }}" required
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>
@@ -137,7 +137,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Delivery Address / Warehouse Unloading Bay
                     </label>
-                    <input type="text" name="delivery_address" value="{{ old('delivery_address', $requirement?->delivery_address) }}" placeholder="e.g. Plot 42, GIDC Processing Zone, Anand"
+                    <input aria-label="Delivery Address / Warehouse Unloading Bay" type="text" name="delivery_address" value="{{ old('delivery_address', $requirement?->delivery_address) }}" placeholder="e.g. Plot 42, GIDC Processing Zone, Anand"
                            class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                 </div>
 
@@ -146,7 +146,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Quality / Commodity Specifications
                     </label>
-                    <textarea name="specifications" rows="2" placeholder="Detail moisture limit, impurity tolerance, packaging requirements, or grading standards..."
+                    <textarea aria-label="Quality / Commodity Specifications" name="specifications" rows="2" placeholder="Detail moisture limit, impurity tolerance, packaging requirements, or grading standards..."
                               class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">{{ old('specifications', $requirement?->quality_specifications) }}</textarea>
                 </div>
 

@@ -25,12 +25,12 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $organization->name }}">{{ $organization->name }}</p>
-    <p class="text-[10.5px] text-slate-400 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
 @endsection
 
 @section('sidebar-extra')
     <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
-        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-400">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-500">
             {{ $isDistributor ? 'Distribution Centre' : 'Supply Centre' }}
         </p>
         @foreach($tabs as $t)
@@ -46,7 +46,7 @@
                 @if($isTabActive)
                     <span class="hidden lg:block absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-emerald-600"></span>
                 @endif
-                <x-icon :name="$t['icon']" @class(['w-4 h-4 shrink-0', 'text-[#0c365b]' => $isTabActive, 'text-slate-400 group-hover:text-[#0c365b]' => ! $isTabActive]) />
+                <x-icon :name="$t['icon']" @class(['w-4 h-4 shrink-0', 'text-[#0c365b]' => $isTabActive, 'text-slate-500 group-hover:text-[#0c365b]' => ! $isTabActive]) />
                 <span class="dash-sidebar-text truncate">{{ $t['label'] }}</span>
             </a>
         @endforeach
@@ -155,7 +155,7 @@
                     empty-message="Orders placed against your catalogue or quotations will appear here.">
                     @if($distTotal > 0)
                         <div class="space-y-3">
-                            <svg viewBox="0 0 100 6" class="w-full h-4 rounded-full overflow-hidden bg-slate-100" role="img" aria-label="Order status distribution">
+                            <svg viewBox="0 0 100 6" preserveAspectRatio="none" class="w-full h-4 rounded-full overflow-hidden bg-slate-100" role="img" aria-label="Order status distribution">
                                 @php $offset = 0; @endphp
                                 @foreach($dist as $seg)
                                     @php $pct = ($seg['count'] / $distTotal) * 100; @endphp
@@ -215,7 +215,7 @@
                                 <span class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $po->po_number }}</span>
                                 <x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($po->status))" :status="$po->status" :dot="false" />
                             </div>
-                            <p class="text-[10.5px] text-slate-400 truncate">{{ $po->item_description }} • {{ $po->updated_at?->diffForHumans() }}</p>
+                            <p class="text-[10.5px] text-slate-500 truncate">{{ $po->item_description }} • {{ $po->updated_at?->diffForHumans() }}</p>
                         </div>
                     @endforeach
                 </x-dashboard.activity-feed>
@@ -379,7 +379,7 @@
                                 </button>
                             </form>
                         @else
-                            <span class="text-[11px] text-slate-400">Primary contact</span>
+                            <span class="text-[11px] text-slate-500">Primary contact</span>
                         @endif
                     </td>
                 </tr>

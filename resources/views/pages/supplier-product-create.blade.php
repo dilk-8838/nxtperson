@@ -33,14 +33,14 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Product Name <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" name="name" value="{{ old('name') }}" required placeholder="e.g. Bio-NPK Granular Fertilizer"
+                        <input aria-label="Product Name" type="text" name="name" value="{{ old('name') }}" required placeholder="e.g. Bio-NPK Granular Fertilizer"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Brand / Manufacturer Name
                         </label>
-                        <input type="text" name="brand_name" value="{{ old('brand_name', $organization->name) }}" placeholder="e.g. Kisan Seva Bio"
+                        <input aria-label="Brand / Manufacturer Name" type="text" name="brand_name" value="{{ old('brand_name', $organization->name) }}" placeholder="e.g. Kisan Seva Bio"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>
@@ -51,7 +51,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Product Category <span class="text-red-500">*</span>
                         </label>
-                        <select name="category_slug" required class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
+                        <select aria-label="Product Category" name="category_slug" required class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                             @foreach($categories as $cat)
                                 <option value="{{ $cat->slug }}" {{ old('category_slug') === $cat->slug ? 'selected' : '' }}>
                                     {{ $cat->name }}
@@ -63,7 +63,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Packaging / Sales Unit <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" name="unit" value="{{ old('unit', 'bag') }}" required placeholder="e.g. 50kg bag, 1L bottle, packet"
+                        <input aria-label="Packaging / Sales Unit" type="text" name="unit" value="{{ old('unit', 'bag') }}" required placeholder="e.g. 50kg bag, 1L bottle, packet"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>
@@ -74,7 +74,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Unit Price before GST (₹)
                         </label>
-                        <input type="number" step="0.01" min="0.01" name="unit_price" value="{{ old('unit_price') }}" placeholder="e.g. 850.00"
+                        <input aria-label="Unit Price before GST (₹)" type="number" step="0.01" min="0.01" name="unit_price" value="{{ old('unit_price') }}" placeholder="e.g. 850.00"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                         <p class="text-[11px] text-stone-500 mt-1">{{ __('messages.farmer_app.price_optional_hint') }}</p>
                     </div>
@@ -82,14 +82,14 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Min Order Qty <span class="text-red-500">*</span>
                         </label>
-                        <input type="number" step="1" name="min_order_quantity" value="{{ old('min_order_quantity', 1) }}" required
+                        <input aria-label="Min Order Qty" type="number" step="1" name="min_order_quantity" value="{{ old('min_order_quantity', 1) }}" required
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Initial Stock <span class="text-red-500">*</span>
                         </label>
-                        <input type="number" step="1" name="stock_quantity" value="{{ old('stock_quantity', 50) }}" required
+                        <input aria-label="Initial Stock" type="number" step="1" name="stock_quantity" value="{{ old('stock_quantity', 50) }}" required
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>
@@ -100,14 +100,14 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Active Ingredients / Technical Content
                         </label>
-                        <input type="text" name="active_ingredient" value="{{ old('active_ingredient') }}" placeholder="e.g. Azotobacter + PSB + KMB"
+                        <input aria-label="Active Ingredients / Technical Content" type="text" name="active_ingredient" value="{{ old('active_ingredient') }}" placeholder="e.g. Azotobacter + PSB + KMB"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Pack Size / Dimensions
                         </label>
-                        <input type="text" name="package_size" value="{{ old('package_size') }}" placeholder="e.g. 50 kg HDPE Bag"
+                        <input aria-label="Pack Size / Dimensions" type="text" name="package_size" value="{{ old('package_size') }}" placeholder="e.g. 50 kg HDPE Bag"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>
@@ -117,7 +117,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Product Description <span class="text-red-500">*</span>
                     </label>
-                    <textarea name="description" rows="3" required placeholder="Detailed product composition, crop benefits, and agronomic application..."
+                    <textarea aria-label="Product Description" name="description" rows="3" required placeholder="Detailed product composition, crop benefits, and agronomic application..."
                               class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">{{ old('description') }}</textarea>
                 </div>
 
@@ -125,7 +125,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Specifications & Dosage Guide
                     </label>
-                    <textarea name="specifications" rows="2" placeholder="Recommended dosage, water dilution, or application guidelines..."
+                    <textarea aria-label="Specifications & Dosage Guide" name="specifications" rows="2" placeholder="Recommended dosage, water dilution, or application guidelines..."
                               class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">{{ old('specifications') }}</textarea>
                 </div>
 
@@ -134,7 +134,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Product Packaging Photo
                     </label>
-                    <input type="file" name="image" accept="image/*"
+                    <input aria-label="Product Packaging Photo" type="file" name="image" accept="image/*"
                            class="w-full px-4 py-2 rounded-xl border border-stone-300 text-xs">
                 </div>
 

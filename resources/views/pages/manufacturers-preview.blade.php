@@ -19,7 +19,7 @@
         <nav class="flex items-center gap-2 text-xs text-stone-500 mb-6" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:text-emerald-700 transition-colors">Home</a>
             <span>/</span>
-            <span class="text-stone-400">Ecosystem</span>
+            <span class="text-stone-500">Ecosystem</span>
             <span>/</span>
             <span class="text-emerald-800 font-semibold">{{ $typeTitles[$type] ?? 'Manufacturers' }}</span>
         </nav>
@@ -117,11 +117,11 @@
         <div class="bg-stone-900 text-stone-200 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div>
                 <h2 class="text-lg font-bold text-white mb-1">Looking for Local Taluka Stockists?</h2>
-                <p class="text-xs sm:text-sm text-stone-400 max-w-xl">
+                <p class="text-xs sm:text-sm text-stone-300 max-w-xl">
                     Search over 450+ verified Gujarat agricultural input dealers and distributors by entering your 6-digit postal code.
                 </p>
             </div>
-            <a href="{{ route('distributors.index', ['search' => 'pincode']) }}" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm whitespace-nowrap shadow-xs transition-colors">
+            <a href="{{ route('distributors.index', ['search' => 'pincode']) }}" class="px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm whitespace-nowrap shadow-xs transition-colors">
                 <x-icon name="search" class="w-4 h-4 inline-block" /> Find Nearest Distributor by Pincode
             </a>
         </div>

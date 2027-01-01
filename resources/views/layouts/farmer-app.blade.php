@@ -76,7 +76,7 @@
                     <span class="lg:hidden bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">Farmer Portal</span>
                     <div class="flex items-center gap-2 shrink-0">
                         <div class="inline-flex items-center gap-1 bg-stone-100 text-stone-700 text-xs font-semibold px-2.5 py-1 rounded-full border border-stone-200/70" title="Active Agronomic District">
-                            <x-icon name="map-pin" class="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                            <x-icon name="map-pin" class="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                             <span class="max-w-[100px] sm:max-w-none truncate">{{ $farmerDistrict }}</span>
                         </div>
                         <a href="{{ route('farmer.cart') }}"
@@ -85,7 +85,7 @@
                             <x-icon name="shopping-cart" class="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                             <span class="hidden sm:inline">{{ __('messages.farmer_app.cart') }}</span>
                             @if($cartCount > 0)
-                                <span class="px-1.5 py-0.5 bg-emerald-600 text-white text-[10px] font-extrabold rounded-full">{{ $cartCount }}</span>
+                                <span class="px-1.5 py-0.5 bg-emerald-700 text-white text-[10px] font-extrabold rounded-full">{{ $cartCount }}</span>
                             @endif
                         </a>
                     </div>
@@ -115,7 +115,7 @@
 
     @if(session('warning'))
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3 w-full">
-            <div role="alert" class="bg-amber-600 text-white text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-xs flex items-center justify-between gap-2">
+            <div role="alert" class="bg-amber-700 text-white text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-xs flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <span class="font-bold"><x-icon name="info" class="w-5 h-5 inline-block" /></span>
                     <span>{{ session('warning') }}</span>
@@ -175,7 +175,7 @@
                 <span class="text-xl leading-none"><x-icon name="store" class="w-5 h-5 inline-block" /></span>
                 <span class="text-[10px] tracking-tight mt-1 line-clamp-1">{{ __('messages.farmer_app.tab_shop') }}</span>
                 @if($cartCount > 0)
-                    <span class="absolute top-0.5 right-2 w-3.5 h-3.5 bg-emerald-600 text-white text-[9px] font-extrabold rounded-full flex items-center justify-center">
+                    <span class="absolute top-0.5 right-2 w-3.5 h-3.5 bg-emerald-700 text-white text-[9px] font-extrabold rounded-full flex items-center justify-center">
                         {{ $cartCount }}
                     </span>
                 @endif

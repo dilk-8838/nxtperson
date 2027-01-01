@@ -170,7 +170,7 @@
                         @foreach($eligibleLots as $index => $lot)
                             <div class="p-4 rounded-xl bg-[#f8f9fb] border border-[#e3e5e8] hover:border-emerald-500/50 transition lot-row flex flex-col md:flex-row md:items-center justify-between gap-4">
                                 <div class="flex items-start gap-3">
-                                    <input type="checkbox" id="lot_check_{{ $lot->id }}" class="mt-1 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 bg-white border-[#d6d9de] lot-checkbox" data-index="{{ $index }}">
+                                    <input type="checkbox" id="lot_check_{{ $lot->id }}" class="mt-1 w-4 h-4 rounded text-emerald-700 focus:ring-emerald-500 bg-white border-[#d6d9de] lot-checkbox" data-index="{{ $index }}">
                                     <div>
                                         <label for="lot_check_{{ $lot->id }}" class="font-bold text-[#0c365b] text-sm cursor-pointer hover:text-emerald-800">
                                             Lot #{{ $lot->lot_number }} &mdash; {{ $lot->crop?->en_name }} ({{ $lot->variety }})
@@ -188,7 +188,7 @@
                                     <div>
                                         <label class="block text-[11px] text-slate-500 mb-0.5">Quantity to Aggregate (kg)</label>
                                         <div class="flex items-center gap-1.5">
-                                            <input type="number" step="0.01" min="1" max="{{ (float)$lot->available_quantity_kg }}"
+                                            <input aria-label="Quantity to Aggregate (kg)" type="number" step="0.01" min="1" max="{{ (float)$lot->available_quantity_kg }}"
                                                 name="contributions[{{ $index }}][quantity_kg]"
                                                 value="{{ (float)$lot->available_quantity_kg }}"
                                                 disabled
@@ -208,7 +208,7 @@
                 <a href="{{ route('fpo.collective.index') }}" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-[#d6d9de] transition">
                     Cancel
                 </a>
-                <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 transition">
+                <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-lg shadow-emerald-900/30 transition">
                     Publish Collective Bulk Lot &rarr;
                 </button>
             </div>

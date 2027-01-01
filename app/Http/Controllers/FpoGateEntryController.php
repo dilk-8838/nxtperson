@@ -7,6 +7,7 @@ use App\Models\Crop;
 use App\Models\FpoCollectiveListing;
 use App\Models\FpoGateEntry;
 use App\Models\FpoGateEntryItem;
+use App\Models\FpoGateExit;
 use App\Models\FpoOperationalException;
 use App\Models\FpoOperationAuditLog;
 use App\Models\ProduceLot;
@@ -91,6 +92,7 @@ class FpoGateEntryController extends Controller
             'entries_today' => (clone $scopedQuery)->whereDate('entry_date_time', $today)->count(),
             'vehicles_inside' => (clone $scopedQuery)->where('entry_type', FpoGateEntry::ENTRY_TYPE_VEHICLE)
                 ->whereNotIn('status', [FpoGateEntry::STATUS_EXITED, FpoGateEntry::STATUS_CANCELLED])
+                ->whereDoesntHave('gateExits', fn ($exit) => $exit->where('status', FpoGateExit::STATUS_EXITED))
                 ->count(),
             'awaiting_weightment' => (clone $scopedQuery)->whereIn('status', [FpoGateEntry::STATUS_REGISTERED, FpoGateEntry::STATUS_ENTERED])->count(),
             'awaiting_testing' => (clone $scopedQuery)->whereIn('status', [FpoGateEntry::STATUS_WEIGHED, FpoGateEntry::STATUS_SAMPLING_PENDING])->count(),
@@ -99,7 +101,7 @@ class FpoGateEntryController extends Controller
             'rejected_deliveries' => (clone $scopedQuery)->where('status', FpoGateEntry::STATUS_REJECTED)->count(),
             'awaiting_exit' => (clone $scopedQuery)->where('entry_type', FpoGateEntry::ENTRY_TYPE_VEHICLE)
                 ->whereIn('status', [FpoGateEntry::STATUS_APPROVED, FpoGateEntry::STATUS_PARTIALLY_ACCEPTED, FpoGateEntry::STATUS_INVENTORY_POSTED, FpoGateEntry::STATUS_REJECTED, FpoGateEntry::STATUS_EXIT_AUTHORIZED])
-                ->where('status', '!=', FpoGateEntry::STATUS_EXITED)
+                ->whereDoesntHave('gateExits', fn ($exit) => $exit->where('status', FpoGateExit::STATUS_EXITED))
                 ->count(),
             'open_exceptions' => FpoOperationalException::when(! $user->isAdmin() && $organization, fn ($q) => $q->where('fpo_organization_id', $organization->id))
                 ->whereIn('status', ['open', 'under_review', 'reopened'])

@@ -30,14 +30,14 @@
         <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs mb-8">
             <form action="{{ route('admin.distributors') }}" method="GET" class="flex flex-col sm:flex-row items-center gap-3">
                 <div class="relative flex-1 w-full">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by business name, proprietor, or 6-digit pincode..." class="w-full text-xs sm:text-sm rounded-xl border border-stone-300 py-2.5 pl-3.5 pr-8 focus:ring-2 focus:ring-purple-600 focus:outline-hidden">
+                    <input aria-label="Search by business name, proprietor, or 6-digit pincode..." type="text" name="search" value="{{ request('search') }}" placeholder="Search by business name, proprietor, or 6-digit pincode..." class="w-full text-xs sm:text-sm rounded-xl border border-stone-300 py-2.5 pl-3.5 pr-8 focus:ring-2 focus:ring-purple-600 focus:outline-hidden">
                     @if(request('search'))
-                        <a href="{{ route('admin.distributors', array_diff_key(request()->query(), ['search' => ''])) }}" class="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600 text-sm"><x-icon name="info" class="w-4 h-4 inline-block" /></a>
+                        <a href="{{ route('admin.distributors', array_diff_key(request()->query(), ['search' => ''])) }}" class="absolute right-2.5 top-2.5 text-stone-500 hover:text-stone-600 text-sm"><x-icon name="info" class="w-4 h-4 inline-block" /></a>
                     @endif
                 </div>
 
                 <div class="w-full sm:w-48">
-                    <select name="district" onchange="this.form.submit()" class="w-full text-xs sm:text-sm rounded-xl border border-stone-300 py-2.5 px-3 focus:ring-2 focus:ring-purple-600">
+                    <select aria-label="District" name="district" onchange="this.form.submit()" class="w-full text-xs sm:text-sm rounded-xl border border-stone-300 py-2.5 px-3 focus:ring-2 focus:ring-purple-600">
                         <option value="">All Districts</option>
                         @foreach($districts as $d)
                             <option value="{{ $d }}" {{ request('district') === $d ? 'selected' : '' }}>
@@ -117,7 +117,7 @@
                                         <div class="bg-white rounded-3xl border border-stone-200 p-6 max-w-xl w-full shadow-2xl my-8">
                                             <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
                                                 <h3 class="font-bold text-stone-900 text-base">Edit Distributor: {{ $dist->business_name }}</h3>
-                                                <button type="button" onclick="document.getElementById('edit-dist-modal-{{ $dist->id }}').classList.add('hidden')" class="text-stone-400 hover:text-stone-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
+                                                <button type="button" onclick="document.getElementById('edit-dist-modal-{{ $dist->id }}').classList.add('hidden')" class="text-stone-500 hover:text-stone-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
                                             </div>
 
                                             <form action="{{ route('admin.distributors.update', $dist->id) }}" method="POST" class="space-y-4">
@@ -126,23 +126,23 @@
                                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Business Name *</label>
-                                                        <input type="text" name="business_name" value="{{ $dist->business_name }}" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <input aria-label="Business Name" type="text" name="business_name" value="{{ $dist->business_name }}" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Proprietor Name *</label>
-                                                        <input type="text" name="name" value="{{ $dist->name }}" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <input aria-label="Proprietor Name" type="text" name="name" value="{{ $dist->name }}" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">License Number *</label>
-                                                        <input type="text" name="license_number" value="{{ $dist->license_number }}" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <input aria-label="License Number" type="text" name="license_number" value="{{ $dist->license_number }}" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">6-Digit Gujarat Pincode *</label>
-                                                        <input type="text" name="pincode" value="{{ $dist->pincode }}" required pattern="[0-9]{6}" maxlength="6" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 font-mono focus:ring-2 focus:ring-purple-600">
+                                                        <input aria-label="6-Digit Gujarat Pincode" type="text" name="pincode" value="{{ $dist->pincode }}" required pattern="[0-9]{6}" maxlength="6" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 font-mono focus:ring-2 focus:ring-purple-600">
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">District *</label>
-                                                        <select name="district" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <select aria-label="District" name="district" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                             @foreach($districts as $d)
                                                                 <option value="{{ $d }}" {{ $dist->district === $d ? 'selected' : '' }}>{{ $d }}</option>
                                                             @endforeach
@@ -150,21 +150,21 @@
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Taluka *</label>
-                                                        <input type="text" name="taluka" value="{{ $dist->taluka }}" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <input aria-label="Taluka" type="text" name="taluka" value="{{ $dist->taluka }}" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Phone Number *</label>
-                                                        <input type="text" name="phone" value="{{ $dist->phone }}" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <input aria-label="Phone Number" type="text" name="phone" value="{{ $dist->phone }}" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">WhatsApp</label>
-                                                        <input type="text" name="whatsapp" value="{{ $dist->whatsapp }}" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <input aria-label="WhatsApp" type="text" name="whatsapp" value="{{ $dist->whatsapp }}" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                     </div>
                                                 </div>
 
                                                 <div>
                                                     <label class="block text-xs font-bold text-stone-700 mb-1">Full Physical Street Address *</label>
-                                                    <textarea name="address" rows="2" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">{{ $dist->address }}</textarea>
+                                                    <textarea aria-label="Full Physical Street Address" name="address" rows="2" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">{{ $dist->address }}</textarea>
                                                 </div>
 
                                                 <div>
@@ -202,7 +202,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-stone-400">
+                                <td colspan="6" class="py-8 text-center text-stone-500">
                                     No distributors matching your filter.
                                 </td>
                             </tr>
@@ -222,7 +222,7 @@
     <div class="bg-white rounded-3xl border border-stone-200 p-6 max-w-xl w-full shadow-2xl my-8">
         <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
             <h3 class="font-bold text-stone-900 text-base">Register Authorized Gujarat Distributor</h3>
-            <button type="button" onclick="document.getElementById('add-distributor-modal').classList.add('hidden')" class="text-stone-400 hover:text-stone-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
+            <button type="button" onclick="document.getElementById('add-distributor-modal').classList.add('hidden')" class="text-stone-500 hover:text-stone-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
         </div>
 
         <form action="{{ route('admin.distributors.store') }}" method="POST" class="space-y-4">
@@ -230,23 +230,23 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Business / Depot Name *</label>
-                    <input type="text" name="business_name" required placeholder="e.g. Navsari Kisan Seva Kendra" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <input aria-label="Business / Depot Name" type="text" name="business_name" required placeholder="e.g. Navsari Kisan Seva Kendra" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Proprietor Name *</label>
-                    <input type="text" name="name" required placeholder="e.g. Bharatbhai Desai" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <input aria-label="Proprietor Name" type="text" name="name" required placeholder="e.g. Bharatbhai Desai" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">License Number *</label>
-                    <input type="text" name="license_number" required placeholder="e.g. GJ-NVS-AGR-2024-0899" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <input aria-label="License Number" type="text" name="license_number" required placeholder="e.g. GJ-NVS-AGR-2024-0899" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">6-Digit Gujarat Pincode *</label>
-                    <input type="text" name="pincode" required pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 396445" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 font-mono focus:ring-2 focus:ring-purple-600">
+                    <input aria-label="6-Digit Gujarat Pincode" type="text" name="pincode" required pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 396445" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 font-mono focus:ring-2 focus:ring-purple-600">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">District *</label>
-                    <select name="district" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <select aria-label="District" name="district" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                         <option value="">Select District...</option>
                         @foreach($districts as $d)
                             <option value="{{ $d }}">{{ $d }}</option>
@@ -255,21 +255,21 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Taluka *</label>
-                    <input type="text" name="taluka" required placeholder="e.g. Jalalpore" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <input aria-label="Taluka" type="text" name="taluka" required placeholder="e.g. Jalalpore" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Phone Number *</label>
-                    <input type="text" name="phone" required placeholder="e.g. +91 9876543230" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <input aria-label="Phone Number" type="text" name="phone" required placeholder="e.g. +91 9876543230" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">WhatsApp</label>
-                    <input type="text" name="whatsapp" placeholder="e.g. +91 9876543230" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <input aria-label="WhatsApp" type="text" name="whatsapp" placeholder="e.g. +91 9876543230" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                 </div>
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-stone-700 mb-1">Full Physical Street Address *</label>
-                <textarea name="address" rows="2" required placeholder="Shop No, Market Yard, Road..." class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600"></textarea>
+                <textarea aria-label="Full Physical Street Address" name="address" rows="2" required placeholder="Shop No, Market Yard, Road..." class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600"></textarea>
             </div>
 
             <div>

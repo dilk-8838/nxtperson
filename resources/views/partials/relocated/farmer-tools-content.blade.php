@@ -59,7 +59,7 @@
                             @foreach($weatherSummary['next_forecast'] as $fc)
                                 <div class="p-1.5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0]">
                                     <span class="text-[9px] text-slate-500 block leading-tight">{{ $fc['day'] }}</span>
-                                    <x-icon :name="$fc['icon'] ?? 'cloud-sun'" class="w-4 h-4 mx-auto my-0.5 text-amber-600" />
+                                    <x-icon :name="$fc['icon'] ?? 'cloud-sun'" class="w-4 h-4 mx-auto my-0.5 text-amber-700" />
                                     <span class="text-[10px] font-bold text-slate-800 block tabular-nums">{{ $fc['temp'] }}</span>
                                 </div>
                             @endforeach
@@ -166,7 +166,7 @@
                                     <a href="{{ route('advisory.index') }}" class="font-bold text-[#14532d] hover:text-[#15803d] hover:underline">
                                         Open Full Advisory Ticket &amp; Photo Upload
                                     </a>
-                                    <span class="text-[10px] text-slate-400 font-mono">Model: NxtAgri-Vision-v2.4 (Simulated)</span>
+                                    <span class="text-[10px] text-slate-500 font-mono">Model: NxtAgri-Vision-v2.4 (Simulated)</span>
                                 </div>
                             </div>
                         </div>
@@ -308,7 +308,7 @@
                     <div class="flex flex-wrap items-center gap-3">
                         <a href="{{ route('soil.index', ['book' => 'true']) }}"
                            id="home-know-your-soil-btn"
-                           class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#c65d21] hover:bg-[#9a4617] text-white font-extrabold text-sm transition-colors">
+                           class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#b0511a] hover:bg-[#9a4617] text-white font-extrabold text-sm transition-colors">
                             <x-icon name="microscope" class="w-4 h-4 text-white" />
                             <span>Know Your Soil</span>
                         </a>

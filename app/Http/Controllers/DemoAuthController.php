@@ -102,7 +102,7 @@ class DemoAuthController extends Controller
                 'pincode' => '388001',
             ],
             'buyer' => [
-                'name' => 'Adani Agri Fresh / Saurashtra Agro (Demo Buyer)',
+                'name' => 'Saurashtra Agro (Demo Buyer)',
                 'email' => 'buyer.procurement@demo.nxtperson.farm',
                 'phone' => '9876543240',
                 'role' => 'buyer',
@@ -169,7 +169,7 @@ class DemoAuthController extends Controller
         } elseif ($role === 'buyer' && ! $user->buyerProfile()->exists()) {
             BuyerProfile::create([
                 'user_id' => $user->id,
-                'company_name' => 'Adani Agri Fresh / Saurashtra Agro Processing Ltd',
+                'company_name' => 'Saurashtra Agro Processing Ltd',
                 'buyer_type' => 'processor',
                 'gst_number' => '24AAACA9876B1Z2',
                 'pan_number' => 'AAACA9876B',

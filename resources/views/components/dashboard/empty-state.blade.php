@@ -5,7 +5,7 @@
 ])
 
 <div class="text-center py-7 px-4 flex flex-col items-center justify-center gap-1.5">
-    <span class="w-9 h-9 rounded-lg bg-[#f4f6f8] border border-[#e3e5e8] text-slate-400 flex items-center justify-center mb-0.5">
+    <span class="w-9 h-9 rounded-lg bg-[#f4f6f8] border border-[#e3e5e8] text-slate-500 flex items-center justify-center mb-0.5">
         <x-icon :name="$icon" class="w-4 h-4" />
     </span>
     <p class="text-[12.5px] font-semibold text-slate-700">{{ $title }}</p>

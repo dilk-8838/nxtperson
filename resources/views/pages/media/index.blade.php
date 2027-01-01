@@ -81,13 +81,13 @@
                         </p>
                         <dl class="space-y-3 pt-2 border-t border-white/15 text-sm">
                             <div>
-                                <dt class="text-xs text-slate-400">Email</dt>
+                                <dt class="text-xs text-slate-500">Email</dt>
                                 <dd class="font-bold text-white mt-0.5">
                                     <a href="mailto:info@nxtperson.com" class="hover:text-[#86efac] transition-colors">info@nxtperson.com</a>
                                 </dd>
                             </div>
                             <div>
-                                <dt class="text-xs text-slate-400">Company</dt>
+                                <dt class="text-xs text-slate-500">Company</dt>
                                 <dd class="font-semibold text-slate-100 mt-0.5">NxTPerson Private Limited</dd>
                             </div>
                         </dl>
@@ -109,7 +109,7 @@
                                 </a>
                             </li>
                             <li>
-                                <a href="{{ route('services.food-packaging') }}" class="py-2.5 flex items-center justify-between text-slate-800 hover:text-[#c65d21] transition-colors">
+                                <a href="{{ route('services.food-packaging') }}" class="py-2.5 flex items-center justify-between text-slate-800 hover:text-[#b0511a] transition-colors">
                                     <span>Packaging &amp; Paper Products</span>
                                     <span class="h-2 w-2 rounded-full bg-[#c65d21]" aria-hidden="true"></span>
                                 </a>

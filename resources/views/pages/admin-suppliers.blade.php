@@ -30,14 +30,14 @@
                 All Suppliers ({{ $statusCounts['all'] ?? 0 }})
             </a>
             <a href="{{ route('admin.suppliers', ['status' => 'pending']) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 {{ request('status') === 'pending' ? 'bg-amber-600 text-white shadow-xs' : 'text-amber-700 bg-amber-50 hover:bg-amber-100' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 {{ request('status') === 'pending' ? 'bg-amber-700 text-white shadow-xs' : 'text-amber-700 bg-amber-50 hover:bg-amber-100' }}">
                 <span><x-icon name="clock" class="w-4 h-4 inline-block" /> Pending Review</span>
                 <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ request('status') === 'pending' ? 'bg-white text-amber-700' : 'bg-amber-200 text-amber-900' }}">
                     {{ $statusCounts['pending'] ?? 0 }}
                 </span>
             </a>
             <a href="{{ route('admin.suppliers', ['status' => 'approved']) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ request('status') === 'approved' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ request('status') === 'approved' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Approved ({{ $statusCounts['approved'] ?? 0 }})
             </a>
             <a href="{{ route('admin.suppliers', ['status' => 'rejected']) }}" 
@@ -58,9 +58,9 @@
                         <input type="hidden" name="status" value="{{ request('status') }}">
                     @endif
                     <div class="relative">
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name, license, representative..." 
+                        <input aria-label="Search by name, license, representative..." type="text" name="search" value="{{ request('search') }}" placeholder="Search by name, license, representative..." 
                                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#0c365b] outline-none">
-                        <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><x-icon name="search" class="w-3.5 h-3.5 inline-block" /></span>
+                        <span class="absolute left-3 top-2.5 text-slate-500 text-xs"><x-icon name="search" class="w-3.5 h-3.5 inline-block" /></span>
                     </div>
                 </form>
                 <div class="text-xs text-slate-500 font-semibold self-end sm:self-auto">
@@ -87,21 +87,21 @@
                             <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="py-3.5 px-4 font-bold text-slate-900">
                                     <div class="text-sm text-[#0c365b]">{{ $supplier->name }}</div>
-                                    <div class="text-[11px] text-slate-400 font-normal line-clamp-1">{{ $supplier->operating_address }}</div>
+                                    <div class="text-[11px] text-slate-500 font-normal line-clamp-1">{{ $supplier->operating_address }}</div>
                                 </td>
                                 <td class="py-3.5 px-4 font-semibold capitalize text-slate-700">
                                     {{ str_replace('_', ' ', $supplier->category) }}
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-700">
                                     <div class="font-bold">{{ $supplier->authorized_representative_name }}</div>
-                                    <div class="text-[11px] text-slate-400">{{ $supplier->contact_phone }}</div>
+                                    <div class="text-[11px] text-slate-500">{{ $supplier->contact_phone }}</div>
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-600">
                                     {{ $supplier->district }}
                                 </td>
                                 <td class="py-3.5 px-4 font-mono text-[11px] text-slate-700">
                                     <div>{{ $supplier->license_number ?? '—' }}</div>
-                                    <div class="text-slate-400">{{ $supplier->gst_number ?? '' }}</div>
+                                    <div class="text-slate-500">{{ $supplier->gst_number ?? '' }}</div>
                                     @if($supplier->document_path)
                                         <div class="mt-1">
                                             <a href="{{ route('admin.verification-documents.show', ['type' => 'supplier', 'id' => $supplier->id]) }}" target="_blank" class="inline-flex items-center gap-1 text-[10px] text-blue-700 hover:underline font-bold">
@@ -131,7 +131,7 @@
                                             <form action="{{ route('admin.suppliers.review', $supplier->id) }}" method="POST">
                                                 @csrf
                                                 <input type="hidden" name="action" value="approve">
-                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] cursor-pointer">
+                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] cursor-pointer">
                                                     Approve
                                                 </button>
                                             </form>
@@ -159,7 +159,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="py-8 text-center text-slate-400">
+                                <td colspan="8" class="py-8 text-center text-slate-500">
                                     No supplier organizations found matching the criteria.
                                 </td>
                             </tr>

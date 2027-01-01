@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Purchase Orders</p>
-    <p class="text-[10.5px] text-slate-400 truncate tabular-nums">{{ number_format($stats['total']) }} total</p>
+    <p class="text-[10.5px] text-slate-500 truncate tabular-nums">{{ number_format($stats['total']) }} total</p>
 @endsection
 
 @section('dashboard-content')
@@ -76,15 +76,15 @@
                         #{{ $order->order_number }}
                     </a>
                     <div class="text-[11.5px] text-slate-700 font-medium truncate max-w-xs">{{ $order->title }}</div>
-                    <span class="text-[10.5px] text-slate-400 tabular-nums">Ordered: {{ $order->created_at->format('d M Y') }}</span>
+                    <span class="text-[10.5px] text-slate-500 tabular-nums">Ordered: {{ $order->created_at->format('d M Y') }}</span>
                 </td>
                 <td class="px-4 py-2.5 text-[11.5px]">
                     @if($user->isBuyer() || (int) $order->buyer_id === (int) $user->id)
                         <span class="font-medium text-slate-900 block">{{ $order->getSellerDisplayName() }}</span>
-                        <span class="text-[10.5px] text-slate-400 capitalize">Seller ({{ $order->seller_type }})</span>
+                        <span class="text-[10.5px] text-slate-500 capitalize">Seller ({{ $order->seller_type }})</span>
                     @else
                         <span class="font-medium text-slate-900 block">{{ $order->buyer?->name ?? 'Buyer' }}</span>
-                        <span class="text-[10.5px] text-slate-400">{{ $order->buyer?->district ?? 'Client' }}</span>
+                        <span class="text-[10.5px] text-slate-500">{{ $order->buyer?->district ?? 'Client' }}</span>
                     @endif
                 </td>
                 <td class="px-4 py-2.5 font-mono tabular-nums text-slate-700 whitespace-nowrap">

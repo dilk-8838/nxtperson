@@ -42,7 +42,7 @@
                             <span class="font-mono text-xs font-bold px-3 py-1 rounded-full bg-stone-100 text-stone-700 border border-stone-200">
                                 Ticket #{{ $advisory->ticket_number }}
                             </span>
-                            <span class="text-xs text-stone-400">
+                            <span class="text-xs text-stone-500">
                                 Filed {{ $advisory->created_at->format('M d, Y • h:i A') }}
                             </span>
                         </div>
@@ -214,7 +214,7 @@
                 <!-- Navigation CTAs -->
                 <div class="bg-stone-900 text-stone-200 rounded-3xl p-6 shadow-md space-y-3">
                     <h3 class="font-bold text-white text-sm">Where would you like to go next?</h3>
-                    <a href="{{ route('dashboard') }}" class="block text-center w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors">
+                    <a href="{{ route('dashboard') }}" class="block text-center w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors">
                         Return to Farmer Dashboard
                     </a>
                     <a href="{{ route('advisory.index') }}" class="block text-center w-full py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs transition-colors">

@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $grn->grn_number }}</p>
-    <p class="text-[10.5px] text-slate-400 truncate">Physical: {{ ucfirst($grn->status) }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Physical: {{ ucfirst($grn->status) }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -244,7 +244,7 @@
                                     </form>
                                     <form action="{{ route('grn-supersession-requests.reject', $supReq->id) }}" method="POST" class="flex items-center gap-1.5">
                                         @csrf
-                                        <input type="text" name="decision_notes" required placeholder="Rejection reason" class="h-8 rounded-lg border border-slate-300 px-2 text-[11px]">
+                                        <input aria-label="Rejection reason" type="text" name="decision_notes" required placeholder="Rejection reason" class="h-8 rounded-lg border border-slate-300 px-2 text-[11px]">
                                         <button type="submit" class="h-8 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 text-[11px] font-semibold cursor-pointer">Reject</button>
                                     </form>
                                 </div>

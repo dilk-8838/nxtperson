@@ -88,7 +88,7 @@
                         <div class="text-xs font-bold {{ $isCurrent ? 'text-emerald-700' : ($isCompleted ? 'text-emerald-800' : 'text-slate-500') }}">
                             {{ $stage['label'] }}
                         </div>
-                        <div class="text-[10px] mt-0.5 font-medium {{ $isCurrent ? 'text-emerald-800' : ($isCompleted ? 'text-emerald-700/80' : 'text-slate-600') }}">
+                        <div class="text-[10px] mt-0.5 font-medium {{ $isCurrent ? 'text-emerald-800' : ($isCompleted ? 'text-emerald-700' : 'text-slate-600') }}">
                             @if($isCurrent)
                                 ● Active Stage
                             @elseif($isCompleted)
@@ -293,7 +293,7 @@
                                 </td>
                                 <td class="py-3 px-4">
                                     @if($item->assigned_grade)
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-900/60 text-emerald-900 border border-emerald-300">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
                                             {{ $item->assigned_grade }}
                                         </span>
                                     @else
@@ -377,7 +377,7 @@
                                     </td>
                                     <td class="py-3 px-4">
                                         @if($wm->is_accepted)
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-900/60 text-emerald-900 border border-emerald-300">
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
                                                 Active / Accepted
                                             </span>
                                         @else
@@ -411,12 +411,12 @@
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Gross Weight <span class="text-rose-700">*</span></label>
-                                <input type="number" step="0.01" name="gross_weight" required placeholder="e.g. 5200"
+                                <input aria-label="Gross Weight" type="number" step="0.01" name="gross_weight" required placeholder="e.g. 5200"
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-emerald-500">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tare (Empty Vehicle) <span class="text-rose-700">*</span></label>
-                                <input type="number" step="0.01" name="tare_weight" required placeholder="e.g. 2600"
+                                <input aria-label="Tare (Empty Vehicle)" type="number" step="0.01" name="tare_weight" required placeholder="e.g. 2600"
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-emerald-500">
                             </div>
                         </div>
@@ -424,7 +424,7 @@
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Measurement Unit <span class="text-rose-700">*</span></label>
-                                <select name="unit" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
+                                <select aria-label="Measurement Unit" name="unit" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                                     <option value="kg">Kilograms (kg)</option>
                                     <option value="quintal">Quintals (qtl)</option>
                                     <option value="tonne">Metric Tonnes (MT)</option>
@@ -432,7 +432,7 @@
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Measurement Method <span class="text-rose-700">*</span></label>
-                                <select name="measurement_method" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
+                                <select aria-label="Measurement Method" name="measurement_method" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                                     <option value="manual">Authorized Manual Entry / Scale</option>
                                     <option value="automated_weighbridge">Automated Electronic Weighbridge</option>
                                 </select>
@@ -442,17 +442,17 @@
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Operator Name <span class="text-rose-700">*</span></label>
-                                <input type="text" name="operator_name" value="{{ $user->name }}" required
+                                <input aria-label="Operator Name" type="text" name="operator_name" value="{{ $user->name }}" required
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Scale / Weighbridge ID</label>
-                                <input type="text" name="weighbridge_reference" placeholder="e.g. WB-Gondal-01"
+                                <input aria-label="Scale / Weighbridge ID" type="text" name="weighbridge_reference" placeholder="e.g. WB-Gondal-01"
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                             </div>
                         </div>
 
-                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs transition">
+                        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-3 rounded-lg text-xs transition">
                             Save Weightment Record & Compute Net
                         </button>
                     </form>
@@ -481,7 +481,7 @@
                             @else
                                 <form method="POST" action="{{ route('fpo.weightments.resolve', [$entry->id, $entry->acceptedWeightment->id]) }}" class="space-y-3">
                                     @csrf
-                                    <textarea name="resolution_reason" required rows="2" placeholder="e.g. Verified moisture shrinkage of 6.2% during transit from Taluka collection center. Approved by Center Manager..."
+                                    <textarea aria-label="Resolution reason" name="resolution_reason" required rows="2" placeholder="e.g. Verified moisture shrinkage of 6.2% during transit from Taluka collection center. Approved by Center Manager..."
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg p-2 text-xs text-slate-900 focus:border-rose-500"></textarea>
                                     <button type="submit" class="w-full bg-rose-700 hover:bg-rose-600 text-white font-bold py-2 px-3 rounded-lg text-xs transition">
                                         Sign & Authorize Discrepancy Override
@@ -501,19 +501,19 @@
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">New Gross Weight <span class="text-rose-700">*</span></label>
-                                    <input type="number" step="0.01" name="gross_weight" required placeholder="e.g. 5180"
+                                    <input aria-label="New Gross Weight" type="number" step="0.01" name="gross_weight" required placeholder="e.g. 5180"
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-emerald-500">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">New Tare Weight <span class="text-rose-700">*</span></label>
-                                    <input type="number" step="0.01" name="tare_weight" required placeholder="e.g. 2600"
+                                    <input aria-label="New Tare Weight" type="number" step="0.01" name="tare_weight" required placeholder="e.g. 2600"
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-emerald-500">
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">Unit</label>
-                                    <select name="unit" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
+                                    <select aria-label="Unit" name="unit" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                         <option value="kg">kg</option>
                                         <option value="quintal">quintal</option>
                                         <option value="tonne">tonne</option>
@@ -521,7 +521,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">Method</label>
-                                    <select name="measurement_method" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
+                                    <select aria-label="Method" name="measurement_method" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                         <option value="automated_weighbridge">Automated Weighbridge</option>
                                         <option value="manual">Manual Entry</option>
                                     </select>
@@ -529,7 +529,7 @@
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Reweighment Reason <span class="text-rose-700">*</span></label>
-                                <input type="text" name="reweighment_reason" required placeholder="e.g. Driver requested second scale verification..."
+                                <input aria-label="Reweighment Reason" type="text" name="reweighment_reason" required placeholder="e.g. Driver requested second scale verification..."
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                             </div>
                             <input type="hidden" name="operator_name" value="{{ $user->name }}">
@@ -614,12 +614,12 @@
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">Sample Quantity <span class="text-rose-700">*</span></label>
-                                    <input type="number" step="0.05" name="sample_quantity" value="1.0" required
+                                    <input aria-label="Sample Quantity" type="number" step="0.05" name="sample_quantity" value="1.0" required
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">Unit</label>
-                                    <select name="sample_unit" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
+                                    <select aria-label="Unit" name="sample_unit" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                         <option value="kg">kg</option>
                                         <option value="gm">grams</option>
                                     </select>
@@ -628,17 +628,17 @@
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">Sampling Method <span class="text-rose-700">*</span></label>
-                                    <input type="text" name="sampling_method" value="Manual Composite Sampling (IS 4333)" required
+                                    <input aria-label="Sampling Method" type="text" name="sampling_method" value="Manual Composite Sampling (IS 4333)" required
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">Container Seal #</label>
-                                    <input type="text" name="container_seal_number" placeholder="e.g. SEAL-8492"
+                                    <input aria-label="Container Seal #" type="text" name="container_seal_number" placeholder="e.g. SEAL-8492"
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono">
                                 </div>
                             </div>
                             <input type="hidden" name="destination" value="On-site FPO Quality Testing Lab">
-                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs transition">
+                            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-3 rounded-lg text-xs transition">
                                 Register Sample & Seal Container
                             </button>
                         </form>
@@ -654,7 +654,7 @@
                                 @csrf
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">Quality Test Type <span class="text-rose-700">*</span></label>
-                                    <select name="test_type" id="testTypeSelect" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
+                                    <select aria-label="Quality Test Type" name="test_type" id="testTypeSelect" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                         <option value="moisture">Moisture Content Test</option>
                                         <option value="foreign_matter">Foreign Matter / Inert Impurities</option>
                                         <option value="damage_spoilage">Damaged / Discoloured Grain</option>
@@ -666,12 +666,12 @@
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
                                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Parameter Name <span class="text-rose-700">*</span></label>
-                                        <input type="text" name="parameter_name" id="paramNameInput" value="Moisture Content" required
+                                        <input aria-label="Parameter Name" type="text" name="parameter_name" id="paramNameInput" value="Moisture Content" required
                                             class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                     </div>
                                     <div>
                                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Measured Result <span class="text-rose-700">*</span></label>
-                                        <input type="number" step="0.01" name="measured_value" required placeholder="e.g. 10.5"
+                                        <input aria-label="Measured Result" type="number" step="0.01" name="measured_value" required placeholder="e.g. 10.5"
                                             class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono">
                                     </div>
                                 </div>
@@ -679,15 +679,15 @@
                                 <div class="grid grid-cols-3 gap-2">
                                     <div>
                                         <label class="block text-[10px] font-semibold text-slate-500 mb-1">Unit</label>
-                                        <input type="text" name="unit" value="%" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-2.5 py-1.5 text-xs text-slate-900">
+                                        <input aria-label="Unit" type="text" name="unit" value="%" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-2.5 py-1.5 text-xs text-slate-900">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-semibold text-slate-500 mb-1">Max Threshold</label>
-                                        <input type="number" step="0.01" name="max_acceptable_value" value="12.0" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono">
+                                        <input aria-label="Max Threshold" type="number" step="0.01" name="max_acceptable_value" value="12.0" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-semibold text-slate-500 mb-1">Outcome <span class="text-rose-700">*</span></label>
-                                        <select name="outcome" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-2 py-1.5 text-xs text-slate-900">
+                                        <select aria-label="Outcome" name="outcome" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-2 py-1.5 text-xs text-slate-900">
                                             <option value="pass">Pass</option>
                                             <option value="fail">Fail</option>
                                             <option value="conditional">Conditional</option>
@@ -697,11 +697,11 @@
 
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">Lab Inspector Remarks</label>
-                                    <input type="text" name="notes" placeholder="e.g. Digital moisture meter calibration verified..."
+                                    <input aria-label="Lab Inspector Remarks" type="text" name="notes" placeholder="e.g. Digital moisture meter calibration verified..."
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                 </div>
 
-                                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 px-3 rounded-lg text-xs transition">
+                                <button type="submit" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-bold py-2 px-3 rounded-lg text-xs transition">
                                     Record Laboratory Test Result
                                 </button>
                             </form>
@@ -778,6 +778,9 @@
                     <h4 class="text-xs uppercase font-bold text-slate-700 tracking-wider">
                         Execute Authorized Quality Sign-off
                     </h4>
+                    @cannot('approveQuality', $entry)
+                        <p class="text-xs text-slate-600">A different authorised person must approve this. Whoever recorded the quality test cannot approve it. Add a CEO or board director under <a href="{{ route('fpo.dashboard') }}#fpo-team" class="font-semibold text-[#0c365b] underline">FPO team</a>.</p>
+                    @else
                     <form method="POST" action="{{ route('fpo.approvals.store', $entry->id) }}" class="space-y-4" id="approvalForm">
                         @csrf
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -785,7 +788,7 @@
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">
                                     Quality Decision <span class="text-rose-700">*</span>
                                 </label>
-                                <select name="decision" id="decisionSelect" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:border-emerald-500">
+                                <select aria-label="Quality Decision" name="decision" id="decisionSelect" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:border-emerald-500">
                                     <option value="approved" selected>Approve Full Delivery for Inventory Posting</option>
                                     <option value="partially_accepted">Partially Accept (Separate Pass / Reject lots)</option>
                                     <option value="rejected">Reject Complete Delivery (Quality Non-Compliant)</option>
@@ -797,7 +800,7 @@
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">
                                     Assigned Commercial Grade <span class="text-rose-700">*</span>
                                 </label>
-                                <select name="assigned_grade" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:border-emerald-500">
+                                <select aria-label="Assigned Commercial Grade" name="assigned_grade" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:border-emerald-500">
                                     <option value="Good" selected>Good (Premium Grade 1)</option>
                                     <option value="Intermediate">Intermediate (Fair Average Quality - FAQ)</option>
                                     <option value="Bad">Bad (Substandard / Defective)</option>
@@ -811,38 +814,39 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 hidden" id="partialQtyFields">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Accepted Quantity (kg) <span class="text-rose-700">*</span></label>
-                                <input type="number" step="0.01" name="accepted_quantity" placeholder="e.g. 2000"
+                                <input aria-label="Accepted Quantity (kg)" type="number" step="0.01" name="accepted_quantity" placeholder="e.g. 2000"
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 font-mono focus:border-emerald-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Rejected Quantity (kg) <span class="text-rose-700">*</span></label>
-                                <input type="number" step="0.01" name="rejected_quantity" placeholder="e.g. 500"
+                                <input aria-label="Rejected Quantity (kg)" type="number" step="0.01" name="rejected_quantity" placeholder="e.g. 500"
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 font-mono focus:border-emerald-500">
                             </div>
                         </div>
 
                         <div id="rejectionReasonField" class="hidden">
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Formal Rejection Reason <span class="text-rose-700">*</span></label>
-                            <input type="text" name="rejection_reason" placeholder="e.g. Excessive moisture above APMC threshold (16.2%), high insect damage..."
+                            <input aria-label="Formal Rejection Reason" type="text" name="rejection_reason" placeholder="e.g. Excessive moisture above APMC threshold (16.2%), high insect damage..."
                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3 py-2 text-xs text-slate-900 focus:border-rose-500">
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Quality Inspection Notes / Attestation Summary</label>
-                            <textarea name="notes" rows="2" placeholder="e.g. Inspected 25 bags. Color, moisture, and grain length certified..."
+                            <textarea aria-label="Quality Inspection Notes / Attestation Summary" name="notes" rows="2" placeholder="e.g. Inspected 25 bags. Color, moisture, and grain length certified..."
                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl p-3 text-xs text-slate-900 focus:border-emerald-500"></textarea>
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Electronic Attestation Record</label>
-                            <input type="text" name="signature_attestation" value="Digitally attested and authorized by {{ $user->name }} ({{ $user->role }}) on {{ now()->toDayDateTimeString() }}"
+                            <input aria-label="Electronic Attestation Record" type="text" name="signature_attestation" value="Digitally attested and authorized by {{ $user->name }} ({{ $user->role }}) on {{ now()->toDayDateTimeString() }}"
                                 class="w-full bg-white border border-[#d6d9de] rounded-xl px-3 py-2 text-xs font-mono text-emerald-800">
                         </div>
 
-                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-lg shadow-emerald-900/30">
+                        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-lg shadow-emerald-900/30">
                             Sign Off & Record Authorized Quality Decision &rarr;
                         </button>
                     </form>
+                    @endcannot
                 </div>
             @endif
         </div>
@@ -854,7 +858,7 @@
                     <h3 class="text-lg font-bold text-[#0c365b] flex items-center gap-2">
                         <span><x-icon name="box" class="w-4 h-4 inline-block" /> Inventory Posting & Stock Reconciliation</span>
                         @if($entry->inventoryPostings->where('status', 'posted')->count() > 0)
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white">
                                 Active In Inventory
                             </span>
                         @endif
@@ -920,7 +924,7 @@
                                                     </p>
                                                     <form method="POST" action="{{ route('fpo.inventory.reversal', [$entry->id, $posting->id]) }}" class="space-y-3">
                                                         @csrf
-                                                        <input type="text" name="reversal_reason" required placeholder="Reason for inventory correction..."
+                                                        <input aria-label="Reason for inventory correction..." type="text" name="reversal_reason" required placeholder="Reason for inventory correction..."
                                                             class="w-full bg-white border border-[#d6d9de] rounded-xl p-2.5 text-xs text-slate-900">
                                                         <div class="flex justify-end gap-2">
                                                             <button type="button" onclick="document.getElementById('reversalModal-{{ $posting->id }}').classList.add('hidden')"
@@ -954,7 +958,7 @@
                     </div>
                     <form method="POST" action="{{ route('fpo.inventory.post', $entry->id) }}">
                         @csrf
-                        <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 transition whitespace-nowrap">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-lg shadow-emerald-900/30 transition whitespace-nowrap">
                             Post to Inventory Now &rarr;
                         </button>
                     </form>
@@ -984,7 +988,7 @@
                     </p>
                 </div>
                 <a href="{{ route('fpo.gate-exits.create', ['gate_entry_id' => $entry->id]) }}"
-                    class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-500 shadow-lg shadow-amber-900/30 transition self-start">
+                    class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 shadow-lg shadow-amber-900/30 transition self-start">
                     + Authorize Gate Exit & Pass &rarr;
                 </a>
             </div>
@@ -1008,7 +1012,7 @@
                                 @if($exit->status === \App\Models\FpoGateExit::STATUS_AUTHORIZED)
                                     <form method="POST" action="{{ route('fpo.gate-exits.confirm-exit', $exit->id) }}">
                                         @csrf
-                                        <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500">
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800">
                                             Confirm Actual Vehicle Exit
                                         </button>
                                     </form>

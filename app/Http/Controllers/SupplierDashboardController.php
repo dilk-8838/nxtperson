@@ -5,12 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\ResolvesSupplier;
 use App\Models\Distributor;
 use App\Models\SupplierMember;
-use App\Models\User;
 use App\Services\OrganizationMembershipService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class SupplierDashboardController extends Controller
 {
@@ -82,7 +79,7 @@ class SupplierDashboardController extends Controller
     /**
      * Add authorized team member to supplier business.
      */
-    public function addMember(Request $request)
+    public function addMember(Request $request, OrganizationMembershipService $service)
     {
         $user = $this->getSupplierUser();
         $organization = $this->getOrCreateSupplierOrg($user);
@@ -98,18 +95,7 @@ class SupplierDashboardController extends Controller
             'role_in_org' => ['required', 'string', 'in:manager,sales_rep,operations'],
         ]);
 
-        $memberUser = User::firstOrCreate(
-            ['email' => $validated['email']],
-            [
-                'name' => $validated['name'],
-                'phone' => preg_replace('/[^0-9]/', '', $validated['phone']),
-                'role' => 'supplier',
-                'status' => 'active',
-                'district' => $organization->district,
-                'state' => $organization->state,
-                'password' => Hash::make(Str::random(16)),
-            ]
-        );
+        $memberUser = $service->findOrCreateTeamUser($validated, 'supplier', $organization->district, $organization->state);
 
         $existingMember = SupplierMember::where('supplier_organization_id', $organization->id)
             ->where('user_id', $memberUser->id)
@@ -134,7 +120,7 @@ class SupplierDashboardController extends Controller
             'deactivated_at' => null,
         ]);
 
-        return redirect()->back()->with('role_message', "Team member '{$validated['name']}' added to supplier organization.");
+        return redirect()->back()->with('role_message', "Team member '{$validated['name']}' added. They can set their password with 'Forgot password' on the login page.");
     }
 
     /**

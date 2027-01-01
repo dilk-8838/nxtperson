@@ -30,14 +30,14 @@
         <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs mb-8">
             <form action="{{ route('admin.products') }}" method="GET" class="flex flex-col sm:flex-row items-center gap-3">
                 <div class="relative flex-1 w-full">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by product name, active ingredient..." class="w-full text-xs sm:text-sm rounded-xl border border-stone-300 py-2.5 pl-3.5 pr-8 focus:ring-2 focus:ring-purple-600 focus:outline-hidden">
+                    <input aria-label="Search by product name, active ingredient..." type="text" name="search" value="{{ request('search') }}" placeholder="Search by product name, active ingredient..." class="w-full text-xs sm:text-sm rounded-xl border border-stone-300 py-2.5 pl-3.5 pr-8 focus:ring-2 focus:ring-purple-600 focus:outline-hidden">
                     @if(request('search'))
-                        <a href="{{ route('admin.products', array_diff_key(request()->query(), ['search' => ''])) }}" class="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600 text-sm"><x-icon name="info" class="w-4 h-4 inline-block" /></a>
+                        <a href="{{ route('admin.products', array_diff_key(request()->query(), ['search' => ''])) }}" class="absolute right-2.5 top-2.5 text-stone-500 hover:text-stone-600 text-sm"><x-icon name="info" class="w-4 h-4 inline-block" /></a>
                     @endif
                 </div>
 
                 <div class="w-full sm:w-48">
-                    <select name="category" onchange="this.form.submit()" class="w-full text-xs sm:text-sm rounded-xl border border-stone-300 py-2.5 px-3 focus:ring-2 focus:ring-purple-600">
+                    <select aria-label="Category" name="category" onchange="this.form.submit()" class="w-full text-xs sm:text-sm rounded-xl border border-stone-300 py-2.5 px-3 focus:ring-2 focus:ring-purple-600">
                         <option value="">All Categories</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat->slug }}" {{ request('category') === $cat->slug ? 'selected' : '' }}>
@@ -115,7 +115,7 @@
                                         <div class="bg-white rounded-3xl border border-stone-200 p-6 max-w-2xl w-full shadow-2xl my-8">
                                             <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
                                                 <h3 class="font-bold text-stone-900 text-base">Edit Product: {{ $prod->name }}</h3>
-                                                <button type="button" onclick="document.getElementById('edit-product-modal-{{ $prod->id }}').classList.add('hidden')" class="text-stone-400 hover:text-stone-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
+                                                <button type="button" onclick="document.getElementById('edit-product-modal-{{ $prod->id }}').classList.add('hidden')" class="text-stone-500 hover:text-stone-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
                                             </div>
 
                                             <form action="{{ route('admin.products.update', $prod->id) }}" method="POST" class="space-y-4">
@@ -124,11 +124,11 @@
                                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Product Name *</label>
-                                                        <input type="text" name="name" value="{{ $prod->name }}" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <input aria-label="Product Name" type="text" name="name" value="{{ $prod->name }}" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Manufacturer *</label>
-                                                        <select name="manufacturer_id" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <select aria-label="Manufacturer" name="manufacturer_id" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                             @foreach($manufacturers as $mfg)
                                                                 <option value="{{ $mfg->id }}" {{ $prod->manufacturer_id == $mfg->id ? 'selected' : '' }}>{{ $mfg->name }}</option>
                                                             @endforeach
@@ -136,7 +136,7 @@
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Category *</label>
-                                                        <select name="category_slug" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <select aria-label="Category" name="category_slug" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                             @foreach($categories as $cat)
                                                                 <option value="{{ $cat->slug }}" {{ $prod->category_slug == $cat->slug ? 'selected' : '' }}>{{ $cat->name }}</option>
                                                             @endforeach
@@ -144,23 +144,23 @@
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Active Ingredient</label>
-                                                        <input type="text" name="active_ingredient" value="{{ $prod->active_ingredient }}" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <input aria-label="Active Ingredient" type="text" name="active_ingredient" value="{{ $prod->active_ingredient }}" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Package Size</label>
-                                                        <input type="text" name="package_size" value="{{ $prod->package_size }}" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <input aria-label="Package Size" type="text" name="package_size" value="{{ $prod->package_size }}" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Price Guide</label>
-                                                        <input type="text" name="price_guide" value="{{ $prod->price_guide }}" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <input aria-label="Price Guide" type="text" name="price_guide" value="{{ $prod->price_guide }}" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">HSN Code</label>
-                                                        <input type="text" name="hsn_code" value="{{ $prod->hsn_code }}" pattern="\d{4,8}" placeholder="Category default" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <input aria-label="HSN Code" type="text" name="hsn_code" value="{{ $prod->hsn_code }}" pattern="\d{4,8}" placeholder="Category default" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">GST Rate</label>
-                                                        <select name="gst_rate_bps" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                                                        <select aria-label="GST Rate" name="gst_rate_bps" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                                                             <option value="">Category default</option>
                                                             @foreach(config('tax.allowed_rates_bps') as $bps)
                                                                 <option value="{{ $bps }}" @selected($prod->gst_rate_bps === $bps)>{{ $bps / 100 }}%</option>
@@ -171,17 +171,17 @@
 
                                                 <div>
                                                     <label class="block text-xs font-bold text-stone-700 mb-1">Description *</label>
-                                                    <textarea name="description" rows="3" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">{{ $prod->description }}</textarea>
+                                                    <textarea aria-label="Description" name="description" rows="3" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">{{ $prod->description }}</textarea>
                                                 </div>
 
                                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Usage Instructions</label>
-                                                        <textarea name="usage_instructions" rows="2" class="w-full text-xs rounded-xl border border-stone-300 p-2 focus:ring-2 focus:ring-purple-600">{{ $prod->usage_instructions }}</textarea>
+                                                        <textarea aria-label="Usage Instructions" name="usage_instructions" rows="2" class="w-full text-xs rounded-xl border border-stone-300 p-2 focus:ring-2 focus:ring-purple-600">{{ $prod->usage_instructions }}</textarea>
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-bold text-stone-700 mb-1">Safety Guidelines</label>
-                                                        <textarea name="safety_guidelines" rows="2" class="w-full text-xs rounded-xl border border-stone-300 p-2 focus:ring-2 focus:ring-purple-600">{{ $prod->safety_guidelines }}</textarea>
+                                                        <textarea aria-label="Safety Guidelines" name="safety_guidelines" rows="2" class="w-full text-xs rounded-xl border border-stone-300 p-2 focus:ring-2 focus:ring-purple-600">{{ $prod->safety_guidelines }}</textarea>
                                                     </div>
                                                 </div>
 
@@ -223,7 +223,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-stone-400">
+                                <td colspan="6" class="py-8 text-center text-stone-500">
                                     No products matching your search filter.
                                 </td>
                             </tr>
@@ -243,7 +243,7 @@
     <div class="bg-white rounded-3xl border border-stone-200 p-6 max-w-2xl w-full shadow-2xl my-8">
         <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
             <h3 class="font-bold text-stone-900 text-base">Add New Agricultural Input to Catalog</h3>
-            <button type="button" onclick="document.getElementById('add-product-modal').classList.add('hidden')" class="text-stone-400 hover:text-stone-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
+            <button type="button" onclick="document.getElementById('add-product-modal').classList.add('hidden')" class="text-stone-500 hover:text-stone-700"><x-icon name="info" class="w-4 h-4 inline-block" /></button>
         </div>
 
         <form action="{{ route('admin.products.store') }}" method="POST" class="space-y-4">
@@ -251,11 +251,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Product Name *</label>
-                    <input type="text" name="name" required placeholder="e.g. Sardar Zinc-Fortified Urea" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <input aria-label="Product Name" type="text" name="name" required placeholder="e.g. Sardar Zinc-Fortified Urea" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Manufacturer *</label>
-                    <select name="manufacturer_id" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <select aria-label="Manufacturer" name="manufacturer_id" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                         <option value="">Select Manufacturer...</option>
                         @foreach($manufacturers as $mfg)
                             <option value="{{ $mfg->id }}">{{ $mfg->name }}</option>
@@ -264,7 +264,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Category *</label>
-                    <select name="category_slug" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <select aria-label="Category" name="category_slug" required class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                         <option value="">Select Category...</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat->slug }}">{{ $cat->name }}</option>
@@ -273,23 +273,23 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Active Ingredient</label>
-                    <input type="text" name="active_ingredient" placeholder="e.g. 46% N + 0.5% Zn" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <input aria-label="Active Ingredient" type="text" name="active_ingredient" placeholder="e.g. 46% N + 0.5% Zn" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Package Size</label>
-                    <input type="text" name="package_size" placeholder="e.g. 45 kg Sealed Bag" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <input aria-label="Package Size" type="text" name="package_size" placeholder="e.g. 45 kg Sealed Bag" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Price Guide</label>
-                    <input type="text" name="price_guide" placeholder="e.g. MRP ₹320 / Bag" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <input aria-label="Price Guide" type="text" name="price_guide" placeholder="e.g. MRP ₹320 / Bag" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">HSN Code</label>
-                    <input type="text" name="hsn_code" value="" pattern="\d{4,8}" placeholder="Category default" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <input aria-label="HSN Code" type="text" name="hsn_code" value="" pattern="\d{4,8}" placeholder="Category default" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">GST Rate</label>
-                    <select name="gst_rate_bps" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
+                    <select aria-label="GST Rate" name="gst_rate_bps" class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600">
                         <option value="">Category default</option>
                         @foreach(config('tax.allowed_rates_bps') as $bps)
                             <option value="{{ $bps }}" >{{ $bps / 100 }}%</option>
@@ -300,17 +300,17 @@
 
             <div>
                 <label class="block text-xs font-bold text-stone-700 mb-1">Description *</label>
-                <textarea name="description" rows="3" required placeholder="Agronomic performance, formulation benefits, soil conditioning attributes..." class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600"></textarea>
+                <textarea aria-label="Description" name="description" rows="3" required placeholder="Agronomic performance, formulation benefits, soil conditioning attributes..." class="w-full text-xs rounded-xl border border-stone-300 p-2.5 focus:ring-2 focus:ring-purple-600"></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Usage Instructions</label>
-                    <textarea name="usage_instructions" rows="2" placeholder="Basal, top dressing, fertigation dosages..." class="w-full text-xs rounded-xl border border-stone-300 p-2 focus:ring-2 focus:ring-purple-600"></textarea>
+                    <textarea aria-label="Usage Instructions" name="usage_instructions" rows="2" placeholder="Basal, top dressing, fertigation dosages..." class="w-full text-xs rounded-xl border border-stone-300 p-2 focus:ring-2 focus:ring-purple-600"></textarea>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Safety Guidelines</label>
-                    <textarea name="safety_guidelines" rows="2" placeholder="Storage temperature, PPE gear, re-entry interval..." class="w-full text-xs rounded-xl border border-stone-300 p-2 focus:ring-2 focus:ring-purple-600"></textarea>
+                    <textarea aria-label="Safety Guidelines" name="safety_guidelines" rows="2" placeholder="Storage temperature, PPE gear, re-entry interval..." class="w-full text-xs rounded-xl border border-stone-300 p-2 focus:ring-2 focus:ring-purple-600"></textarea>
                 </div>
             </div>
 

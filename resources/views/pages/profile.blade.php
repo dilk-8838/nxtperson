@@ -164,7 +164,7 @@
             <div class="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm space-y-6">
                 <div class="border-b border-slate-100 pb-4">
                     <h2 class="text-lg font-bold text-[#0c365b] flex items-center gap-2">
-                        <x-icon name="user" class="w-5 h-5 text-[#00875a]" />
+                        <x-icon name="user" class="w-5 h-5 text-[#007a51]" />
                         <span>Profile & Operational Credentials</span>
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">Manage your registered contact information and role-specific agricultural profile</p>
@@ -254,7 +254,7 @@
                                         @endphp
                                         @foreach(['cotton' => 'Cotton (Kapas)', 'groundnut' => 'Groundnut (Magfali)', 'wheat' => 'Wheat (Ghau)', 'cumin' => 'Cumin (Jeeru)', 'mustard' => 'Mustard (Rai)', 'potato' => 'Potato (Batata)', 'banana' => 'Banana (Kela)', 'chilli' => 'Chilli (Mirch)'] as $slug => $cName)
                                             <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 text-xs cursor-pointer hover:bg-slate-50">
-                                                <input type="checkbox" name="crops_cultivated[]" value="{{ $slug }}" {{ in_array($slug, (array)$cultivated) ? 'checked' : '' }} class="rounded text-[#00875a]">
+                                                <input type="checkbox" name="crops_cultivated[]" value="{{ $slug }}" {{ in_array($slug, (array)$cultivated) ? 'checked' : '' }} class="rounded text-[#007a51]">
                                                 <span>{{ $cName }}</span>
                                             </label>
                                         @endforeach

@@ -14,7 +14,7 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
                     Verified Commercial Trust
                 </span>
-                <span class="text-xs text-stone-400 font-medium">100% Transaction Linked</span>
+                <span class="text-xs text-stone-500 font-medium">100% Transaction Linked</span>
             </div>
             <h3 class="text-lg font-extrabold text-stone-900 tracking-tight mt-1">
                 {{ $title }}
@@ -110,9 +110,9 @@
                                         <div class="text-xs font-bold text-stone-900">
                                             {{ $rev['reviewer']['name'] ?? 'Verified Buyer' }}
                                         </div>
-                                        <div class="text-[11px] text-stone-400">
+                                        <div class="text-[11px] text-stone-500">
                                             {{ \Carbon\Carbon::parse($rev['created_at'])->format('d M Y') }} &bull; 
-                                            <span class="text-emerald-700 font-semibold inline-flex items-center gap-1"><x-icon name="shield-check" class="w-3.5 h-3.5 text-emerald-600" /> Verified Transaction</span>
+                                            <span class="text-emerald-700 font-semibold inline-flex items-center gap-1"><x-icon name="shield-check" class="w-3.5 h-3.5 text-emerald-700" /> Verified Transaction</span>
                                         </div>
                                     </div>
                                 </div>
@@ -174,7 +174,7 @@
                                     <p class="text-stone-700 text-xs italic pl-4 border-l-2 border-emerald-600 break-words">
                                         "{{ $rev['response']['response_text'] }}"
                                     </p>
-                                    <span class="text-[10px] text-stone-400 block text-right">
+                                    <span class="text-[10px] text-stone-500 block text-right">
                                         {{ \Carbon\Carbon::parse($rev['response']['created_at'])->format('d M Y') }}
                                     </span>
                                 </div>

@@ -20,12 +20,12 @@
 
             <!-- Search Bar -->
             <form action="{{ route('farmer.shop') }}" method="GET" class="mt-5 relative max-w-lg">
-                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-500">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
                 </span>
-                <input type="text" 
+                <input aria-label="Q" type="text" 
                        name="q" 
                        value="{{ request('q') }}" 
                        placeholder="Search seeds, pesticides, fertilizers, or brand (e.g. Mahyco, UPL, Neem)..." 
@@ -203,7 +203,7 @@
                             </div>
                         @endif
 
-                        <div class="text-[10px] text-stone-400 mt-0.5">
+                        <div class="text-[10px] text-stone-500 mt-0.5">
                             Pkg: {{ $product->package_size ?? 'Standard' }}
                         </div>
                     </div>
@@ -215,7 +215,7 @@
                                 <span class="text-xs sm:text-sm font-extrabold text-emerald-800">
                                     ₹{{ number_format((float) $product->unit_price, 2) }}
                                 </span>
-                                <span class="text-[10px] text-stone-400 block -mt-1">MRP</span>
+                                <span class="text-[10px] text-stone-500 block -mt-1">MRP</span>
                             </div>
 
                             <form action="{{ route('farmer.cart.add', $product) }}" method="POST">

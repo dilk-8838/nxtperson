@@ -443,7 +443,7 @@ class Phase1SecurityRemediationTest extends TestCase
 
         $this->post(route('logout'));
 
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 5; $i++) {
             $this->post(route('login.submit'), [
                 'login' => $user->email,
                 'password' => 'wrong',
@@ -452,8 +452,9 @@ class Phase1SecurityRemediationTest extends TestCase
 
         $this->post(route('login.submit'), [
             'login' => $user->email,
-            'password' => 'wrong',
-        ])->assertStatus(429);
+            'password' => 'FarmerPass#2026',
+        ])->assertSessionHasErrors('login');
+        $this->assertGuest();
     }
 
     public function test_sec005_and_sec006_district_advisory_isolation_parcel_auth_and_duplicate_report_block(): void

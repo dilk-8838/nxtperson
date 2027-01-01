@@ -21,7 +21,7 @@
             <!-- Left Hero Content (5 cols on lg) -->
             <div class="lg:col-span-5 space-y-4 sm:space-y-5">
                 <!-- Eyebrow Badge (Reference Teal Supertitle) -->
-                <div class="inline-flex items-center gap-2 text-[#00875a] font-black text-xs sm:text-sm tracking-[0.2em] uppercase">
+                <div class="inline-flex items-center gap-2 text-[#007a51] font-black text-xs sm:text-sm tracking-[0.2em] uppercase">
                     <span class="h-2 w-2 rounded-full bg-[#00875a] animate-pulse"></span>
                     <span>AI-POWERED, CLIMATE-RESILIENT</span>
                 </div>
@@ -40,10 +40,10 @@
                 </p>
 
                 <!-- Localized Supporting Tagline (Ensures Test Alignment for EN, HI, GU) -->
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm font-semibold text-[#00875a] flex items-center gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm font-semibold text-[#007a51] flex items-center gap-2">
                     <span class="h-2 w-2 rounded-full bg-[#00875a]"></span>
                     <span>{{ __('messages.hero.title') }}</span>
-                    <span class="text-slate-400">•</span>
+                    <span class="text-slate-500">•</span>
                     <span class="text-slate-600 font-medium text-xs">{{ __('messages.hero.supporting_title') }}</span>
                 </div>
 
@@ -83,7 +83,7 @@
                     <!-- Farmer Badge Overlay -->
                     <div class="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur-md px-3.5 py-2.5 rounded-2xl border border-slate-200/80 shadow-md flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                            <span class="h-8 w-8 rounded-full bg-[#00875a]/15 text-[#00875a] flex items-center justify-center">
+                            <span class="h-8 w-8 rounded-full bg-[#00875a]/15 text-[#007a51] flex items-center justify-center">
                                 <x-icon name="crop" class="w-4 h-4" />
                             </span>
                             <div>
@@ -134,7 +134,7 @@
                         <!-- 8 Surrounding Stakeholder Nodes matching reference -->
                         <!-- 1. Farmers (Top) -->
                         <div class="absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Farmers">
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#007a51] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Farmers">
                                 <x-icon name="leaf" class="w-4 h-4" />
                             </div>
                             <span class="text-[9px] font-bold text-slate-800 mt-0.5">Farmers</span>
@@ -142,7 +142,7 @@
 
                         <!-- 2. FPOs / Cooperatives (Top Right) -->
                         <div class="absolute top-6 right-8 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="FPOs / Cooperatives">
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#007a51] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="FPOs / Cooperatives">
                                 <x-icon name="users" class="w-4 h-4" />
                             </div>
                             <span class="text-[8px] font-bold text-slate-800 mt-0.5">FPOs/Coops</span>
@@ -158,7 +158,7 @@
 
                         <!-- 4. Logistics Providers (Bottom Right) -->
                         <div class="absolute bottom-6 right-8 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Logistics Providers">
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#007a51] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Logistics Providers">
                                 <x-icon name="truck" class="w-4 h-4" />
                             </div>
                             <span class="text-[8px] font-bold text-slate-800 mt-0.5">Logistics</span>
@@ -174,7 +174,7 @@
 
                         <!-- 6. Warehousing & Storage (Bottom Left) -->
                         <div class="absolute bottom-6 left-8 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Warehousing & Storage">
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#007a51] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Warehousing & Storage">
                                 <x-icon name="box" class="w-4 h-4" />
                             </div>
                             <span class="text-[8px] font-bold text-slate-800 mt-0.5">Storage</span>
@@ -190,7 +190,7 @@
 
                         <!-- 8. Government & Regulators (Top Left) -->
                         <div class="absolute top-6 left-8 flex flex-col items-center">
-                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#00875a] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Government & Regulators">
+                            <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#007a51] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Government & Regulators">
                                 <x-icon name="landmark" class="w-4 h-4" />
                             </div>
                             <span class="text-[8px] font-bold text-slate-800 mt-0.5">Regulators</span>

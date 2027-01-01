@@ -71,7 +71,7 @@
                         <div class="flex items-start gap-3">
                             <span class="h-7 w-7 rounded-full bg-[#14532d] text-white text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">01</span>
                             <div>
-                                <legend class="text-base font-extrabold text-[#0c365b]">Select Target Gujarat Crop <span class="text-rose-600">*</span></legend>
+                                <legend class="text-base font-extrabold text-[#0c365b]">Select Target Gujarat Crop <span class="text-rose-700">*</span></legend>
                                 <p class="text-xs text-slate-500 mt-0.5">Choose the crop showing symptoms.</p>
                             </div>
                         </div>
@@ -94,7 +94,7 @@
                         <div class="flex items-start gap-3">
                             <span class="h-7 w-7 rounded-full bg-[#14532d] text-white text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">02</span>
                             <div>
-                                <legend class="text-base font-extrabold text-[#0c365b]">Describe Observed Symptoms <span class="text-rose-600">*</span></legend>
+                                <legend class="text-base font-extrabold text-[#0c365b]">Describe Observed Symptoms <span class="text-rose-700">*</span></legend>
                                 <p class="text-xs text-slate-500 mt-0.5">Pick an optional symptom pattern, then describe what you see in the field.</p>
                             </div>
                         </div>
@@ -117,7 +117,7 @@
 
                             <div>
                                 <label for="issue_description" class="block text-xs font-bold text-slate-700 mb-1.5">
-                                    Detailed Symptom Description <span class="text-rose-600">*</span>
+                                    Detailed Symptom Description <span class="text-rose-700">*</span>
                                 </label>
                                 <textarea name="issue_description" id="issue_description" rows="3" @error('issue_description') aria-invalid="true" aria-describedby="err-issue_description" @enderror class="w-full rounded-lg border border-slate-300 bg-white p-3.5 text-sm text-slate-900 focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d] focus:outline-hidden" placeholder="Describe symptoms, e.g.: Leaves are curling upward with sticky honeydew on underside; observed whiteflies on cotton squares...">{{ old('issue_description', (config('app.demo_mode', false) && ! app()->isProduction()) ? 'Observed green bolls dropping with tiny entry holes and pinkish larvae inside flowers.' : '') }}</textarea>
                                 @error('issue_description')
@@ -204,7 +204,7 @@
                 @if(config('app.demo_mode', false) && ! app()->isProduction())
                 <div class="bg-white rounded-xl border border-[#d4e4d0] p-5 space-y-3">
                     <h2 class="text-sm font-extrabold text-[#14532d] flex items-center gap-2">
-                        <x-icon name="bolt" class="w-4 h-4 text-[#c65d21]" />
+                        <x-icon name="bolt" class="w-4 h-4 text-[#b0511a]" />
                         <span>Fast Demo Test Cases</span>
                     </h2>
                     <p class="text-xs text-slate-600">Select a sample scenario to populate the form:</p>

@@ -185,7 +185,7 @@
                     </article>
                 @empty
                     <div class="col-span-full p-12 text-center bg-white rounded-xl border border-[#d4e4d0]">
-                        <x-icon name="search" class="w-8 h-8 text-slate-400 mx-auto mb-2" />
+                        <x-icon name="search" class="w-8 h-8 text-slate-500 mx-auto mb-2" />
                         <h2 class="text-base font-bold text-slate-900 mb-1">{{ __('pages.products.empty_heading') }}</h2>
                         <p class="text-xs text-slate-500 mb-4">{{ __('pages.products.empty_desc') }}</p>
                         <a href="{{ route('products.index') }}" class="inline-flex min-h-[42px] items-center px-5 rounded-lg bg-[#14532d] text-white font-bold text-xs">

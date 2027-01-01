@@ -5,7 +5,7 @@
 @section('sidebar-context')
     @if($organization)
         <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $organization->name }}">{{ $organization->name }}</p>
-        <p class="text-[10.5px] text-slate-400 truncate">Gate &amp; Yard Operations</p>
+        <p class="text-[10.5px] text-slate-500 truncate">Gate &amp; Yard Operations</p>
     @endif
 @endsection
 
@@ -172,7 +172,7 @@
                                 @if($entry->vehicle_number)
                                     <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[11px] border border-slate-200">{{ $entry->vehicle_number }}</span>
                                 @else
-                                    <span class="text-slate-400 italic">Walk-in</span>
+                                    <span class="text-slate-500 italic">Walk-in</span>
                                 @endif
                             </td>
                             <td class="py-3 px-4 font-medium text-slate-800">
@@ -187,7 +187,7 @@
                                         <span class="block text-[10px] text-rose-700 font-sans font-bold">Discrepancy</span>
                                     @endif
                                 @else
-                                    <span class="text-slate-400 italic">Pending</span>
+                                    <span class="text-slate-500 italic">Pending</span>
                                 @endif
                             </td>
                             <td class="py-3 px-4">

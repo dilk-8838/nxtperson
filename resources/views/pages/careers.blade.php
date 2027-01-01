@@ -99,7 +99,7 @@
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">{{ __('pages.careers.tracks_heading') }}</h2>
                     <p class="text-base text-slate-600">{{ __('pages.careers.tracks_desc') }}</p>
                 </div>
-                <a href="#apply" class="text-sm font-bold text-[#00875a] hover:text-[#0c365b] transition-colors shrink-0">{{ __('pages.careers.tracks_jump') }}</a>
+                <a href="#apply" class="text-sm font-bold text-[#007a51] hover:text-[#0c365b] transition-colors shrink-0">{{ __('pages.careers.tracks_jump') }}</a>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12">
@@ -178,7 +178,7 @@
                 <div class="lg:col-span-4 space-y-3">
                     <h2 class="text-3xl font-extrabold text-[#0c365b] tracking-tight">{{ __('pages.careers.join_heading') }}</h2>
                     <p class="text-sm text-slate-600 leading-relaxed">
-                        {{ __('pages.careers.join_desc') }} <a href="mailto:info@nxtperson.com" class="font-bold text-[#00875a] hover:underline">info@nxtperson.com</a>.
+                        {{ __('pages.careers.join_desc') }} <a href="mailto:info@nxtperson.com" class="font-bold text-[#007a51] hover:underline">info@nxtperson.com</a>.
                     </p>
                 </div>
 
@@ -211,7 +211,7 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div>
-                                <label for="career_phone" class="block text-sm font-semibold text-[#0c365b] mb-1.5">{{ __('pages.careers.label_phone') }} <span class="text-slate-400 font-normal">{{ __('pages.contact.optional') }}</span></label>
+                                <label for="career_phone" class="block text-sm font-semibold text-[#0c365b] mb-1.5">{{ __('pages.careers.label_phone') }} <span class="text-slate-500 font-normal">{{ __('pages.contact.optional') }}</span></label>
                                 <input id="career_phone" type="tel" name="phone" value="{{ old('phone') }}" autocomplete="tel"
                                        class="w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 focus:border-[#0c365b] focus:ring-2 focus:ring-[#0c365b]/25 focus:outline-hidden">
                             </div>
@@ -234,7 +234,7 @@
                         </div>
 
                         <div class="rounded-xl border border-dashed border-slate-300 bg-white p-4">
-                            <label for="career_resume" class="block text-sm font-semibold text-[#0c365b] mb-1">{{ __('pages.careers.label_resume') }} <span class="text-slate-400 font-normal">{{ __('pages.careers.resume_hint') }}</span></label>
+                            <label for="career_resume" class="block text-sm font-semibold text-[#0c365b] mb-1">{{ __('pages.careers.label_resume') }} <span class="text-slate-500 font-normal">{{ __('pages.careers.resume_hint') }}</span></label>
                             <input id="career_resume" type="file" name="resume" accept=".pdf,.doc,.docx" class="w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#eaf1f8] file:text-[#0c365b] hover:file:bg-[#dbe6f2] cursor-pointer">
                         </div>
 

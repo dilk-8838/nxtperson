@@ -138,7 +138,7 @@
                                 <span class="text-xs font-bold uppercase tracking-wider {{ $latestAssessment->grade === 'Good' ? 'text-emerald-800' : ($latestAssessment->grade === 'Intermediate' ? 'text-amber-800' : 'text-red-800') }}">
                                     Evaluated Classification
                                 </span>
-                                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full {{ $latestAssessment->grade === 'Good' ? 'bg-emerald-600 text-white' : ($latestAssessment->grade === 'Intermediate' ? 'bg-amber-600 text-white' : 'bg-red-600 text-white') }}">
+                                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full {{ $latestAssessment->grade === 'Good' ? 'bg-emerald-700 text-white' : ($latestAssessment->grade === 'Intermediate' ? 'bg-amber-700 text-white' : 'bg-red-600 text-white') }}">
                                     {{ $latestAssessment->getGradeTitle() }}
                                 </span>
                             </div>
@@ -184,7 +184,7 @@
                     @endif
                 </div>
 
-                <div class="mt-4 pt-3 border-t border-stone-100 text-[10px] text-stone-400">
+                <div class="mt-4 pt-3 border-t border-stone-100 text-[10px] text-stone-500">
                     Note: AI assessment is provisional guidance. Admin may review or override grade prior to purchase confirmation.
                 </div>
             </div>
@@ -250,7 +250,7 @@
                     </p>
                 </div>
 
-                <div class="mt-4 pt-3 border-t border-stone-100 text-[10px] text-stone-400">
+                <div class="mt-4 pt-3 border-t border-stone-100 text-[10px] text-stone-500">
                     Source: {{ $pricing['data_source'] }}.{{ config('app.demo_mode', false) ? ' Sample data for evaluation demonstration.' : '' }}
                 </div>
             </div>
@@ -278,7 +278,7 @@
                         @endif
                     </div>
                 @empty
-                    <div class="col-span-full py-8 text-center text-xs text-stone-400">
+                    <div class="col-span-full py-8 text-center text-xs text-stone-500">
                         No batch photographs uploaded.
                     </div>
                 @endforelse
@@ -299,7 +299,7 @@
                 </h3>
 
                 @if($lot->reservations->isEmpty())
-                    <p class="text-xs text-stone-400 py-6 text-center">
+                    <p class="text-xs text-stone-500 py-6 text-center">
                         No direct buyer reservations placed yet on this lot.
                     </p>
                 @else
@@ -340,7 +340,7 @@
                 </h3>
 
                 @if($lot->memberAggregations->isEmpty())
-                    <p class="text-xs text-stone-400 py-6 text-center">
+                    <p class="text-xs text-stone-500 py-6 text-center">
                         This lot has not been pooled into any FPO collective sale.
                     </p>
                 @else
@@ -397,8 +397,8 @@
                         $isCompleted = $currentIndex >= $stgIdx;
                         $isCurrent = $currentStatus === $stg['key'];
                     @endphp
-                    <div class="p-3 rounded-2xl border text-xs {{ $isCurrent ? 'bg-emerald-50 border-emerald-500 font-bold text-emerald-950 shadow-xs' : ($isCompleted ? 'bg-stone-50 border-emerald-300 text-stone-800' : 'bg-stone-50/50 border-stone-200 text-stone-400') }}">
-                        <div class="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-xs font-bold mb-1.5 {{ $isCompleted ? 'bg-emerald-600 text-white' : 'bg-stone-200 text-stone-500' }}">
+                    <div class="p-3 rounded-2xl border text-xs {{ $isCurrent ? 'bg-emerald-50 border-emerald-500 font-bold text-emerald-950 shadow-xs' : ($isCompleted ? 'bg-stone-50 border-emerald-300 text-stone-800' : 'bg-stone-50/50 border-stone-200 text-stone-500') }}">
+                        <div class="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-xs font-bold mb-1.5 {{ $isCompleted ? 'bg-emerald-700 text-white' : 'bg-stone-200 text-stone-500' }}">
                             @if($isCompleted)<x-icon name="check-circle" class="w-4 h-4 inline-block" />@else{{ $idx + 1 }}@endif
                         </div>
                         <div class="font-bold text-[11px] leading-tight">{{ $stg['label'] }}</div>

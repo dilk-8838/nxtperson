@@ -25,7 +25,7 @@
     </x-dashboard.page-header>
 
         <!-- Metric Badges -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
                 <div class="text-[11px] font-semibold text-stone-500 uppercase tracking-wide">Total Dispatched</div>
                 <div class="text-2xl font-extrabold text-stone-900 mt-1">{{ $notifications->total() }}</div>
@@ -77,7 +77,7 @@
                             <tr class="hover:bg-stone-50/70 transition-colors">
                                 <td class="py-3.5 px-4 font-mono text-stone-500">
                                     {{ \Carbon\Carbon::parse($notif->created_at)->format('M d, Y') }}
-                                    <span class="text-[11px] text-stone-400 block">{{ \Carbon\Carbon::parse($notif->created_at)->format('H:i:s') }}</span>
+                                    <span class="text-[11px] text-stone-500 block">{{ \Carbon\Carbon::parse($notif->created_at)->format('H:i:s') }}</span>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <strong class="text-stone-900 block">{{ $buyer->name ?? 'User #' . $notif->notifiable_id }}</strong>
@@ -86,7 +86,7 @@
                                 <td class="py-3.5 px-4">
                                     <span class="font-bold text-stone-900">{{ $payload['crop_name'] ?? 'Produce' }}</span>
                                     <span class="text-stone-600">({{ $payload['variety'] ?? 'Variety' }})</span>
-                                    <span class="text-[11px] text-stone-400 block font-mono">Lot #{{ $payload['lot_number'] ?? 'N/A' }} • {{ $payload['district'] ?? 'Gujarat' }}</span>
+                                    <span class="text-[11px] text-stone-500 block font-mono">Lot #{{ $payload['lot_number'] ?? 'N/A' }} • {{ $payload['district'] ?? 'Gujarat' }}</span>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     @php

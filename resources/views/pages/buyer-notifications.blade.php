@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Buyer Alerts</p>
-    <p class="text-[10.5px] text-slate-400 truncate tabular-nums">{{ $unreadCount }} unread</p>
+    <p class="text-[10.5px] text-slate-500 truncate tabular-nums">{{ $unreadCount }} unread</p>
 @endsection
 
 @section('dashboard-content')
@@ -67,7 +67,7 @@
                             @if(!empty($notif->data['buyer_sale_price_per_kg']))
                                 <span>Rate: <strong class="text-emerald-800">₹{{ number_format((float) $notif->data['buyer_sale_price_per_kg'], 2) }}/kg</strong></span>
                             @endif
-                            <span class="font-mono text-slate-400">{{ $notif->created_at->diffForHumans() }}</span>
+                            <span class="font-mono text-slate-500">{{ $notif->created_at->diffForHumans() }}</span>
                         </div>
                     </div>
                 </div>

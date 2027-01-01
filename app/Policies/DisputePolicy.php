@@ -62,11 +62,6 @@ class DisputePolicy
             return false;
         }
 
-        // Initiator cannot unilaterally resolve their own dispute
-        if ((int) $dispute->raised_by === (int) $user->id) {
-            return false;
-        }
-
         $po = $dispute->purchaseOrder;
         if (! $po) {
             return false;
@@ -79,6 +74,17 @@ class DisputePolicy
         $isAuthorizedSellerResolver = app(PurchaseOrderPolicy::class)->isAuthorizedSellerOperator($user, $po);
 
         if (! $isAuthorizedBuyerResolver && ! $isAuthorizedSellerResolver) {
+            return false;
+        }
+
+        // Accepting the other side's offer is joint consent, so even the person who raised the dispute may do it.
+        if (($dispute->proposed_side === 'seller' && $isAuthorizedBuyerResolver && ! $isAuthorizedSellerResolver)
+            || ($dispute->proposed_side === 'buyer' && $isAuthorizedSellerResolver && ! $isAuthorizedBuyerResolver)) {
+            return true;
+        }
+
+        // Initiator cannot unilaterally resolve their own dispute
+        if ((int) $dispute->raised_by === (int) $user->id) {
             return false;
         }
 

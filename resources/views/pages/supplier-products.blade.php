@@ -27,7 +27,7 @@
     </x-dashboard.page-header>
 
         <!-- KPI Grid -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
                 <span class="text-stone-500 text-xs font-bold uppercase tracking-wider block">Total SKUs</span>
                 <div class="text-2xl font-black text-[#0c365b] mt-1">{{ number_format($stats['total_products']) }}</div>
@@ -36,12 +36,12 @@
             <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
                 <span class="text-stone-500 text-xs font-bold uppercase tracking-wider block">In Stock</span>
                 <div class="text-2xl font-black text-emerald-700 mt-1">{{ number_format($stats['in_stock']) }}</div>
-                <span class="text-[11px] text-emerald-600">Ready for procurement</span>
+                <span class="text-[11px] text-emerald-700">Ready for procurement</span>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
                 <span class="text-stone-500 text-xs font-bold uppercase tracking-wider block">Low / Out of Stock</span>
                 <div class="text-2xl font-black text-amber-700 mt-1">{{ number_format($stats['out_of_stock']) }}</div>
-                <span class="text-[11px] text-amber-600">Requires stock replenishment</span>
+                <span class="text-[11px] text-amber-700">Requires stock replenishment</span>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
                 <span class="text-stone-500 text-xs font-bold uppercase tracking-wider block">Total Inventory Value</span>
@@ -54,11 +54,11 @@
         <div class="bg-white rounded-2xl p-4 border border-stone-200 mb-6">
             <form action="{{ route('supplier.products.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div>
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name or brand..."
+                    <input aria-label="Search by name or brand..." type="text" name="search" value="{{ request('search') }}" placeholder="Search by name or brand..."
                            class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-1 focus:ring-emerald-600">
                 </div>
                 <div>
-                    <select name="category" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-1 focus:ring-emerald-600">
+                    <select aria-label="Category" name="category" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-1 focus:ring-emerald-600">
                         <option value="">All Categories</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat->slug }}" {{ request('category') === $cat->slug ? 'selected' : '' }}>
@@ -68,7 +68,7 @@
                     </select>
                 </div>
                 <div>
-                    <select name="status" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-1 focus:ring-emerald-600">
+                    <select aria-label="Status" name="status" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:ring-1 focus:ring-emerald-600">
                         <option value="">All Inventory Status</option>
                         <option value="in_stock" {{ request('status') === 'in_stock' ? 'selected' : '' }}>In Stock Only</option>
                         <option value="out_of_stock" {{ request('status') === 'out_of_stock' ? 'selected' : '' }}>Out of Stock / Inactive</option>

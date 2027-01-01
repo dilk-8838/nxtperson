@@ -176,7 +176,7 @@
                 <!-- Farmer Fields -->
                 <div id="fields-farmer" class="role-specific-section">
                     <h3 class="text-base font-bold text-[#0c365b] pb-2 border-b border-slate-200 mb-4 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-[#00875a]/10 text-[#00875a] inline-flex items-center justify-center text-xs">2</span>
+                        <span class="w-6 h-6 rounded-full bg-[#00875a]/10 text-[#007a51] inline-flex items-center justify-center text-xs">2</span>
                         <span>Farm Land & Crop Specifications</span>
                     </h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
@@ -210,7 +210,7 @@
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 @foreach(['cotton' => 'Cotton (Kapas)', 'groundnut' => 'Groundnut', 'wheat' => 'Wheat', 'cumin' => 'Cumin', 'mustard' => 'Mustard', 'potato' => 'Potato', 'banana' => 'Banana', 'chilli' => 'Chilli'] as $slug => $cName)
                                     <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 text-xs cursor-pointer hover:bg-slate-50">
-                                        <input type="checkbox" name="crops_cultivated[]" value="{{ $slug }}" {{ is_array(old('crops_cultivated')) && in_array($slug, old('crops_cultivated')) ? 'checked' : ($slug === 'cotton' ? 'checked' : '') }} class="rounded text-[#00875a]">
+                                        <input type="checkbox" name="crops_cultivated[]" value="{{ $slug }}" {{ is_array(old('crops_cultivated')) && in_array($slug, old('crops_cultivated')) ? 'checked' : ($slug === 'cotton' ? 'checked' : '') }} class="rounded text-[#007a51]">
                                         <span>{{ $cName }}</span>
                                     </label>
                                 @endforeach
@@ -239,7 +239,7 @@
                 <!-- Supplier Fields -->
                 <div id="fields-supplier" class="role-specific-section hidden">
                     <h3 class="text-base font-bold text-[#0c365b] pb-2 border-b border-slate-200 mb-4 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-amber-500/10 text-amber-600 inline-flex items-center justify-center text-xs">2</span>
+                        <span class="w-6 h-6 rounded-full bg-amber-500/10 text-amber-700 inline-flex items-center justify-center text-xs">2</span>
                         <span>Supplier Organization & Trade Licensing</span>
                     </h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">

@@ -84,6 +84,14 @@
                                         <span class="text-red-700">—</span>
                                     @endif
                                 </div>
+                                @if($item->product)
+                                    <form action="{{ route('farmer.cart.update', $item) }}" method="POST" class="mt-1 flex items-center justify-end gap-1.5">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="number" name="quantity" value="{{ $item->quantity }}" min="{{ $item->product->minimumOrderUnits() }}" step="1" required aria-label="Quantity" class="w-16 rounded-lg border border-stone-300 px-2 py-1 text-xs text-center">
+                                        <button type="submit" class="text-[11px] font-semibold text-emerald-800 hover:underline">Update</button>
+                                    </form>
+                                @endif
                                 <form action="{{ route('farmer.cart.remove', $item) }}" method="POST" class="mt-1">
                                     @csrf
                                     @method('DELETE')
@@ -142,7 +150,7 @@
                         <label class="block text-[11px] font-bold text-stone-700 mb-1">
                             Farm Delivery / Pickup Address
                         </label>
-                        <textarea name="delivery_address" rows="2" required class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-500">{{ $user->farmerProfile->village ?? 'Gondal' }}, Taluka: {{ $user->farmerProfile->taluka ?? 'Gondal' }}, District: {{ $user->district ?? 'Rajkot' }} - {{ $user->farmerProfile->pincode ?? '360311' }}</textarea>
+                        <textarea aria-label="Farm Delivery / Pickup Address" name="delivery_address" rows="2" required class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-500">{{ $user->farmerProfile->village ?? 'Gondal' }}, Taluka: {{ $user->farmerProfile->taluka ?? 'Gondal' }}, District: {{ $user->district ?? 'Rajkot' }} - {{ $user->farmerProfile->pincode ?? '360311' }}</textarea>
                     </div>
 
                     <div>

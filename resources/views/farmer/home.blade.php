@@ -229,7 +229,7 @@
                                         {{ $price->trend_percentage }}
                                     </span>
                                 @else
-                                    <span class="text-[10px] text-slate-400">—</span>
+                                    <span class="text-[10px] text-slate-500">—</span>
                                 @endif
                             </div>
                         </div>
@@ -286,13 +286,13 @@
                         <article class="py-3 space-y-1.5">
                             <div class="flex items-center justify-between gap-2 text-[11px]">
                                 <span class="font-bold text-slate-800 truncate">{{ $post->user->name ?? 'Kisan Member' }}</span>
-                                <span class="text-slate-400 shrink-0">{{ $post->created_at->diffForHumans() }}</span>
+                                <span class="text-slate-500 shrink-0">{{ $post->created_at->diffForHumans() }}</span>
                             </div>
                             <a href="{{ route('farmer.charcha.show', $post) }}" class="block text-xs sm:text-sm font-bold text-[#0c365b] hover:text-[#15803d] line-clamp-2">
                                 {{ $post->title ?: $post->content }}
                             </a>
                             <div class="flex items-center gap-4 text-[11px] text-slate-500 tabular-nums">
-                                <span class="inline-flex items-center gap-1"><x-icon name="star" class="w-3.5 h-3.5 text-amber-500" />{{ $post->likes_count }} {{ __('messages.farmer_app.like') }}</span>
+                                <span class="inline-flex items-center gap-1"><x-icon name="star" class="w-3.5 h-3.5 text-amber-700" />{{ $post->likes_count }} {{ __('messages.farmer_app.like') }}</span>
                                 <span class="inline-flex items-center gap-1"><x-icon name="chat" class="w-3.5 h-3.5" />{{ $post->comments_count }} {{ __('messages.farmer_app.comment') }}</span>
                             </div>
                         </article>

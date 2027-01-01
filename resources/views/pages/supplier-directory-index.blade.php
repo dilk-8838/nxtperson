@@ -46,7 +46,7 @@
                 <div class="md:col-span-2">
                     <label for="search" class="block text-xs font-bold text-stone-700 mb-1">Search Suppliers</label>
                     <div class="relative">
-                        <span class="absolute left-3.5 top-3 text-stone-400"><x-icon name="search" class="w-4 h-4 inline-block" /></span>
+                        <span class="absolute left-3.5 top-3 text-stone-500"><x-icon name="search" class="w-4 h-4 inline-block" /></span>
                         <input type="text" name="search" id="search" value="{{ request('search') }}" placeholder="Search company name, license, or representative..." class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 pl-9 pr-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
                     </div>
                 </div>
@@ -113,15 +113,15 @@
 
                         <div class="space-y-1.5 text-xs text-stone-600 pt-2 border-t border-stone-100">
                             <div class="flex items-center gap-2">
-                                <x-icon name="map-pin" class="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                                <x-icon name="map-pin" class="w-3.5 h-3.5 text-stone-500 shrink-0" />
                                 <span>{{ $supplier->district }}, {{ $supplier->state }}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <x-icon name="user" class="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                                <x-icon name="user" class="w-3.5 h-3.5 text-stone-500 shrink-0" />
                                 <span>Rep: {{ $supplier->authorized_representative_name }}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <x-icon name="shield-check" class="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <x-icon name="shield-check" class="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                                 <span class="font-semibold text-emerald-800">Verified Platform Seller</span>
                             </div>
                         </div>

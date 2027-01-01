@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $shipment->shipment_number }}</p>
-    <p class="text-[10.5px] text-slate-400 truncate">{{ str_replace('_', ' ', ucfirst($shipment->status)) }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ str_replace('_', ' ', ucfirst($shipment->status)) }}</p>
 @endsection
 
 @section('dashboard-content')

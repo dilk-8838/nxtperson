@@ -76,7 +76,7 @@
                 aria-haspopup="true"
                 aria-controls="mega-panel-{{ $itemId }}">
             <span>{{ $label }}</span>
-            <svg class="chevron-icon w-3.5 h-3.5 text-stone-400 group-hover:text-emerald-700 transition-transform duration-200 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+            <svg class="chevron-icon w-3.5 h-3.5 text-stone-500 group-hover:text-emerald-700 transition-transform duration-200 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                 <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.25a.75.75 0 01-1.06 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
             </svg>
         </button>
@@ -215,7 +215,7 @@
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                     <span>{{ __('extra.mega_ui.bottom_status') }}</span>
                 </span>
-                <span class="text-stone-400">{{ __('extra.mega_ui.esc_hint') }}</span>
+                <span class="text-stone-500">{{ __('extra.mega_ui.esc_hint') }}</span>
             </div>
         </div>
     </div>

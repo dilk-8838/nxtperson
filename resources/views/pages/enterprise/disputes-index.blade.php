@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Dispute Resolution</p>
-    <p class="text-[10.5px] text-slate-400 truncate">Mediation &amp; SLA Queue</p>
+    <p class="text-[10.5px] text-slate-500 truncate">Mediation &amp; SLA Queue</p>
 @endsection
 
 @section('dashboard-content')
@@ -28,7 +28,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="font-semibold text-[13px] text-[#0c365b]">
                             <span class="font-mono">#{{ $dispute->dispute_number }}</span>
-                            <span class="text-slate-400 font-normal mx-1">—</span>
+                            <span class="text-slate-500 font-normal mx-1">—</span>
                             <span>{{ ucfirst(str_replace('_', ' ', $dispute->category)) }}</span>
                         </span>
                         <div class="inline-flex items-center gap-2 shrink-0">

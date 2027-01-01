@@ -44,7 +44,7 @@
             </div>
 
             <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] p-4">
-                <span class="text-[11px] uppercase tracking-wider text-yellow-400 font-bold block">Pending Approvals</span>
+                <span class="text-[11px] uppercase tracking-wider text-amber-700 font-bold block">Pending Approvals</span>
                 <span class="text-2xl font-extrabold text-yellow-300 mt-1 block">{{ number_format($stats['pending_approvals']) }}</span>
                 <span class="text-[11px] text-slate-500 mt-0.5 block">{{ $stats['pending_samples'] }} awaiting testing</span>
             </div>
@@ -56,7 +56,7 @@
             </div>
 
             <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] p-4">
-                <span class="text-[11px] uppercase tracking-wider text-purple-400 font-bold block">Open Exceptions</span>
+                <span class="text-[11px] uppercase tracking-wider text-purple-700 font-bold block">Open Exceptions</span>
                 <span class="text-2xl font-extrabold text-purple-300 mt-1 block">{{ number_format($stats['total_open_exceptions']) }}</span>
                 <span class="text-[11px] text-slate-500 mt-0.5 block">{{ $stats['rejected_deliveries'] }} rejected lots</span>
             </div>
@@ -66,11 +66,11 @@
         <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] p-5">
             <form method="GET" action="{{ route('admin.gate-operations.index') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div class="sm:col-span-2">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search Entry #, Vehicle #, Delivering Party..."
+                    <input aria-label="Search Entry #, Vehicle #, Delivering Party..." type="text" name="search" value="{{ request('search') }}" placeholder="Search Entry #, Vehicle #, Delivering Party..."
                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                 </div>
                 <div>
-                    <select name="fpo_id" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
+                    <select aria-label="Fpo id" name="fpo_id" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">
                         <option value="">All FPO Organizations</option>
                         @foreach($fpos as $fpo)
                             <option value="{{ $fpo->id }}" {{ request('fpo_id') == $fpo->id ? 'selected' : '' }}>
@@ -80,7 +80,7 @@
                     </select>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-xl text-xs transition">
+                    <button type="submit" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-3 rounded-xl text-xs transition">
                         Filter Oversight
                     </button>
                     @if(request()->hasAny(['search', 'fpo_id', 'status']))

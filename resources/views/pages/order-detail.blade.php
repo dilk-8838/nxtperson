@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $order->po_number }}</p>
-    <p class="text-[10.5px] text-slate-400 truncate">{{ $order->getStatusLabel() }}</p>
+    <p class="text-[10.5px] text-slate-500 truncate">{{ $order->getStatusLabel() }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -27,7 +27,7 @@
                 <a href="{{ route('invoices.show', $latestInvoice->id) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-semibold">
                     View Tax Invoice #{{ $latestInvoice->invoice_number }}
                 </a>
-            @elseif(! $isStructuredOrder && ! in_array($order->status, ['cancelled', 'pending_confirmation', 'rejected', 'expired'], true))
+            @elseif((! $isStructuredOrder || ($order->status === 'delivered' && app(\App\Services\PurchaseOrderLifecycleService::class)->buyerConfirmsReceipt($order))) && ! in_array($order->status, ['cancelled', 'pending_confirmation', 'rejected', 'expired'], true))
                 <form action="{{ route('orders.invoice.generate', $order->id) }}" method="POST">
                     @csrf
                     <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-semibold cursor-pointer">
@@ -80,7 +80,7 @@
                             $isCurrent = $order->status === $stageKey;
                         @endphp
                         <div class="p-3 rounded-xl border text-center transition {{ $isCurrent ? 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold shadow-xs' : ($isPassed ? 'bg-white border-emerald-300 text-slate-800' : 'bg-[#f8f9fb] border-[#e3e5e8] text-slate-500') }}">
-                            <div class="w-6 h-6 mx-auto mb-1.5 rounded-full flex items-center justify-center text-xs font-bold {{ $isCurrent ? 'bg-emerald-600 text-white' : ($isPassed ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-500') }}">
+                            <div class="w-6 h-6 mx-auto mb-1.5 rounded-full flex items-center justify-center text-xs font-bold {{ $isCurrent ? 'bg-emerald-700 text-white' : ($isPassed ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-500') }}">
                                 @if($isPassed && !$isCurrent)
                                     <x-icon name="check-circle" class="w-4 h-4 inline-block" />
                                 @else
@@ -108,16 +108,34 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <form action="{{ route('orders.accept', $order->id) }}" method="POST" class="space-y-2">
                         @csrf
-                        <input type="text" name="notes" placeholder="Acceptance confirmation note (optional)" class="w-full rounded-xl bg-white border border-[#d6d9de] px-3 py-2 text-slate-900 text-xs">
-                        <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Accept Purchase Order</button>
+                        <input aria-label="Acceptance confirmation note (optional)" type="text" name="notes" placeholder="Acceptance confirmation note (optional)" class="w-full rounded-xl bg-white border border-[#d6d9de] px-3 py-2 text-slate-900 text-xs">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white">Accept Purchase Order</button>
                     </form>
 
                     <form action="{{ route('orders.reject', $order->id) }}" method="POST" class="space-y-2">
                         @csrf
-                        <input type="text" name="rejection_reason" required placeholder="Reason for rejecting order (releases reserved stock)" class="w-full rounded-xl bg-white border border-[#d6d9de] px-3 py-2 text-slate-900 text-xs">
+                        <input aria-label="Reason for rejecting order (releases reserved stock)" type="text" name="rejection_reason" required placeholder="Reason for rejecting order (releases reserved stock)" class="w-full rounded-xl bg-white border border-[#d6d9de] px-3 py-2 text-slate-900 text-xs">
                         <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">Reject Purchase Order</button>
                     </form>
                 </div>
+            </div>
+        @elseif($order->status === 'dispatched' && app(\App\Services\PurchaseOrderLifecycleService::class)->buyerConfirmsReceipt($order))
+            @php $onTheWay = $order->shipments->whereNotIn('status', ['arrived_at_gate', 'delivered', 'cancelled'])->first(); @endphp
+            <div class="bg-white rounded-2xl border border-emerald-300 p-6 shadow-xs space-y-3">
+                <h3 class="text-sm font-bold text-[#0c365b]">Delivery confirmation</h3>
+                @if(! auth()->user()?->can('confirmReceipt', $order))
+                    <p class="text-xs text-slate-600">The goods are on the way. The buyer confirms delivery once they have been received.</p>
+                @elseif($onTheWay)
+                    <p class="text-xs text-slate-600">When the vehicle reaches you, mark it as arrived. You can then check the goods and confirm delivery here.</p>
+                    <a href="{{ route('shipments.show', $onTheWay->id) }}" class="inline-flex px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0c365b] hover:bg-[#092946] text-white">Open shipment #{{ $onTheWay->shipment_number }} &rarr;</a>
+                @else
+                    <p class="text-xs text-slate-600">Check the quantity and quality first. If anything is wrong, open a dispute below instead of confirming.</p>
+                    <form action="{{ route('orders.status', $order->id) }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="status" value="delivered">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white">I received the goods &rarr;</button>
+                    </form>
+                @endif
             </div>
         @elseif($canUpdateStatus && !$isCancelled && !in_array($order->status, ['delivered', 'rejected', 'expired'], true))
             <div class="bg-white rounded-2xl border border-emerald-300 p-6 shadow-xs">
@@ -309,7 +327,7 @@
                             @foreach($eligibleTargets as $tgt)
                                 @if(!$tgt['already_rated'])
                                     <a href="{{ route('ratings.create', ['transaction_type' => 'purchase_order', 'transaction_id' => $order->id, 'target_type' => $tgt['type'], 'target_id' => $tgt['id']]) }}"
-                                       class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-xs transition">
+                                       class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 shadow-xs transition">
                                         + Rate {{ $tgt['name'] }} &rarr;
                                     </a>
                                 @endif
@@ -347,10 +365,10 @@
                                 </div>
 
                                 <div class="flex items-center gap-2">
-                                    <div class="flex text-amber-500 text-sm gap-0.5">
+                                    <div class="flex text-amber-700 text-sm gap-0.5">
                                         @for($s = 1; $s <= 5; $s++)
                                             @if($s <= $rating->overall_rating)
-                                                <x-icon name="star" class="w-4 h-4 text-amber-500" />
+                                                <x-icon name="star" class="w-4 h-4 text-amber-700" />
                                             @else
                                                 <x-icon name="star-outline" class="w-4 h-4 text-slate-300" />
                                             @endif
@@ -427,11 +445,11 @@
                                                 @csrf
                                                 <div>
                                                     <label class="block text-xs font-semibold text-slate-700 mb-1">Public Explanation</label>
-                                                    <textarea name="response_text" rows="2" required placeholder="Write a courteous, factual explanation..."
+                                                    <textarea aria-label="Public Explanation" name="response_text" rows="2" required placeholder="Write a courteous, factual explanation..."
                                                         class="w-full rounded-xl bg-white border border-[#d6d9de] px-3 py-2 text-slate-900 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
                                                 </div>
                                                 <div class="flex justify-end">
-                                                    <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition">
+                                                    <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition">
                                                         Publish Official Response
                                                     </button>
                                                 </div>
@@ -447,18 +465,18 @@
                                             <form action="{{ route('ratings.dispute', $rating->id) }}" method="POST" enctype="multipart/form-data" class="mt-3 p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-3">
                                                 @csrf
                                                 <div>
-                                                    <label class="block text-xs font-semibold text-rose-900 mb-1">Reason for Dispute <span class="text-rose-600">*</span></label>
-                                                    <input type="text" name="reason" required placeholder="e.g. Photographs do not belong to our shipment / Weighbridge slip verified"
+                                                    <label class="block text-xs font-semibold text-rose-900 mb-1">Reason for Dispute <span class="text-rose-700">*</span></label>
+                                                    <input aria-label="Reason for Dispute" type="text" name="reason" required placeholder="e.g. Photographs do not belong to our shipment / Weighbridge slip verified"
                                                         class="w-full rounded-xl bg-white border border-[#d6d9de] px-3 py-2 text-slate-900 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none">
                                                 </div>
                                                 <div>
-                                                    <label class="block text-xs font-semibold text-rose-900 mb-1">Detailed Explanation &amp; Circumstances <span class="text-rose-600">*</span></label>
-                                                    <textarea name="description" rows="2" required placeholder="Explain why the review is factually inaccurate or misleading..."
+                                                    <label class="block text-xs font-semibold text-rose-900 mb-1">Detailed Explanation &amp; Circumstances <span class="text-rose-700">*</span></label>
+                                                    <textarea aria-label="Detailed Explanation &amp; Circumstances" name="description" rows="2" required placeholder="Explain why the review is factually inaccurate or misleading..."
                                                         class="w-full rounded-xl bg-white border border-[#d6d9de] px-3 py-2 text-slate-900 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
                                                 </div>
                                                 <div>
                                                     <label class="block text-xs font-semibold text-rose-900 mb-1">Counter Evidence (Optional dispatch photo or weighbridge slip)</label>
-                                                    <input type="file" name="counter_evidence" class="text-xs text-slate-700">
+                                                    <input aria-label="Counter Evidence (Optional dispatch photo or weighbridge slip)" type="file" name="counter_evidence" class="text-xs text-slate-700">
                                                 </div>
                                                 <div class="flex justify-end">
                                                     <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500 transition">
@@ -524,7 +542,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Evidence Category <span class="text-emerald-700">*</span></label>
-                                <select name="evidence_category" required class="w-full text-xs rounded-xl bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
+                                <select aria-label="Evidence Category" name="evidence_category" required class="w-full text-xs rounded-xl bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
                                     <option value="delivery_condition">Delivery Condition Upon Arrival</option>
                                     <option value="damaged_goods">Damaged Goods / Packaging Tearing</option>
                                     <option value="quantity_mismatch">Quantity Discrepancy / Weighbridge Slip</option>
@@ -535,18 +553,18 @@
 
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Photographs / Document Slips <span class="text-emerald-700">*</span></label>
-                                <input type="file" name="evidence_files[]" multiple required accept="image/*,.pdf" class="text-xs text-slate-700">
+                                <input aria-label="Photographs / Document Slips" type="file" name="evidence_files[]" multiple required accept="image/*,.pdf" class="text-xs text-slate-700">
                             </div>
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Inspection Notes (Optional)</label>
-                            <input type="text" name="notes" placeholder="e.g. Net 49.2 MT weighed at APMC Gondal weighbridge slip #4128"
+                            <input aria-label="Inspection Notes (Optional)" type="text" name="notes" placeholder="e.g. Net 49.2 MT weighed at APMC Gondal weighbridge slip #4128"
                                 class="w-full text-xs rounded-xl bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
                         </div>
 
                         <div class="flex justify-end">
-                            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition">
+                            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition">
                                 Upload Handover Evidence
                             </button>
                         </div>
@@ -603,19 +621,19 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 @can('create', [\App\Models\Shipment::class, $order])
-                    @if(in_array($order->status, ['confirmed', 'processing', 'ready_for_dispatch', 'dispatched'], true))
+                    @if(in_array($order->status, ['confirmed', 'processing', 'ready_for_dispatch', 'dispatched'], true) && (float) $order->dispatched_quantity + 0.001 < (float) $order->quantity)
                         <form action="{{ route('orders.shipments.store', $order->id) }}" method="POST" class="p-4 rounded-xl bg-[#f8f9fb] border border-[#e3e5e8] space-y-2 text-xs">
                             @csrf
                             <h4 class="font-bold text-[#0c365b]">Dispatch Physical Shipment</h4>
                             <input type="hidden" name="idempotency_key" value="shp-po-{{ $order->id }}-{{ \Illuminate\Support\Str::random(10) }}">
                             <div class="grid grid-cols-2 gap-2">
-                                <input type="text" name="transporter_name" required placeholder="Transporter Name" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
-                                <input type="text" name="vehicle_number" required placeholder="Vehicle #" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
-                                <input type="text" name="driver_name" required placeholder="Driver Name" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
-                                <input type="text" name="driver_phone" required placeholder="Driver Phone" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                                <input aria-label="Transporter Name" type="text" name="transporter_name" required placeholder="Transporter Name" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                                <input aria-label="Vehicle #" type="text" name="vehicle_number" required placeholder="Vehicle #" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                                <input aria-label="Driver Name" type="text" name="driver_name" required placeholder="Driver Name" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                                <input aria-label="Driver Phone" type="text" name="driver_phone" required placeholder="Driver Phone" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
                             </div>
                             @if($order->warehouse && $order->warehouse->compartments->where('is_quarantine_zone', false)->isNotEmpty())
-                                <select name="source_compartment_id" class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                                <select aria-label="Source compartment id" name="source_compartment_id" class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
                                     <option value="">— Select Source Compartment (Required for Warehouse Stock) —</option>
                                     @foreach($order->warehouse->compartments->where('is_quarantine_zone', false) as $scomp)
                                         <option value="{{ $scomp->id }}">{{ $scomp->code }} — {{ $scomp->name }}</option>
@@ -623,7 +641,7 @@
                                 </select>
                             @endif
                             @if($order->items->count() > 1)
-                                <select name="items[0][purchase_order_item_id]" required class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                                <select aria-label="Items" name="items[0][purchase_order_item_id]" required class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
                                     @foreach($order->items as $poItemOpt)
                                         <option value="{{ $poItemOpt->id }}">{{ $poItemOpt->item_description }} (Remaining: {{ $poItemOpt->remainingDispatchableQuantity() }} {{ $poItemOpt->unit }})</option>
                                     @endforeach
@@ -631,7 +649,7 @@
                             @elseif($order->items->isNotEmpty())
                                 <input type="hidden" name="items[0][purchase_order_item_id]" value="{{ $order->items->first()->id }}">
                             @endif
-                            <input type="number" step="0.01" name="items[0][dispatched_quantity]" required placeholder="Dispatch Quantity ({{ $order->unit }})" class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                            <input aria-label="Dispatch Quantity ({{ $order->unit }})" type="number" step="0.01" name="items[0][dispatched_quantity]" required placeholder="Dispatch Quantity ({{ $order->unit }})" class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
                             <button type="submit" class="px-4 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white font-bold">Dispatch Shipment</button>
                         </form>
                     @endif
@@ -640,7 +658,7 @@
                 <form action="{{ route('orders.disputes.store', $order->id) }}" method="POST" class="p-4 rounded-xl bg-[#f8f9fb] border border-[#e3e5e8] space-y-2 text-xs">
                     @csrf
                     <h4 class="font-bold text-[#0c365b]">Open Commercial / Quality Dispute (Level 1)</h4>
-                    <select name="category" required class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                    <select aria-label="Category" name="category" required class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
                         <option value="quality">Quality Discrepancy</option>
                         <option value="quantity_shortage">Quantity Shortage</option>
                         <option value="weight_discrepancy">Weight Discrepancy</option>
@@ -648,8 +666,8 @@
                         <option value="payment">Billing / Payment Dispute</option>
                         <option value="delivery_delay">Delivery SLA Breach</option>
                     </select>
-                    <input type="text" name="notes" required placeholder="Describe dispute facts & claim" class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
-                    <button type="submit" class="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold">Open Dispute Ticket</button>
+                    <input aria-label="Describe dispute facts & claim" type="text" name="notes" required placeholder="Describe dispute facts & claim" class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                    <button type="submit" class="px-4 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold">Open Dispute Ticket</button>
                 </form>
 
                 @if($order->goodsReceiptNotes->where('status', 'finalized')->isNotEmpty())
@@ -657,12 +675,12 @@
                         @csrf
                         <h4 class="font-bold text-[#0c365b]">Authorize Physical Goods Return</h4>
                         <input type="hidden" name="idempotency_key" value="po-ret-{{ $order->id }}-{{ \Illuminate\Support\Str::random(8) }}">
-                        <select name="goods_receipt_note_id" required class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                        <select aria-label="Goods receipt note id" name="goods_receipt_note_id" required class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
                             @foreach($order->goodsReceiptNotes->where('status', 'finalized') as $fgrn)
                                 <option value="{{ $fgrn->id }}">GRN #{{ $fgrn->grn_number }}</option>
                             @endforeach
                         </select>
-                        <select name="grn_line_item_id" class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                        <select aria-label="Grn line item id" name="grn_line_item_id" class="w-full rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
                             <option value="">— Select GRN Line Item (Required for Multi-Line GRNs) —</option>
                             @foreach($order->goodsReceiptNotes->where('status', 'finalized') as $fgrn)
                                 @foreach($fgrn->lineItems as $gline)
@@ -671,8 +689,8 @@
                             @endforeach
                         </select>
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="number" step="0.01" name="returned_quantity" required placeholder="Return Qty ({{ $order->unit }})" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
-                            <input type="text" name="return_reason" required placeholder="Physical Return Reason" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                            <input aria-label="Return Qty ({{ $order->unit }})" type="number" step="0.01" name="returned_quantity" required placeholder="Return Qty ({{ $order->unit }})" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
+                            <input aria-label="Physical Return Reason" type="text" name="return_reason" required placeholder="Physical Return Reason" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-900">
                         </div>
                         <button type="submit" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">Authorize Physical Return</button>
                     </form>
@@ -710,14 +728,48 @@
             @endif
         </div>
 
+        @php $advances = $order->payments()->whereNull('invoice_id')->latest('id')->get(); @endphp
+        @if($advances->isNotEmpty())
+            <div class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs p-6 space-y-3">
+                <h3 class="text-base font-bold text-[#0c365b]">Advance Payments</h3>
+                @foreach($advances as $advance)
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#f0f1f3] pt-3 text-xs">
+                        <div class="min-w-0">
+                            <strong class="text-slate-900">₹{{ number_format((float) $advance->amount, 2) }}</strong>
+                            <span class="text-slate-500">· {{ $advance->payment_date?->format('d M Y') }} · Ref {{ $advance->transaction_reference ?? '—' }}</span>
+                            <span class="ml-1 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $advance->getStatusBadgeClass() }}">{{ $advance->getStatusLabel() }}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            @if($advance->proof_document_path)
+                                <a href="{{ route('payments.proof', $advance->id) }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#0c365b] hover:underline">View proof</a>
+                            @endif
+                            @can('verify', $advance)
+                                <form action="{{ route('payments.verify', $advance->id) }}" method="POST" onsubmit="return confirm('Confirm this money is in your bank account?')">
+                                    @csrf
+                                    <input type="hidden" name="decision" value="verify">
+                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Verify</button>
+                                </form>
+                                <form action="{{ route('payments.verify', $advance->id) }}" method="POST" onsubmit="return confirm('Reject this payment?')">
+                                    @csrf
+                                    <input type="hidden" name="decision" value="reject">
+                                    <input type="hidden" name="rejection_reason" value="Payment reference could not be verified in bank records.">
+                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 font-bold">Reject</button>
+                                </form>
+                            @endcan
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
         @can('submitAdvance', [\App\Models\CommercialPayment::class, $order])
             <div class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs p-6 space-y-4">
                 <h3 class="text-base font-bold text-[#0c365b]">Record Advance Payment (Unlinked to Invoice)</h3>
                 <p class="text-xs text-slate-500">Submit an advance payment against Purchase Order #{{ $order->po_number }}. Once verified, it can be allocated across invoices.</p>
                 <form action="{{ route('orders.advance-payments.store', $order->id) }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                     @csrf
-                    <input type="text" name="amount" required placeholder="Amount (e.g. 5000.00)" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
-                    <select name="payment_method" required class="rounded-lg bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
+                    <input aria-label="Amount (e.g. 5000.00)" type="text" name="amount" required placeholder="Amount (e.g. 5000.00)" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
+                    <select aria-label="Payment method" name="payment_method" required class="rounded-lg bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
                         <option value="bank_transfer_neft">NEFT</option>
                         <option value="bank_transfer_rtgs">RTGS</option>
                         <option value="upi">UPI</option>
@@ -725,12 +777,12 @@
                         <option value="cheque">Cheque</option>
                         <option value="cash">Cash</option>
                     </select>
-                    <input type="text" name="transaction_reference" placeholder="UTR / Reference (Required except Cash)" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
-                    <input type="date" name="payment_date" value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" required class="rounded-lg bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
-                    <input type="file" name="proof_document" accept=".pdf,.jpg,.jpeg,.png" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-700">
-                    <input type="text" name="notes" placeholder="Advance payment notes (optional)" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
+                    <input aria-label="UTR / Reference (Required except Cash)" type="text" name="transaction_reference" placeholder="UTR / Reference (Required except Cash)" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
+                    <input aria-label="Payment date" type="date" name="payment_date" value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" required class="rounded-lg bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
+                    <input aria-label="Proof document" type="file" name="proof_document" accept=".pdf,.jpg,.jpeg,.png" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-1.5 text-slate-700">
+                    <input aria-label="Advance payment notes (optional)" type="text" name="notes" placeholder="Advance payment notes (optional)" class="rounded-lg bg-white border border-[#d6d9de] px-3 py-2 text-slate-900">
                     <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Submit Advance Payment</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Submit Advance Payment</button>
                     </div>
                 </form>
             </div>
@@ -742,7 +794,7 @@
                 <details class="group">
                     <summary class="cursor-pointer text-sm font-bold text-rose-800 hover:text-rose-900 flex items-center justify-between">
                         <span>Cancel this Purchase Order</span>
-                        <span class="text-xs text-rose-600 group-open:rotate-180 transition">&darr;</span>
+                        <span class="text-xs text-rose-700 group-open:rotate-180 transition">&darr;</span>
                     </summary>
                     <div class="mt-4 pt-4 border-t border-rose-200 text-xs text-slate-700 space-y-3">
                         <p>
@@ -751,7 +803,7 @@
                         <form action="{{ route('orders.cancel', $order->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to cancel this order? This cannot be undone.')">
                             @csrf
                             <div>
-                                <label for="cancellation_reason" class="block font-semibold text-slate-700 mb-1">Reason for Cancellation <span class="text-rose-600">*</span></label>
+                                <label for="cancellation_reason" class="block font-semibold text-slate-700 mb-1">Reason for Cancellation <span class="text-rose-700">*</span></label>
                                 <textarea name="cancellation_reason" id="cancellation_reason" rows="2" required placeholder="Specify why the order is being cancelled..."
                                     class="w-full rounded-xl bg-white border border-[#d6d9de] px-3 py-2 text-slate-900 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
                             </div>

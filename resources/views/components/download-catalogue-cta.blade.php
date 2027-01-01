@@ -13,7 +13,7 @@
             'badge' => 'text-blue-300 bg-blue-500/15 border-blue-400/30',
         ],
         'orange' => [
-            'btn' => 'bg-[#ea580c] hover:bg-orange-700 focus-visible:ring-orange-400',
+            'btn' => 'bg-[#c2410c] hover:bg-[#9a3412] focus-visible:ring-orange-400',
             'badge' => 'text-orange-300 bg-orange-500/15 border-orange-400/30',
         ],
         default => [

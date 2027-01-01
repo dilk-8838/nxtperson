@@ -21,7 +21,7 @@
 
             <!-- Real-time Crop Search Input -->
             <div class="mt-6 relative max-w-lg">
-                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-500">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
@@ -78,7 +78,7 @@
                             {{ $crop->season ?? 'Kharif' }}
                         </span>
 
-                        <div class="check-indicator w-5 h-5 rounded-full border flex items-center justify-center transition-all {{ $isSelected ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-stone-300 bg-white text-transparent group-hover:border-emerald-400' }}">
+                        <div class="check-indicator w-5 h-5 rounded-full border flex items-center justify-center transition-all {{ $isSelected ? 'bg-emerald-700 border-emerald-600 text-white' : 'border-stone-300 bg-white text-transparent group-hover:border-emerald-400' }}">
                             <svg class="w-3 h-3 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                             </svg>
@@ -88,7 +88,7 @@
                     <!-- Center: Icon & Name -->
                     <div class="py-3 text-center">
                         <div class="flex items-center justify-center mb-2 filter drop-shadow-xs group-hover:scale-110 transition-transform">
-                            <x-icon :name="$crop->icon ?? 'crop'" class="w-12 h-12 text-emerald-600" />
+                            <x-icon :name="$crop->icon ?? 'crop'" class="w-12 h-12 text-emerald-700" />
                         </div>
                         <h3 class="font-bold text-slate-900 text-base leading-snug">
                             {{ $crop->localized_name }}

@@ -41,15 +41,15 @@
                             <div class="flex items-center gap-2">
                                 <span class="text-base">
                                     @if($tgt['entity_category'] === 'produce_lot')
-                                        <x-icon name="crop" class="w-4 h-4 inline-block text-emerald-600" />
+                                        <x-icon name="crop" class="w-4 h-4 inline-block text-emerald-700" />
                                     @elseif($tgt['entity_category'] === 'farmer')
-                                        <x-icon name="user" class="w-4 h-4 inline-block text-emerald-600" />
+                                        <x-icon name="user" class="w-4 h-4 inline-block text-emerald-700" />
                                     @elseif($tgt['entity_category'] === 'supplier')
-                                        <x-icon name="building" class="w-4 h-4 inline-block text-emerald-600" />
+                                        <x-icon name="building" class="w-4 h-4 inline-block text-emerald-700" />
                                     @elseif($tgt['entity_category'] === 'product')
-                                        <x-icon name="flask" class="w-4 h-4 inline-block text-emerald-600" />
+                                        <x-icon name="flask" class="w-4 h-4 inline-block text-emerald-700" />
                                     @else
-                                        <x-icon name="box" class="w-4 h-4 inline-block text-emerald-600" />
+                                        <x-icon name="box" class="w-4 h-4 inline-block text-emerald-700" />
                                     @endif
                                 </span>
                                 <div>
@@ -202,7 +202,7 @@
                         <span class="text-xs font-bold text-emerald-800 hover:underline block">
                             Click to Browse or Take Photographs
                         </span>
-                        <span class="text-[11px] text-stone-400 block">
+                        <span class="text-[11px] text-stone-500 block">
                             Attach up to 5 files (Maximum 5MB per image, 15MB for video)
                         </span>
                     </label>

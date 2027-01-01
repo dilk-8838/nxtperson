@@ -36,7 +36,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Crop Variety / Cultivar <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" name="variety" value="{{ old('variety', $lot->variety) }}" required
+                    <input aria-label="Crop Variety / Cultivar" type="text" name="variety" value="{{ old('variety', $lot->variety) }}" required
                            class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
                 </div>
 
@@ -46,7 +46,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Available Quantity <span class="text-red-500">*</span>
                         </label>
-                        <input type="number" step="0.01" name="quantity" value="{{ old('quantity', $lot->quantity) }}" required
+                        <input aria-label="Available Quantity" type="number" step="0.01" name="quantity" value="{{ old('quantity', $lot->quantity) }}" required
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
                         @php
                             $committedKg = (float)$lot->reserved_quantity_kg + (float)$lot->sold_quantity_kg + (float)$lot->aggregated_quantity_kg;
@@ -61,7 +61,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Measurement Unit <span class="text-red-500">*</span>
                         </label>
-                        <select name="unit" required
+                        <select aria-label="Measurement Unit" name="unit" required
                                 class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
                             <option value="kg" {{ old('unit', $lot->unit) === 'kg' ? 'selected' : '' }}>Kilograms (kg)</option>
                             <option value="quintal" {{ old('unit', $lot->unit) === 'quintal' ? 'selected' : '' }}>Quintals (100 kg)</option>
@@ -76,7 +76,7 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             District <span class="text-red-500">*</span>
                         </label>
-                        <select name="district" required
+                        <select aria-label="District" name="district" required
                                 class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
                             @foreach($districts as $d)
                                 <option value="{{ $d }}" {{ old('district', $lot->district) === $d ? 'selected' : '' }}>{{ $d }}</option>
@@ -87,14 +87,14 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Taluka / Tehsil
                         </label>
-                        <input type="text" name="taluka" value="{{ old('taluka', $lot->taluka) }}"
+                        <input aria-label="Taluka / Tehsil" type="text" name="taluka" value="{{ old('taluka', $lot->taluka) }}"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Pincode <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" name="pincode" value="{{ old('pincode', $lot->pincode) }}" required maxlength="6"
+                        <input aria-label="Pincode" type="text" name="pincode" value="{{ old('pincode', $lot->pincode) }}" required maxlength="6"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>
@@ -105,14 +105,14 @@
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Harvest / Picking Date <span class="text-red-500">*</span>
                         </label>
-                        <input type="date" name="harvest_date" value="{{ old('harvest_date', $lot->harvest_date->format('Y-m-d')) }}" required
+                        <input aria-label="Harvest / Picking Date" type="date" name="harvest_date" value="{{ old('harvest_date', $lot->harvest_date->format('Y-m-d')) }}" required
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                             Farmer Expected Price (₹/kg)
                         </label>
-                        <input type="number" step="0.01" name="expected_price_per_kg" value="{{ old('expected_price_per_kg', $lot->expected_price_per_kg) }}"
+                        <input aria-label="Farmer Expected Price (₹/kg)" type="number" step="0.01" name="expected_price_per_kg" value="{{ old('expected_price_per_kg', $lot->expected_price_per_kg) }}"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
                     </div>
                 </div>
@@ -122,7 +122,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Cultivation Method <span class="text-red-500">*</span>
                     </label>
-                    <select name="farming_method" required
+                    <select aria-label="Cultivation Method" name="farming_method" required
                             class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
                         <option value="conventional" {{ old('farming_method', $lot->farming_method) === 'conventional' ? 'selected' : '' }}>Conventional Agriculture</option>
                         <option value="organic" {{ old('farming_method', $lot->farming_method) === 'organic' ? 'selected' : '' }}>Certified Organic (NPOP)</option>
@@ -136,7 +136,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Produce Description & Quality Notes
                     </label>
-                    <textarea name="description" rows="3"
+                    <textarea aria-label="Produce Description & Quality Notes" name="description" rows="3"
                               class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">{{ old('description', $lot->description) }}</textarea>
                 </div>
 

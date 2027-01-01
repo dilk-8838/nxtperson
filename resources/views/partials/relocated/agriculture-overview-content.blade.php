@@ -1,7 +1,7 @@
 <section id="solutions-section" class="py-16 bg-white border-b border-slate-200">
     <div class="agri-container">
         <div class="max-w-3xl mb-12 space-y-2">
-            <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#00875a]">
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">
                 Core Capabilities
             </p>
             <h2 class="text-2xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
@@ -48,7 +48,7 @@
                         <div class="h-11 w-11 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center">
                             <x-icon name="satellite" class="w-5 h-5" />
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-[#00875a] border border-emerald-200">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-[#007a51] border border-emerald-200">
                             Available Now
                         </span>
                     </div>
@@ -72,10 +72,10 @@
             <article class="bg-[#fafcf7] rounded-2xl border border-[#d4e4d0] p-7 flex flex-col justify-between space-y-5 hover:border-[#15803d] transition-colors">
                 <div class="space-y-3">
                     <div class="flex items-center justify-between gap-3">
-                        <div class="h-11 w-11 rounded-xl bg-emerald-100 text-[#00875a] flex items-center justify-center">
+                        <div class="h-11 w-11 rounded-xl bg-emerald-100 text-[#007a51] flex items-center justify-center">
                             <x-icon name="leaf" class="w-5 h-5" />
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-[#00875a] border border-emerald-200">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-[#007a51] border border-emerald-200">
                             Available Now
                         </span>
                     </div>
@@ -146,8 +146,8 @@
             <!-- Phase 1 -->
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs">
                 <div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-100">
-                    <span class="text-xs font-black uppercase tracking-wider text-[#00875a]">Phase 1: Registration & Assessment</span>
-                    <span class="text-xs text-slate-400">Pre-Sowing & Baseline</span>
+                    <span class="text-xs font-black uppercase tracking-wider text-[#007a51]">Phase 1: Registration & Assessment</span>
+                    <span class="text-xs text-slate-500">Pre-Sowing & Baseline</span>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
@@ -176,7 +176,7 @@
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs">
                 <div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-100">
                     <span class="text-xs font-black uppercase tracking-wider text-[#0c365b]">Phase 2: Precision Farming & Digital Services</span>
-                    <span class="text-xs text-slate-400">Growing Season Management</span>
+                    <span class="text-xs text-slate-500">Growing Season Management</span>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
@@ -205,7 +205,7 @@
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs">
                 <div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-100">
                     <span class="text-xs font-black uppercase tracking-wider text-purple-700">Phase 3: Market & Finance Access</span>
-                    <span class="text-xs text-slate-400">Harvest, Sourcing & Trade</span>
+                    <span class="text-xs text-slate-500">Harvest, Sourcing & Trade</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
@@ -337,7 +337,7 @@
             <span class="text-slate-500 italic">
                 * Illustrates NxTPerson's agricultural stakeholder network model; no exclusive commercial partnerships are implied.
             </span>
-            <a href="{{ route('ecosystem.index') }}" class="font-bold text-[#0c365b] hover:text-[#00875a] flex items-center gap-1">
+            <a href="{{ route('ecosystem.index') }}" class="font-bold text-[#0c365b] hover:text-[#007a51] flex items-center gap-1">
                 <span>View Complete Ecosystem Architecture</span>
             </a>
         </div>

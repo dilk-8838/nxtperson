@@ -60,7 +60,7 @@
             </div>
             <button type="button"
                     id="dash-sidebar-collapse-btn"
-                    class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-md text-slate-400 hover:text-[#0c365b] hover:bg-white hover:shadow-[0_1px_2px_rgba(0,0,0,0.05)] border border-transparent hover:border-[#e3e5e8] transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30"
+                    class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-md text-slate-500 hover:text-[#0c365b] hover:bg-white hover:shadow-[0_1px_2px_rgba(0,0,0,0.05)] border border-transparent hover:border-[#e3e5e8] transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30"
                     title="Collapse or expand sidebar"
                     aria-label="Collapse or expand sidebar"
                     aria-expanded="true">
@@ -104,7 +104,7 @@
                                 @if($isCurrent)
                                     <span class="hidden lg:block absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-emerald-600" aria-hidden="true"></span>
                                 @endif
-                                <x-icon :name="$navItem['icon'] ?? 'home'" @class(['w-4 h-4 shrink-0', 'text-[#0c365b]' => $isCurrent, 'text-slate-400 group-hover:text-[#0c365b]' => ! $isCurrent]) />
+                                <x-icon :name="$navItem['icon'] ?? 'home'" @class(['w-4 h-4 shrink-0', 'text-[#0c365b]' => $isCurrent, 'text-slate-500 group-hover:text-[#0c365b]' => ! $isCurrent]) />
                                 <span class="dash-sidebar-text truncate">{{ $navItem['label'] }}</span>
                             </a>
                         @endif
@@ -118,7 +118,7 @@
             <a href="{{ route('home') }}"
                title="Public Website"
                class="group flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12px] font-medium text-slate-600 hover:text-[#0c365b] hover:bg-white/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
-                <x-icon name="globe" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-[#0c365b]" />
+                <x-icon name="globe" class="w-4 h-4 shrink-0 text-slate-500 group-hover:text-[#0c365b]" />
                 <span class="dash-sidebar-text truncate">Public Website</span>
             </a>
         </div>

@@ -35,9 +35,9 @@
         <!-- Crop Selector -->
         <div>
             <label class="block text-xs font-bold text-stone-700 mb-1.5">
-                Related Crop <span class="text-stone-400 font-normal">(Optional)</span>
+                Related Crop <span class="text-stone-500 font-normal">(Optional)</span>
             </label>
-            <select name="crop_slug" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500">
+            <select aria-label="Related Crop (Optional)" name="crop_slug" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500">
                 <option value="">-- General Farming / No Specific Crop --</option>
                 @foreach($crops as $c)
                     <option value="{{ $c->slug }}" {{ in_array($c->slug, $myCropSlugs, true) ? 'selected' : '' }}>
@@ -76,9 +76,9 @@
         <!-- Title -->
         <div>
             <label class="block text-xs font-bold text-stone-700 mb-1.5">
-                Short Question / Headline <span class="text-stone-400 font-normal">(Optional)</span>
+                Short Question / Headline <span class="text-stone-500 font-normal">(Optional)</span>
             </label>
-            <input type="text" 
+            <input aria-label="Short Question / Headline (Optional)" type="text" 
                    name="title" 
                    value="{{ old('title') }}" 
                    placeholder="e.g. મારા મરચાના છોડના પાન પીળા થઈ રહ્યા છે. શું કરવું?"
@@ -90,22 +90,22 @@
             <label class="block text-xs font-bold text-stone-700 mb-1.5">
                 Detailed Description <span class="text-red-500">*</span>
             </label>
-            <textarea name="content" 
+            <textarea aria-label="Detailed Description" name="content" 
                       rows="4" 
                       required
                       placeholder="Describe what you notice on leaves, stems, or soil. Mention crop age, irrigation, and recent sprays..." 
                       class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500 leading-relaxed">{{ old('content') }}</textarea>
-            <span class="text-[11px] text-stone-400">You may write in Gujarati, Hindi or English.</span>
+            <span class="text-[11px] text-stone-500">You may write in Gujarati, Hindi or English.</span>
         </div>
 
         <!-- Photo Upload -->
         <div>
             <label class="block text-xs font-bold text-stone-700 mb-1.5">
-                Upload Field Photos <span class="text-stone-400 font-normal">(Up to 4 images, max 4MB each)</span>
+                Upload Field Photos <span class="text-stone-500 font-normal">(Up to 4 images, max 4MB each)</span>
             </label>
             <div class="border-2 border-dashed border-stone-300 rounded-2xl p-4 text-center hover:bg-stone-50 transition-colors">
-                <input type="file" name="photos[]" multiple accept="image/*" class="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
-                <p class="text-[11px] text-stone-400 mt-1">Clear photos of affected leaves or stems speed up agronomist diagnosis.</p>
+                <input aria-label="Upload Field Photos (Up to 4 images, max 4MB each)" type="file" name="photos[]" multiple accept="image/*" class="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
+                <p class="text-[11px] text-stone-500 mt-1">Clear photos of affected leaves or stems speed up agronomist diagnosis.</p>
             </div>
         </div>
 

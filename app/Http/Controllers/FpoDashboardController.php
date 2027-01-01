@@ -39,8 +39,11 @@ class FpoDashboardController extends Controller
         $totalAcreage = $organization->totalMemberAcreage();
         $memberCrops = $organization->distinctMemberCrops();
 
+        $staff = FpoMember::with('user')->where('fpo_organization_id', $organization->id)->orderByDesc('is_primary')->get();
+
         return view('pages.fpo-dashboard', compact(
             'organization',
+            'staff',
             'memberships',
             'activeMemberCount',
             'totalAcreage',
@@ -210,6 +213,35 @@ class FpoDashboardController extends Controller
         }
 
         return redirect()->back()->with('role_message', "Membership status for {$membership->farmerUser->name} updated to {$validated['status']}.");
+    }
+
+    /**
+     * Add a second person to the FPO team, needed because whoever tests quality may not approve it.
+     */
+    public function addStaffMember(Request $request, OrganizationMembershipService $service)
+    {
+        $organization = $this->getOrCreateFpoOrg($this->getFpoUser());
+        $this->authorize('manageMembers', $organization);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'phone' => ['required', 'string', 'min:10', 'max:20'],
+            'role_in_fpo' => ['required', 'string', 'in:'.implode(',', [FpoMember::ROLE_STAFF, FpoMember::ROLE_CEO, FpoMember::ROLE_BOARD_DIRECTOR])],
+        ]);
+
+        $person = $service->findOrCreateTeamUser($validated, 'fpo', $organization->district, $organization->state);
+        Reject::if(FpoMember::where('user_id', $person->id)->exists(), 'email', 'This person is already on an FPO team.');
+
+        FpoMember::create([
+            'fpo_organization_id' => $organization->id,
+            'user_id' => $person->id,
+            'role_in_fpo' => $validated['role_in_fpo'],
+            'status' => FpoMember::STATUS_ACTIVE,
+            'is_primary' => false,
+        ]);
+
+        return redirect()->back()->with('role_message', "{$person->name} added. They can set their password with 'Forgot password' on the login page.");
     }
 
     /**

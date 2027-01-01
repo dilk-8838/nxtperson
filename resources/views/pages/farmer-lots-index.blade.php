@@ -134,7 +134,7 @@
                         <div class="flex items-center gap-3 shrink-0 self-end md:self-center">
                             @if($lot->approved_procurement_price_per_kg)
                                 <div class="text-right">
-                                    <span class="text-[10px] text-stone-400 block uppercase font-bold">Approved Rate</span>
+                                    <span class="text-[10px] text-stone-500 block uppercase font-bold">Approved Rate</span>
                                     <strong class="text-sm font-black text-emerald-800">₹{{ number_format((float)$lot->approved_procurement_price_per_kg, 2) }}/kg</strong>
                                 </div>
                             @endif

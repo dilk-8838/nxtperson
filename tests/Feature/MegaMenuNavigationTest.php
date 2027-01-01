@@ -45,8 +45,8 @@ class MegaMenuNavigationTest extends TestCase
 
         // Farmer Services mega menu destinations
         $this->get(route('advisory.index'))->assertOk();
-        $this->get(route('advisory.expert'))->assertOk()->assertSee('Connect with Senior Agronomists');
-        $this->get(route('advisory.upload'))->assertOk()->assertSee('Upload Crop Disease Photo');
+        $this->get(route('advisory.expert'))->assertRedirect('/contact');
+        $this->get(route('advisory.upload'))->assertRedirect('/advisory');
         $this->get(route('weather.index'))->assertOk();
         $this->get(route('weather.stations'))->assertOk()->assertSee('Gujarat Ground Weather Stations');
         $this->get(route('satellite.index'))->assertRedirect(route('login'));

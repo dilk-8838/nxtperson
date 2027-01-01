@@ -37,7 +37,7 @@
                 <a href="{{ route('farmer.crops.select') }}" class="px-4 py-2 bg-white text-emerald-900 hover:bg-emerald-50 font-bold text-xs rounded-xl shadow-xs transition-colors">
                     <x-icon name="leaf" class="w-4 h-4 inline-block" /> {{ __('messages.farmer_app.manage_crops') }}
                 </a>
-                <a href="{{ route('farmer.sell.create') }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-xs transition-colors">
+                <a href="{{ route('farmer.sell.create') }}" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow-xs transition-colors">
                     <x-icon name="box" class="w-4 h-4 inline-block" /> {{ __('messages.farmer_app.action_sell') }}
                 </a>
             </div>
@@ -94,27 +94,27 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
-                <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Farm Title</span>
+                <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Farm Title</span>
                 <span class="font-extrabold text-slate-900 mt-0.5 block">{{ $profile->farm_name }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
-                <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Soil Classification</span>
+                <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Soil Classification</span>
                 <span class="font-extrabold text-slate-900 mt-0.5 block">{{ $profile->soil_type ?? 'Not added yet' }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
-                <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Irrigation Infrastructure</span>
+                <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Irrigation Infrastructure</span>
                 <span class="font-extrabold text-slate-900 mt-0.5 block capitalize">{{ $profile->irrigation_type ?? 'Not added yet' }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
-                <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Estimated Harvest Window</span>
+                <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Estimated Harvest Window</span>
                 <span class="font-extrabold text-slate-900 mt-0.5 block">{{ $profile->expected_harvest_date ? $profile->expected_harvest_date->format('M Y') : 'Not added yet' }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
-                <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Survey / Khata Number</span>
+                <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Survey / Khata Number</span>
                 <span class="font-mono font-extrabold text-slate-900 mt-0.5 block">{{ $profile->survey_number ?? 'Not added yet' }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
-                <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Kisan Credit Card (KCC)</span>
+                <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Kisan Credit Card (KCC)</span>
                 <span class="font-mono font-extrabold text-slate-900 mt-0.5 block">{{ $profile->kisan_credit_card ?? 'Not added yet' }}</span>
             </div>
         </div>
@@ -221,7 +221,7 @@
                         </div>
                         <div class="text-right">
                             <span class="text-sm font-extrabold text-emerald-800 block">₹{{ number_format($order->total_amount) }}</span>
-                            <span class="text-[10px] text-stone-400">{{ $order->created_at->format('M d, Y') }}</span>
+                            <span class="text-[10px] text-stone-500">{{ $order->created_at->format('M d, Y') }}</span>
                         </div>
                     </div>
                 @endforeach
