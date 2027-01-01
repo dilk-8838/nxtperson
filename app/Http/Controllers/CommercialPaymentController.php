@@ -331,6 +331,7 @@ class CommercialPaymentController extends Controller
             }
 
             if ($decision === 'verify') {
+                $this->assertPaymentStillFitsInvoice($lockedPayment);
                 $lockedPayment->update([
                     'status' => CommercialPayment::STATUS_VERIFIED,
                     'verified_by' => $user->id,
@@ -395,6 +396,29 @@ class CommercialPaymentController extends Controller
             : route('orders.show', $verifiedPayment->purchase_order_id);
 
         return redirect($redirectRoute)->with('success', $message);
+    }
+
+    /**
+     * The invoice may have been cancelled, credited or paid since this payment was submitted.
+     */
+    private function assertPaymentStillFitsInvoice(CommercialPayment $payment): void
+    {
+        if ($payment->invoice_id === null) {
+            return;
+        }
+
+        $invoice = Invoice::findOrFail($payment->invoice_id);
+        if ($invoice->status === Invoice::STATUS_CANCELLED) {
+            throw ValidationException::withMessages([
+                'payment' => ['This invoice was cancelled. Reject this entry and record any money received as an advance payment.'],
+            ]);
+        }
+
+        if ((Invoice::parseMoneyToPaise((string) $payment->amount) ?? 0) > $invoice->balanceDuePaise()) {
+            throw ValidationException::withMessages([
+                'payment' => ['This payment is now more than the balance due. Reject this entry and record any extra money received as an advance payment.'],
+            ]);
+        }
     }
 
     /**

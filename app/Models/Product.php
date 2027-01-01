@@ -138,6 +138,14 @@ class Product extends Model
             ->withTimestamps();
     }
 
+    /**
+     * Smallest whole-unit quantity the supplier accepts in one order line.
+     */
+    public function minimumOrderUnits(): int
+    {
+        return max(1, (int) ceil((float) ($this->min_order_quantity ?? 1)));
+    }
+
     public function isAvailable(): bool
     {
         return ($this->is_active ?? true) && ($this->is_available ?? true) && ($this->stock_quantity > 0);

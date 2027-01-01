@@ -17,11 +17,13 @@ use App\Models\SupplierOrganization;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\DisputeService;
+use App\Services\FinancialReconciliationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class Phase21FinancialAndDisputeWorkflowTest extends TestCase
@@ -559,6 +561,168 @@ class Phase21FinancialAndDisputeWorkflowTest extends TestCase
         $none = $this->resolveBuyerDispute($ctx, $ctx['sellerOwner'], 100000);
         $this->assertNull($none->applied_adjustment_id);
         $this->assertSame(1, InvoiceAdjustment::count());
+    }
+
+    /**
+     * @param  array<string, mixed>  $ctx
+     * @param  array<string, mixed>  $overrides
+     */
+    private function makePayment(array $ctx, string $amount, string $status, array $overrides = []): CommercialPayment
+    {
+        return CommercialPayment::create(array_merge([
+            'payment_number' => 'PAY-F2A-'.uniqid(),
+            'invoice_id' => $ctx['invoice']->id,
+            'purchase_order_id' => $ctx['po']->id,
+            'payer_user_id' => $ctx['buyerOwner']->id,
+            'recipient_user_id' => $ctx['sellerOwner']->id,
+            'amount' => $amount,
+            'payment_method' => CommercialPayment::METHOD_NEFT,
+            'transaction_reference' => 'UTR-F2A-'.uniqid(),
+            'payment_date' => now()->toDateString(),
+            'status' => $status,
+        ], $overrides));
+    }
+
+    public function test_f2b_admin_mediated_settlement_is_reviewed_only_by_a_second_admin(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $dispute = $this->resolveBuyerDispute($ctx, $ctx['admin'], 150000);
+        $adj = InvoiceAdjustment::findOrFail($dispute->applied_adjustment_id);
+
+        foreach ([$ctx['admin'], $ctx['sellerOwner'], $ctx['buyerOwner'], $ctx['buyerFinance']] as $denied) {
+            $this->actingAs($denied)->post(route('invoices.adjustments.approve', $adj->id))->assertStatus(403);
+            $this->actingAs($denied)
+                ->post(route('invoices.adjustments.reject', $adj->id), ['rejection_reason' => 'Block'])
+                ->assertStatus(403);
+        }
+
+        try {
+            app(FinancialReconciliationService::class)->approveAdjustment($adj, $ctx['buyerOwner']);
+            $this->fail('Expected the service to refuse a party reviewing an admin-mediated settlement.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('adjustment', $e->errors());
+        }
+
+        $this->assertSame('issued', $adj->fresh()->status);
+        $this->assertSame(Dispute::STATUS_RESOLVED, $dispute->fresh()->status);
+    }
+
+    public function test_f2b_settlement_must_match_proposal_and_consent_is_never_invented(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $dispute = app(DisputeService::class)->openDispute($ctx['po'], $ctx['buyerOwner'], [
+            'category' => 'quality', 'claimed_amount_paise' => 200000, 'notes' => 'Consent check',
+        ]);
+        $this->actingAs($ctx['buyerOwner'])->post(route('disputes.propose', $dispute->id), [
+            'proposed_amount_paise' => 150000, 'proposal_summary' => 'Rs 1,500',
+        ])->assertRedirect();
+
+        $this->actingAs($ctx['sellerOwner'])->post(route('disputes.resolve', $dispute->id), [
+            'resolved_amount_paise' => 100, 'resolution_summary' => 'Different amount',
+        ])->assertSessionHasErrors('resolved_amount_paise');
+        $this->assertSame(Dispute::STATUS_UNDER_REVIEW, $dispute->fresh()->status);
+        $this->assertSame(0, InvoiceAdjustment::count());
+
+        // A counter-proposal cancels the consent attached to the earlier amount
+        $this->actingAs($ctx['sellerOwner'])->post(route('disputes.propose', $dispute->id), [
+            'proposed_amount_paise' => 100000, 'proposal_summary' => 'Rs 1,000',
+        ])->assertRedirect();
+        $this->assertNull($dispute->fresh()->buyer_consented_by);
+        $this->assertSame($ctx['sellerOwner']->id, (int) $dispute->fresh()->seller_consented_by);
+
+        // With no proposal, only the resolver has consented until the other side approves the credit note
+        $direct = $this->resolveBuyerDispute($ctx, $ctx['sellerOwner'], 50000);
+        $this->assertSame($ctx['sellerOwner']->id, (int) $direct->seller_consented_by);
+        $this->assertNull($direct->buyer_consented_by);
+        $this->actingAs($ctx['buyerFinance'])->post(route('invoices.adjustments.approve', $direct->applied_adjustment_id))->assertRedirect();
+        $this->assertSame($ctx['buyerFinance']->id, (int) $direct->fresh()->buyer_consented_by);
+    }
+
+    public function test_f2a_verifying_payment_never_revives_cancelled_or_overpays_invoice(): void
+    {
+        Notification::fake();
+        $ctx = $this->createEnterpriseTradeContext();
+        $first = $this->makePayment($ctx, '6000.00', CommercialPayment::STATUS_PENDING);
+        $second = $this->makePayment($ctx, '6000.00', CommercialPayment::STATUS_PENDING);
+
+        $this->actingAs($ctx['sellerOwner'])->post(route('payments.verify', $first->id), ['decision' => 'verify'])->assertRedirect();
+        $this->actingAs($ctx['sellerOwner'])->post(route('payments.verify', $second->id), ['decision' => 'verify'])
+            ->assertSessionHasErrors('payment');
+        $this->assertSame(CommercialPayment::STATUS_PENDING, $second->fresh()->status);
+        $this->assertSame(600000, $ctx['invoice']->fresh()->totalVerifiedPaidPaise());
+
+        $second->update(['amount' => '1000.00']);
+        $ctx['invoice']->update(['status' => Invoice::STATUS_CANCELLED]);
+        $this->actingAs($ctx['sellerOwner'])->post(route('payments.verify', $second->id), ['decision' => 'verify'])
+            ->assertSessionHasErrors('payment');
+        $this->assertSame(Invoice::STATUS_CANCELLED, $ctx['invoice']->fresh()->status);
+
+        $this->actingAs($ctx['sellerOwner'])
+            ->post(route('payments.verify', $second->id), ['decision' => 'reject', 'rejection_reason' => 'Invoice cancelled'])
+            ->assertRedirect();
+        $this->assertSame(CommercialPayment::STATUS_REJECTED, $second->fresh()->status);
+    }
+
+    public function test_f2a_refund_on_cancelled_invoice_does_not_reopen_it(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $payment = $this->makePayment($ctx, '4000.00', CommercialPayment::STATUS_VERIFIED);
+        $ctx['invoice']->update(['status' => Invoice::STATUS_CANCELLED]);
+
+        app(FinancialReconciliationService::class)->recordCompensatingRefundOrReversal($payment, $ctx['admin'], 'refund', 400000, 'Cancelled');
+
+        $this->assertSame(Invoice::STATUS_CANCELLED, $ctx['invoice']->fresh()->status);
+        $this->assertSame(0, $ctx['invoice']->fresh()->totalVerifiedPaidPaise());
+    }
+
+    public function test_f2a_money_reserved_for_refund_cannot_be_allocated_and_stale_models_are_rechecked(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $finance = app(FinancialReconciliationService::class);
+        $advance = $this->makePayment($ctx, '5000.00', CommercialPayment::STATUS_VERIFIED, ['invoice_id' => null, 'is_advance' => true]);
+        $finance->initiateRefundRequest($advance, $ctx['sellerOwner'], 'refund', 300000, 'Partial refund');
+
+        try {
+            $finance->allocatePayment($advance, $ctx['invoice'], 250000);
+            $this->fail('Expected reserved refund money to be unavailable for allocation.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('amount', $e->errors());
+        }
+        $finance->allocatePayment($advance, $ctx['invoice'], 200000);
+        $this->assertSame(200000, $ctx['invoice']->fresh()->totalVerifiedPaidPaise());
+
+        $staleInvoice = Invoice::findOrFail($ctx['invoice']->id);
+        $ctx['invoice']->update(['status' => Invoice::STATUS_CANCELLED]);
+        $other = $this->makePayment($ctx, '1000.00', CommercialPayment::STATUS_VERIFIED, ['invoice_id' => null, 'is_advance' => true]);
+        $this->expectException(ValidationException::class);
+        $finance->allocatePayment($other, $staleInvoice, 100000);
+    }
+
+    public function test_f2a_credit_notes_cannot_exceed_invoice_or_change_cancelled_invoice(): void
+    {
+        $ctx = $this->createEnterpriseTradeContext();
+        $finance = app(FinancialReconciliationService::class);
+        $issue = fn (int $paise): InvoiceAdjustment => $finance->issueAdjustment(
+            $ctx['invoice'], $ctx['sellerOwner'], InvoiceAdjustment::TYPE_CREDIT_NOTE, $paise, 'F2A', null, false, null, 'seller'
+        );
+
+        $first = $issue(700000);
+        $second = $issue(700000);
+        $finance->approveAdjustment($first, $ctx['buyerFinance']);
+        foreach ([fn () => $finance->approveAdjustment($second, $ctx['buyerFinance']), fn () => $issue(300001)] as $attempt) {
+            try {
+                $attempt();
+                $this->fail('Expected a reduction beyond the invoice total to be refused.');
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey('amount', $e->errors());
+            }
+        }
+        $this->assertSame('issued', $second->fresh()->status);
+        $this->assertSame(300000, $ctx['invoice']->fresh()->adjustedTotalPaise());
+
+        $ctx['invoice']->update(['status' => Invoice::STATUS_CANCELLED]);
+        $this->expectException(ValidationException::class);
+        $issue(1000);
     }
 
     public function test_platform_admin_actions_are_audited_and_file_backed_sqlite_migrations_succeed(): void

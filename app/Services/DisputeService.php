@@ -108,11 +108,21 @@ class DisputeService
         $side = $actor->isAdmin() ? 'admin' : ($isBuyer ? 'buyer' : 'seller');
 
         return DB::transaction(function () use ($dispute, $actor, $amountPaise, $summary, $side): Dispute {
+            $dispute = $this->lockDispute($dispute->id);
+            if (in_array($dispute->status, [Dispute::STATUS_RESOLVED, Dispute::STATUS_CLOSED], true)) {
+                throw ValidationException::withMessages(['dispute' => ['Closed or resolved disputes cannot accept settlement proposals.']]);
+            }
+
+            // A new amount cancels consent given to any earlier proposal.
             $update = [
                 'status' => Dispute::STATUS_UNDER_REVIEW,
                 'proposed_amount_paise' => max(0, $amountPaise),
                 'proposed_by' => $actor->id,
                 'proposed_side' => $side,
+                'buyer_consented_by' => null,
+                'buyer_consented_at' => null,
+                'seller_consented_by' => null,
+                'seller_consented_at' => null,
             ];
             if ($side === 'buyer') {
                 $update['buyer_consented_by'] = $actor->id;
@@ -151,12 +161,7 @@ class DisputeService
         }
 
         return DB::transaction(function () use ($dispute, $actor, $data): Dispute {
-            if (DB::getDriverName() === 'sqlite') {
-                DB::table('disputes')->where('id', $dispute->id)->update(['updated_at' => now()]);
-                $lockedDispute = Dispute::findOrFail($dispute->id);
-            } else {
-                $lockedDispute = Dispute::where('id', $dispute->id)->lockForUpdate()->firstOrFail();
-            }
+            $lockedDispute = $this->lockDispute($dispute->id);
 
             if (in_array($lockedDispute->status, [Dispute::STATUS_RESOLVED, Dispute::STATUS_CLOSED], true)) {
                 throw ValidationException::withMessages([
@@ -169,23 +174,17 @@ class DisputeService
             $isBuyer = $po && ((int) $po->buyer_id === (int) $actor->id
                 || ($po->buyer_organization_id && ($po->buyerOrganization?->hasActiveMember($actor) ?? false)));
 
+            // Record only consent that was actually given: a side consents by proposing, resolving or approving.
             $consentUpdates = [];
             if (! $actor->isAdmin()) {
-                if ($isBuyer) {
-                    $consentUpdates['buyer_consented_by'] = $actor->id;
-                    $consentUpdates['buyer_consented_at'] = now();
-                    if (! $lockedDispute->seller_consented_by) {
-                        $consentUpdates['seller_consented_by'] = $lockedDispute->proposed_side === 'seller' ? $lockedDispute->proposed_by : $lockedDispute->raised_by;
-                        $consentUpdates['seller_consented_at'] = now();
-                    }
-                } else {
-                    $consentUpdates['seller_consented_by'] = $actor->id;
-                    $consentUpdates['seller_consented_at'] = now();
-                    if (! $lockedDispute->buyer_consented_by) {
-                        $consentUpdates['buyer_consented_by'] = $lockedDispute->proposed_side === 'buyer' ? $lockedDispute->proposed_by : $lockedDispute->raised_by;
-                        $consentUpdates['buyer_consented_at'] = now();
-                    }
+                if ($lockedDispute->proposed_side !== null && $resolvedPaise !== (int) $lockedDispute->proposed_amount_paise) {
+                    throw ValidationException::withMessages([
+                        'resolved_amount_paise' => ['The settlement must match the proposed amount. Submit a new proposal to change it.'],
+                    ]);
                 }
+
+                $side = $isBuyer ? 'buyer' : 'seller';
+                $consentUpdates = ["{$side}_consented_by" => $actor->id, "{$side}_consented_at" => now()];
             }
 
             $appliedAdjustmentId = $lockedDispute->applied_adjustment_id;
@@ -234,6 +233,17 @@ class DisputeService
 
             return $lockedDispute->fresh(['logs']);
         });
+    }
+
+    private function lockDispute(int $disputeId): Dispute
+    {
+        if (DB::getDriverName() === 'sqlite') {
+            DB::table('disputes')->where('id', $disputeId)->update(['updated_at' => now()]);
+
+            return Dispute::findOrFail($disputeId);
+        }
+
+        return Dispute::where('id', $disputeId)->lockForUpdate()->firstOrFail();
     }
 
     /**

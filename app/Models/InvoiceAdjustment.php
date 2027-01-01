@@ -89,6 +89,15 @@ class InvoiceAdjustment extends Model
         ];
     }
 
+    /**
+     * Whether this is the credit note of a dispute that an administrator mediated.
+     */
+    public function isAdminMediatedSettlement(): bool
+    {
+        return $this->issuer_side === 'admin'
+            && Dispute::where('applied_adjustment_id', $this->id)->exists();
+    }
+
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class, 'invoice_id');

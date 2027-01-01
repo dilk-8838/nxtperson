@@ -151,6 +151,12 @@ class FinancialReconciliationService
                 $lockedPayment = CommercialPayment::where('id', $originalPayment->id)->lockForUpdate()->firstOrFail();
             }
 
+            if ($lockedPayment->status !== CommercialPayment::STATUS_VERIFIED) {
+                throw ValidationException::withMessages([
+                    'payment' => ['Only verified payments can be refunded or reversed via compensating transactions.'],
+                ]);
+            }
+
             $originalPaise = Invoice::parseMoneyToPaise((string) $lockedPayment->amount) ?? 0;
             $alreadyCompensatedPaise = $this->sumUnsignedPaise(
                 CommercialPayment::where('parent_payment_id', $lockedPayment->id)
@@ -188,7 +194,8 @@ class FinancialReconciliationService
             ]);
 
             $invoice = $lockedPayment->invoice;
-            if ($invoice) {
+            // Refunding money received against a cancelled invoice must never reopen that invoice.
+            if ($invoice && $invoice->status !== Invoice::STATUS_CANCELLED) {
                 $netPaidPaise = $this->netVerifiedPaidPaise($invoice);
                 $adjustedTotalPaise = $invoice->adjustedTotalPaise();
 
@@ -437,6 +444,8 @@ class FinancialReconciliationService
 
         // OD-FIN-005: every adjustment starts pending; only approveAdjustment() by a different actor can apply it.
         return DB::transaction(function () use ($invoice, $actor, $adjustmentType, $amountPaise, $reason, $grnId, $caSopApproved, $evidencePath, $issuerSide): InvoiceAdjustment {
+            $this->assertAdjustmentFitsInvoice($this->lockInvoice($invoice->id), $adjustmentType, $amountPaise);
+
             return InvoiceAdjustment::create([
                 'adjustment_number' => 'ADJ-'.date('Ymd').'-'.Str::upper(Str::random(5)),
                 'invoice_id' => $invoice->id,
@@ -474,6 +483,8 @@ class FinancialReconciliationService
                     'adjustment' => ['Only pending issued adjustments can be approved.'],
                 ]);
             }
+            $this->assertAdminSettlementReviewer($locked, $approver);
+            $this->assertAdjustmentFitsInvoice($this->lockInvoice($locked->invoice_id), $locked->adjustment_type, (int) $locked->amount_paise);
 
             $locked->update([
                 'status' => 'applied',
@@ -508,6 +519,7 @@ class FinancialReconciliationService
                     'adjustment' => ['Only pending issued adjustments can be rejected.'],
                 ]);
             }
+            $this->assertAdminSettlementReviewer($locked, $actor);
 
             $locked->update([
                 'status' => 'voided',
@@ -522,6 +534,46 @@ class FinancialReconciliationService
     }
 
     /**
+     * Take the write lock on an invoice and return its current state.
+     */
+    private function lockInvoice(int $invoiceId): Invoice
+    {
+        if (DB::getDriverName() === 'sqlite') {
+            DB::table('invoices')->where('id', $invoiceId)->update(['updated_at' => now()]);
+
+            return Invoice::findOrFail($invoiceId);
+        }
+
+        return Invoice::where('id', $invoiceId)->lockForUpdate()->firstOrFail();
+    }
+
+    /**
+     * Cancelled invoices cannot be adjusted, and a reduction cannot exceed what the invoice is still worth.
+     */
+    private function assertAdjustmentFitsInvoice(Invoice $invoice, string $adjustmentType, int $amountPaise): void
+    {
+        if ($invoice->status === Invoice::STATUS_CANCELLED) {
+            throw ValidationException::withMessages(['adjustment' => ['Cancelled invoices cannot be adjusted.']]);
+        }
+
+        if (in_array($adjustmentType, InvoiceAdjustment::REDUCING_TYPES, true) && $amountPaise > $invoice->adjustedTotalPaise()) {
+            throw ValidationException::withMessages(['amount' => ['This reduction exceeds the current adjusted invoice total.']]);
+        }
+    }
+
+    /**
+     * A settlement mediated by an administrator is reviewed only by a second administrator.
+     */
+    private function assertAdminSettlementReviewer(InvoiceAdjustment $adjustment, User $reviewer): void
+    {
+        if ($adjustment->isAdminMediatedSettlement() && ! $reviewer->isAdmin()) {
+            throw ValidationException::withMessages([
+                'adjustment' => ['A settlement mediated by an administrator must be reviewed by a second administrator.'],
+            ]);
+        }
+    }
+
+    /**
      * Mark the linked dispute's settlement as applied once its credit note is independently approved.
      */
     private function recordSettlementApplied(InvoiceAdjustment $adjustment, User $approver): void
@@ -531,12 +583,20 @@ class FinancialReconciliationService
             return;
         }
 
+        $consent = [];
+        if ($adjustment->issuer_side === 'seller' && ! $approver->isAdmin() && ! $dispute->buyer_consented_by) {
+            $consent = ['buyer_consented_by' => $approver->id, 'buyer_consented_at' => now()];
+        } elseif ($adjustment->issuer_side === 'buyer' && ! $approver->isAdmin() && ! $dispute->seller_consented_by) {
+            $consent = ['seller_consented_by' => $approver->id, 'seller_consented_at' => now()];
+        }
+
         $dispute->update([
             'financial_consequence' => str_replace(
                 Dispute::SETTLEMENT_PENDING_NOTE,
                 Dispute::SETTLEMENT_APPLIED_NOTE,
                 (string) $dispute->financial_consequence
             ),
+            ...$consent,
         ]);
 
         DisputeResolutionLog::create([
@@ -658,6 +718,13 @@ class FinancialReconciliationService
                 $lockedInvoice = Invoice::where('id', $invoice->id)->lockForUpdate()->firstOrFail();
             }
 
+            if ($lockedPayment->status !== CommercialPayment::STATUS_VERIFIED || $lockedPayment->invoice_id !== null) {
+                throw ValidationException::withMessages(['payment' => ['Only verified advance payments can be allocated to invoices.']]);
+            }
+            if ($lockedInvoice->status === Invoice::STATUS_CANCELLED) {
+                throw ValidationException::withMessages(['invoice' => ['Cannot allocate payments to a cancelled invoice.']]);
+            }
+
             $paymentPaise = Invoice::parseMoneyToPaise((string) $lockedPayment->amount) ?? 0;
             if ($paymentPaise <= 0) {
                 throw ValidationException::withMessages(['payment' => ['Only positive payments can be allocated.']]);
@@ -669,7 +736,10 @@ class FinancialReconciliationService
                     ->pluck('amount')
             );
             $alreadyAllocated = (int) PaymentAllocation::where('commercial_payment_id', $lockedPayment->id)->sum('allocated_amount_paise');
-            $remainingUnallocated = max(0, $paymentPaise - $refundedPaise - $alreadyAllocated);
+            $reservedForRefundPaise = (int) RefundRequest::where('commercial_payment_id', $lockedPayment->id)
+                ->whereIn('status', [RefundRequest::STATUS_PENDING_APPROVAL, RefundRequest::STATUS_APPROVED])
+                ->sum('amount_paise');
+            $remainingUnallocated = max(0, $paymentPaise - $refundedPaise - $alreadyAllocated - $reservedForRefundPaise);
 
             if ($amountPaise > $remainingUnallocated) {
                 throw ValidationException::withMessages([

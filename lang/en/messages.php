@@ -317,6 +317,8 @@ return [
         'checkout_product_inactive' => "Checkout blocked: ':product' is no longer active. Please remove it from your cart to continue.",
         'checkout_cart_changed' => 'Your cart changed, please review it before placing your order.',
         'checkout_insufficient_stock' => "Insufficient stock for ':product'.",
+        'minimum_order_quantity' => 'The minimum order for :product is :minimum unit(s).',
+        'minimum_order_label' => 'Minimum order: :minimum unit(s)',
     ],
 
     // Corporate Homepage Main Section (K38-A)

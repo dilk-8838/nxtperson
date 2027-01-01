@@ -1,4 +1,15 @@
-# Current checkpoint — 29 December 2026 (`K28–K31` Complete Locally)
+# Current checkpoint — 1 January 2027 (`K38-F1C`, `F2B`, `F2A` complete locally)
+**Full suite: `638/638` PHPUnit, `11,297` assertions | Production: `NO-GO` | Local commits only, not pushed.**
+
+- **`F1C` closed:** legacy cart rows always need price confirmation, a cart changed in another tab is rejected, inactive products cannot be added or ordered. Migration up/down/up rehearsed on disposable SQLite with an existing row; eight simultaneous checkouts produced one set of orders.
+- **`F2B` closed (`OD-FIN-005`):** adjustments can no longer be self-applied. Dispute credit notes stay pending until someone else approves; rejection reopens the dispute; the credit note targets the disputed GRN's invoice and is never issued against a guessed invoice.
+- **`F2A` closed:** payment verification, allocation, refunds and adjustments re-check state under the write lock. Cancelled invoices are never reopened, overpayment and over-crediting are refused, money reserved for a refund cannot be allocated.
+- **Owner decisions (1 January 2027):** supplier minimum order quantity binds farmers; an admin-mediated dispute credit note is reviewed only by a second administrator, so production needs at least two active administrator accounts.
+- **Next:** `F1D` tax and integer-paise checkout totals (needs the CA-approved values), retirement decision for `POST /payments/{payment}/compensate`, then `F2C` integration checks.
+
+---
+
+# Previous checkpoint — 29 December 2026 (`K28–K31` Complete Locally)
 **`K28–K31` COMPLETE LOCALLY | Production: `NO-GO` | Full Report: `MASTER-K28-K31-REPORT.md` | No Git commit or push.**
 
 - **GitHub Handover Branch:** `handover/k5-portable-development` (last local commit `089e3f79ed0fbe9974eb245c2fbbc389dc325d70`, last pushed remote SHA `3c7288d252fd91beb38064b3717d7e21d7b1f981`).

@@ -391,4 +391,37 @@ class TaskK38F1CPriceSnapshotTest extends TestCase
         $this->assertSame('10.00', number_format((float) $first->fresh()->stock_quantity, 2, '.', ''));
         $this->assertSame('10.00', number_format((float) $second->fresh()->stock_quantity, 2, '.', ''));
     }
+
+    public function test_14_supplier_minimum_order_quantity_is_enforced_at_add_update_and_checkout(): void
+    {
+        $product = $this->makeProduct(100.00, 'Minimum Five');
+        $product->update(['min_order_quantity' => 5]);
+
+        $this->actingAs($this->farmer)->post(route('farmer.cart.add', $product), ['quantity' => 4])->assertSessionHasErrors('cart');
+        $this->assertDatabaseCount('farmer_cart_items', 0);
+
+        // Quick-add starts at the minimum, then adds one unit at a time
+        $this->actingAs($this->farmer)->post(route('farmer.cart.add', $product))->assertSessionHas('success');
+        $item = FarmerCartItem::firstOrFail();
+        $this->assertSame(5, $item->quantity);
+        $this->actingAs($this->farmer)->post(route('farmer.cart.add', $product))->assertSessionHas('success');
+        $this->assertSame(6, $item->fresh()->quantity);
+
+        $this->actingAs($this->farmer)->put(route('farmer.cart.update', $item), ['quantity' => 4])->assertSessionHasErrors('cart');
+        $this->assertSame(6, $item->fresh()->quantity);
+
+        // Supplier raises the minimum after the item was added
+        $product->update(['min_order_quantity' => 7.5]);
+        $this->checkout()->assertSessionHasErrors('cart');
+        $this->assertStringContainsString('minimum order for Minimum Five is 8', implode(' ', session('errors')->get('cart')));
+        $this->assertDatabaseCount('purchase_orders', 0);
+
+        $product->update(['min_order_quantity' => 5]);
+        $this->checkout()->assertRedirect(route('farmer.my-farm'));
+        $this->assertDatabaseCount('purchase_orders', 1);
+
+        $this->actingAs($this->farmer)->get(route('farmer.shop.product', $product->slug))
+            ->assertOk()
+            ->assertSee('min="5"', false);
+    }
 }

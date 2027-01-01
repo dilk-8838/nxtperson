@@ -76,6 +76,10 @@ class InvoiceAdjustmentPolicy
             return true;
         }
 
+        if ($adjustment->isAdminMediatedSettlement()) {
+            return false;
+        }
+
         $invoice = $adjustment->invoice;
         if (! $invoice) {
             return false;

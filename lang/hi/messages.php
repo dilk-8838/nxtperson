@@ -319,6 +319,8 @@ return [
         'checkout_product_inactive' => "चेकआउट रोका गया: ':product' अब सक्रिय नहीं है। जारी रखने के लिए कृपया इसे अपनी कार्ट से हटाएं।",
         'checkout_cart_changed' => 'आपकी कार्ट बदल गई है, कृपया ऑर्डर देने से पहले इसकी समीक्षा करें।',
         'checkout_insufficient_stock' => "':product' के लिए पर्याप्त स्टॉक उपलब्ध नहीं है।",
+        'minimum_order_quantity' => ':product का न्यूनतम ऑर्डर :minimum यूनिट है।',
+        'minimum_order_label' => 'न्यूनतम ऑर्डर: :minimum यूनिट',
     ],
 
     // Corporate Homepage Main Section (K38-A — draft pending native-language review)

@@ -96,13 +96,16 @@
                     <div class="flex items-center gap-3">
                         <div class="w-24">
                             <label class="block text-[10px] font-bold text-stone-500 uppercase mb-0.5">Quantity</label>
-                            <input type="number" name="quantity" value="1" min="1" max="50" class="w-full px-3 py-2 border border-stone-200 rounded-xl text-center text-sm font-bold bg-stone-50">
+                            <input type="number" name="quantity" value="{{ $product->minimumOrderUnits() }}" min="{{ $product->minimumOrderUnits() }}" max="{{ max(50, $product->minimumOrderUnits()) }}" class="w-full px-3 py-2 border border-stone-200 rounded-xl text-center text-sm font-bold bg-stone-50">
                         </div>
                         <button type="submit" class="flex-1 py-3 bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 mt-3.5">
                             <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>
                             <span>{{ __('messages.farmer_app.add_to_cart') }}</span>
                         </button>
                     </div>
+                    @if($product->minimumOrderUnits() > 1)
+                        <p class="text-[11px] font-semibold text-stone-600 mt-2">{{ __('messages.farmer_app.minimum_order_label', ['minimum' => $product->minimumOrderUnits()]) }}</p>
+                    @endif
                 </form>
             @else
                 <div class="pt-4 border-t border-stone-200 space-y-2.5">

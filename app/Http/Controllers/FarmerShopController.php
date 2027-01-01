@@ -172,10 +172,6 @@ class FarmerShopController extends Controller
     {
         $user = $this->getActiveFarmer();
 
-        $quantity = (int) $request->input('quantity', 1);
-        if ($quantity < 1) {
-            $quantity = 1;
-        }
 
         if (! $product->is_active) {
             return back()->withErrors([
@@ -197,7 +193,20 @@ class FarmerShopController extends Controller
             ->where('product_id', $product->id)
             ->first();
 
-        $totalRequested = $quantity + ($cartItem ? (int) $cartItem->quantity : 0);
+        // Quick-add buttons send no quantity: start at the supplier's minimum, then add one at a time.
+        $cartQuantity = $cartItem ? (int) $cartItem->quantity : 0;
+        $minimum = $product->minimumOrderUnits();
+        $quantity = $request->filled('quantity')
+            ? max(1, (int) $request->input('quantity'))
+            : max(1, $minimum - $cartQuantity);
+
+        $totalRequested = $quantity + $cartQuantity;
+        if ($totalRequested < $minimum) {
+            return back()->withErrors([
+                'cart' => __('messages.farmer_app.minimum_order_quantity', ['product' => $product->name, 'minimum' => $minimum]),
+            ]);
+        }
+
         if ($totalRequested > (float) $product->stock_quantity) {
             return back()->with('warning', "Only {$product->stock_quantity} unit(s) of {$product->name} are available in stock.");
         }
@@ -228,8 +237,15 @@ class FarmerShopController extends Controller
         }
 
         $validated = $request->validate([
-            'quantity' => 'required|integer|min:1|max:100',
+            'quantity' => 'required|integer|min:1|max:'.max(100, $item->product?->minimumOrderUnits() ?? 1),
         ]);
+
+        $minimum = $item->product?->minimumOrderUnits() ?? 1;
+        if ($validated['quantity'] < $minimum) {
+            return back()->withErrors([
+                'cart' => __('messages.farmer_app.minimum_order_quantity', ['product' => $item->product->name, 'minimum' => $minimum]),
+            ]);
+        }
 
         $item->quantity = $validated['quantity'];
         $item->save();
@@ -304,6 +320,15 @@ class FarmerShopController extends Controller
 
                     if (! $lockedProduct->is_available || (float) $lockedProduct->stock_quantity < $item->quantity) {
                         $errors[] = __('messages.farmer_app.checkout_insufficient_stock', ['product' => $lockedProduct->name]);
+
+                        continue;
+                    }
+
+                    if ($item->quantity < $lockedProduct->minimumOrderUnits()) {
+                        $errors[] = __('messages.farmer_app.minimum_order_quantity', [
+                            'product' => $lockedProduct->name,
+                            'minimum' => $lockedProduct->minimumOrderUnits(),
+                        ]);
 
                         continue;
                     }
