@@ -154,9 +154,7 @@ class SupplierProductController extends Controller
         [$user, $organization] = $this->getSupplierContext();
         Gate::forUser($user)->authorize('update', $product);
 
-        if ($product->supplier_organization_id !== $organization->id && ! $user->isAdmin()) {
-            abort(403, 'Unauthorized access to modify another supplier\'s product.');
-        }
+        abort_if($product->supplier_organization_id !== $organization->id && ! $user->isAdmin(), 403, 'Unauthorized access to modify another supplier\'s product.');
 
         $categories = ProductCategory::all();
 
@@ -171,9 +169,7 @@ class SupplierProductController extends Controller
         [$user, $organization] = $this->getSupplierContext();
         Gate::forUser($user)->authorize('update', $product);
 
-        if ($product->supplier_organization_id !== $organization->id && ! $user->isAdmin()) {
-            abort(403, 'Unauthorized access to modify another supplier\'s product.');
-        }
+        abort_if($product->supplier_organization_id !== $organization->id && ! $user->isAdmin(), 403, 'Unauthorized access to modify another supplier\'s product.');
 
         $validated = $request->validate([
             'name' => 'required|string|max:200',
@@ -235,9 +231,7 @@ class SupplierProductController extends Controller
         [$user, $organization] = $this->getSupplierContext();
         Gate::forUser($user)->authorize('update', $product);
 
-        if ($product->supplier_organization_id !== $organization->id && ! $user->isAdmin()) {
-            abort(403, 'Unauthorized.');
-        }
+        abort_if($product->supplier_organization_id !== $organization->id && ! $user->isAdmin(), 403, 'Unauthorized.');
 
         $validated = $request->validate([
             'stock_quantity' => 'required|numeric|min:0|max:1000000',
@@ -259,9 +253,7 @@ class SupplierProductController extends Controller
         [$user, $organization] = $this->getSupplierContext();
         Gate::forUser($user)->authorize('delete', $product);
 
-        if ($product->supplier_organization_id !== $organization->id && ! $user->isAdmin()) {
-            abort(403, 'Unauthorized.');
-        }
+        abort_if($product->supplier_organization_id !== $organization->id && ! $user->isAdmin(), 403, 'Unauthorized.');
 
         $product->update([
             'is_active' => false,

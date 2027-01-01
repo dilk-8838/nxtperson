@@ -4,22 +4,13 @@ namespace App\Notifications;
 
 use App\Models\FpoGateEntry;
 use App\Models\FpoQualityApproval;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class QualityDecisionNotification extends Notification
+class QualityDecisionNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public FpoGateEntry $entry,
         public FpoQualityApproval $approval
     ) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
 
     public function toArray(object $notifiable): array
     {

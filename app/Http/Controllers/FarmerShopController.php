@@ -11,6 +11,7 @@ use App\Models\PurchaseOrder;
 use App\Models\User;
 use App\Services\GstService;
 use App\Services\Rating\ReputationCalculationService;
+use App\Support\Reject;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -221,9 +222,7 @@ class FarmerShopController extends Controller
     public function updateCart(Request $request, FarmerCartItem $item): RedirectResponse
     {
         $user = $this->getActiveFarmer();
-        if ($item->user_id !== $user->id) {
-            abort(403);
-        }
+        abort_if($item->user_id !== $user->id, 403);
 
         $validated = $request->validate([
             'quantity' => 'required|integer|min:1|max:'.max(100, $item->product?->minimumOrderUnits() ?? 1),
@@ -248,9 +247,7 @@ class FarmerShopController extends Controller
     public function removeFromCart(FarmerCartItem $item): RedirectResponse
     {
         $user = $this->getActiveFarmer();
-        if ($item->user_id !== $user->id) {
-            abort(403);
-        }
+        abort_if($item->user_id !== $user->id, 403);
 
         $item->delete();
 
@@ -360,7 +357,7 @@ class FarmerShopController extends Controller
                     ];
                 }
 
-                if (! empty($unpricedNames)) {
+                if ($unpricedNames !== []) {
                     $errors[] = __('messages.farmer_app.checkout_blocked_unpriced', ['products' => implode(', ', $unpricedNames)]);
                 }
 
@@ -368,7 +365,7 @@ class FarmerShopController extends Controller
                 $submittedToken = (string) $request->input('cart_confirmation_token', '');
                 $accepted = $request->boolean('price_reconfirmation_accepted');
 
-                if (! empty($reconfirmNames)) {
+                if ($reconfirmNames !== []) {
                     if (! $accepted || $submittedToken === '' || ! hash_equals($expectedToken, $submittedToken)) {
                         $errors[] = __('messages.farmer_app.checkout_reconfirmation_required', ['products' => implode(', ', $reconfirmNames)]);
                     }
@@ -376,11 +373,7 @@ class FarmerShopController extends Controller
                     $errors[] = __('messages.farmer_app.checkout_cart_changed');
                 }
 
-                if (! empty($errors)) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
-                        'cart' => $errors,
-                    ]);
-                }
+                Reject::if($errors !== [], 'cart', fn () => $errors);
 
                 $orders = [];
 

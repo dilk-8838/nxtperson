@@ -35,27 +35,10 @@ class PurchaseOrderPolicy
             }
         }
 
-        if ($po->supplier_organization_id) {
-            if ($user->supplierOrganizations()
-                ->where('supplier_organizations.id', $po->supplier_organization_id)
-                ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_org', ['owner', 'manager', 'sales_rep'])
-                ->exists()) {
-                return true;
-            }
+        if ($user->isActiveInSupplier($po->supplier_organization_id, ['owner', 'manager', 'sales_rep'])) {
+            return true;
         }
-
-        if ($po->fpo_organization_id) {
-            if ($user->fpoOrganizations()
-                ->where('fpo_organizations.id', $po->fpo_organization_id)
-                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director', 'staff'])
-                ->exists()) {
-                return true;
-            }
-        }
-
-        return false;
+        return $user->isActiveInFpo($po->fpo_organization_id, ['admin', 'ceo', 'board_director', 'staff']);
     }
 
     /**
@@ -85,11 +68,7 @@ class PurchaseOrderPolicy
         }
 
         if ($po->supplier_organization_id) {
-            return $user->supplierOrganizations()
-                ->where('supplier_organizations.id', $po->supplier_organization_id)
-                ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_org', ['owner', 'manager', 'sales_rep'])
-                ->exists();
+            return $user->isActiveInSupplier($po->supplier_organization_id, ['owner', 'manager', 'sales_rep']);
         }
 
         return false;
@@ -106,19 +85,11 @@ class PurchaseOrderPolicy
         }
 
         if ($po->supplier_organization_id) {
-            return $user->supplierOrganizations()
-                ->where('supplier_organizations.id', $po->supplier_organization_id)
-                ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_org', ['owner', 'manager'])
-                ->exists();
+            return $user->isActiveInSupplier($po->supplier_organization_id, ['owner', 'manager']);
         }
 
         if ($po->fpo_organization_id) {
-            return $user->fpoOrganizations()
-                ->where('fpo_organizations.id', $po->fpo_organization_id)
-                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])
-                ->exists();
+            return $user->isActiveInFpo($po->fpo_organization_id, ['admin', 'ceo', 'board_director']);
         }
 
         return $po->seller_user_id === $user->id;
@@ -134,12 +105,7 @@ class PurchaseOrderPolicy
         }
 
         if ($po->buyer_organization_id) {
-            return $po->buyerOrganization?->hasActiveMember($user, [
-                BuyerMember::ROLE_OWNER,
-                BuyerMember::ROLE_ADMIN,
-                BuyerMember::ROLE_MANAGER,
-                BuyerMember::ROLE_PROCUREMENT_OFFICER,
-            ]) ?? false;
+            return $po->buyerOrganization?->hasActiveMember($user, BuyerMember::PROCUREMENT_ROLES) ?? false;
         }
 
         return (int) $po->buyer_id === (int) $user->id;

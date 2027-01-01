@@ -156,9 +156,7 @@ class BuyerMetricsProvider implements DashboardMetricsProvider
 
         if ($requestedOrgId !== null && $requestedOrgId !== '') {
             $organization = $authorizedOrgs->firstWhere('id', (int) $requestedOrgId);
-            if (! $organization) {
-                abort(403, 'Unauthorized to access the requested buyer organization.');
-            }
+            abort_unless($organization, 403, 'Unauthorized to access the requested buyer organization.');
         } else {
             $organization = $authorizedOrgs->first();
         }

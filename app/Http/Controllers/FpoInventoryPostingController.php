@@ -9,6 +9,8 @@ use App\Models\FpoOperationAuditLog;
 use App\Models\FpoOrganization;
 use App\Notifications\InventoryPostedNotification;
 use App\Services\ProduceInventoryService;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -21,10 +23,7 @@ class FpoInventoryPostingController extends Controller
      */
     public function post(Request $request, FpoGateEntry $entry)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         $this->authorize('postInventory', $entry);
 
@@ -45,7 +44,7 @@ class FpoInventoryPostingController extends Controller
             ]);
         }
 
-        $postingNumber = 'POST-'.date('Ymd').'-'.rand(1000, 9999);
+        $postingNumber = ReferenceNumber::make('POST');
 
         $posting = \App\Support\SqliteSerializedWrite::run(function () use ($entry, $postingNumber, $user) {
             $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
@@ -57,27 +56,15 @@ class FpoInventoryPostingController extends Controller
             }
 
             $latestApproval = $lockedEntry->latestApproval;
-            if (! $latestApproval) {
-                throw ValidationException::withMessages([
-                    'inventory' => 'Cannot post inventory without an authorized quality approval sign-off.',
-                ]);
-            }
+            Reject::if(! $latestApproval, 'inventory', 'Cannot post inventory without an authorized quality approval sign-off.');
 
             $acceptedQtyKg = (float) $latestApproval->accepted_quantity;
-            if ($acceptedQtyKg <= 0) {
-                throw ValidationException::withMessages([
-                    'inventory' => 'No accepted produce quantity available to post into inventory (Accepted: 0 kg).',
-                ]);
-            }
+            Reject::if($acceptedQtyKg <= 0, 'inventory', 'No accepted produce quantity available to post into inventory (Accepted: 0 kg).');
 
             $existingActive = FpoInventoryPosting::where('fpo_gate_entry_id', $lockedEntry->id)
                 ->where('status', FpoInventoryPosting::STATUS_POSTED)
                 ->exists();
-            if ($existingActive) {
-                throw ValidationException::withMessages([
-                    'inventory' => 'An active inventory posting already exists for this gate entry.',
-                ]);
-            }
+            Reject::if($existingActive, 'inventory', 'An active inventory posting already exists for this gate entry.');
 
             $previousStatus = $lockedEntry->status;
             $reversedCount = FpoInventoryPosting::where('fpo_gate_entry_id', $lockedEntry->id)
@@ -158,43 +145,26 @@ class FpoInventoryPostingController extends Controller
      */
     public function reversal(Request $request, FpoGateEntry $entry, FpoInventoryPosting $posting)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         $this->authorize('postInventory', $entry);
 
-        if ((int) $posting->fpo_gate_entry_id !== (int) $entry->id || (int) $posting->fpo_organization_id !== (int) $entry->fpo_organization_id) {
-            abort(404);
-        }
+        abort_if((int) $posting->fpo_gate_entry_id !== (int) $entry->id || (int) $posting->fpo_organization_id !== (int) $entry->fpo_organization_id, 404);
 
         $validated = $request->validate([
             'reversal_reason' => 'required|string|max:500',
         ]);
 
-        if ($posting->status === FpoInventoryPosting::STATUS_REVERSED) {
-            throw ValidationException::withMessages([
-                'reversal' => 'This inventory posting has already been reversed.',
-            ]);
-        }
+        Reject::if($posting->status === FpoInventoryPosting::STATUS_REVERSED, 'reversal', 'This inventory posting has already been reversed.');
 
         $reversedQtyKg = (float) $posting->posted_quantity_kg;
 
         \App\Support\SqliteSerializedWrite::run(function () use ($posting, $entry, $reversedQtyKg, $validated, $user) {
             $lockedPosting = FpoInventoryPosting::where('id', $posting->id)->lockForUpdate()->firstOrFail();
-            if ($lockedPosting->status === FpoInventoryPosting::STATUS_REVERSED) {
-                throw ValidationException::withMessages([
-                    'reversal' => 'This inventory posting has already been reversed.',
-                ]);
-            }
+            Reject::if($lockedPosting->status === FpoInventoryPosting::STATUS_REVERSED, 'reversal', 'This inventory posting has already been reversed.');
 
             $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
-            if ($lockedEntry->status !== FpoGateEntry::STATUS_INVENTORY_POSTED) {
-                throw ValidationException::withMessages([
-                    'reversal' => "Cannot reverse inventory posting when gate entry is in '{$lockedEntry->status}' status.",
-                ]);
-            }
+            Reject::if($lockedEntry->status !== FpoGateEntry::STATUS_INVENTORY_POSTED, 'reversal', fn () => "Cannot reverse inventory posting when gate entry is in '{$lockedEntry->status}' status.");
 
             // Revert stock from source via centralized ProduceInventoryService
             app(ProduceInventoryService::class)->reverseIntakeStock(

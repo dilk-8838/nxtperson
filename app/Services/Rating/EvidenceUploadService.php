@@ -5,9 +5,9 @@ namespace App\Services\Rating;
 use App\Models\Rating;
 use App\Models\RatingEvidence;
 use App\Models\User;
+use App\Support\Reject;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
-use Illuminate\Validation\ValidationException;
 
 class EvidenceUploadService
 {
@@ -82,23 +82,10 @@ class EvidenceUploadService
         $isImage = in_array($mime, self::ALLOWED_IMAGE_MIMES, true);
         $isVideo = in_array($mime, self::ALLOWED_VIDEO_MIMES, true);
 
-        if (! $isImage && ! $isVideo) {
-            throw ValidationException::withMessages([
-                'evidence' => ["The file {$file->getClientOriginalName()} is not a supported format. Please upload JPG, PNG, WEBP images or MP4 video."],
-            ]);
-        }
+        Reject::if(! $isImage && ! $isVideo, 'evidence', fn () => "The file {$file->getClientOriginalName()} is not a supported format. Please upload JPG, PNG, WEBP images or MP4 video.");
 
         $size = $file->getSize();
-        if ($isImage && $size > self::MAX_IMAGE_BYTES) {
-            throw ValidationException::withMessages([
-                'evidence' => ["The image {$file->getClientOriginalName()} exceeds the maximum allowed size of 5 MB."],
-            ]);
-        }
-
-        if ($isVideo && $size > self::MAX_VIDEO_BYTES) {
-            throw ValidationException::withMessages([
-                'evidence' => ["The video {$file->getClientOriginalName()} exceeds the maximum allowed size of 15 MB."],
-            ]);
-        }
+        Reject::if($isImage && $size > self::MAX_IMAGE_BYTES, 'evidence', fn () => "The image {$file->getClientOriginalName()} exceeds the maximum allowed size of 5 MB.");
+        Reject::if($isVideo && $size > self::MAX_VIDEO_BYTES, 'evidence', fn () => "The video {$file->getClientOriginalName()} exceeds the maximum allowed size of 15 MB.");
     }
 }

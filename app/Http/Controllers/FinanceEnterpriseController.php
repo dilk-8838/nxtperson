@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceAdjustment;
 use App\Models\RefundRequest;
 use App\Services\FinancialReconciliationService;
+use App\Support\Reject;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -185,11 +186,7 @@ class FinanceEnterpriseController extends Controller
             : null;
 
         $idempotencyKey = $validated['idempotency_key'] ?? $request->header('Idempotency-Key');
-        if ($idempotencyKey !== null && strlen(trim($idempotencyKey)) > 128) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'idempotency_key' => ['The idempotency key may not be greater than 128 characters.'],
-            ]);
-        }
+        Reject::if($idempotencyKey !== null && strlen(trim($idempotencyKey)) > 128, 'idempotency_key', 'The idempotency key may not be greater than 128 characters.');
 
         $req = $this->finance->initiateRefundRequest(
             $payment,
@@ -211,11 +208,7 @@ class FinanceEnterpriseController extends Controller
     private function parseStrictPaise(string $raw, string $field, bool $allowZero = false): int
     {
         $paise = Invoice::parseMoneyToPaise(trim($raw));
-        if ($paise === null || ($allowZero ? $paise < 0 : $paise <= 0)) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                $field => ['Please provide a valid monetary amount with at most 2 decimal places.'],
-            ]);
-        }
+        Reject::if($paise === null || ($allowZero ? $paise < 0 : $paise <= 0), $field, 'Please provide a valid monetary amount with at most 2 decimal places.');
 
         return $paise;
     }

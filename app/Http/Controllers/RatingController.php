@@ -22,12 +22,12 @@ use App\Notifications\RatingResponseNotification;
 use App\Services\Rating\EvidenceUploadService;
 use App\Services\Rating\ReputationCalculationService;
 use App\Services\Rating\TransactionVerificationService;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\ValidationException;
 
 class RatingController extends Controller
 {
@@ -63,7 +63,7 @@ class RatingController extends Controller
 
         $eligibleTargets = $this->verificationService->getEligibleTargets($user, $transaction);
 
-        if (empty($eligibleTargets)) {
+        if ($eligibleTargets === []) {
             return redirect()->back()
                 ->with('error', 'You are not eligible to rate any entities for this transaction.');
         }
@@ -145,11 +145,7 @@ class RatingController extends Controller
 
         // Strict Evidence Enforcement: 1 or 2 stars MUST have at least one valid evidence file
         $hasEvidenceFiles = $request->hasFile('evidence') && count($request->file('evidence')) > 0;
-        if ($overallRating <= 2 && ! $hasEvidenceFiles) {
-            throw ValidationException::withMessages([
-                'evidence' => ['Supporting evidence (photographs or inspection documents) is strictly required for 1-star and 2-star ratings.'],
-            ]);
-        }
+        Reject::if($overallRating <= 2 && ! $hasEvidenceFiles, 'evidence', 'Supporting evidence (photographs or inspection documents) is strictly required for 1-star and 2-star ratings.');
 
         // Determine initial status: 1-2 star reviews enter moderation verification workflow
         $initialStatus = $overallRating <= 2 ? Rating::STATUS_PENDING_MODERATION : Rating::STATUS_PUBLISHED;
@@ -347,16 +343,12 @@ class RatingController extends Controller
             }
         }
 
-        if (! $isAuthorized) {
-            abort(403, 'You are not authorized to view this rating evidence.');
-        }
+        abort_unless($isAuthorized, 403, 'You are not authorized to view this rating evidence.');
 
         $filePath = str_replace('storage/', '', $evidence->storage_path);
         $disk = Storage::disk('local')->exists($filePath) ? 'local' : (Storage::disk('public')->exists($filePath) ? 'public' : null);
 
-        if (! $disk) {
-            abort(404, 'Evidence file not found.');
-        }
+        abort_unless($disk, 404, 'Evidence file not found.');
 
         return Storage::disk($disk)->response($filePath, $evidence->original_filename ?: null, [
             'Cache-Control' => 'private, no-cache, no-store, must-revalidate',
@@ -375,20 +367,13 @@ class RatingController extends Controller
             || (int) $user->id === (int) $dispute->initiated_by
             || (int) $user->id === (int) $rating->reviewer_id;
 
-        if (! $isAuthorized) {
-            abort(403, 'You are not authorized to view this dispute counter-evidence.');
-        }
-
-        if (! $dispute->counter_evidence_path) {
-            abort(404, 'Counter-evidence file not attached.');
-        }
+        abort_unless($isAuthorized, 403, 'You are not authorized to view this dispute counter-evidence.');
+        abort_unless($dispute->counter_evidence_path, 404, 'Counter-evidence file not attached.');
 
         $filePath = str_replace('storage/', '', $dispute->counter_evidence_path);
         $disk = Storage::disk('local')->exists($filePath) ? 'local' : (Storage::disk('public')->exists($filePath) ? 'public' : null);
 
-        if (! $disk) {
-            abort(404, 'Counter-evidence file not found.');
-        }
+        abort_unless($disk, 404, 'Counter-evidence file not found.');
 
         return Storage::disk($disk)->response($filePath, null, [
             'Cache-Control' => 'private, no-cache, no-store, must-revalidate',

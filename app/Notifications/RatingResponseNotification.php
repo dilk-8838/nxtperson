@@ -4,22 +4,13 @@ namespace App\Notifications;
 
 use App\Models\Rating;
 use App\Models\RatingResponse;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class RatingResponseNotification extends Notification
+class RatingResponseNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public Rating $rating,
         public RatingResponse $response
     ) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
 
     public function toArray(object $notifiable): array
     {

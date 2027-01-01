@@ -89,9 +89,7 @@ class ShipmentController extends Controller
     {
         $this->authorize('view', $shipment);
 
-        if (! $shipment->delivery_evidence_path || ! Storage::exists($shipment->delivery_evidence_path)) {
-            abort(404);
-        }
+        abort_if(! $shipment->delivery_evidence_path || ! Storage::exists($shipment->delivery_evidence_path), 404);
 
         return Storage::response($shipment->delivery_evidence_path);
     }

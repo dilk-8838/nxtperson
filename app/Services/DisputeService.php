@@ -8,9 +8,10 @@ use App\Models\Invoice;
 use App\Models\InvoiceAdjustment;
 use App\Models\PurchaseOrder;
 use App\Models\User;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use App\Support\RowLock;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class DisputeService
@@ -26,7 +27,7 @@ class DisputeService
             $slaDays = Dispute::SLA_DAYS_BY_LEVEL[1];
 
             $dispute = Dispute::create([
-                'dispute_number' => 'DSP-'.date('Ymd').'-'.Str::upper(Str::random(5)),
+                'dispute_number' => ReferenceNumber::make('DSP'),
                 'purchase_order_id' => $order->id,
                 'goods_receipt_note_id' => $data['goods_receipt_note_id'] ?? null,
                 'raised_by' => $actor->id,
@@ -59,13 +60,8 @@ class DisputeService
 
     public function escalate(Dispute $dispute, User $actor, string $reason): Dispute
     {
-        if (in_array($dispute->status, [Dispute::STATUS_RESOLVED, Dispute::STATUS_CLOSED], true)) {
-            throw ValidationException::withMessages(['dispute' => ['Resolved or closed disputes cannot be escalated.']]);
-        }
-
-        if ($dispute->current_level >= 3) {
-            throw ValidationException::withMessages(['dispute' => ['Dispute is already at Level 3 (NxtPerson Mediation).']]);
-        }
+        Reject::if(in_array($dispute->status, [Dispute::STATUS_RESOLVED, Dispute::STATUS_CLOSED], true), 'dispute', 'Resolved or closed disputes cannot be escalated.');
+        Reject::if($dispute->current_level >= 3, 'dispute', 'Dispute is already at Level 3 (NxtPerson Mediation).');
 
         return DB::transaction(function () use ($dispute, $actor, $reason): Dispute {
             $nextLevel = $dispute->current_level + 1;
@@ -99,9 +95,7 @@ class DisputeService
 
     public function proposeSettlement(Dispute $dispute, User $actor, int $amountPaise, string $summary): Dispute
     {
-        if (in_array($dispute->status, [Dispute::STATUS_RESOLVED, Dispute::STATUS_CLOSED], true)) {
-            throw ValidationException::withMessages(['dispute' => ['Closed or resolved disputes cannot accept settlement proposals.']]);
-        }
+        Reject::if(in_array($dispute->status, [Dispute::STATUS_RESOLVED, Dispute::STATUS_CLOSED], true), 'dispute', 'Closed or resolved disputes cannot accept settlement proposals.');
 
         $po = $dispute->purchaseOrder;
         $isBuyer = $po && ((int) $po->buyer_id === (int) $actor->id
@@ -110,9 +104,7 @@ class DisputeService
 
         return DB::transaction(function () use ($dispute, $actor, $amountPaise, $summary, $side): Dispute {
             $dispute = $this->lockDispute($dispute->id);
-            if (in_array($dispute->status, [Dispute::STATUS_RESOLVED, Dispute::STATUS_CLOSED], true)) {
-                throw ValidationException::withMessages(['dispute' => ['Closed or resolved disputes cannot accept settlement proposals.']]);
-            }
+            Reject::if(in_array($dispute->status, [Dispute::STATUS_RESOLVED, Dispute::STATUS_CLOSED], true), 'dispute', 'Closed or resolved disputes cannot accept settlement proposals.');
 
             // A new amount cancels consent given to any earlier proposal.
             $update = [
@@ -149,26 +141,13 @@ class DisputeService
 
     public function resolve(Dispute $dispute, User $actor, array $data): Dispute
     {
-        if ($dispute->current_level === 3 && ! $actor->isAdmin()) {
-            throw ValidationException::withMessages([
-                'dispute' => ['Level 3 disputes require NxtPerson Administrator mediation to resolve.'],
-            ]);
-        }
-
-        if (! $actor->isAdmin() && (int) $dispute->raised_by === (int) $actor->id) {
-            throw ValidationException::withMessages([
-                'dispute' => ['Dispute initiator cannot unilaterally resolve their own dispute.'],
-            ]);
-        }
+        Reject::if($dispute->current_level === 3 && ! $actor->isAdmin(), 'dispute', 'Level 3 disputes require NxtPerson Administrator mediation to resolve.');
+        Reject::if(! $actor->isAdmin() && (int) $dispute->raised_by === (int) $actor->id, 'dispute', 'Dispute initiator cannot unilaterally resolve their own dispute.');
 
         return DB::transaction(function () use ($dispute, $actor, $data): Dispute {
             $lockedDispute = $this->lockDispute($dispute->id);
 
-            if (in_array($lockedDispute->status, [Dispute::STATUS_RESOLVED, Dispute::STATUS_CLOSED], true)) {
-                throw ValidationException::withMessages([
-                    'dispute' => ['Resolved or closed disputes cannot be re-resolved.'],
-                ]);
-            }
+            Reject::if(in_array($lockedDispute->status, [Dispute::STATUS_RESOLVED, Dispute::STATUS_CLOSED], true), 'dispute', 'Resolved or closed disputes cannot be re-resolved.');
 
             $resolvedPaise = (int) ($data['resolved_amount_paise'] ?? $lockedDispute->proposed_amount_paise ?? 0);
             $po = $lockedDispute->purchaseOrder;

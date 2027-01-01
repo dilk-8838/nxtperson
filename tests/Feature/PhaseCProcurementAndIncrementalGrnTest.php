@@ -73,6 +73,47 @@ class PhaseCProcurementAndIncrementalGrnTest extends TestCase
         $this->assertEquals(PurchaseOrder::STATUS_CONFIRMED, $po->status);
     }
 
+    /**
+     * Quotations from companies crashed on acceptance because the organization classes were not imported.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('quotingOrganizations')]
+    public function test_quotation_from_an_organization_can_be_accepted_only_while_it_is_approved(string $type): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer', 'status' => 'active']);
+        $seller = User::factory()->create(['role' => $type, 'status' => 'active']);
+        $contact = [
+            'name' => 'Quoting Org', 'slug' => 'quoting-org', 'authorized_representative_name' => $seller->name,
+            'contact_email' => $seller->email, 'contact_phone' => '9876500222', 'district' => 'Rajkot', 'state' => 'Gujarat',
+            'pincode' => '360001', 'verification_status' => 'approved',
+        ];
+        $org = $type === 'supplier'
+            ? \App\Models\SupplierOrganization::create($contact + ['category' => 'seeds', 'operating_address' => 'Rajkot'])
+            : \App\Models\FpoOrganization::create($contact + ['organization_type' => 'FPC', 'registration_number' => 'REG-1', 'registered_address' => 'Rajkot']);
+
+        $rfq = Rfq::create([
+            'rfq_number' => 'RFQ-ORG-1', 'buyer_id' => $buyer->id, 'item_type' => 'produce', 'title' => 'Wheat', 'quantity' => 100,
+            'unit' => 'kg', 'delivery_district' => 'Rajkot', 'target_delivery_date' => now()->addDays(10)->toDateString(), 'status' => Rfq::STATUS_OPEN,
+        ]);
+        $quotation = Quotation::create([
+            'quotation_number' => 'QUO-ORG-1', 'rfq_id' => $rfq->id, 'seller_user_id' => $seller->id, 'seller_type' => $type,
+            $type.'_organization_id' => $org->id, 'quoted_quantity' => 100, 'unit' => 'kg', 'unit_price' => 40, 'total_amount' => 4000,
+            'estimated_delivery_date' => now()->addDays(7)->toDateString(), 'valid_until' => now()->addDays(5)->toDateString(), 'status' => Quotation::STATUS_PENDING,
+        ]);
+
+        $org->update(['verification_status' => 'suspended']);
+        $this->actingAs($buyer)->post(route('quotations.accept', $quotation->id))->assertSessionHasErrors('quotation');
+        $this->assertSame(0, PurchaseOrder::count());
+
+        $org->update(['verification_status' => 'approved']);
+        $this->actingAs($buyer)->post(route('quotations.accept', $quotation->id))->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame($org->id, (int) PurchaseOrder::sole()->{$type.'_organization_id'});
+    }
+
+    public static function quotingOrganizations(): array
+    {
+        return ['supplier' => ['supplier'], 'fpo' => ['fpo']];
+    }
+
     public function test_one_grn_per_shipment_with_incremental_receipt_events_and_idempotency(): void
     {
         $buyer = User::factory()->create(['role' => 'buyer']);

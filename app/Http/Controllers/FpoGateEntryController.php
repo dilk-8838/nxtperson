@@ -12,6 +12,8 @@ use App\Models\FpoOperationAuditLog;
 use App\Models\ProduceLot;
 use App\Models\PurchaseOrder;
 use App\Notifications\GateEntryRegisteredNotification;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -148,10 +150,7 @@ class FpoGateEntryController extends Controller
      */
     public function store(Request $request)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         $this->authorize('create', FpoGateEntry::class);
 
@@ -188,11 +187,7 @@ class FpoGateEntryController extends Controller
         if (! empty($validated['source_produce_lot_id'])) {
             $lot = ProduceLot::findOrFail($validated['source_produce_lot_id']);
 
-            if (! $lot->farmer || $lot->farmer->isSuspended()) {
-                throw ValidationException::withMessages([
-                    'source_produce_lot_id' => "Produce Lot #{$lot->lot_number} belongs to a suspended or invalid farmer account.",
-                ]);
-            }
+            Reject::if(! $lot->farmer || $lot->farmer->isSuspended(), 'source_produce_lot_id', fn () => "Produce Lot #{$lot->lot_number} belongs to a suspended or invalid farmer account.");
 
             // Verify member affiliation with this FPO
             $isMember = $organization->memberFarmers()
@@ -200,11 +195,7 @@ class FpoGateEntryController extends Controller
                 ->wherePivot('status', 'active')
                 ->exists();
 
-            if (! $isMember && ! $user->isAdmin()) {
-                throw ValidationException::withMessages([
-                    'source_produce_lot_id' => "Produce Lot #{$lot->lot_number} belongs to a farmer who is not an active member of {$organization->name}.",
-                ]);
-            }
+            Reject::if(! $isMember && ! $user->isAdmin(), 'source_produce_lot_id', fn () => "Produce Lot #{$lot->lot_number} belongs to a farmer who is not an active member of {$organization->name}.");
 
             if (! empty($validated['farmer_user_id']) && (int) $lot->farmer_id !== (int) $validated['farmer_user_id']) {
                 throw ValidationException::withMessages([
@@ -216,22 +207,14 @@ class FpoGateEntryController extends Controller
         // Integrity checks: Validate farmer_user_id eligibility & active FPO membership
         if (! empty($validated['farmer_user_id'])) {
             $farmerUser = \App\Models\User::findOrFail($validated['farmer_user_id']);
-            if (! $farmerUser->isFarmer() || $farmerUser->isSuspended()) {
-                throw ValidationException::withMessages([
-                    'farmer_user_id' => 'Selected farmer account is invalid or suspended.',
-                ]);
-            }
+            Reject::if(! $farmerUser->isFarmer() || $farmerUser->isSuspended(), 'farmer_user_id', 'Selected farmer account is invalid or suspended.');
 
             $isActiveFarmerMember = $organization->memberFarmers()
                 ->where('users.id', $farmerUser->id)
                 ->wherePivot('status', 'active')
                 ->exists();
 
-            if (! $isActiveFarmerMember && ! $user->isAdmin()) {
-                throw ValidationException::withMessages([
-                    'farmer_user_id' => "Farmer '{$farmerUser->name}' is not an active member of {$organization->name}.",
-                ]);
-            }
+            Reject::if(! $isActiveFarmerMember && ! $user->isAdmin(), 'farmer_user_id', fn () => "Farmer '{$farmerUser->name}' is not an active member of {$organization->name}.");
         }
 
         // Integrity checks: Validate all item produce_lot_id references before persisting
@@ -261,11 +244,7 @@ class FpoGateEntryController extends Controller
                     }
                 }
 
-                if (! $itemLot->farmer || $itemLot->farmer->isSuspended()) {
-                    throw ValidationException::withMessages([
-                        "items.{$index}.produce_lot_id" => "Produce Lot #{$itemLot->lot_number} belongs to a suspended or invalid farmer account.",
-                    ]);
-                }
+                Reject::if(! $itemLot->farmer || $itemLot->farmer->isSuspended(), "items.{$index}.produce_lot_id", fn () => "Produce Lot #{$itemLot->lot_number} belongs to a suspended or invalid farmer account.");
 
                 $isItemMember = $organization->memberFarmers()
                     ->where('users.id', $itemLot->farmer_id)
@@ -283,24 +262,16 @@ class FpoGateEntryController extends Controller
         // Verify FPO collective listing belongs strictly to this FPO
         if (! empty($validated['fpo_collective_listing_id'])) {
             $collective = FpoCollectiveListing::findOrFail($validated['fpo_collective_listing_id']);
-            if ((int) $collective->fpo_organization_id !== (int) $organization->id) {
-                throw ValidationException::withMessages([
-                    'fpo_collective_listing_id' => 'The selected collective listing belongs to an unrelated FPO.',
-                ]);
-            }
+            Reject::if((int) $collective->fpo_organization_id !== (int) $organization->id, 'fpo_collective_listing_id', 'The selected collective listing belongs to an unrelated FPO.');
         }
 
         // Verify purchase order belongs strictly to this FPO
         if (! empty($validated['purchase_order_id'])) {
             $po = PurchaseOrder::findOrFail($validated['purchase_order_id']);
-            if ((int) $po->fpo_organization_id !== (int) $organization->id) {
-                throw ValidationException::withMessages([
-                    'purchase_order_id' => 'The selected purchase order belongs to an unrelated FPO organization.',
-                ]);
-            }
+            Reject::if((int) $po->fpo_organization_id !== (int) $organization->id, 'purchase_order_id', 'The selected purchase order belongs to an unrelated FPO organization.');
         }
 
-        $entryNumber = 'GE-'.date('Ymd').'-'.rand(1000, 9999);
+        $entryNumber = ReferenceNumber::make('GE');
 
         $entry = DB::transaction(function () use ($organization, $validated, $entryNumber, $user) {
             $entry = FpoGateEntry::create([
@@ -431,10 +402,7 @@ class FpoGateEntryController extends Controller
      */
     public function updateStatus(Request $request, FpoGateEntry $entry)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         $this->authorize('update', $entry);
 
@@ -505,11 +473,7 @@ class FpoGateEntryController extends Controller
             $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
             $previousStatus = $lockedEntry->status;
 
-            if (! in_array($newStatus, $allowedTransitions[$previousStatus] ?? [], true)) {
-                throw ValidationException::withMessages([
-                    'status' => "Invalid gate entry status transition from '{$previousStatus}' to '{$newStatus}'.",
-                ]);
-            }
+            Reject::if(! in_array($newStatus, $allowedTransitions[$previousStatus] ?? [], true), 'status', fn () => "Invalid gate entry status transition from '{$previousStatus}' to '{$newStatus}'.");
 
             $lockedEntry->status = $newStatus;
             $lockedEntry->save();

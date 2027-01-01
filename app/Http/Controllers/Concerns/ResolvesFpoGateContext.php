@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Concerns;
 
 use App\Models\FpoOrganization;
-use Illuminate\Support\Facades\Auth;
 
 trait ResolvesFpoGateContext
 {
@@ -12,23 +11,16 @@ trait ResolvesFpoGateContext
      */
     protected function getFpoContext(): array
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         if ($user->isAdmin()) {
             return [$user, FpoOrganization::first()];
         }
 
-        if (! $user->isFpo()) {
-            abort(403, 'Unauthorized access to FPO Gate Operations.');
-        }
+        abort_unless($user->isFpo(), 403, 'Unauthorized access to FPO Gate Operations.');
 
         $org = $user->primaryFpoOrganization();
-        if (! $org) {
-            abort(403, 'You are not assigned to an active FPO organization.');
-        }
+        abort_unless($org, 403, 'You are not assigned to an active FPO organization.');
 
         return [$user, $org];
     }

@@ -53,9 +53,7 @@ class WarehouseMetricsProvider implements DashboardMetricsProvider
             $warehouse = Warehouse::findOrFail($warehouseId);
         }
 
-        if (! $actor->can('view', $warehouse)) {
-            abort(403, 'Unauthorized to view metrics for this warehouse.');
-        }
+        abort_unless($actor->can('view', $warehouse), 403, 'Unauthorized to view metrics for this warehouse.');
 
         $wid = $warehouse->id;
 
@@ -150,104 +148,18 @@ class WarehouseMetricsProvider implements DashboardMetricsProvider
         $ledgerEntriesCount = $movementQuery->count();
 
         return [
-            [
-                'key' => 'active_lots',
-                'label' => 'Active Lot Balances',
-                'value' => $activeLots,
-                'source' => 'inventory_lot_balances',
-                'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND balance_micro_units > 0',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'available_balances',
-                'label' => 'Non-Quarantined Balance Rows',
-                'value' => $availableLotRows,
-                'source' => 'inventory_lot_balances',
-                'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND balance_micro_units > 0 AND is_quarantined = 0 (physical rows; lot-level reservations shown separately)',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'quarantined_balances',
-                'label' => 'Quarantined Balance Rows',
-                'value' => $quarantinedLotRows,
-                'source' => 'inventory_lot_balances',
-                'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND balance_micro_units > 0 AND is_quarantined = 1',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'active_reservations',
-                'label' => 'Linked Active Reservations',
-                'value' => $activeReservationsCount,
-                'source' => 'produce_reservations',
-                'calculation' => 'COUNT(*) WHERE produce_lot_id IN (facility lot IDs) AND status IN (requested, confirmed) — lot-level scope',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'outbound_orders',
-                'label' => 'Outbound POs',
-                'value' => $outboundOrdersCount,
-                'source' => 'purchase_orders',
-                'calculation' => 'COUNT(*) WHERE dispatch_warehouse_id = :id AND status IN (confirmed, processing, ready_for_dispatch, dispatched)',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'incoming_shipments',
-                'label' => 'Incoming Consignments',
-                'value' => $incomingShipments,
-                'source' => 'shipments',
-                'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND status IN (dispatched, in_transit, arrived_at_gate)',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'pending_grns',
-                'label' => 'Pending GRNs',
-                'value' => $pendingGrns,
-                'source' => 'goods_receipt_notes',
-                'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND status = draft',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'storage_compartments',
-                'label' => 'Compartments',
-                'value' => $compartmentsCount,
-                'source' => 'warehouse_compartments',
-                'calculation' => 'COUNT(*) WHERE warehouse_id = :id',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'quarantine_zones',
-                'label' => 'Quarantine Zones',
-                'value' => $quarantineZonesCount,
-                'source' => 'warehouse_compartments',
-                'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND is_quarantine_zone = 1',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'active_staff',
-                'label' => 'Active Facility Staff',
-                'value' => $activeStaffCount,
-                'source' => 'warehouse_staff_memberships',
-                'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND status = active',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'ledger_entries',
-                'label' => 'Ledger Entries',
-                'value' => $ledgerEntriesCount,
-                'source' => 'inventory_ledger_entries',
-                'calculation' => 'COUNT(*) WHERE warehouse_id = :id (optional date range)',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'storage_utilization',
-                'label' => 'Storage Utilization',
-                'value' => $utilizationPct !== null ? number_format($utilizationPct, 1) : '—',
-                'unit' => $utilizationPct !== null ? '%' : null,
-                'subtitle' => $utilizationNote,
-                'source' => 'warehouses.total_capacity_kg + inventory_lot_balances',
-                'calculation' => 'SUM(kg balances) / total_capacity_kg * 100 (only when all balances are kg and capacity > 0)',
-                'ca_approved' => true,
-            ],
+            ['key' => 'active_lots', 'label' => 'Active Lot Balances', 'value' => $activeLots, 'source' => 'inventory_lot_balances', 'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND balance_micro_units > 0', 'ca_approved' => true],
+            ['key' => 'available_balances', 'label' => 'Non-Quarantined Balance Rows', 'value' => $availableLotRows, 'source' => 'inventory_lot_balances', 'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND balance_micro_units > 0 AND is_quarantined = 0 (physical rows; lot-level reservations shown separately)', 'ca_approved' => true],
+            ['key' => 'quarantined_balances', 'label' => 'Quarantined Balance Rows', 'value' => $quarantinedLotRows, 'source' => 'inventory_lot_balances', 'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND balance_micro_units > 0 AND is_quarantined = 1', 'ca_approved' => true],
+            ['key' => 'active_reservations', 'label' => 'Linked Active Reservations', 'value' => $activeReservationsCount, 'source' => 'produce_reservations', 'calculation' => 'COUNT(*) WHERE produce_lot_id IN (facility lot IDs) AND status IN (requested, confirmed) — lot-level scope', 'ca_approved' => true],
+            ['key' => 'outbound_orders', 'label' => 'Outbound POs', 'value' => $outboundOrdersCount, 'source' => 'purchase_orders', 'calculation' => 'COUNT(*) WHERE dispatch_warehouse_id = :id AND status IN (confirmed, processing, ready_for_dispatch, dispatched)', 'ca_approved' => true],
+            ['key' => 'incoming_shipments', 'label' => 'Incoming Consignments', 'value' => $incomingShipments, 'source' => 'shipments', 'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND status IN (dispatched, in_transit, arrived_at_gate)', 'ca_approved' => true],
+            ['key' => 'pending_grns', 'label' => 'Pending GRNs', 'value' => $pendingGrns, 'source' => 'goods_receipt_notes', 'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND status = draft', 'ca_approved' => true],
+            ['key' => 'storage_compartments', 'label' => 'Compartments', 'value' => $compartmentsCount, 'source' => 'warehouse_compartments', 'calculation' => 'COUNT(*) WHERE warehouse_id = :id', 'ca_approved' => true],
+            ['key' => 'quarantine_zones', 'label' => 'Quarantine Zones', 'value' => $quarantineZonesCount, 'source' => 'warehouse_compartments', 'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND is_quarantine_zone = 1', 'ca_approved' => true],
+            ['key' => 'active_staff', 'label' => 'Active Facility Staff', 'value' => $activeStaffCount, 'source' => 'warehouse_staff_memberships', 'calculation' => 'COUNT(*) WHERE warehouse_id = :id AND status = active', 'ca_approved' => true],
+            ['key' => 'ledger_entries', 'label' => 'Ledger Entries', 'value' => $ledgerEntriesCount, 'source' => 'inventory_ledger_entries', 'calculation' => 'COUNT(*) WHERE warehouse_id = :id (optional date range)', 'ca_approved' => true],
+            ['key' => 'storage_utilization', 'label' => 'Storage Utilization', 'value' => $utilizationPct !== null ? number_format($utilizationPct, 1) : '—', 'unit' => $utilizationPct !== null ? '%' : null, 'subtitle' => $utilizationNote, 'source' => 'warehouses.total_capacity_kg + inventory_lot_balances', 'calculation' => 'SUM(kg balances) / total_capacity_kg * 100 (only when all balances are kg and capacity > 0)', 'ca_approved' => true],
         ];
     }
 

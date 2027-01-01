@@ -43,9 +43,7 @@ class EnsureRole
         }
 
         // Account status check
-        if ($user->isSuspended()) {
-            abort(403, 'Your account has been suspended by administration. Please contact support.');
-        }
+        abort_if($user->isSuspended(), 403, 'Your account has been suspended by administration. Please contact support.');
 
         // Strict role validation
         $hasAllowedRole = false;

@@ -8,8 +8,9 @@ use App\Models\FpoOperationAuditLog;
 use App\Models\FpoQualityApproval;
 use App\Models\FpoWeightment;
 use App\Notifications\QualityDecisionNotification;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -20,10 +21,7 @@ class FpoApprovalController extends Controller
      */
     public function approve(Request $request, FpoGateEntry $entry)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         $this->authorize('approveQuality', $entry);
 
@@ -49,7 +47,7 @@ class FpoApprovalController extends Controller
             'signature_attestation' => 'nullable|string|max:500',
         ]);
 
-        $approvalNumber = 'APR-'.date('Ymd').'-'.rand(1000, 9999);
+        $approvalNumber = ReferenceNumber::make('APR');
         $userRoleInFpo = $user->fpoMemberships()
             ->where('fpo_organization_id', $entry->fpo_organization_id)
             ->value('role_in_fpo') ?? ($user->isAdmin() ? 'Platform Administrator' : 'Quality Officer');
@@ -57,14 +55,7 @@ class FpoApprovalController extends Controller
         $signatureText = $validated['signature_attestation']
             ?? "Digitally attested and authorized by {$user->name} ({$userRoleInFpo}) on ".now()->toDayDateTimeString();
 
-        $approval = \App\Support\SqliteSerializedWrite::run(function () use (
-            $entry,
-            $approvalNumber,
-            $validated,
-            $userRoleInFpo,
-            $signatureText,
-            $user
-        ) {
+        $approval = \App\Support\SqliteSerializedWrite::run(function () use ($entry, $approvalNumber, $validated, $userRoleInFpo, $signatureText, $user) {
             $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
 
             $unresolvedDiscrepancy = $lockedEntry->exceptions()
@@ -110,17 +101,8 @@ class FpoApprovalController extends Controller
                 $quarantinedKg = (float) ($validated['quarantined_quantity'] ?? 0);
                 $totalSplitKg = round($acceptedKg + $rejectedKg + $quarantinedKg, 2);
 
-                if ($totalSplitKg <= 0) {
-                    throw ValidationException::withMessages([
-                        'accepted_quantity' => 'For partial acceptance, please specify the accepted and rejected quantities.',
-                    ]);
-                }
-
-                if ($totalSplitKg > $totalMeasuredKg + 0.01) {
-                    throw ValidationException::withMessages([
-                        'accepted_quantity' => "Accepted + Rejected + Quarantined ({$totalSplitKg} kg) cannot exceed measured net weight ({$totalMeasuredKg} kg).",
-                    ]);
-                }
+                Reject::if($totalSplitKg <= 0, 'accepted_quantity', 'For partial acceptance, please specify the accepted and rejected quantities.');
+                Reject::if($totalSplitKg > $totalMeasuredKg + 0.01, 'accepted_quantity', fn () => "Accepted + Rejected + Quarantined ({$totalSplitKg} kg) cannot exceed measured net weight ({$totalMeasuredKg} kg).");
             }
             if (! in_array($lockedEntry->status, [
                 FpoGateEntry::STATUS_QUALITY_PENDING_APPROVAL,
@@ -177,7 +159,7 @@ class FpoApprovalController extends Controller
             // If rejected, create an operational exception for audit & tracking
             if ($decision === FpoQualityApproval::DECISION_REJECTED) {
                 FpoOperationalException::create([
-                    'exception_number' => 'EXC-'.date('Ymd').'-'.rand(1000, 9999),
+                    'exception_number' => ReferenceNumber::make('EXC'),
                     'fpo_organization_id' => $lockedEntry->fpo_organization_id,
                     'fpo_gate_entry_id' => $lockedEntry->id,
                     'exception_type' => FpoOperationalException::TYPE_QUALITY_FAILURE,

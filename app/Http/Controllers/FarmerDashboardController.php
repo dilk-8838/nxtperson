@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\Advisory;
 use App\Models\FarmerProfile;
+use App\Models\LandParcel;
 use App\Models\MandiPrice;
 use App\Models\User;
 use App\Services\Weather\WeatherServiceInterface;
@@ -27,28 +28,7 @@ class FarmerDashboardController extends Controller
         $district = $user->district ?? 'Rajkot';
 
         // Persisted Farmer Profile
-        $profile = $user->farmerProfile;
-        if (! $profile) {
-            $profile = FarmerProfile::create([
-                'user_id' => $user->id,
-                'farm_name' => "{$user->name}'s Farm",
-                'village' => 'Gondal',
-                'taluka' => 'Gondal',
-                'district' => $district,
-                'state' => $user->state ?? 'Gujarat',
-                'pincode' => $user->pincode ?? '360001',
-                'total_acreage' => 12.5,
-                'cultivated_acreage' => 12.5,
-                'soil_type' => 'Deep Medium Black Cotton Soil',
-                'irrigation_type' => 'drip',
-                'crops_cultivated' => ['cotton', 'groundnut', 'wheat'],
-                'expected_harvest_date' => now()->addDays(40)->toDateString(),
-                'estimated_harvest_quantity' => 120,
-                'estimated_harvest_unit' => 'Quintal',
-                'verification_status' => 'verified',
-                'verified_at' => now(),
-            ]);
-        }
+        $profile = $this->farmerProfile($user);
 
         // Linked FPO / Cooperative Affiliations
         $fpos = $user->associatedFpos()->get();
@@ -78,44 +58,7 @@ class FarmerDashboardController extends Controller
             }
         }
 
-        $plots = [
-            [
-                'name' => 'Kharif Cotton Plot A',
-                'crop' => 'Shankar-6 Cotton',
-                'crop_slug' => 'cotton',
-                'area' => '8.5 Acres',
-                'village' => $profile->village ?? 'Gondal',
-                'soil' => $profile->soil_type ?? 'Medium Black Cotton',
-                'stage' => 'Boll Formation Stage',
-                'health' => 'NDVI 0.76 (Good)',
-                'health_badge' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
-                'icon' => 'crop',
-            ],
-            [
-                'name' => 'Plot 2 (Canal Basin)',
-                'crop' => 'GG-20 Groundnut',
-                'crop_slug' => 'groundnut',
-                'area' => '5.0 Acres',
-                'village' => $profile->village ?? 'Gondal',
-                'soil' => 'Sandy Loam',
-                'stage' => 'Pegging Phase',
-                'health' => 'NDVI 0.69 (Moderate)',
-                'health_badge' => 'bg-amber-100 text-amber-800 border-amber-300',
-                'icon' => 'leaf',
-            ],
-            [
-                'name' => 'Plot 3 (Borewell Belt)',
-                'crop' => 'Cumin (GC-4)',
-                'crop_slug' => 'grain',
-                'area' => '5.0 Acres',
-                'village' => $profile->village ?? 'Gondal',
-                'soil' => 'Medium Black Soil',
-                'stage' => 'Vegetative Canopy',
-                'health' => 'NDVI 0.81 (Vibrant)',
-                'health_badge' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
-                'icon' => 'crop',
-            ],
-        ];
+        $plots = LandParcel::where('farmer_id', $user->id)->orderBy('id')->get();
 
         return view('pages.farmer-dashboard', compact(
             'user',

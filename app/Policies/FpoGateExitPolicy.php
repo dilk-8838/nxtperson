@@ -21,10 +21,7 @@ class FpoGateExitPolicy
         }
 
         if ($user->isFpo()) {
-            return $user->fpoOrganizations()
-                ->where('fpo_organizations.id', $exit->fpo_organization_id)
-                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                ->exists();
+            return $user->isActiveInFpo($exit->fpo_organization_id);
         }
 
         return false;
@@ -44,11 +41,7 @@ class FpoGateExitPolicy
         }
 
         if ($user->isFpo()) {
-            return $user->fpoOrganizations()
-                ->where('fpo_organizations.id', $exit->fpo_organization_id)
-                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_fpo', FpoGateEntryPolicy::OPERATOR_ROLES)
-                ->exists();
+            return $user->isActiveInFpo($exit->fpo_organization_id, FpoGateEntryPolicy::OPERATOR_ROLES);
         }
 
         return false;

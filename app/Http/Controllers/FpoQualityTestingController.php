@@ -8,8 +8,9 @@ use App\Models\FpoOperationAuditLog;
 use App\Models\FpoQualityTest;
 use App\Models\FpoSample;
 use App\Notifications\QualityApprovalRequestedNotification;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -20,10 +21,7 @@ class FpoQualityTestingController extends Controller
      */
     public function collectSample(Request $request, FpoGateEntry $entry)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         $this->authorize('collectSample', $entry);
 
@@ -56,11 +54,7 @@ class FpoQualityTestingController extends Controller
             $belongsToEntry = FpoGateEntryItem::where('id', $validated['fpo_gate_entry_item_id'])
                 ->where('fpo_gate_entry_id', $entry->id)
                 ->exists();
-            if (! $belongsToEntry) {
-                throw ValidationException::withMessages([
-                    'fpo_gate_entry_item_id' => 'The selected gate entry line item does not belong to this gate entry.',
-                ]);
-            }
+            Reject::if(! $belongsToEntry, 'fpo_gate_entry_item_id', 'The selected gate entry line item does not belong to this gate entry.');
         }
 
         $attachmentPath = null;
@@ -68,7 +62,7 @@ class FpoQualityTestingController extends Controller
             $attachmentPath = $request->file('attachment')->store('fpo_samples', 'local');
         }
 
-        $sampleNumber = 'SMP-'.date('Ymd').'-'.rand(1000, 9999);
+        $sampleNumber = ReferenceNumber::make('SMP');
 
         $sample = \App\Support\SqliteSerializedWrite::run(function () use ($entry, $validated, $sampleNumber, $attachmentPath, $user) {
             $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
@@ -134,16 +128,11 @@ class FpoQualityTestingController extends Controller
      */
     public function recordTest(Request $request, FpoGateEntry $entry, FpoSample $sample)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         $this->authorize('recordQualityTest', $entry);
 
-        if ((int) $sample->fpo_gate_entry_id !== (int) $entry->id) {
-            abort(404);
-        }
+        abort_if((int) $sample->fpo_gate_entry_id !== (int) $entry->id, 404);
 
         if (! in_array($entry->status, [
             FpoGateEntry::STATUS_WEIGHED,
@@ -169,7 +158,7 @@ class FpoQualityTestingController extends Controller
             'retest_of_id' => 'nullable|exists:fpo_quality_tests,id',
         ]);
 
-        $testNumber = 'QT-'.date('Ymd').'-'.rand(1000, 9999);
+        $testNumber = ReferenceNumber::make('QT');
 
         $test = \App\Support\SqliteSerializedWrite::run(function () use ($sample, $entry, $validated, $testNumber, $user) {
             $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
@@ -188,16 +177,8 @@ class FpoQualityTestingController extends Controller
             // If this is a retest, mark prior test as superseded (only once)
             if (! empty($validated['retest_of_id'])) {
                 $priorTest = FpoQualityTest::where('id', $validated['retest_of_id'])->lockForUpdate()->firstOrFail();
-                if ((int) $priorTest->fpo_sample_id !== (int) $sample->id) {
-                    throw ValidationException::withMessages([
-                        'retest_of_id' => 'The referenced prior test does not belong to this sample.',
-                    ]);
-                }
-                if ($priorTest->is_superseded) {
-                    throw ValidationException::withMessages([
-                        'retest_of_id' => 'The referenced prior test has already been superseded.',
-                    ]);
-                }
+                Reject::if((int) $priorTest->fpo_sample_id !== (int) $sample->id, 'retest_of_id', 'The referenced prior test does not belong to this sample.');
+                Reject::if($priorTest->is_superseded, 'retest_of_id', 'The referenced prior test has already been superseded.');
                 $priorTest->update(['is_superseded' => true]);
             }
 
@@ -243,10 +224,7 @@ class FpoQualityTestingController extends Controller
      */
     public function submitForApproval(FpoGateEntry $entry)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         $this->authorize('update', $entry);
 
@@ -264,11 +242,7 @@ class FpoQualityTestingController extends Controller
 
         // Ensure at least one test is recorded
         $hasTests = FpoQualityTest::whereHas('sample', fn ($q) => $q->where('fpo_gate_entry_id', $entry->id))->exists();
-        if (! $hasTests) {
-            throw ValidationException::withMessages([
-                'tests' => 'Cannot submit for approval: At least one quality test must be recorded.',
-            ]);
-        }
+        Reject::if(! $hasTests, 'tests', 'Cannot submit for approval: At least one quality test must be recorded.');
 
         \App\Support\SqliteSerializedWrite::run(function () use ($entry, $user) {
             $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();

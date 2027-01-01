@@ -3,21 +3,12 @@
 namespace App\Notifications;
 
 use App\Models\FpoMemberAggregation;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class FpoProduceAggregatedNotification extends Notification
+class FpoProduceAggregatedNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public FpoMemberAggregation $aggregation
     ) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
 
     public function toArray(object $notifiable): array
     {

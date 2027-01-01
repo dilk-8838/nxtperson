@@ -36,6 +36,23 @@ class BuyerMember extends Model
         self::ROLE_ADMIN,
     ];
 
+    public const PROCUREMENT_ROLES = [
+        self::ROLE_OWNER,
+        self::ROLE_ADMIN,
+        self::ROLE_MANAGER,
+        self::ROLE_PROCUREMENT_OFFICER,
+    ];
+
+    public const FINANCE_ROLES = [
+        self::ROLE_OWNER,
+        self::ROLE_ADMIN,
+        self::ROLE_MANAGER,
+        self::ROLE_FINANCE_APPROVER,
+    ];
+
+    /** Everyone who may submit a payment for the organization. */
+    public const PAYMENT_ROLES = [...self::PROCUREMENT_ROLES, self::ROLE_FINANCE_APPROVER];
+
     public const STATUS_ACTIVE = 'active';
 
     public const STATUS_INACTIVE = 'inactive';

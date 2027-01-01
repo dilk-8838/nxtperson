@@ -315,6 +315,14 @@ class RoleArchitectureAndOrganizationTest extends TestCase
 
         // Check aggregate land
         $this->assertEquals(14.5, $fpoOrg->totalMemberAcreage());
+
+        // An entry that matches nobody must not create a farmer with a made-up phone number, and other accounts are not farmers.
+        $users = User::count();
+        foreach (['nobody@example.com', (string) $fpoUser->id] as $identifier) {
+            $this->actingAs($fpoUser)->post('/fpo/members', ['farmer_identifier' => $identifier, 'share_units' => 1])
+                ->assertSessionHasErrors('farmer_identifier');
+        }
+        $this->assertSame($users, User::count());
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\NamesSeller;
 use App\Services\GstService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Invoice extends Model
 {
-    use HasFactory;
+    use HasFactory, NamesSeller;
 
     public const STATUS_ISSUED = 'issued';
 
@@ -120,19 +121,6 @@ class Invoice extends Model
     public function isPaid(): bool
     {
         return $this->status === self::STATUS_PAID || $this->payment_status === self::PAYMENT_PAID;
-    }
-
-    public function getSellerDisplayName(): string
-    {
-        if ($this->seller_type === 'supplier' && $this->supplierOrganization) {
-            return $this->supplierOrganization->name;
-        }
-
-        if ($this->seller_type === 'fpo' && $this->fpoOrganization) {
-            return $this->fpoOrganization->name;
-        }
-
-        return $this->sellerUser?->name ?? 'Verified Farmer / Producer';
     }
 
     public const MAX_MONETARY_PAISE = 999999999999; // 9,999,999,999.99 (DECIMAL 12,2 maximum)
@@ -268,9 +256,7 @@ class Invoice extends Model
                     ->sum('allocated_amount_paise');
                 $signedPaise = max(0, $signedPaise - $outboundAllocatedPaise);
             }
-            if ($signedPaise > 0 && $paidPaise > PHP_INT_MAX - $signedPaise) {
-                throw new \OverflowException('Total verified payments exceed integer representation limit.');
-            }
+            throw_if($signedPaise > 0 && $paidPaise > PHP_INT_MAX - $signedPaise, \OverflowException::class, 'Total verified payments exceed integer representation limit.');
 
             $paidPaise += $signedPaise;
         }

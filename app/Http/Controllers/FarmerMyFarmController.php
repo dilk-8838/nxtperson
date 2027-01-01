@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ResolvesFarmer;
-use App\Models\FarmerProfile;
 use App\Models\ProduceLot;
 use App\Models\ProduceReservation;
 use App\Models\PurchaseOrder;
@@ -23,29 +22,7 @@ class FarmerMyFarmController extends Controller
     public function index(): View
     {
         $user = $this->getActiveFarmer();
-        $district = $user->district ?? 'Rajkot';
-
-        $profile = $user->farmerProfile;
-        if (! $profile) {
-            $profile = FarmerProfile::create([
-                'user_id' => $user->id,
-                'farm_name' => "{$user->name}'s Farm",
-                'village' => 'Gondal',
-                'taluka' => 'Gondal',
-                'district' => $district,
-                'state' => $user->state ?? 'Gujarat',
-                'pincode' => $user->pincode ?? '360311',
-                'total_acreage' => 12.5,
-                'cultivated_acreage' => 12.5,
-                'soil_type' => 'Deep Medium Black Cotton Soil',
-                'irrigation_type' => 'drip',
-                'crops_cultivated' => ['cotton', 'chilli', 'groundnut'],
-                'expected_harvest_date' => now()->addDays(35)->toDateString(),
-                'estimated_harvest_quantity' => 140,
-                'estimated_harvest_unit' => 'Quintal',
-                'verification_status' => 'verified',
-            ]);
-        }
+        $profile = $this->farmerProfile($user);
 
         // 1. Farmer Produce Lots
         $lots = ProduceLot::with(['crop', 'primaryImage', 'latestAssessment'])
@@ -89,9 +66,7 @@ class FarmerMyFarmController extends Controller
         $user = $this->getActiveFarmer();
         $profile = $user->farmerProfile;
 
-        if (! $profile) {
-            abort(404, 'Farmer profile not found.');
-        }
+        abort_unless($profile, 404, 'Farmer profile not found.');
 
         $this->authorize('update', $profile);
 

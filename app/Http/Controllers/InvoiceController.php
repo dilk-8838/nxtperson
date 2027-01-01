@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Notifications\InvoiceGeneratedNotification;
 use App\Services\FinancialReconciliationService;
 use App\Services\GstService;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use App\Support\RowLock;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -203,11 +205,7 @@ class InvoiceController extends Controller
             || $order->buyer_organization_id !== null
             || $order->items()->exists();
 
-        if ($isStructuredOrder) {
-            throw ValidationException::withMessages([
-                'order' => 'Structured warehouse Purchase Orders must be invoiced from a finalized, commercially accepted GRN so only accepted quantities are billed.',
-            ]);
-        }
+        Reject::if($isStructuredOrder, 'order', 'Structured warehouse Purchase Orders must be invoiced from a finalized, commercially accepted GRN so only accepted quantities are billed.');
 
         try {
             $result = DB::transaction(function () use ($order) {
@@ -220,7 +218,7 @@ class InvoiceController extends Controller
                     return ['invoice' => $existing, 'created' => false];
                 }
 
-                $invoiceNumber = 'INV-'.date('Ymd').'-'.rand(1000, 9999);
+                $invoiceNumber = ReferenceNumber::make('INV');
 
                 $newInvoice = Invoice::create([
                     'invoice_number' => $invoiceNumber,

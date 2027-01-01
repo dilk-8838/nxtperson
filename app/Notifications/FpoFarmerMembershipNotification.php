@@ -3,33 +3,14 @@
 namespace App\Notifications;
 
 use App\Models\FpoFarmerMembership;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class FpoFarmerMembershipNotification extends Notification
+class FpoFarmerMembershipNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public FpoFarmerMembership $membership,
         public string $action = 'registered' // registered, updated, deactivated
     ) {}
 
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
-
-    /**
-     * Get the array representation of the notification.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(object $notifiable): array
     {
         $fpoName = $this->membership->fpoOrganization ? $this->membership->fpoOrganization->name : 'FPO';

@@ -73,12 +73,7 @@ class DisputePolicy
         }
 
         $isAuthorizedBuyerResolver = $po->buyer_organization_id
-            ? ($po->buyerOrganization?->hasActiveMember($user, [
-                \App\Models\BuyerMember::ROLE_OWNER,
-                \App\Models\BuyerMember::ROLE_ADMIN,
-                \App\Models\BuyerMember::ROLE_MANAGER,
-                \App\Models\BuyerMember::ROLE_FINANCE_APPROVER,
-            ]) ?? false)
+            ? ($po->buyerOrganization?->hasActiveMember($user, \App\Models\BuyerMember::FINANCE_ROLES) ?? false)
             : ((int) $po->buyer_id === (int) $user->id);
 
         $isAuthorizedSellerResolver = app(PurchaseOrderPolicy::class)->isAuthorizedSellerOperator($user, $po);

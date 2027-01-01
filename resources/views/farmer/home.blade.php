@@ -243,25 +243,25 @@
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm sm:text-base font-extrabold text-[#14532d] flex items-center gap-2">
                         <x-icon name="tractor" class="w-4 h-4 text-[#15803d]" />
-                        <span>Enrolled Farm Plots ({{ count($plots ?? []) }})</span>
+                        <span>Enrolled Farm Plots ({{ $plots->count() }})</span>
                         <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold uppercase">Sample</span>
                     </h2>
                     <a href="{{ route('farmer.my-farm') }}" class="text-xs font-bold text-[#14532d] hover:underline">View Farm →</a>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    @forelse($plots ?? [] as $plot)
+                    @forelse($plots as $plot)
                         <article class="p-3.5 bg-[#fafcf7] border border-[#d4e4d0] rounded-xl flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-10 h-10 rounded-lg bg-white border border-[#d4e4d0] flex items-center justify-center shrink-0 text-[#15803d]">
-                                    <x-icon :name="$plot['icon'] ?? 'crop'" class="w-5 h-5" />
+                                    <x-icon name="crop" class="w-5 h-5" />
                                 </div>
                                 <div class="min-w-0">
-                                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">{{ $plot['name'] }}</h3>
-                                    <p class="text-[11px] text-slate-500 truncate">{{ $plot['crop'] }} · {{ $plot['area'] }} ({{ $plot['stage'] }})</p>
+                                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">{{ $plot->farm_name }}</h3>
+                                    <p class="text-[11px] text-slate-500 truncate">{{ $plot->crop_name }} · {{ (float) $plot->area_acres }} Acres{{ $plot->crop_stage ? " ({$plot->crop_stage})" : '' }}</p>
                                 </div>
                             </div>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#eaf4e8] text-[#14532d] shrink-0">{{ $plot['health'] }}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#eaf4e8] text-[#14532d] shrink-0">{{ $plot->health_status }}</span>
                         </article>
                     @empty
                         <p class="col-span-full py-4 text-center text-xs text-slate-500">No farm plots enrolled yet.</p>

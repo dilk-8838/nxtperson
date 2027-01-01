@@ -13,6 +13,8 @@ use App\Models\SupplierMember;
 use App\Models\SupplierOrganization;
 use App\Models\User;
 use App\Notifications\PasswordResetLinkNotification;
+use App\Support\ReferenceNumber;
+use App\Support\SqliteSerializedWrite;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +24,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use App\Support\SqliteSerializedWrite;
 
 class PasswordResetController extends Controller
 {
@@ -165,7 +166,7 @@ class PasswordResetController extends Controller
                 }
 
                 OrganizationOwnerRecoveryRequest::create([
-                    'request_number' => 'REC-'.date('Ymd').'-'.Str::upper(Str::random(5)),
+                    'request_number' => ReferenceNumber::make('REC'),
                     'organization_type' => $validated['organization_type'],
                     'organization_id' => $orgId,
                     'requester_user_id' => auth()->id(),

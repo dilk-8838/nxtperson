@@ -54,9 +54,7 @@ class SatelliteMappingController extends Controller
     public function parcelData(LandParcel $parcel): JsonResponse
     {
         $user = Auth::user() ?? abort(401);
-        if (! $user->isAdmin() && (int) $parcel->farmer_id !== (int) $user->id) {
-            abort(403, 'Unauthorized access to land parcel telemetry.');
-        }
+        abort_if(! $user->isAdmin() && (int) $parcel->farmer_id !== (int) $user->id, 403, 'Unauthorized access to land parcel telemetry.');
 
         $telemetry = $this->provider->getParcelTelemetry($parcel);
 

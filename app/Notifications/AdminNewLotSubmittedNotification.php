@@ -3,32 +3,13 @@
 namespace App\Notifications;
 
 use App\Models\ProduceLot;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class AdminNewLotSubmittedNotification extends Notification
+class AdminNewLotSubmittedNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public ProduceLot $lot
     ) {}
 
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
-
-    /**
-     * Get the array representation of the notification.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(object $notifiable): array
     {
         $cropName = $this->lot->crop ? $this->lot->crop->en_name : ucfirst($this->lot->crop_slug);

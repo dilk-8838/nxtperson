@@ -4,22 +4,13 @@ namespace App\Notifications;
 
 use App\Models\Rfq;
 use App\Models\User;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class RfqCreatedNotification extends Notification
+class RfqCreatedNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public Rfq $rfq,
         public User $buyer
     ) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
 
     public function toArray(object $notifiable): array
     {

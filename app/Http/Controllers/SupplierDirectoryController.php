@@ -6,9 +6,10 @@ use App\Models\Product;
 use App\Models\SupplierEnquiry;
 use App\Models\SupplierOrganization;
 use App\Notifications\SupplierEnquiryNotification;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class SupplierDirectoryController extends Controller
 {
@@ -64,9 +65,7 @@ class SupplierDirectoryController extends Controller
 
         // Prospective buyers can only view approved suppliers. Admins and org members may view anytime.
         if (! $supplierOrganization->isApproved()) {
-            if (! $user || (! $user->isAdmin() && ! $supplierOrganization->hasMember($user))) {
-                abort(404, 'Supplier organization profile is not publicly available.');
-            }
+            abort_if(! $user || (! $user->isAdmin() && ! $supplierOrganization->hasMember($user)), 404, 'Supplier organization profile is not publicly available.');
         }
 
         $products = $supplierOrganization->products()
@@ -89,13 +88,8 @@ class SupplierDirectoryController extends Controller
             return redirect()->route('login')->with('error', 'Please sign in to send an enquiry.');
         }
 
-        if ($user->isSuspended()) {
-            abort(403, 'Your account is suspended and cannot submit enquiries.');
-        }
-
-        if (! $supplierOrganization->isApproved()) {
-            abort(404);
-        }
+        abort_if($user->isSuspended(), 403, 'Your account is suspended and cannot submit enquiries.');
+        abort_unless($supplierOrganization->isApproved(), 404);
 
         $validated = $request->validate([
             'subject' => ['required', 'string', 'max:200'],
@@ -109,14 +103,10 @@ class SupplierDirectoryController extends Controller
             $belongsToSupplier = \App\Models\Product::where('id', $validated['product_id'])
                 ->where('supplier_organization_id', $supplierOrganization->id)
                 ->exists();
-            if (! $belongsToSupplier) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'product_id' => 'The selected product does not belong to this supplier organization.',
-                ]);
-            }
+            Reject::if(! $belongsToSupplier, 'product_id', 'The selected product does not belong to this supplier organization.');
         }
 
-        $enquiryNumber = 'ENQ-'.date('Ymd').'-'.strtoupper(Str::random(6));
+        $enquiryNumber = ReferenceNumber::make('ENQ');
 
         $enquiry = SupplierEnquiry::create([
             'enquiry_number' => $enquiryNumber,

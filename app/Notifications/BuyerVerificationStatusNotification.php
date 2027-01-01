@@ -3,34 +3,15 @@
 namespace App\Notifications;
 
 use App\Models\BuyerProfile;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class BuyerVerificationStatusNotification extends Notification
+class BuyerVerificationStatusNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public BuyerProfile $buyerProfile,
         public string $status,
         public ?string $reason = null
     ) {}
 
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
-
-    /**
-     * Get the array representation of the notification.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(object $notifiable): array
     {
         $statusLabel = match ($this->status) {

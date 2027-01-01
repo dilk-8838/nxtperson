@@ -278,7 +278,7 @@
                             ₹{{ number_format($price->modal_price) }}
                         </div>
                         <span class="text-[10px] font-bold px-1.5 py-0.5 rounded {{ str_starts_with($price->trend_percentage ?? '+', '+') ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800' }}">
-                            {{ $price->trend_percentage ?? '+2.0%' }}
+                            {{ $price->trend_percentage ?? '—' }}
                         </span>
                     </div>
                 </div>

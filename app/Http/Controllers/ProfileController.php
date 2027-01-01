@@ -7,6 +7,7 @@ use App\Models\FarmerProfile;
 use App\Models\FpoOrganization;
 use App\Models\SupplierOrganization;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -24,9 +25,7 @@ class ProfileController extends Controller
             return $user;
         }
 
-        if (! config('app.demo_mode', false) || app()->environment('production')) {
-            abort(401, 'Authentication required.');
-        }
+        abort_if(! config('app.demo_mode', false) || app()->environment('production'), 401, 'Authentication required.');
 
         $demoRole = session('demo_role', 'farmer');
 
@@ -148,122 +147,62 @@ class ProfileController extends Controller
             'pincode' => $validated['pincode'] ?? null,
         ]);
 
-        $reverificationTriggered = false;
-
-        // 2. Update Role Specific Information
-        if ($user->isFarmer()) {
-            $farmer = $user->farmerProfile ?? new FarmerProfile(['user_id' => $user->id]);
-            $farmer->farm_name = $validated['farm_name'] ?? $farmer->farm_name ?? ($user->name."'s Farm");
-            $farmer->village = $validated['village'] ?? $farmer->village;
-            $farmer->district = $user->district;
-            $farmer->state = $user->state;
-            $farmer->pincode = $user->pincode;
-            $farmer->total_acreage = $validated['total_acreage'] ?? $farmer->total_acreage ?? 0;
-            $farmer->soil_type = $validated['soil_type'] ?? $farmer->soil_type;
-            $farmer->irrigation_type = $validated['irrigation_type'] ?? $farmer->irrigation_type;
-            if (isset($validated['crops_cultivated'])) {
-                $farmer->crops_cultivated = $validated['crops_cultivated'];
-            }
-            if (! empty($validated['expected_harvest_date'])) {
-                $farmer->expected_harvest_date = $validated['expected_harvest_date'];
-            }
-            if (isset($validated['estimated_harvest_quantity'])) {
-                $farmer->estimated_harvest_quantity = $validated['estimated_harvest_quantity'];
-                $farmer->estimated_harvest_unit = $validated['estimated_harvest_unit'] ?? 'Quintal';
-            }
-            $farmer->save();
-        } elseif ($user->isSupplier()) {
-            $org = $user->primarySupplierOrganization();
-            if ($org) {
-                $identityChanged = (isset($validated['business_name']) && $validated['business_name'] !== $org->name)
-                    || (isset($validated['gst_number']) && $validated['gst_number'] !== $org->gst_number)
-                    || (isset($validated['license_number']) && $validated['license_number'] !== $org->license_number);
-
-                $orgData = [
-                    'name' => $validated['business_name'] ?? $org->name,
-                    'category' => $validated['business_category'] ?? $org->category,
-                    'gst_number' => $validated['gst_number'] ?? $org->gst_number,
-                    'license_number' => $validated['license_number'] ?? $org->license_number,
-                    'operating_address' => $validated['operating_address'] ?? $org->operating_address,
-                    'description' => $validated['business_description'] ?? $org->description,
-                    'district' => $user->district,
-                    'state' => $user->state,
-                    'pincode' => $user->pincode,
-                ];
-
-                if ($identityChanged) {
-                    $orgData['verification_status'] = SupplierOrganization::STATUS_PENDING;
-                    $orgData['verified_at'] = null;
-                    $orgData['verified_by'] = null;
-                    $reverificationTriggered = true;
-                }
-
-                $org->update($orgData);
-            }
-        } elseif ($user->isBuyer()) {
-            $buyer = $user->buyerProfile ?? new BuyerProfile(['user_id' => $user->id]);
-            $identityChanged = $buyer->exists && (
-                (isset($validated['company_name']) && $validated['company_name'] !== $buyer->company_name)
-                || (isset($validated['gst_number']) && $validated['gst_number'] !== $buyer->gst_number)
-                || (isset($validated['pan_number']) && $validated['pan_number'] !== $buyer->pan_number)
-                || (isset($validated['trade_license']) && $validated['trade_license'] !== $buyer->trade_license)
-            );
-
-            $buyer->company_name = $validated['company_name'] ?? $buyer->company_name ?? ($user->name.' Procurement');
-            $buyer->buyer_type = $validated['buyer_type'] ?? $buyer->buyer_type ?? 'processor';
-            $buyer->gst_number = $validated['gst_number'] ?? $buyer->gst_number;
-            $buyer->pan_number = $validated['pan_number'] ?? $buyer->pan_number;
-            $buyer->trade_license = $validated['trade_license'] ?? $buyer->trade_license;
-            $buyer->operating_address = $validated['operating_address'] ?? $buyer->operating_address;
-            if (isset($validated['procurement_interests'])) {
-                $buyer->procurement_interests = $validated['procurement_interests'];
-            }
-            $buyer->district = $user->district;
-            $buyer->state = $user->state;
-            $buyer->pincode = $user->pincode;
-
-            if ($identityChanged) {
-                $buyer->verification_status = BuyerProfile::STATUS_PENDING;
-                $buyer->verified_at = null;
-                $buyer->verified_by = null;
-                $reverificationTriggered = true;
-            }
-
-            $buyer->save();
-        } elseif ($user->isFpo()) {
-            $fpo = $user->primaryFpoOrganization();
-            if ($fpo) {
-                $identityChanged = (isset($validated['fpo_name']) && $validated['fpo_name'] !== $fpo->name)
-                    || (isset($validated['registration_number']) && $validated['registration_number'] !== $fpo->registration_number);
-
-                $fpoData = [
-                    'name' => $validated['fpo_name'] ?? $fpo->name,
-                    'organization_type' => $validated['organization_type'] ?? $fpo->organization_type,
-                    'registration_number' => $validated['registration_number'] ?? $fpo->registration_number,
-                    'incorporation_year' => $validated['incorporation_year'] ?? $fpo->incorporation_year,
-                    'registered_address' => $validated['operating_address'] ?? $fpo->registered_address,
-                    'description' => $validated['business_description'] ?? $fpo->description,
-                    'district' => $user->district,
-                    'state' => $user->state,
-                    'pincode' => $user->pincode,
-                ];
-
-                if ($identityChanged) {
-                    $fpoData['verification_status'] = FpoOrganization::STATUS_PENDING;
-                    $fpoData['verified_at'] = null;
-                    $fpoData['verified_by'] = null;
-                    $reverificationTriggered = true;
-                }
-
-                $fpo->update($fpoData);
-            }
-        }
+        // 2. Update role-specific details; changing who the business legally is sends it back for verification
+        $reverificationTriggered = match (true) {
+            $user->isFarmer() => $this->updateDetails($user->farmerProfile ?? new FarmerProfile(['user_id' => $user->id, 'farm_name' => $user->name."'s Farm"]), $user, $validated, [
+                'farm_name', 'village', 'total_acreage', 'soil_type', 'irrigation_type', 'crops_cultivated',
+                'expected_harvest_date', 'estimated_harvest_quantity', 'estimated_harvest_unit',
+            ]),
+            $user->isSupplier() => $this->updateDetails($user->primarySupplierOrganization(), $user, $validated, [
+                'business_name' => 'name', 'business_category' => 'category', 'gst_number', 'license_number',
+                'operating_address', 'business_description' => 'description',
+            ], ['name', 'gst_number', 'license_number']),
+            $user->isBuyer() => $this->updateDetails($user->buyerProfile ?? new BuyerProfile(['user_id' => $user->id, 'company_name' => $user->name.' Procurement', 'buyer_type' => 'processor']), $user, $validated, [
+                'company_name', 'buyer_type', 'gst_number', 'pan_number', 'trade_license', 'operating_address', 'procurement_interests',
+            ], ['company_name', 'gst_number', 'pan_number', 'trade_license']),
+            $user->isFpo() => $this->updateDetails($user->primaryFpoOrganization(), $user, $validated, [
+                'fpo_name' => 'name', 'organization_type', 'registration_number', 'incorporation_year',
+                'operating_address' => 'registered_address', 'business_description' => 'description',
+            ], ['name', 'registration_number']),
+            default => false,
+        };
 
         $message = $reverificationTriggered
             ? 'Profile updated. Because legal/business identity details changed, your account has been queued for re-verification.'
             : 'Profile and account details updated successfully.';
 
         return redirect()->back()->with('success', $message);
+    }
+
+    /**
+     * Save the submitted fields (blank ones keep their value) and report whether verification has to be repeated.
+     *
+     * @param  array<int|string, string>  $fields  input name => column, or just the name when they match
+     * @param  list<string>  $identityColumns
+     */
+    private function updateDetails(?Model $record, User $user, array $validated, array $fields, array $identityColumns = []): bool
+    {
+        if (! $record) {
+            return false;
+        }
+
+        $record->fill($user->only(['district', 'state', 'pincode']));
+        foreach ($fields as $input => $column) {
+            $value = $validated[is_int($input) ? $column : $input] ?? null;
+            if ($value !== null) {
+                $record->{$column} = $value;
+            }
+        }
+
+        $identityChanged = $record->exists && $record->isDirty($identityColumns) && $identityColumns !== [];
+        if ($identityChanged) {
+            $record->verification_status = $record::STATUS_PENDING;
+            $record->verified_at = null;
+            $record->verified_by = null;
+        }
+        $record->save();
+
+        return $identityChanged;
     }
 
     /**

@@ -56,12 +56,7 @@ class BuyerOrganizationPolicy
             return false;
         }
 
-        return $organization->hasActiveMember($user, [
-            BuyerMember::ROLE_OWNER,
-            BuyerMember::ROLE_ADMIN,
-            BuyerMember::ROLE_MANAGER,
-            BuyerMember::ROLE_PROCUREMENT_OFFICER,
-        ]);
+        return $organization->hasActiveMember($user, BuyerMember::PROCUREMENT_ROLES);
     }
 
     public function approveFinance(User $user, BuyerOrganization $organization): bool

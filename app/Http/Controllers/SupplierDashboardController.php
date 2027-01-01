@@ -149,9 +149,7 @@ class SupplierDashboardController extends Controller
             $this->authorize('manageMembers', $organization);
         }
 
-        if ($member->supplier_organization_id !== $organization->id) {
-            abort(403, 'Unauthorized action on another organization.');
-        }
+        abort_if($member->supplier_organization_id !== $organization->id, 403, 'Unauthorized action on another organization.');
 
         if ($member->is_primary_contact) {
             return redirect()->back()->with('warning', 'Primary contact cannot be deactivated. Reassign primary contact first.');
@@ -174,9 +172,7 @@ class SupplierDashboardController extends Controller
             $this->authorize('manageMembers', $organization);
         }
 
-        if ($member->supplier_organization_id !== $organization->id) {
-            abort(403, 'Unauthorized action on another organization.');
-        }
+        abort_if($member->supplier_organization_id !== $organization->id, 403, 'Unauthorized action on another organization.');
 
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:'.implode(',', SupplierMember::ALLOWED_STATUSES)],

@@ -27,9 +27,7 @@ class LogisticsDashboardController extends Controller
         $requestedOrgId = $request->query('org');
         if ($requestedOrgId !== null && $requestedOrgId !== '') {
             $organization = $authorizedOrgs->firstWhere('id', (int) $requestedOrgId);
-            if (! $organization) {
-                abort(403, 'Unauthorized to access the requested logistics organization.');
-            }
+            abort_unless($organization, 403, 'Unauthorized to access the requested logistics organization.');
         } else {
             $organization = $authorizedOrgs->first();
         }

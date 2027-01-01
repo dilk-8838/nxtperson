@@ -12,10 +12,9 @@ use App\Models\User;
 use App\Models\Warehouse;
 use App\Models\WarehouseCompartment;
 use App\Models\WarehouseStaffMembership;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Validation\ValidationException;
-use Throwable;
 
 class InventoryLedgerService
 {
@@ -30,135 +29,53 @@ class InventoryLedgerService
         User $actor,
         string $idempotencyKey
     ): void {
-        if (! $grn->isFinalized()) {
-            throw ValidationException::withMessages([
-                'grn' => ['Only finalized GRNs can be posted to the physical inventory ledger.'],
-            ]);
-        }
+        Reject::if(! $grn->isFinalized(), 'grn', 'Only finalized GRNs can be posted to the physical inventory ledger.');
+        Reject::if((int) $storageCompartment->warehouse_id !== (int) $grn->warehouse_id, 'storage_compartment_id', 'Storage compartment must belong to the GRN warehouse.');
+        Reject::if($storageCompartment->is_quarantine_zone, 'storage_compartment_id', 'Accepted stock cannot be posted directly into a quarantine compartment.');
+        Reject::if($storageCompartment->status !== WarehouseCompartment::STATUS_ACTIVE, 'storage_compartment_id', 'Storage compartment must be active.');
+        Reject::if($quarantineCompartment && (int) $quarantineCompartment->warehouse_id !== (int) $grn->warehouse_id, 'quarantine_compartment_id', 'Quarantine compartment must belong to the GRN warehouse.');
+        Reject::if($quarantineCompartment && $quarantineCompartment->status !== WarehouseCompartment::STATUS_ACTIVE, 'quarantine_compartment_id', 'Quarantine compartment must be active.');
 
-        if ((int) $storageCompartment->warehouse_id !== (int) $grn->warehouse_id) {
-            throw ValidationException::withMessages([
-                'storage_compartment_id' => ['Storage compartment must belong to the GRN warehouse.'],
-            ]);
-        }
-
-        if ($storageCompartment->is_quarantine_zone) {
-            throw ValidationException::withMessages([
-                'storage_compartment_id' => ['Accepted stock cannot be posted directly into a quarantine compartment.'],
-            ]);
-        }
-
-        if ($storageCompartment->status !== WarehouseCompartment::STATUS_ACTIVE) {
-            throw ValidationException::withMessages([
-                'storage_compartment_id' => ['Storage compartment must be active.'],
-            ]);
-        }
-
-        if ($quarantineCompartment && (int) $quarantineCompartment->warehouse_id !== (int) $grn->warehouse_id) {
-            throw ValidationException::withMessages([
-                'quarantine_compartment_id' => ['Quarantine compartment must belong to the GRN warehouse.'],
-            ]);
-        }
-
-        if ($quarantineCompartment && $quarantineCompartment->status !== WarehouseCompartment::STATUS_ACTIVE) {
-            throw ValidationException::withMessages([
-                'quarantine_compartment_id' => ['Quarantine compartment must be active.'],
-            ]);
-        }
-
-        $this->runSerializedWrite(function () use ($grn, $storageCompartment, $quarantineCompartment, $actor, $idempotencyKey): void {
-            if (InventoryLedgerEntry::where('idempotency_key', 'like', $idempotencyKey.':%')->exists()) {
-                return;
-            }
-
+        $this->postOnce($idempotencyKey, function () use ($grn, $storageCompartment, $quarantineCompartment, $actor, $idempotencyKey): void {
             $po = $grn->purchaseOrder;
             $ownerType = $po->buyer_organization_id ? 'buyer_org' : 'user';
             $ownerId = $po->buyer_organization_id ?? $po->buyer_id;
 
             $items = $grn->lineItems()->where('posted_to_ledger', false)->get();
-            if ($items->isEmpty()) {
-                throw ValidationException::withMessages([
-                    'grn' => ['All line items on this GRN have already been posted to the ledger.'],
-                ]);
-            }
+            Reject::if($items->isEmpty(), 'grn', 'All line items on this GRN have already been posted to the ledger.');
 
             foreach ($items as $index => $item) {
-                $acceptedMicro = InventoryLedgerEntry::toMicroUnits((float) $item->accepted_quantity);
-                $quarantinedMicro = InventoryLedgerEntry::toMicroUnits((float) $item->quarantined_quantity);
+                $intakes = [
+                    ['acc', 'Accepted', $item->accepted_quantity, $storageCompartment, InventoryLedgerEntry::ACCOUNT_PHYSICAL_STORAGE, 'storage_compartment_id'],
+                    ['qua', 'Quarantined', $item->quarantined_quantity, $quarantineCompartment, InventoryLedgerEntry::ACCOUNT_PHYSICAL_QUARANTINE, 'quarantine_compartment_id'],
+                ];
 
-                if ($acceptedMicro > 0) {
-                    $this->assertCompartmentCompatible(
-                        $storageCompartment,
-                        (string) $item->item_description,
-                        $item->assigned_grade,
-                        $ownerType,
-                        $ownerId ? (int) $ownerId : null,
-                        'storage_compartment_id'
-                    );
+                foreach ($intakes as [$suffix, $label, $quantity, $compartment, $account, $errorKey]) {
+                    $microUnits = InventoryLedgerEntry::toMicroUnits((float) $quantity);
+                    if ($microUnits <= 0) {
+                        continue;
+                    }
 
+                    Reject::if($suffix === 'qua' && ! $compartment?->is_quarantine_zone, $errorKey, 'Quarantined quantities require a designated quarantine zone compartment.');
+                    $this->assertCompartmentCompatible($compartment, (string) $item->item_description, $item->assigned_grade, $ownerType, $ownerId, $errorKey);
                     $this->postDoubleEntry(
-                        txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
-                        idempotencyPrefix: "{$idempotencyKey}:line{$index}:acc",
+                        idempotencyPrefix: "{$idempotencyKey}:line{$index}:{$suffix}",
                         creditAccount: InventoryLedgerEntry::ACCOUNT_LOGICAL_TRANSIT_INBOUND,
-                        debitAccount: InventoryLedgerEntry::ACCOUNT_PHYSICAL_STORAGE,
+                        debitAccount: $account,
                         warehouseId: $grn->warehouse_id,
                         sourceCompartment: null,
-                        destCompartment: $storageCompartment,
+                        destCompartment: $compartment,
                         produceLotId: $item->produce_lot_id,
                         commodityName: $item->item_description,
                         assignedGrade: $item->assigned_grade,
                         unit: $item->unit,
                         ownerType: $ownerType,
                         ownerId: $ownerId,
-                        microUnits: $acceptedMicro,
+                        microUnits: $microUnits,
                         refType: 'grn',
                         refId: $grn->id,
                         actor: $actor,
-                        notes: "Accepted intake from GRN #{$grn->grn_number}"
-                    );
-                }
-
-                if ($quarantinedMicro > 0) {
-                    if (! $quarantineCompartment || ! $quarantineCompartment->is_quarantine_zone) {
-                        throw ValidationException::withMessages([
-                            'quarantine_compartment_id' => ['Quarantined quantities require a designated quarantine zone compartment.'],
-                        ]);
-                    }
-
-                    if ((int) $quarantineCompartment->warehouse_id !== (int) $grn->warehouse_id) {
-                        throw ValidationException::withMessages([
-                            'quarantine_compartment_id' => ['Quarantine compartment must belong to the GRN warehouse.'],
-                        ]);
-                    }
-
-                    $this->assertCompartmentCompatible(
-                        $quarantineCompartment,
-                        (string) $item->item_description,
-                        $item->assigned_grade,
-                        $ownerType,
-                        $ownerId ? (int) $ownerId : null,
-                        'quarantine_compartment_id'
-                    );
-
-                    $this->postDoubleEntry(
-                        txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
-                        idempotencyPrefix: "{$idempotencyKey}:line{$index}:qua",
-                        creditAccount: InventoryLedgerEntry::ACCOUNT_LOGICAL_TRANSIT_INBOUND,
-                        debitAccount: InventoryLedgerEntry::ACCOUNT_PHYSICAL_QUARANTINE,
-                        warehouseId: $grn->warehouse_id,
-                        sourceCompartment: null,
-                        destCompartment: $quarantineCompartment,
-                        produceLotId: $item->produce_lot_id,
-                        commodityName: $item->item_description,
-                        assignedGrade: $item->assigned_grade,
-                        unit: $item->unit,
-                        ownerType: $ownerType,
-                        ownerId: $ownerId,
-                        microUnits: $quarantinedMicro,
-                        refType: 'grn',
-                        refId: $grn->id,
-                        actor: $actor,
-                        notes: "Quarantined intake from GRN #{$grn->grn_number}"
+                        notes: "{$label} intake from GRN #{$grn->grn_number}"
                     );
                 }
 
@@ -190,7 +107,6 @@ class InventoryLedgerService
                 $compartment = WarehouseCompartment::findOrFail($entry->compartment_id);
 
                 $this->postDoubleEntry(
-                    txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
                     idempotencyPrefix: $idempotencyPrefix,
                     creditAccount: $entry->account_type,
                     debitAccount: InventoryLedgerEntry::ACCOUNT_LOGICAL_TRANSIT_INBOUND,
@@ -230,53 +146,15 @@ class InventoryLedgerService
         ?string $notes = null,
         ?string $idempotencyKey = null
     ): void {
-        if ((int) $fromCompartment->warehouse_id !== (int) $toCompartment->warehouse_id) {
-            throw ValidationException::withMessages([
-                'to_compartment_id' => ['Intra-warehouse transfer requires both compartments in the same warehouse.'],
-            ]);
-        }
-
-        if ($fromCompartment->status !== WarehouseCompartment::STATUS_ACTIVE) {
-            throw ValidationException::withMessages([
-                'from_compartment_id' => ['Source compartment is not active.'],
-            ]);
-        }
-
-        if ($toCompartment->status !== WarehouseCompartment::STATUS_ACTIVE) {
-            throw ValidationException::withMessages([
-                'to_compartment_id' => ['Destination compartment is not active.'],
-            ]);
-        }
-
-        if ($toCompartment->is_quarantine_zone) {
-            throw ValidationException::withMessages([
-                'to_compartment_id' => ['Regular compartment transfer cannot move stock into a quarantine zone.'],
-            ]);
-        }
+        Reject::if((int) $fromCompartment->warehouse_id !== (int) $toCompartment->warehouse_id, 'to_compartment_id', 'Intra-warehouse transfer requires both compartments in the same warehouse.');
+        Reject::if($fromCompartment->status !== WarehouseCompartment::STATUS_ACTIVE, 'from_compartment_id', 'Source compartment is not active.');
+        Reject::if($toCompartment->status !== WarehouseCompartment::STATUS_ACTIVE, 'to_compartment_id', 'Destination compartment is not active.');
+        Reject::if($toCompartment->is_quarantine_zone, 'to_compartment_id', 'Regular compartment transfer cannot move stock into a quarantine zone.');
 
         $microUnits = InventoryLedgerEntry::toMicroUnits($quantity);
-        if ($microUnits <= 0) {
-            throw ValidationException::withMessages(['quantity' => ['Transfer quantity must be positive.']]);
-        }
+        Reject::if($microUnits <= 0, 'quantity', 'Transfer quantity must be positive.');
 
-        $this->runSerializedWrite(function () use (
-            $fromCompartment,
-            $toCompartment,
-            $produceLotId,
-            $commodityName,
-            $assignedGrade,
-            $unit,
-            $ownerType,
-            $ownerId,
-            $microUnits,
-            $actor,
-            $notes,
-            $idempotencyKey
-        ): void {
-            if ($idempotencyKey !== null && InventoryLedgerEntry::where('idempotency_key', 'like', $idempotencyKey.':%')->exists()) {
-                return;
-            }
-
+        $this->postOnce($idempotencyKey, function () use ($fromCompartment, $toCompartment, $produceLotId, $commodityName, $assignedGrade, $unit, $ownerType, $ownerId, $microUnits, $actor, $notes, $idempotencyKey): void {
             $this->assertCompartmentCompatible(
                 $toCompartment,
                 $commodityName,
@@ -286,11 +164,7 @@ class InventoryLedgerService
                 'to_compartment_id'
             );
 
-            if ($fromCompartment->is_quarantine_zone) {
-                throw ValidationException::withMessages([
-                    'from_compartment_id' => ['Quarantined stock cannot be moved via regular compartment transfer; use QA-approved quarantine release.'],
-                ]);
-            }
+            Reject::if($fromCompartment->is_quarantine_zone, 'from_compartment_id', 'Quarantined stock cannot be moved via regular compartment transfer; use QA-approved quarantine release.');
 
             if (InventoryLedgerEntry::where('compartment_id', $fromCompartment->id)
                 ->where('account_type', InventoryLedgerEntry::ACCOUNT_PHYSICAL_REJECTED)
@@ -300,19 +174,10 @@ class InventoryLedgerService
                 ]);
             }
 
-            $debitAccount = $toCompartment->is_quarantine_zone
-                ? InventoryLedgerEntry::ACCOUNT_PHYSICAL_QUARANTINE
-                : InventoryLedgerEntry::ACCOUNT_PHYSICAL_STORAGE;
-
-            $creditAccount = $fromCompartment->is_quarantine_zone
-                ? InventoryLedgerEntry::ACCOUNT_PHYSICAL_QUARANTINE
-                : InventoryLedgerEntry::ACCOUNT_PHYSICAL_STORAGE;
-
             $this->postDoubleEntry(
-                txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
                 idempotencyPrefix: $idempotencyKey,
-                creditAccount: $creditAccount,
-                debitAccount: $debitAccount,
+                creditAccount: InventoryLedgerEntry::ACCOUNT_PHYSICAL_STORAGE,
+                debitAccount: InventoryLedgerEntry::ACCOUNT_PHYSICAL_STORAGE,
                 warehouseId: $fromCompartment->warehouse_id,
                 sourceCompartment: $fromCompartment,
                 destCompartment: $toCompartment,
@@ -348,35 +213,12 @@ class InventoryLedgerService
         ?int $referenceId = null,
         ?string $notes = null
     ): void {
-        if ($fromCompartment->is_quarantine_zone) {
-            throw ValidationException::withMessages([
-                'compartment_id' => ['Quarantined stock cannot be dispatched outbound before release.'],
-            ]);
-        }
+        Reject::if($fromCompartment->is_quarantine_zone, 'compartment_id', 'Quarantined stock cannot be dispatched outbound before release.');
 
         $microUnits = InventoryLedgerEntry::toMicroUnits($quantity);
-        if ($microUnits <= 0) {
-            throw ValidationException::withMessages(['quantity' => ['Outbound dispatch quantity must be positive.']]);
-        }
+        Reject::if($microUnits <= 0, 'quantity', 'Outbound dispatch quantity must be positive.');
 
-        $this->runSerializedWrite(function () use (
-            $fromCompartment,
-            $produceLotId,
-            $commodityName,
-            $assignedGrade,
-            $unit,
-            $ownerType,
-            $ownerId,
-            $microUnits,
-            $actor,
-            $idempotencyKey,
-            $referenceId,
-            $notes
-        ): void {
-            if (InventoryLedgerEntry::where('idempotency_key', 'like', $idempotencyKey.':%')->exists()) {
-                return;
-            }
-
+        $this->postOnce($idempotencyKey, function () use ($fromCompartment, $produceLotId, $commodityName, $assignedGrade, $unit, $ownerType, $ownerId, $microUnits, $actor, $idempotencyKey, $referenceId, $notes): void {
             $sourceBal = InventoryLotBalance::where([
                 'warehouse_id' => $fromCompartment->warehouse_id,
                 'compartment_id' => $fromCompartment->id,
@@ -387,26 +229,11 @@ class InventoryLedgerService
                 'custody_owner_id' => $ownerId,
             ])->first();
 
-            if (! $sourceBal || (int) $sourceBal->balance_micro_units < $microUnits) {
-                throw ValidationException::withMessages([
-                    'quantity' => ['Insufficient lot balance in source compartment (cannot go negative).'],
-                ]);
-            }
-
-            if ($sourceBal->is_quarantined) {
-                throw ValidationException::withMessages([
-                    'compartment_id' => ['Quarantined lot balance cannot be dispatched outbound before release.'],
-                ]);
-            }
-
-            if ($assignedGrade !== null && $sourceBal->assigned_grade !== $assignedGrade) {
-                throw ValidationException::withMessages([
-                    'assigned_grade' => ['Source compartment stock grade does not match requested dispatch grade.'],
-                ]);
-            }
+            Reject::if(! $sourceBal || (int) $sourceBal->balance_micro_units < $microUnits, 'quantity', 'Insufficient lot balance in source compartment (cannot go negative).');
+            Reject::if($sourceBal->is_quarantined, 'compartment_id', 'Quarantined lot balance cannot be dispatched outbound before release.');
+            Reject::if($assignedGrade !== null && $sourceBal->assigned_grade !== $assignedGrade, 'assigned_grade', 'Source compartment stock grade does not match requested dispatch grade.');
 
             $this->postDoubleEntry(
-                txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
                 idempotencyPrefix: $idempotencyKey,
                 creditAccount: InventoryLedgerEntry::ACCOUNT_PHYSICAL_STORAGE,
                 debitAccount: InventoryLedgerEntry::ACCOUNT_LOGICAL_TRANSIT_OUTBOUND,
@@ -447,23 +274,9 @@ class InventoryLedgerService
         ?User $qaRecommender = null,
         ?string $adminOverrideReason = null
     ): void {
-        if ((int) $quarantineCompartment->warehouse_id !== (int) $storageCompartment->warehouse_id) {
-            throw ValidationException::withMessages([
-                'storage_compartment_id' => ['Quarantine release requires both compartments in the same warehouse.'],
-            ]);
-        }
-
-        if (! $quarantineCompartment->is_quarantine_zone) {
-            throw ValidationException::withMessages([
-                'quarantine_compartment_id' => ['Source compartment must be a designated quarantine zone.'],
-            ]);
-        }
-
-        if ($storageCompartment->is_quarantine_zone) {
-            throw ValidationException::withMessages([
-                'storage_compartment_id' => ['Destination compartment must be an active non-quarantine storage compartment.'],
-            ]);
-        }
+        Reject::if((int) $quarantineCompartment->warehouse_id !== (int) $storageCompartment->warehouse_id, 'storage_compartment_id', 'Quarantine release requires both compartments in the same warehouse.');
+        Reject::if(! $quarantineCompartment->is_quarantine_zone, 'quarantine_compartment_id', 'Source compartment must be a designated quarantine zone.');
+        Reject::if($storageCompartment->is_quarantine_zone, 'storage_compartment_id', 'Destination compartment must be an active non-quarantine storage compartment.');
 
         if ($qaRecommender !== null) {
             $this->assertQaManagerSegregation($quarantineCompartment->warehouse_id, $qaRecommender, $actor, $adminOverrideReason);
@@ -473,28 +286,9 @@ class InventoryLedgerService
         }
 
         $microUnits = InventoryLedgerEntry::toMicroUnits($quantity);
-        if ($microUnits <= 0) {
-            throw ValidationException::withMessages(['quantity' => ['Release quantity must be positive.']]);
-        }
+        Reject::if($microUnits <= 0, 'quantity', 'Release quantity must be positive.');
 
-        $this->runSerializedWrite(function () use (
-            $quarantineCompartment,
-            $storageCompartment,
-            $produceLotId,
-            $commodityName,
-            $assignedGrade,
-            $unit,
-            $ownerType,
-            $ownerId,
-            $microUnits,
-            $actor,
-            $idempotencyKey,
-            $notes
-        ): void {
-            if (InventoryLedgerEntry::where('idempotency_key', 'like', $idempotencyKey.':%')->exists()) {
-                return;
-            }
-
+        $this->postOnce($idempotencyKey, function () use ($quarantineCompartment, $storageCompartment, $produceLotId, $commodityName, $assignedGrade, $unit, $ownerType, $ownerId, $microUnits, $actor, $idempotencyKey, $notes): void {
             $this->assertCompartmentCompatible(
                 $storageCompartment,
                 $commodityName,
@@ -505,7 +299,6 @@ class InventoryLedgerService
             );
 
             $this->postDoubleEntry(
-                txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
                 idempotencyPrefix: $idempotencyKey,
                 creditAccount: InventoryLedgerEntry::ACCOUNT_PHYSICAL_QUARANTINE,
                 debitAccount: InventoryLedgerEntry::ACCOUNT_PHYSICAL_STORAGE,
@@ -544,33 +337,14 @@ class InventoryLedgerService
         string $reason
     ): void {
         $microUnits = InventoryLedgerEntry::toMicroUnits($quantity);
-        if ($microUnits <= 0) {
-            throw ValidationException::withMessages(['quantity' => ['Shrinkage quantity must be positive.']]);
-        }
+        Reject::if($microUnits <= 0, 'quantity', 'Shrinkage quantity must be positive.');
 
-        $this->runSerializedWrite(function () use (
-            $fromCompartment,
-            $produceLotId,
-            $commodityName,
-            $assignedGrade,
-            $unit,
-            $ownerType,
-            $ownerId,
-            $microUnits,
-            $actor,
-            $idempotencyKey,
-            $reason
-        ): void {
-            if (InventoryLedgerEntry::where('idempotency_key', 'like', $idempotencyKey.':%')->exists()) {
-                return;
-            }
-
+        $this->postOnce($idempotencyKey, function () use ($fromCompartment, $produceLotId, $commodityName, $assignedGrade, $unit, $ownerType, $ownerId, $microUnits, $actor, $idempotencyKey, $reason): void {
             $creditAccount = $fromCompartment->is_quarantine_zone
                 ? InventoryLedgerEntry::ACCOUNT_PHYSICAL_QUARANTINE
                 : InventoryLedgerEntry::ACCOUNT_PHYSICAL_STORAGE;
 
             $this->postDoubleEntry(
-                txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
                 idempotencyPrefix: $idempotencyKey,
                 creditAccount: $creditAccount,
                 debitAccount: InventoryLedgerEntry::ACCOUNT_LOGICAL_SHRINKAGE,
@@ -601,32 +375,15 @@ class InventoryLedgerService
         string $reason,
         string $idempotencyKey
     ): void {
-        $this->runSerializedWrite(function () use ($transactionNumber, $actor, $reason, $idempotencyKey): void {
-            if (InventoryLedgerEntry::where('idempotency_key', 'like', $idempotencyKey.':%')->exists()) {
-                return;
-            }
-
+        $this->postOnce($idempotencyKey, function () use ($transactionNumber, $actor, $reason, $idempotencyKey): void {
             $entries = InventoryLedgerEntry::where('transaction_number', $transactionNumber)->get();
-            if ($entries->count() !== 2) {
-                throw ValidationException::withMessages([
-                    'transaction_number' => ['Reversal requires an exact double-entry transaction pair.'],
-                ]);
-            }
-
-            if (InventoryLedgerEntry::whereIn('reversal_of_entry_id', $entries->pluck('id'))->exists()) {
-                throw ValidationException::withMessages([
-                    'transaction_number' => ['This ledger transaction has already been reversed.'],
-                ]);
-            }
+            Reject::if($entries->count() !== 2, 'transaction_number', 'Reversal requires an exact double-entry transaction pair.');
+            Reject::if(InventoryLedgerEntry::whereIn('reversal_of_entry_id', $entries->pluck('id'))->exists(), 'transaction_number', 'This ledger transaction has already been reversed.');
 
             $originalCredit = $entries->firstWhere('entry_type', InventoryLedgerEntry::ENTRY_CREDIT);
             $originalDebit = $entries->firstWhere('entry_type', InventoryLedgerEntry::ENTRY_DEBIT);
 
-            if (! $originalCredit || ! $originalDebit) {
-                throw ValidationException::withMessages([
-                    'transaction_number' => ['Invalid ledger transaction structure for reversal.'],
-                ]);
-            }
+            Reject::if(! $originalCredit || ! $originalDebit, 'transaction_number', 'Invalid ledger transaction structure for reversal.');
 
             // Reversing swaps debit & credit compartments:
             // Original Debit (which added stock to dest) becomes Credit (must have sufficient balance to remove)
@@ -639,7 +396,7 @@ class InventoryLedgerService
                 : null;
 
             $microUnits = (int) $originalDebit->quantity_micro_units;
-            $reversalTx = 'REV-'.date('Ymd').'-'.Str::upper(Str::random(6));
+            $reversalTx = ReferenceNumber::make('REV');
 
             if ($sourceCompartment !== null) {
                 $sourceBal = InventoryLotBalance::where([
@@ -679,47 +436,19 @@ class InventoryLedgerService
                 $destBal->increment('balance_micro_units', $microUnits);
             }
 
-            InventoryLedgerEntry::create([
-                'transaction_number' => $reversalTx,
-                'idempotency_key' => $idempotencyKey.':credit',
-                'account_type' => $originalDebit->account_type,
-                'warehouse_id' => $originalDebit->warehouse_id,
-                'compartment_id' => $sourceCompartment?->id,
-                'produce_lot_id' => $originalDebit->produce_lot_id,
-                'commodity_name' => $originalDebit->commodity_name,
-                'assigned_grade' => $originalDebit->assigned_grade,
-                'canonical_unit' => $originalDebit->canonical_unit,
-                'custody_owner_type' => $originalDebit->custody_owner_type,
-                'custody_owner_id' => $originalDebit->custody_owner_id,
-                'entry_type' => InventoryLedgerEntry::ENTRY_CREDIT,
-                'quantity_micro_units' => $microUnits,
-                'reference_type' => 'reversal',
-                'reference_id' => $originalDebit->id,
-                'reversal_of_entry_id' => $originalDebit->id,
-                'created_by' => $actor->id,
-                'notes' => "Reversal of {$transactionNumber}: {$reason}",
-            ]);
-
-            InventoryLedgerEntry::create([
-                'transaction_number' => $reversalTx,
-                'idempotency_key' => $idempotencyKey.':debit',
-                'account_type' => $originalCredit->account_type,
-                'warehouse_id' => $originalCredit->warehouse_id,
-                'compartment_id' => $destCompartment?->id,
-                'produce_lot_id' => $originalCredit->produce_lot_id,
-                'commodity_name' => $originalCredit->commodity_name,
-                'assigned_grade' => $originalCredit->assigned_grade,
-                'canonical_unit' => $originalCredit->canonical_unit,
-                'custody_owner_type' => $originalCredit->custody_owner_type,
-                'custody_owner_id' => $originalCredit->custody_owner_id,
-                'entry_type' => InventoryLedgerEntry::ENTRY_DEBIT,
-                'quantity_micro_units' => $microUnits,
-                'reference_type' => 'reversal',
-                'reference_id' => $originalCredit->id,
-                'reversal_of_entry_id' => $originalCredit->id,
-                'created_by' => $actor->id,
-                'notes' => "Reversal of {$transactionNumber}: {$reason}",
-            ]);
+            foreach ([[$originalDebit, InventoryLedgerEntry::ENTRY_CREDIT], [$originalCredit, InventoryLedgerEntry::ENTRY_DEBIT]] as [$original, $entryType]) {
+                $original->replicate()->fill([
+                    'transaction_number' => $reversalTx,
+                    'idempotency_key' => "{$idempotencyKey}:{$entryType}",
+                    'entry_type' => $entryType,
+                    'quantity_micro_units' => $microUnits,
+                    'reference_type' => 'reversal',
+                    'reference_id' => $original->id,
+                    'reversal_of_entry_id' => $original->id,
+                    'created_by' => $actor->id,
+                    'notes' => "Reversal of {$transactionNumber}: {$reason}",
+                ])->save();
+            }
         });
     }
 
@@ -744,41 +473,17 @@ class InventoryLedgerService
         $sourceMicro = InventoryLedgerEntry::toMicroUnits($sourceQuantity);
         $destMicro = InventoryLedgerEntry::toMicroUnits($destinationQuantity);
 
-        if ($sourceMicro <= 0 || $destMicro <= 0) {
-            throw ValidationException::withMessages([
-                'quantity' => ['Source and destination conversion quantities must be positive.'],
-            ]);
-        }
+        Reject::if($sourceMicro <= 0 || $destMicro <= 0, 'quantity', 'Source and destination conversion quantities must be positive.');
 
         $inventoryService = app(ProduceInventoryService::class);
         $sourceKg = $inventoryService->toCanonicalKg($sourceQuantity, $sourceUnit, $declaredNetWeightPerUnitKg);
         $destKg = $inventoryService->toCanonicalKg($destinationQuantity, $destinationUnit, $declaredNetWeightPerUnitKg);
 
-        if (abs($sourceKg - $destKg) > 0.01) {
-            throw ValidationException::withMessages([
-                'destination_quantity' => ["Unit conversion violates canonical mass conservation ({$sourceKg} kg != {$destKg} kg)."],
-            ]);
-        }
+        Reject::if(abs($sourceKg - $destKg) > 0.01, 'destination_quantity', fn () => "Unit conversion violates canonical mass conservation ({$sourceKg} kg != {$destKg} kg).");
 
         $conversion = null;
 
-        $this->runSerializedWrite(function () use (
-            &$conversion,
-            $compartment,
-            $produceLotId,
-            $commodityName,
-            $assignedGrade,
-            $sourceUnit,
-            $destinationUnit,
-            $ownerType,
-            $ownerId,
-            $sourceMicro,
-            $destMicro,
-            $sourceQuantity,
-            $destinationQuantity,
-            $actor,
-            $idempotencyKey
-        ): void {
+        $this->runSerializedWrite(function () use (&$conversion, $compartment, $produceLotId, $commodityName, $assignedGrade, $sourceUnit, $destinationUnit, $ownerType, $ownerId, $sourceMicro, $destMicro, $sourceQuantity, $destinationQuantity, $actor, $idempotencyKey): void {
             if (InventoryLedgerEntry::where('idempotency_key', 'like', $idempotencyKey.':%')->exists()) {
                 $existingEntry = InventoryLedgerEntry::where('idempotency_key', $idempotencyKey.':out:credit')->first();
                 if ($existingEntry && $existingEntry->reference_id) {
@@ -790,7 +495,7 @@ class InventoryLedgerService
 
             $ratio = round($destinationQuantity / $sourceQuantity, 6);
             $conversion = UnitConversionTransaction::create([
-                'conversion_number' => 'CNV-'.date('Ymd').'-'.Str::upper(Str::random(6)),
+                'conversion_number' => ReferenceNumber::make('CNV'),
                 'warehouse_id' => $compartment->warehouse_id,
                 'compartment_id' => $compartment->id,
                 'source_lot_id' => $produceLotId,
@@ -807,7 +512,6 @@ class InventoryLedgerService
                 : InventoryLedgerEntry::ACCOUNT_PHYSICAL_STORAGE;
 
             $this->postDoubleEntry(
-                txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
                 idempotencyPrefix: $idempotencyKey.':out',
                 creditAccount: $physAccount,
                 debitAccount: InventoryLedgerEntry::ACCOUNT_LOGICAL_CONVERSION,
@@ -828,7 +532,6 @@ class InventoryLedgerService
             );
 
             $this->postDoubleEntry(
-                txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
                 idempotencyPrefix: $idempotencyKey.':in',
                 creditAccount: InventoryLedgerEntry::ACCOUNT_LOGICAL_CONVERSION,
                 debitAccount: $physAccount,
@@ -869,35 +572,12 @@ class InventoryLedgerService
         string $idempotencyKey,
         ?string $notes = null
     ): void {
-        if (! $quarantineCompartment->is_quarantine_zone) {
-            throw ValidationException::withMessages([
-                'quarantine_compartment_id' => ['Returned goods must physically enter a designated quarantine zone first.'],
-            ]);
-        }
+        Reject::if(! $quarantineCompartment->is_quarantine_zone, 'quarantine_compartment_id', 'Returned goods must physically enter a designated quarantine zone first.');
 
         $microUnits = InventoryLedgerEntry::toMicroUnits($quantity);
-        if ($microUnits <= 0) {
-            throw ValidationException::withMessages(['quantity' => ['Return quantity must be positive.']]);
-        }
+        Reject::if($microUnits <= 0, 'quantity', 'Return quantity must be positive.');
 
-        $this->runSerializedWrite(function () use (
-            $quarantineCompartment,
-            $produceLotId,
-            $commodityName,
-            $assignedGrade,
-            $unit,
-            $ownerType,
-            $ownerId,
-            $microUnits,
-            $actor,
-            $returnId,
-            $idempotencyKey,
-            $notes
-        ): void {
-            if (InventoryLedgerEntry::where('idempotency_key', 'like', $idempotencyKey.':%')->exists()) {
-                return;
-            }
-
+        $this->postOnce($idempotencyKey, function () use ($quarantineCompartment, $produceLotId, $commodityName, $assignedGrade, $unit, $ownerType, $ownerId, $microUnits, $actor, $returnId, $idempotencyKey, $notes): void {
             $this->assertCompartmentCompatible(
                 $quarantineCompartment,
                 $commodityName,
@@ -908,7 +588,6 @@ class InventoryLedgerService
             );
 
             $this->postDoubleEntry(
-                txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
                 idempotencyPrefix: $idempotencyKey,
                 creditAccount: InventoryLedgerEntry::ACCOUNT_LOGICAL_TRANSIT_INBOUND,
                 debitAccount: InventoryLedgerEntry::ACCOUNT_PHYSICAL_QUARANTINE,
@@ -950,11 +629,7 @@ class InventoryLedgerService
         ?User $qaRecommender = null,
         ?string $adminOverrideReason = null
     ): void {
-        if (! $quarantineCompartment->is_quarantine_zone) {
-            throw ValidationException::withMessages([
-                'quarantine_compartment_id' => ['Return rejection must credit the holding quarantine compartment.'],
-            ]);
-        }
+        Reject::if(! $quarantineCompartment->is_quarantine_zone, 'quarantine_compartment_id', 'Return rejection must credit the holding quarantine compartment.');
 
         if ($qaRecommender !== null) {
             $this->assertQaManagerSegregation($quarantineCompartment->warehouse_id, $qaRecommender, $actor, $adminOverrideReason);
@@ -964,17 +639,8 @@ class InventoryLedgerService
         }
 
         if ($rejectedCompartment !== null) {
-            if ((int) $rejectedCompartment->warehouse_id !== (int) $quarantineCompartment->warehouse_id) {
-                throw ValidationException::withMessages([
-                    'rejected_compartment_id' => ['Rejected compartment must belong to the same warehouse.'],
-                ]);
-            }
-
-            if (! $rejectedCompartment->is_quarantine_zone) {
-                throw ValidationException::withMessages([
-                    'rejected_compartment_id' => ['Rejected returned goods cannot be placed into an active dispatchable storage compartment.'],
-                ]);
-            }
+            Reject::if((int) $rejectedCompartment->warehouse_id !== (int) $quarantineCompartment->warehouse_id, 'rejected_compartment_id', 'Rejected compartment must belong to the same warehouse.');
+            Reject::if(! $rejectedCompartment->is_quarantine_zone, 'rejected_compartment_id', 'Rejected returned goods cannot be placed into an active dispatchable storage compartment.');
         }
 
         $microUnits = InventoryLedgerEntry::toMicroUnits($quantity);
@@ -982,27 +648,8 @@ class InventoryLedgerService
             return;
         }
 
-        $this->runSerializedWrite(function () use (
-            $quarantineCompartment,
-            $rejectedCompartment,
-            $produceLotId,
-            $commodityName,
-            $assignedGrade,
-            $unit,
-            $ownerType,
-            $ownerId,
-            $microUnits,
-            $actor,
-            $returnId,
-            $idempotencyKey,
-            $notes
-        ): void {
-            if (InventoryLedgerEntry::where('idempotency_key', 'like', $idempotencyKey.':%')->exists()) {
-                return;
-            }
-
+        $this->postOnce($idempotencyKey, function () use ($quarantineCompartment, $rejectedCompartment, $produceLotId, $commodityName, $assignedGrade, $unit, $ownerType, $ownerId, $microUnits, $actor, $returnId, $idempotencyKey, $notes): void {
             $this->postDoubleEntry(
-                txNumber: 'TXN-'.date('Ymd').'-'.Str::upper(Str::random(6)),
                 idempotencyPrefix: $idempotencyKey,
                 creditAccount: InventoryLedgerEntry::ACCOUNT_PHYSICAL_QUARANTINE,
                 debitAccount: InventoryLedgerEntry::ACCOUNT_PHYSICAL_REJECTED,
@@ -1033,11 +680,7 @@ class InventoryLedgerService
         User $approver,
         ?string $adminOverrideReason = null
     ): void {
-        if ((int) $qaRecommender->id === (int) $approver->id) {
-            throw ValidationException::withMessages([
-                'qa_analyst_id' => ['Quarantine release or rejection cannot be approved by the same user who recorded the QA recommendation.'],
-            ]);
-        }
+        Reject::if((int) $qaRecommender->id === (int) $approver->id, 'qa_analyst_id', 'Quarantine release or rejection cannot be approved by the same user who recorded the QA recommendation.');
 
         $warehouse = Warehouse::findOrFail($warehouseId);
 
@@ -1053,11 +696,7 @@ class InventoryLedgerService
         }
 
         if ($approver->isAdmin()) {
-            if ($adminOverrideReason === null || trim($adminOverrideReason) === '') {
-                throw ValidationException::withMessages([
-                    'admin_override_reason' => ['Platform Admin quarantine override requires a recorded audit reason.'],
-                ]);
-            }
+            Reject::if($adminOverrideReason === null || trim($adminOverrideReason) === '', 'admin_override_reason', 'Platform Admin quarantine override requires a recorded audit reason.');
 
             return;
         }
@@ -1102,11 +741,7 @@ class InventoryLedgerService
             })
             ->exists();
 
-        if ($existingOther) {
-            throw ValidationException::withMessages([
-                $errorKey => ['Co-mingling prohibited: target compartment holds incompatible commodity, grade, or ownership.'],
-            ]);
-        }
+        Reject::if($existingOther, $errorKey, 'Co-mingling prohibited: target compartment holds incompatible commodity, grade, or ownership.');
     }
 
     /**
@@ -1118,11 +753,7 @@ class InventoryLedgerService
             ->where('balance_micro_units', '>', 0)
             ->exists();
 
-        if ($hasStock) {
-            throw ValidationException::withMessages([
-                'compartment' => ['Cannot deactivate a compartment that still holds physical stock. Transfer stock out first.'],
-            ]);
-        }
+        Reject::if($hasStock, 'compartment', 'Cannot deactivate a compartment that still holds physical stock. Transfer stock out first.');
 
         $compartment->update(['status' => WarehouseCompartment::STATUS_DEACTIVATED]);
 
@@ -1135,32 +766,16 @@ class InventoryLedgerService
     public function reconcileAllBalances(): int
     {
         $mismatches = 0;
-        $balances = InventoryLotBalance::all();
 
-        foreach ($balances as $bal) {
-            $debits = (int) InventoryLedgerEntry::where('warehouse_id', $bal->warehouse_id)
-                ->where('compartment_id', $bal->compartment_id)
-                ->where('produce_lot_id', $bal->produce_lot_id)
-                ->where('commodity_name', $bal->commodity_name)
-                ->where('canonical_unit', $bal->canonical_unit)
-                ->where('custody_owner_type', $bal->custody_owner_type)
-                ->where('custody_owner_id', $bal->custody_owner_id)
-                ->where('entry_type', InventoryLedgerEntry::ENTRY_DEBIT)
-                ->sum('quantity_micro_units');
+        foreach (InventoryLotBalance::all() as $bal) {
+            $entries = InventoryLedgerEntry::where($bal->only([
+                'warehouse_id', 'compartment_id', 'produce_lot_id', 'commodity_name', 'canonical_unit', 'custody_owner_type', 'custody_owner_id',
+            ]));
+            $debits = (int) $entries->clone()->where('entry_type', InventoryLedgerEntry::ENTRY_DEBIT)->sum('quantity_micro_units');
+            $credits = (int) $entries->clone()->where('entry_type', InventoryLedgerEntry::ENTRY_CREDIT)->sum('quantity_micro_units');
 
-            $credits = (int) InventoryLedgerEntry::where('warehouse_id', $bal->warehouse_id)
-                ->where('compartment_id', $bal->compartment_id)
-                ->where('produce_lot_id', $bal->produce_lot_id)
-                ->where('commodity_name', $bal->commodity_name)
-                ->where('canonical_unit', $bal->canonical_unit)
-                ->where('custody_owner_type', $bal->custody_owner_type)
-                ->where('custody_owner_id', $bal->custody_owner_id)
-                ->where('entry_type', InventoryLedgerEntry::ENTRY_CREDIT)
-                ->sum('quantity_micro_units');
-
-            $actual = $debits - $credits;
-            if ((int) $bal->balance_micro_units !== $actual) {
-                $bal->update(['balance_micro_units' => $actual]);
+            if ((int) $bal->balance_micro_units !== $debits - $credits) {
+                $bal->update(['balance_micro_units' => $debits - $credits]);
                 $mismatches++;
             }
         }
@@ -1210,7 +825,6 @@ class InventoryLedgerService
     }
 
     protected function postDoubleEntry(
-        string $txNumber,
         ?string $idempotencyPrefix,
         string $creditAccount,
         string $debitAccount,
@@ -1241,11 +855,7 @@ class InventoryLedgerService
             ])->first();
 
             $available = $sourceBal ? (int) $sourceBal->balance_micro_units : 0;
-            if ($available < $microUnits) {
-                throw ValidationException::withMessages([
-                    'quantity' => ['Insufficient lot balance in source compartment (cannot go negative).'],
-                ]);
-            }
+            Reject::if($available < $microUnits, 'quantity', 'Insufficient lot balance in source compartment (cannot go negative).');
 
             $sourceBal->decrement('balance_micro_units', $microUnits);
         }
@@ -1268,45 +878,44 @@ class InventoryLedgerService
             $destBal->increment('balance_micro_units', $microUnits);
         }
 
-        InventoryLedgerEntry::create([
-            'transaction_number' => $txNumber,
-            'idempotency_key' => $idempotencyPrefix ? $idempotencyPrefix.':credit' : null,
-            'account_type' => $creditAccount,
-            'warehouse_id' => $warehouseId,
-            'compartment_id' => $sourceCompartment?->id,
-            'produce_lot_id' => $produceLotId,
-            'commodity_name' => $commodityName,
-            'assigned_grade' => $assignedGrade,
-            'canonical_unit' => $unit,
-            'custody_owner_type' => $ownerType,
-            'custody_owner_id' => $ownerId,
-            'entry_type' => InventoryLedgerEntry::ENTRY_CREDIT,
-            'quantity_micro_units' => $microUnits,
-            'reference_type' => $refType,
-            'reference_id' => $refId,
-            'created_by' => $actor->id,
-            'notes' => $notes,
-        ]);
+        $txNumber = ReferenceNumber::make('TXN');
+        $sides = [
+            [InventoryLedgerEntry::ENTRY_CREDIT, $creditAccount, $sourceCompartment],
+            [InventoryLedgerEntry::ENTRY_DEBIT, $debitAccount, $destCompartment],
+        ];
+        foreach ($sides as [$entryType, $account, $compartment]) {
+            InventoryLedgerEntry::create([
+                'transaction_number' => $txNumber,
+                'idempotency_key' => $idempotencyPrefix ? "{$idempotencyPrefix}:{$entryType}" : null,
+                'account_type' => $account,
+                'warehouse_id' => $warehouseId,
+                'compartment_id' => $compartment?->id,
+                'produce_lot_id' => $produceLotId,
+                'commodity_name' => $commodityName,
+                'assigned_grade' => $assignedGrade,
+                'canonical_unit' => $unit,
+                'custody_owner_type' => $ownerType,
+                'custody_owner_id' => $ownerId,
+                'entry_type' => $entryType,
+                'quantity_micro_units' => $microUnits,
+                'reference_type' => $refType,
+                'reference_id' => $refId,
+                'created_by' => $actor->id,
+                'notes' => $notes,
+            ]);
+        }
+    }
 
-        InventoryLedgerEntry::create([
-            'transaction_number' => $txNumber,
-            'idempotency_key' => $idempotencyPrefix ? $idempotencyPrefix.':debit' : null,
-            'account_type' => $debitAccount,
-            'warehouse_id' => $warehouseId,
-            'compartment_id' => $destCompartment?->id,
-            'produce_lot_id' => $produceLotId,
-            'commodity_name' => $commodityName,
-            'assigned_grade' => $assignedGrade,
-            'canonical_unit' => $unit,
-            'custody_owner_type' => $ownerType,
-            'custody_owner_id' => $ownerId,
-            'entry_type' => InventoryLedgerEntry::ENTRY_DEBIT,
-            'quantity_micro_units' => $microUnits,
-            'reference_type' => $refType,
-            'reference_id' => $refId,
-            'created_by' => $actor->id,
-            'notes' => $notes,
-        ]);
+    /**
+     * Run a stock movement in one serialized transaction, and only once per idempotency key.
+     */
+    protected function postOnce(?string $idempotencyKey, callable $movement): void
+    {
+        $this->runSerializedWrite(function () use ($idempotencyKey, $movement): void {
+            if ($idempotencyKey === null || ! InventoryLedgerEntry::where('idempotency_key', 'like', $idempotencyKey.':%')->exists()) {
+                $movement();
+            }
+        });
     }
 
     protected function runSerializedWrite(callable $callback): void

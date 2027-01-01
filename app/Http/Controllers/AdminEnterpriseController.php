@@ -17,6 +17,7 @@ use App\Models\SupplierOrganization;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\OutboxService;
+use App\Support\Reject;
 use App\Support\SqliteSerializedWrite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,40 +45,32 @@ class AdminEnterpriseController extends Controller
 
     public function reviewBuyerOrg(Request $request, BuyerOrganization $organization): RedirectResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', 'in:active,suspended,deactivated'],
-            'verification_status' => ['required', 'in:pending,verified,rejected'],
-            'rejection_reason' => ['nullable', 'string', 'max:1000'],
-        ]);
-
-        $organization->update([
-            'status' => $validated['status'],
-            'verification_status' => $validated['verification_status'],
-            'rejection_reason' => $validated['rejection_reason'] ?? null,
-            'verified_at' => $validated['verification_status'] === 'verified' ? now() : null,
-            'verified_by' => $validated['verification_status'] === 'verified' ? Auth::id() : null,
-        ]);
-
-        return redirect()->route('admin.enterprise.index')->with('success', "Buyer Organization '{$organization->name}' updated.");
+        return $this->reviewOrganization($request, $organization, 'Buyer');
     }
 
     public function reviewLogisticsOrg(Request $request, LogisticsOrganization $organization): RedirectResponse
+    {
+        return $this->reviewOrganization($request, $organization, 'Logistics');
+    }
+
+    private function reviewOrganization(Request $request, BuyerOrganization|LogisticsOrganization $organization, string $label): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', 'in:active,suspended,deactivated'],
             'verification_status' => ['required', 'in:pending,verified,rejected'],
             'rejection_reason' => ['nullable', 'string', 'max:1000'],
         ]);
+        $isVerified = $validated['verification_status'] === 'verified';
 
         $organization->update([
             'status' => $validated['status'],
             'verification_status' => $validated['verification_status'],
             'rejection_reason' => $validated['rejection_reason'] ?? null,
-            'verified_at' => $validated['verification_status'] === 'verified' ? now() : null,
-            'verified_by' => $validated['verification_status'] === 'verified' ? Auth::id() : null,
+            'verified_at' => $isVerified ? now() : null,
+            'verified_by' => $isVerified ? Auth::id() : null,
         ]);
 
-        return redirect()->route('admin.enterprise.index')->with('success', "Logistics Organization '{$organization->name}' updated.");
+        return redirect()->route('admin.enterprise.index')->with('success', "{$label} Organization '{$organization->name}' updated.");
     }
 
     public function replaceWarehouseOperator(Request $request, Warehouse $warehouse): RedirectResponse
@@ -95,11 +88,7 @@ class AdminEnterpriseController extends Controller
         $operatorModel = $validated['operator_type'] === 'buyer'
             ? \App\Models\BuyerOrganization::findOrFail($validated['operator_id'])
             : \App\Models\LogisticsOrganization::findOrFail($validated['operator_id']);
-        if (($operatorModel->status ?? null) !== 'active') {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'operator_id' => ['Selected operator organization must be active.'],
-            ]);
-        }
+        Reject::if(($operatorModel->status ?? null) !== 'active', 'operator_id', 'Selected operator organization must be active.');
 
         $warehouse->update([
             'operator_buyer_org_id' => $validated['operator_type'] === 'buyer' ? $validated['operator_id'] : null,
@@ -147,14 +136,7 @@ class AdminEnterpriseController extends Controller
             ? OrganizationOwnerRecoveryRequest::STATUS_APPROVED
             : OrganizationOwnerRecoveryRequest::STATUS_REJECTED;
 
-        $result = SqliteSerializedWrite::run(function () use (
-            $recovery,
-            $validated,
-            $newStatus,
-            $recoveryMode,
-            $normalizedTargetEmail,
-            $normalizedCompromisedEmail
-        ): array {
+        $result = SqliteSerializedWrite::run(function () use ($recovery, $validated, $newStatus, $recoveryMode, $normalizedTargetEmail, $normalizedCompromisedEmail): array {
             $locked = OrganizationOwnerRecoveryRequest::where('id', $recovery->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== OrganizationOwnerRecoveryRequest::STATUS_PENDING) {

@@ -34,23 +34,13 @@ class PurchaseOrderReturnPolicy
         }
 
         if ($order->buyer_organization_id) {
-            return $order->buyerOrganization?->hasActiveMember($user, [
-                BuyerMember::ROLE_OWNER,
-                BuyerMember::ROLE_ADMIN,
-                BuyerMember::ROLE_MANAGER,
-                BuyerMember::ROLE_PROCUREMENT_OFFICER,
-            ]) ?? false;
+            return $order->buyerOrganization?->hasActiveMember($user, BuyerMember::PROCUREMENT_ROLES) ?? false;
         }
 
         if ($order->supplier_organization_id && $user->supplierOrganizations()->where('supplier_organizations.id', $order->supplier_organization_id)->exists()) {
             return true;
         }
-
-        if ($order->fpo_organization_id && $user->fpoOrganizations()->where('fpo_organizations.id', $order->fpo_organization_id)->exists()) {
-            return true;
-        }
-
-        return false;
+        return $order->fpo_organization_id && $user->fpoOrganizations()->where('fpo_organizations.id', $order->fpo_organization_id)->exists();
     }
 
     public function receivePhysical(User $user, PurchaseOrderReturn $return): bool

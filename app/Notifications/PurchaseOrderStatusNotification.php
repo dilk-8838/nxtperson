@@ -3,22 +3,13 @@
 namespace App\Notifications;
 
 use App\Models\PurchaseOrder;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class PurchaseOrderStatusNotification extends Notification
+class PurchaseOrderStatusNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public PurchaseOrder $order,
         public string $previousStatus
     ) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
 
     public function toArray(object $notifiable): array
     {

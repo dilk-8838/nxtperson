@@ -113,9 +113,7 @@ class NotificationController extends Controller
 
         // Strict authorization: Only the notification owner can mark it read
         $notification = $user->notifications()->where('id', $id)->first();
-        if (! $notification) {
-            abort(403, 'Unauthorized. You do not have permission to modify this notification.');
-        }
+        abort_unless($notification, 403, 'Unauthorized. You do not have permission to modify this notification.');
 
         $notification->markAsRead();
 

@@ -9,6 +9,7 @@ use App\Models\ProduceReservationVerification;
 use App\Models\PurchaseOrder;
 use App\Models\User;
 use App\Models\WarehouseCompartment;
+use App\Support\Reject;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -48,11 +49,7 @@ class ProduceReservationVerificationService
 
             $lockedRes = ProduceReservation::with('lot')->where('id', $reservation->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedRes->status !== 'confirmed') {
-                throw ValidationException::withMessages([
-                    'reservation' => ["Only confirmed reservations can be verified (current status: {$lockedRes->status})."],
-                ]);
-            }
+            Reject::if($lockedRes->status !== 'confirmed', 'reservation', fn () => "Only confirmed reservations can be verified (current status: {$lockedRes->status}).");
 
             if (
                 $evidence->transaction_type !== ProduceReservation::class
@@ -65,28 +62,15 @@ class ProduceReservationVerificationService
 
             $isBuyer = (int) $verifier->id === (int) $lockedRes->buyer_id;
             $isFarmer = $lockedRes->lot && (int) $verifier->id === (int) $lockedRes->lot->farmer_id;
-            if (! $isBuyer && ! $isFarmer && ! $verifier->isAdmin()) {
-                throw ValidationException::withMessages([
-                    'verifier' => ['You are not authorized to verify delivery for this reservation.'],
-                ]);
-            }
-
-            if ((int) $verifier->id === (int) $evidence->uploaded_by) {
-                throw ValidationException::withMessages([
-                    'verifier' => ['Separation of duties: the user who uploaded delivery evidence cannot verify it.'],
-                ]);
-            }
+            Reject::if(! $isBuyer && ! $isFarmer && ! $verifier->isAdmin(), 'verifier', 'You are not authorized to verify delivery for this reservation.');
+            Reject::if((int) $verifier->id === (int) $evidence->uploaded_by, 'verifier', 'Separation of duties: the user who uploaded delivery evidence cannot verify it.');
 
             $acceptedKg = round((float) ($data['accepted_quantity_kg'] ?? 0), 2);
             $rejectedKg = round((float) ($data['rejected_quantity_kg'] ?? 0), 2);
             $quarantinedKg = round((float) ($data['quarantined_quantity_kg'] ?? 0), 2);
             $totalStepKg = round($acceptedKg + $rejectedKg + $quarantinedKg, 2);
 
-            if ($acceptedKg < 0 || $rejectedKg < 0 || $quarantinedKg < 0 || $totalStepKg <= 0) {
-                throw ValidationException::withMessages([
-                    'accepted_quantity_kg' => ['Verified quantities must be non-negative and sum to a positive weight.'],
-                ]);
-            }
+            Reject::if($acceptedKg < 0 || $rejectedKg < 0 || $quarantinedKg < 0 || $totalStepKg <= 0, 'accepted_quantity_kg', 'Verified quantities must be non-negative and sum to a positive weight.');
 
             $alreadyVerifiedKg = round(
                 (float) $lockedRes->accepted_quantity_kg
@@ -95,11 +79,7 @@ class ProduceReservationVerificationService
                 2
             );
 
-            if (($alreadyVerifiedKg + $totalStepKg) > ((float) $lockedRes->quantity_kg + 0.01)) {
-                throw ValidationException::withMessages([
-                    'accepted_quantity_kg' => ['Verified quantities exceed the remaining reserved quantity for this reservation.'],
-                ]);
-            }
+            Reject::if(($alreadyVerifiedKg + $totalStepKg) > ((float) $lockedRes->quantity_kg + 0.01), 'accepted_quantity_kg', 'Verified quantities exceed the remaining reserved quantity for this reservation.');
 
             $outcome = match (true) {
                 $acceptedKg > 0 && $rejectedKg == 0.0 && $quarantinedKg == 0.0 => ProduceReservationVerification::OUTCOME_ACCEPTED,

@@ -23,9 +23,9 @@
                 <x-icon name="file-text" class="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Formal Report</span>
             </a>
-            <a href="{{ route('fpo.reports.pdf', $entry->id) }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition">
+            <a href="{{ route('fpo.reports.print', $entry->id) }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition">
                 <x-icon name="printer" class="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Export PDF</span>
+                <span>Print / Save as PDF</span>
             </a>
         </x-slot:actions>
     </x-dashboard.page-header>

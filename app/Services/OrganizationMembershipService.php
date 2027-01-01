@@ -10,10 +10,9 @@ use App\Models\LogisticsOrganization;
 use App\Models\SupplierMember;
 use App\Models\User;
 use App\Models\WarehouseStaffMembership;
-use Illuminate\Support\Facades\DB;
+use App\Support\Reject;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
-use Throwable;
 
 class OrganizationMembershipService
 {
@@ -80,343 +79,94 @@ class OrganizationMembershipService
     }
 
     /**
-     * Update a BuyerMember role or status while enforcing last-active-administrator protection.
+     * Update a BuyerMember role or status while the organization keeps at least one active administrator.
      */
-    public function updateBuyerMembership(
-        BuyerMember $member,
-        ?string $newRole = null,
-        ?string $newStatus = null,
-        ?User $actor = null,
-        ?string $reason = null,
-    ): BuyerMember {
-        return $this->runSerializedWrite(function () use ($member, $newRole, $newStatus, $actor, $reason): BuyerMember {
-            $locked = BuyerMember::findOrFail($member->id);
-
-            $previousRole = $locked->role_in_org;
-            $previousStatus = $locked->status;
-            $targetRole = $newRole ?? $previousRole;
-            $targetStatus = $newStatus ?? $previousStatus;
-
-            if (! in_array($targetRole, BuyerMember::ALLOWED_ROLES, true)) {
-                throw ValidationException::withMessages([
-                    'role_in_org' => ["Invalid corporate buyer role: {$targetRole}."],
-                ]);
-            }
-
-            if ($previousStatus === $targetStatus && $previousRole === $targetRole) {
-                return $locked->fresh();
-            }
-
-            if ($locked->isAdminRole() && $locked->isActive()) {
-                $losingAdminAuthority = $targetStatus !== BuyerMember::STATUS_ACTIVE
-                    || ! in_array($targetRole, BuyerMember::ADMIN_ROLES, true);
-
-                if ($losingAdminAuthority) {
-                    $otherActiveAdmins = BuyerMember::where('buyer_organization_id', $locked->buyer_organization_id)
-                        ->whereIn('role_in_org', BuyerMember::ADMIN_ROLES)
-                        ->where('status', BuyerMember::STATUS_ACTIVE)
-                        ->where('id', '!=', $locked->id)
-                        ->count();
-
-                    if ($otherActiveAdmins === 0) {
-                        throw ValidationException::withMessages([
-                            'membership' => ['Cannot deactivate, suspend, or demote the last active owner/admin of the buyer organization.'],
-                        ]);
-                    }
-                }
-            }
-
-            $locked->role_in_org = $targetRole;
-            $locked->status = $targetStatus;
-            $locked->deactivated_at = $targetStatus === BuyerMember::STATUS_ACTIVE ? null : ($locked->deactivated_at ?? now());
-            $locked->save();
-
-            $this->offboardingAuditService->recordMembershipTransition(
-                actor: $actor,
-                targetUserId: (int) $locked->user_id,
-                membershipType: 'buyer_member',
-                membershipId: (int) $locked->id,
-                organizationType: 'buyer_organization',
-                organizationId: (int) $locked->buyer_organization_id,
-                previousStatus: $previousStatus,
-                newStatus: $targetStatus,
-                previousRole: $previousRole,
-                newRole: $targetRole,
-                reason: $reason,
-            );
-
-            return $locked->fresh();
-        });
+    public function updateBuyerMembership(BuyerMember $member, ?string $newRole = null, ?string $newStatus = null, ?User $actor = null, ?string $reason = null): BuyerMember
+    {
+        return $this->updateMembership($member, 'role_in_org', 'buyer_organization_id', 'buyer_member', 'buyer_organization', 'corporate buyer', 'owner/admin of the buyer organization', $newRole, $newStatus, $actor, $reason);
     }
 
     /**
-     * Update a LogisticsMember role or status while enforcing last-active-administrator protection.
+     * Update a LogisticsMember role or status while the organization keeps at least one active administrator.
      */
-    public function updateLogisticsMembership(
-        LogisticsMember $member,
-        ?string $newRole = null,
-        ?string $newStatus = null,
-        ?User $actor = null,
-        ?string $reason = null,
-    ): LogisticsMember {
-        return $this->runSerializedWrite(function () use ($member, $newRole, $newStatus, $actor, $reason): LogisticsMember {
-            $locked = LogisticsMember::findOrFail($member->id);
-
-            $previousRole = $locked->role_in_org;
-            $previousStatus = $locked->status;
-            $targetRole = $newRole ?? $previousRole;
-            $targetStatus = $newStatus ?? $previousStatus;
-
-            if (! in_array($targetRole, LogisticsMember::ALLOWED_ROLES, true)) {
-                throw ValidationException::withMessages([
-                    'role_in_org' => ["Invalid logistics role: {$targetRole}."],
-                ]);
-            }
-
-            if ($previousStatus === $targetStatus && $previousRole === $targetRole) {
-                return $locked->fresh();
-            }
-
-            if ($locked->isAdminRole() && $locked->isActive()) {
-                $losingAdminAuthority = $targetStatus !== LogisticsMember::STATUS_ACTIVE
-                    || ! in_array($targetRole, LogisticsMember::ADMIN_ROLES, true);
-
-                if ($losingAdminAuthority) {
-                    $otherActiveAdmins = LogisticsMember::where('logistics_organization_id', $locked->logistics_organization_id)
-                        ->whereIn('role_in_org', LogisticsMember::ADMIN_ROLES)
-                        ->where('status', LogisticsMember::STATUS_ACTIVE)
-                        ->where('id', '!=', $locked->id)
-                        ->count();
-
-                    if ($otherActiveAdmins === 0) {
-                        throw ValidationException::withMessages([
-                            'membership' => ['Cannot deactivate, suspend, or demote the last active owner/admin of the logistics organization.'],
-                        ]);
-                    }
-                }
-            }
-
-            $locked->role_in_org = $targetRole;
-            $locked->status = $targetStatus;
-            $locked->deactivated_at = $targetStatus === LogisticsMember::STATUS_ACTIVE ? null : ($locked->deactivated_at ?? now());
-            $locked->save();
-
-            $this->offboardingAuditService->recordMembershipTransition(
-                actor: $actor,
-                targetUserId: (int) $locked->user_id,
-                membershipType: 'logistics_member',
-                membershipId: (int) $locked->id,
-                organizationType: 'logistics_organization',
-                organizationId: (int) $locked->logistics_organization_id,
-                previousStatus: $previousStatus,
-                newStatus: $targetStatus,
-                previousRole: $previousRole,
-                newRole: $targetRole,
-                reason: $reason,
-            );
-
-            return $locked->fresh();
-        });
+    public function updateLogisticsMembership(LogisticsMember $member, ?string $newRole = null, ?string $newStatus = null, ?User $actor = null, ?string $reason = null): LogisticsMember
+    {
+        return $this->updateMembership($member, 'role_in_org', 'logistics_organization_id', 'logistics_member', 'logistics_organization', 'logistics', 'owner/admin of the logistics organization', $newRole, $newStatus, $actor, $reason);
     }
 
     /**
-     * Update a WarehouseStaffMembership role or status idempotently without physical deletion.
+     * Update a WarehouseStaffMembership role or status without physical deletion.
      */
-    public function updateWarehouseStaffMembership(
-        WarehouseStaffMembership $membership,
-        ?string $newRole = null,
-        ?string $newStatus = null,
-        ?User $actor = null,
-        ?string $reason = null,
-    ): WarehouseStaffMembership {
-        return $this->runSerializedWrite(function () use ($membership, $newRole, $newStatus, $actor, $reason): WarehouseStaffMembership {
-            $locked = WarehouseStaffMembership::findOrFail($membership->id);
-
-            $previousRole = $locked->role_in_facility;
-            $previousStatus = $locked->status;
-            $targetRole = $newRole ?? $previousRole;
-            $targetStatus = $newStatus ?? $previousStatus;
-
-            if (! in_array($targetRole, WarehouseStaffMembership::ALLOWED_ROLES, true)) {
-                throw ValidationException::withMessages([
-                    'role_in_facility' => ["Invalid warehouse staff role: {$targetRole}."],
-                ]);
-            }
-
-            if (! in_array($targetStatus, [WarehouseStaffMembership::STATUS_ACTIVE, WarehouseStaffMembership::STATUS_INACTIVE, WarehouseStaffMembership::STATUS_SUSPENDED], true)) {
-                throw ValidationException::withMessages([
-                    'status' => ["Invalid warehouse membership status: {$targetStatus}."],
-                ]);
-            }
-
-            if ($previousStatus === $targetStatus && $previousRole === $targetRole) {
-                return $locked->fresh();
-            }
-
-            $locked->role_in_facility = $targetRole;
-            $locked->status = $targetStatus;
-            $locked->deactivated_at = $targetStatus === WarehouseStaffMembership::STATUS_ACTIVE ? null : ($locked->deactivated_at ?? now());
-            $locked->save();
-
-            $this->offboardingAuditService->recordMembershipTransition(
-                actor: $actor,
-                targetUserId: (int) $locked->user_id,
-                membershipType: 'warehouse_staff_membership',
-                membershipId: (int) $locked->id,
-                organizationType: 'warehouse',
-                organizationId: (int) $locked->warehouse_id,
-                previousStatus: $previousStatus,
-                newStatus: $targetStatus,
-                previousRole: $previousRole,
-                newRole: $targetRole,
-                reason: $reason,
-            );
-
-            return $locked->fresh();
-        });
+    public function updateWarehouseStaffMembership(WarehouseStaffMembership $membership, ?string $newRole = null, ?string $newStatus = null, ?User $actor = null, ?string $reason = null): WarehouseStaffMembership
+    {
+        return $this->updateMembership($membership, 'role_in_facility', 'warehouse_id', 'warehouse_staff_membership', 'warehouse', 'warehouse staff', null, $newRole, $newStatus, $actor, $reason);
     }
 
     /**
-     * Update a SupplierMember role or status while enforcing last-active-owner protection.
+     * Update a SupplierMember role or status while the organization keeps at least one active administrator.
      */
-    public function updateSupplierMembership(
-        SupplierMember $member,
-        ?string $newRole = null,
-        ?string $newStatus = null,
-        ?User $actor = null,
-        ?string $reason = null,
-    ): SupplierMember {
-        return $this->runSerializedWrite(function () use ($member, $newRole, $newStatus, $actor, $reason): SupplierMember {
-            $locked = SupplierMember::findOrFail($member->id);
-
-            $previousRole = $locked->role_in_org;
-            $previousStatus = $locked->status;
-            $targetRole = $newRole ?? $previousRole;
-            $targetStatus = $newStatus ?? $previousStatus;
-
-            if (! in_array($targetRole, SupplierMember::ALLOWED_ROLES, true)) {
-                throw ValidationException::withMessages([
-                    'role_in_org' => ["Invalid supplier role: {$targetRole}."],
-                ]);
-            }
-
-            if (! in_array($targetStatus, SupplierMember::ALLOWED_STATUSES, true)) {
-                throw ValidationException::withMessages([
-                    'status' => ["Invalid supplier membership status: {$targetStatus}."],
-                ]);
-            }
-
-            if ($previousStatus === $targetStatus && $previousRole === $targetRole) {
-                return $locked->fresh();
-            }
-
-            if ($locked->isAdminRole() && $locked->isActive()) {
-                $losingAdminAuthority = $targetStatus !== SupplierMember::STATUS_ACTIVE
-                    || ! in_array($targetRole, SupplierMember::ADMIN_ROLES, true);
-
-                if ($losingAdminAuthority) {
-                    $otherActiveAdmins = SupplierMember::where('supplier_organization_id', $locked->supplier_organization_id)
-                        ->whereIn('role_in_org', SupplierMember::ADMIN_ROLES)
-                        ->where('status', SupplierMember::STATUS_ACTIVE)
-                        ->where('id', '!=', $locked->id)
-                        ->count();
-
-                    if ($otherActiveAdmins === 0) {
-                        throw ValidationException::withMessages([
-                            'membership' => ['Cannot deactivate, suspend, or demote the last active owner of the supplier organization.'],
-                        ]);
-                    }
-                }
-            }
-
-            $locked->role_in_org = $targetRole;
-            $locked->status = $targetStatus;
-            $locked->deactivated_at = $targetStatus === SupplierMember::STATUS_ACTIVE ? null : ($locked->deactivated_at ?? now());
-            $locked->save();
-
-            $this->offboardingAuditService->recordMembershipTransition(
-                actor: $actor,
-                targetUserId: (int) $locked->user_id,
-                membershipType: 'supplier_member',
-                membershipId: (int) $locked->id,
-                organizationType: 'supplier_organization',
-                organizationId: (int) $locked->supplier_organization_id,
-                previousStatus: $previousStatus,
-                newStatus: $targetStatus,
-                previousRole: $previousRole,
-                newRole: $targetRole,
-                reason: $reason,
-            );
-
-            return $locked->fresh();
-        });
+    public function updateSupplierMembership(SupplierMember $member, ?string $newRole = null, ?string $newStatus = null, ?User $actor = null, ?string $reason = null): SupplierMember
+    {
+        return $this->updateMembership($member, 'role_in_org', 'supplier_organization_id', 'supplier_member', 'supplier_organization', 'supplier', 'owner of the supplier organization', $newRole, $newStatus, $actor, $reason);
     }
 
     /**
-     * Update an FpoMember role or status while enforcing last-active-admin protection.
+     * Update a FpoMember role or status while the organization keeps at least one active administrator.
      */
-    public function updateFpoMembership(
-        FpoMember $member,
-        ?string $newRole = null,
-        ?string $newStatus = null,
-        ?User $actor = null,
-        ?string $reason = null,
-    ): FpoMember {
-        return $this->runSerializedWrite(function () use ($member, $newRole, $newStatus, $actor, $reason): FpoMember {
-            $locked = FpoMember::findOrFail($member->id);
+    public function updateFpoMembership(FpoMember $member, ?string $newRole = null, ?string $newStatus = null, ?User $actor = null, ?string $reason = null): FpoMember
+    {
+        return $this->updateMembership($member, 'role_in_fpo', 'fpo_organization_id', 'fpo_member', 'fpo_organization', 'FPO', 'administrator of the FPO organization', $newRole, $newStatus, $actor, $reason);
+    }
 
-            $previousRole = $locked->role_in_fpo;
+    /**
+     * The rules every membership change follows, whatever the organization.
+     *
+     * @template T of BuyerMember|LogisticsMember|WarehouseStaffMembership|SupplierMember|FpoMember
+     *
+     * @param  T  $member
+     * @param  string|null  $lastAdminLabel  null when the organization may be left without an administrator
+     * @return T
+     */
+    private function updateMembership(Model $member, string $roleColumn, string $orgColumn, string $membershipType, string $organizationType, string $label, ?string $lastAdminLabel, ?string $newRole, ?string $newStatus, ?User $actor, ?string $reason): Model
+    {
+        return $this->runSerializedWrite(function () use ($member, $roleColumn, $orgColumn, $membershipType, $organizationType, $label, $lastAdminLabel, $newRole, $newStatus, $actor, $reason): Model {
+            $locked = $member::findOrFail($member->id);
+
+            $previousRole = $locked->{$roleColumn};
             $previousStatus = $locked->status;
             $targetRole = $newRole ?? $previousRole;
             $targetStatus = $newStatus ?? $previousStatus;
 
-            if (! in_array($targetRole, FpoMember::ALLOWED_ROLES, true)) {
-                throw ValidationException::withMessages([
-                    'role_in_fpo' => ["Invalid FPO role: {$targetRole}."],
-                ]);
-            }
-
-            if (! in_array($targetStatus, FpoMember::ALLOWED_STATUSES, true)) {
-                throw ValidationException::withMessages([
-                    'status' => ["Invalid FPO membership status: {$targetStatus}."],
-                ]);
-            }
+            Reject::if(! in_array($targetRole, $member::ALLOWED_ROLES, true), $roleColumn, "Invalid {$label} role: {$targetRole}.");
+            Reject::if(! in_array($targetStatus, [$member::STATUS_ACTIVE, $member::STATUS_INACTIVE, $member::STATUS_SUSPENDED], true), 'status', "Invalid {$label} membership status: {$targetStatus}.");
 
             if ($previousStatus === $targetStatus && $previousRole === $targetRole) {
-                return $locked->fresh();
+                return $locked;
             }
 
-            if ($locked->isAdminRole() && $locked->isActive()) {
-                $losingAdminAuthority = $targetStatus !== FpoMember::STATUS_ACTIVE
-                    || ! in_array($targetRole, FpoMember::ADMIN_ROLES, true);
+            if ($lastAdminLabel !== null && $locked->isAdminRole() && $locked->isActive()
+                && ($targetStatus !== $member::STATUS_ACTIVE || ! in_array($targetRole, $member::ADMIN_ROLES, true))) {
+                $hasAnotherAdmin = $member::where($orgColumn, $locked->{$orgColumn})
+                    ->whereIn($roleColumn, $member::ADMIN_ROLES)
+                    ->where('status', $member::STATUS_ACTIVE)
+                    ->where('id', '!=', $locked->id)
+                    ->exists();
 
-                if ($losingAdminAuthority) {
-                    $otherActiveAdmins = FpoMember::where('fpo_organization_id', $locked->fpo_organization_id)
-                        ->whereIn('role_in_fpo', FpoMember::ADMIN_ROLES)
-                        ->where('status', FpoMember::STATUS_ACTIVE)
-                        ->where('id', '!=', $locked->id)
-                        ->count();
-
-                    if ($otherActiveAdmins === 0) {
-                        throw ValidationException::withMessages([
-                            'membership' => ['Cannot deactivate, suspend, or demote the last active administrator of the FPO organization.'],
-                        ]);
-                    }
-                }
+                Reject::if(! $hasAnotherAdmin, 'membership', "Cannot deactivate, suspend, or demote the last active {$lastAdminLabel}.");
             }
 
-            $locked->role_in_fpo = $targetRole;
+            $locked->{$roleColumn} = $targetRole;
             $locked->status = $targetStatus;
-            $locked->deactivated_at = $targetStatus === FpoMember::STATUS_ACTIVE ? null : ($locked->deactivated_at ?? now());
+            $locked->deactivated_at = $targetStatus === $member::STATUS_ACTIVE ? null : ($locked->deactivated_at ?? now());
             $locked->save();
 
             $this->offboardingAuditService->recordMembershipTransition(
                 actor: $actor,
                 targetUserId: (int) $locked->user_id,
-                membershipType: 'fpo_member',
+                membershipType: $membershipType,
                 membershipId: (int) $locked->id,
-                organizationType: 'fpo_organization',
-                organizationId: (int) $locked->fpo_organization_id,
+                organizationType: $organizationType,
+                organizationId: (int) $locked->{$orgColumn},
                 previousStatus: $previousStatus,
                 newStatus: $targetStatus,
                 previousRole: $previousRole,

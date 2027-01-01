@@ -12,6 +12,7 @@ use App\Notifications\AdminNewLotSubmittedNotification;
 use App\Services\Grading\ProduceGradingServiceInterface;
 use App\Services\Pricing\ProducePricingServiceInterface;
 use App\Services\ProduceInventoryService;
+use App\Support\ReferenceNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -117,7 +118,7 @@ class ProduceLotController extends Controller
             default => (float) $validated['quantity'],
         };
 
-        $lotNumber = 'LOT-'.strtoupper(substr($validated['crop_slug'], 0, 3)).'-'.date('Ymd').'-'.rand(1000, 9999);
+        $lotNumber = ReferenceNumber::make('LOT-'.strtoupper(substr($validated['crop_slug'], 0, 3)));
 
         return DB::transaction(function () use ($farmer, $validated, $quantityInKg, $lotNumber, $request) {
             // 1. Create Produce Lot
@@ -232,9 +233,7 @@ class ProduceLotController extends Controller
         $user = Auth::user();
 
         // Authorization check: Only lot owner or admin can view farmer private lot
-        if (! $user || (! $user->isAdmin() && $user->id !== $lot->farmer_id)) {
-            abort(403, 'Unauthorized access to another farmer\'s private produce submission.');
-        }
+        abort_if(! $user || (! $user->isAdmin() && $user->id !== $lot->farmer_id), 403, 'Unauthorized access to another farmer\'s private produce submission.');
 
         $lot->load([
             'crop',
@@ -258,9 +257,7 @@ class ProduceLotController extends Controller
     {
         $user = Auth::user() ?: $this->getFarmerUser();
 
-        if (! $user->isAdmin() && $user->id !== $lot->farmer_id) {
-            abort(403, 'Unauthorized access to modify this produce lot.');
-        }
+        abort_if(! $user->isAdmin() && $user->id !== $lot->farmer_id, 403, 'Unauthorized access to modify this produce lot.');
 
         if (in_array($lot->status, [ProduceLot::STATUS_SOLD_OUT, ProduceLot::STATUS_CANCELLED])) {
             return redirect()->route('farmer.lots.show', $lot->id)
@@ -279,9 +276,7 @@ class ProduceLotController extends Controller
     {
         $user = Auth::user() ?: $this->getFarmerUser();
 
-        if (! $user->isAdmin() && $user->id !== $lot->farmer_id) {
-            abort(403, 'Unauthorized access to modify this produce lot.');
-        }
+        abort_if(! $user->isAdmin() && $user->id !== $lot->farmer_id, 403, 'Unauthorized access to modify this produce lot.');
 
         if (in_array($lot->status, [ProduceLot::STATUS_SOLD_OUT, ProduceLot::STATUS_CANCELLED])) {
             return redirect()->route('farmer.lots.show', $lot->id)
@@ -320,9 +315,7 @@ class ProduceLotController extends Controller
     {
         $user = Auth::user() ?: $this->getFarmerUser();
 
-        if (! $user->isAdmin() && $user->id !== $lot->farmer_id) {
-            abort(403, 'Unauthorized.');
-        }
+        abort_if(! $user->isAdmin() && $user->id !== $lot->farmer_id, 403, 'Unauthorized.');
 
         if (in_array($lot->status, [ProduceLot::STATUS_SOLD_OUT, ProduceLot::STATUS_CANCELLED])) {
             return redirect()->back()->with('error', 'This listing is already inactive.');
@@ -341,9 +334,7 @@ class ProduceLotController extends Controller
     {
         $user = Auth::user();
 
-        if (! $user || ($user->id !== $lot->farmer_id && ! $user->isAdmin())) {
-            abort(403, 'Unauthorized.');
-        }
+        abort_if(! $user || ($user->id !== $lot->farmer_id && ! $user->isAdmin()), 403, 'Unauthorized.');
 
         if ($lot->status === ProduceLot::STATUS_DRAFT || $lot->status === ProduceLot::STATUS_ASSESSED) {
             $lot->update(['status' => ProduceLot::STATUS_UNDER_REVIEW]);

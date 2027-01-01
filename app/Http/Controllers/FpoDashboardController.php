@@ -9,6 +9,7 @@ use App\Models\FpoMember;
 use App\Models\User;
 use App\Notifications\FpoFarmerMembershipNotification;
 use App\Services\OrganizationMembershipService;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -127,7 +128,8 @@ class FpoDashboardController extends Controller
             $name = $validated['farmer_name'] ?? 'Member Farmer';
             $phone = ! empty($validated['farmer_phone'])
                 ? preg_replace('/[^0-9]/', '', $validated['farmer_phone'])
-                : ($cleanIdentifierPhone ?: '98765'.rand(10000, 99999));
+                : $cleanIdentifierPhone;
+            Reject::if(strlen($phone) < 10, 'farmer_identifier', 'No farmer matches that entry. Enter the farmer\'s 10-digit mobile number to add a new one.');
 
             $farmerUser = User::create([
                 'name' => $name,
@@ -141,20 +143,18 @@ class FpoDashboardController extends Controller
             ]);
         }
 
+        Reject::if(! $farmerUser->isFarmer(), 'farmer_identifier', 'That account is not a farmer account.');
+
         // Ensure farmer has farm profile
         if (! $farmerUser->farmerProfile()->exists()) {
-            $cropsList = ! empty($validated['crops'])
-                ? array_map('trim', explode(',', $validated['crops']))
-                : ['cotton'];
-
             FarmerProfile::create([
                 'user_id' => $farmerUser->id,
                 'farm_name' => "{$farmerUser->name}'s Farm",
                 'district' => $organization->district,
                 'state' => $organization->state,
-                'total_acreage' => $validated['total_acreage'] ?? 5.0,
-                'cultivated_acreage' => $validated['total_acreage'] ?? 5.0,
-                'crops_cultivated' => $cropsList,
+                'total_acreage' => $validated['total_acreage'] ?? 0,
+                'cultivated_acreage' => $validated['total_acreage'] ?? 0,
+                'crops_cultivated' => empty($validated['crops']) ? null : array_map('trim', explode(',', $validated['crops'])),
                 'verification_status' => 'verified',
                 'verified_at' => now(),
             ]);
@@ -193,9 +193,7 @@ class FpoDashboardController extends Controller
             $this->authorize('manageMembers', $organization);
         }
 
-        if ($membership->fpo_organization_id !== $organization->id) {
-            abort(403, 'Unauthorized action on another organization.');
-        }
+        abort_if($membership->fpo_organization_id !== $organization->id, 403, 'Unauthorized action on another organization.');
 
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:active,pending,inactive'],
@@ -225,9 +223,7 @@ class FpoDashboardController extends Controller
             $this->authorize('manageMembers', $organization);
         }
 
-        if ($member->fpo_organization_id !== $organization->id) {
-            abort(403, 'Unauthorized action on another organization.');
-        }
+        abort_if($member->fpo_organization_id !== $organization->id, 403, 'Unauthorized action on another organization.');
 
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:'.implode(',', FpoMember::ALLOWED_STATUSES)],

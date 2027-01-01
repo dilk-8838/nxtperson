@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Models\FarmerProfile;
 use App\Models\User;
 use App\Support\DemoMode;
 use Illuminate\Support\Facades\Auth;
@@ -18,9 +19,7 @@ trait ResolvesFarmer
             return $this->demoFarmer();
         }
 
-        if (! $user->isFarmer() && ! $user->isAdmin()) {
-            abort(403, 'Farmer account required.');
-        }
+        abort_if(! $user->isFarmer() && ! $user->isAdmin(), 403, 'Farmer account required.');
 
         return $user;
     }
@@ -42,5 +41,18 @@ trait ResolvesFarmer
                 'password' => bcrypt('demo1234'),
             ]
         );
+    }
+
+    /**
+     * The farmer's profile, created from what the account already says. Details the farmer has not given stay empty.
+     */
+    protected function farmerProfile(User $user): FarmerProfile
+    {
+        return $user->farmerProfile ?? FarmerProfile::firstOrCreate(['user_id' => $user->id], [
+            'farm_name' => "{$user->name}'s Farm",
+            'district' => $user->district,
+            'state' => $user->state ?? 'Gujarat',
+            'pincode' => $user->pincode,
+        ])->refresh();
     }
 }

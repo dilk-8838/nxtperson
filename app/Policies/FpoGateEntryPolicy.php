@@ -19,11 +19,7 @@ class FpoGateEntryPolicy
             return false;
         }
 
-        return $user->fpoOrganizations()
-            ->where('fpo_organizations.id', $fpoOrganizationId)
-            ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-            ->wherePivotIn('role_in_fpo', $roles)
-            ->exists();
+        return $user->isActiveInFpo($fpoOrganizationId, $roles);
     }
 
     /**
@@ -46,12 +42,7 @@ class FpoGateEntryPolicy
         if ($user->isFpo()) {
             return $this->hasOrgRole($user, (int) $entry->fpo_organization_id, self::VIEW_ROLES);
         }
-
-        if ($entry->farmer_user_id && $user->id === $entry->farmer_user_id) {
-            return true;
-        }
-
-        return false;
+        return $entry->farmer_user_id && $user->id === $entry->farmer_user_id;
     }
 
     /**

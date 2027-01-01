@@ -29,9 +29,7 @@ class DemoAuthController extends Controller
     public function switchRole(Request $request)
     {
         // Enforce non-production & demo mode check
-        if (! DemoMode::enabled()) {
-            abort(403, 'Demo role switching is disabled in production mode.');
-        }
+        abort_unless(DemoMode::enabled(), 403, 'Demo role switching is disabled in production mode.');
 
         $request->validate([
             'role' => 'required|in:farmer,supplier,distributor,buyer,fpo,cooperative,admin',
@@ -69,9 +67,7 @@ class DemoAuthController extends Controller
                 session(['preview_admin_authorized' => true]);
             }
 
-            if (! $isAuthorized) {
-                abort(403, 'Administrator perspective is restricted. Server-side preview authorization required.');
-            }
+            abort_unless($isAuthorized, 403, 'Administrator perspective is restricted. Server-side preview authorization required.');
         }
 
         $demoUsers = [
@@ -203,9 +199,7 @@ class DemoAuthController extends Controller
      */
     public function simulateSendOtp(Request $request)
     {
-        if (! DemoMode::enabled()) {
-            abort(403, 'Simulated OTP is only available in non-production demo mode.');
-        }
+        abort_unless(DemoMode::enabled(), 403, 'Simulated OTP is only available in non-production demo mode.');
 
         $request->validate([
             'phone' => 'required|string|min:10|max:15',
@@ -251,9 +245,7 @@ class DemoAuthController extends Controller
      */
     public function simulateVerifyOtp(Request $request)
     {
-        if (! DemoMode::enabled()) {
-            abort(403, 'Simulated OTP is only available in non-production demo mode.');
-        }
+        abort_unless(DemoMode::enabled(), 403, 'Simulated OTP is only available in non-production demo mode.');
 
         $request->validate([
             'phone' => 'required|string',
@@ -305,9 +297,7 @@ class DemoAuthController extends Controller
      */
     public function unlockAdmin(Request $request)
     {
-        if (! DemoMode::enabled()) {
-            abort(403, 'Demo operations are disabled in production mode.');
-        }
+        abort_unless(DemoMode::enabled(), 403, 'Demo operations are disabled in production mode.');
 
         $request->validate([
             'admin_key' => 'required|string',

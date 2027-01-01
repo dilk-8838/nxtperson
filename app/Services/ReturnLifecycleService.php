@@ -8,8 +8,8 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderReturn;
 use App\Models\User;
 use App\Models\WarehouseCompartment;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Validation\ValidationException;
 
 class ReturnLifecycleService
@@ -39,28 +39,15 @@ class ReturnLifecycleService
                 $sameQty = abs((float) $existing->returned_quantity - (float) ($data['returned_quantity'] ?? 0)) < 0.0001;
                 $sameLine = ! isset($data['grn_line_item_id']) || (int) $existing->grn_line_item_id === (int) $data['grn_line_item_id'];
 
-                if (! $sameGrn || ! $sameQty || ! $sameLine) {
-                    throw ValidationException::withMessages([
-                        'idempotency_key' => ['Idempotency key has already been used for a different return authorization.'],
-                    ]);
-                }
+                Reject::if(! $sameGrn || ! $sameQty || ! $sameLine, 'idempotency_key', 'Idempotency key has already been used for a different return authorization.');
 
                 return $existing;
             }
 
             $lockedGrn = GoodsReceiptNote::where('id', $grn->id)->lockForUpdate()->firstOrFail();
 
-            if ((int) $lockedGrn->purchase_order_id !== (int) $order->id) {
-                throw ValidationException::withMessages([
-                    'goods_receipt_note_id' => ['GRN must belong to the specified Purchase Order.'],
-                ]);
-            }
-
-            if (! $lockedGrn->isFinalized()) {
-                throw ValidationException::withMessages([
-                    'goods_receipt_note_id' => ['Returns can only be authorized against a finalized GRN.'],
-                ]);
-            }
+            Reject::if((int) $lockedGrn->purchase_order_id !== (int) $order->id, 'goods_receipt_note_id', 'GRN must belong to the specified Purchase Order.');
+            Reject::if(! $lockedGrn->isFinalized(), 'goods_receipt_note_id', 'Returns can only be authorized against a finalized GRN.');
 
             $grnLineId = $data['grn_line_item_id'] ?? null;
             if ($grnLineId !== null) {
@@ -69,24 +56,11 @@ class ReturnLifecycleService
                     ->lockForUpdate()
                     ->first();
 
-                if (! $lineItem) {
-                    throw ValidationException::withMessages([
-                        'grn_line_item_id' => ['Selected GRN line item does not belong to the specified GRN.'],
-                    ]);
-                }
+                Reject::if(! $lineItem, 'grn_line_item_id', 'Selected GRN line item does not belong to the specified GRN.');
             } else {
                 $lines = GrnLineItem::where('goods_receipt_note_id', $lockedGrn->id)->lockForUpdate()->get();
-                if ($lines->isEmpty()) {
-                    throw ValidationException::withMessages([
-                        'goods_receipt_note_id' => ['Finalized GRN has no line items eligible for return.'],
-                    ]);
-                }
-
-                if ($lines->count() > 1) {
-                    throw ValidationException::withMessages([
-                        'grn_line_item_id' => ['Multi-line GRNs require specifying the exact GRN line item being returned.'],
-                    ]);
-                }
+                Reject::if($lines->isEmpty(), 'goods_receipt_note_id', 'Finalized GRN has no line items eligible for return.');
+                Reject::if($lines->count() > 1, 'grn_line_item_id', 'Multi-line GRNs require specifying the exact GRN line item being returned.');
 
                 $lineItem = $lines->first();
             }
@@ -112,11 +86,7 @@ class ReturnLifecycleService
                     ]);
                 }
             } else {
-                if ($qty <= 0 || ($lineReturned + $qty) > $eligibleQty + 0.001) {
-                    throw ValidationException::withMessages([
-                        'returned_quantity' => ['Returned quantity exceeds the remaining returnable quantity on the selected GRN line.'],
-                    ]);
-                }
+                Reject::if($qty <= 0 || ($lineReturned + $qty) > $eligibleQty + 0.001, 'returned_quantity', 'Returned quantity exceeds the remaining returnable quantity on the selected GRN line.');
 
                 $totalGrnEligibleKg = (float) GrnLineItem::where('goods_receipt_note_id', $lockedGrn->id)
                     ->lockForUpdate()
@@ -134,18 +104,14 @@ class ReturnLifecycleService
                     ));
                 $qtyKg = $this->inventoryService->toCanonicalKg($qty, (string) ($lineItem->unit ?? $order->unit ?? 'kg'));
 
-                if (($totalGrnReturnedKg + $qtyKg) > $totalGrnEligibleKg + 0.01) {
-                    throw ValidationException::withMessages([
-                        'returned_quantity' => ['Returned quantity exceeds the remaining total returnable quantity across this GRN.'],
-                    ]);
-                }
+                Reject::if(($totalGrnReturnedKg + $qtyKg) > $totalGrnEligibleKg + 0.01, 'returned_quantity', 'Returned quantity exceeds the remaining total returnable quantity across this GRN.');
             }
 
             $ownerType = $order->buyer_organization_id ? 'buyer_org' : 'user';
             $ownerId = $order->buyer_organization_id ?? $order->buyer_id;
 
             return PurchaseOrderReturn::create([
-                'return_number' => 'RET-'.date('Ymd').'-'.Str::upper(Str::random(5)),
+                'return_number' => ReferenceNumber::make('RET'),
                 'idempotency_key' => $idempotencyKey,
                 'purchase_order_id' => $order->id,
                 'shipment_id' => $lockedGrn->shipment_id,
@@ -182,26 +148,13 @@ class ReturnLifecycleService
             $lockedReturn = PurchaseOrderReturn::where('id', $return->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedReturn->receipt_idempotency_key === $idempotencyKey) {
-                if ((int) $lockedReturn->quarantine_compartment_id !== (int) $quarantineCompartment->id) {
-                    throw ValidationException::withMessages([
-                        'quarantine_compartment_id' => ['Idempotent receipt retry must match the original quarantine compartment.'],
-                    ]);
-                }
+                Reject::if((int) $lockedReturn->quarantine_compartment_id !== (int) $quarantineCompartment->id, 'quarantine_compartment_id', 'Idempotent receipt retry must match the original quarantine compartment.');
 
                 return $lockedReturn;
             }
 
-            if ($lockedReturn->status !== PurchaseOrderReturn::STATUS_AUTHORIZED) {
-                throw ValidationException::withMessages([
-                    'return' => ['Physical return receipt can only be recorded on an authorized return.'],
-                ]);
-            }
-
-            if ((int) $quarantineCompartment->warehouse_id !== (int) $lockedReturn->warehouse_id) {
-                throw ValidationException::withMessages([
-                    'quarantine_compartment_id' => ['Quarantine compartment must belong to the return warehouse.'],
-                ]);
-            }
+            Reject::if($lockedReturn->status !== PurchaseOrderReturn::STATUS_AUTHORIZED, 'return', 'Physical return receipt can only be recorded on an authorized return.');
+            Reject::if((int) $quarantineCompartment->warehouse_id !== (int) $lockedReturn->warehouse_id, 'quarantine_compartment_id', 'Quarantine compartment must belong to the return warehouse.');
 
             $this->ledgerService->recordReturnIntake(
                 quarantineCompartment: $quarantineCompartment,
@@ -240,11 +193,7 @@ class ReturnLifecycleService
         return \App\Support\SqliteSerializedWrite::run(function () use ($return, $qaAnalyst, $data): PurchaseOrderReturn {
             $lockedReturn = PurchaseOrderReturn::where('id', $return->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedReturn->status !== PurchaseOrderReturn::STATUS_PHYSICALLY_RECEIVED) {
-                throw ValidationException::withMessages([
-                    'return' => ['Return must be physically received into quarantine before inspection.'],
-                ]);
-            }
+            Reject::if($lockedReturn->status !== PurchaseOrderReturn::STATUS_PHYSICALLY_RECEIVED, 'return', 'Return must be physically received into quarantine before inspection.');
 
             $accepted = (float) ($data['accepted_quantity'] ?? 0);
             $rejected = (float) ($data['rejected_quantity'] ?? 0);
@@ -278,13 +227,7 @@ class ReturnLifecycleService
         User $manager,
         string $idempotencyKey
     ): PurchaseOrderReturn {
-        return \App\Support\SqliteSerializedWrite::run(function () use (
-            $return,
-            $storageCompartment,
-            $rejectedCompartment,
-            $manager,
-            $idempotencyKey
-        ): PurchaseOrderReturn {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($return, $storageCompartment, $rejectedCompartment, $manager, $idempotencyKey): PurchaseOrderReturn {
             $lockedReturn = PurchaseOrderReturn::where('id', $return->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedReturn->release_idempotency_key === $idempotencyKey) {
@@ -301,11 +244,7 @@ class ReturnLifecycleService
                 return $lockedReturn;
             }
 
-            if ($lockedReturn->posted_to_ledger) {
-                throw ValidationException::withMessages([
-                    'idempotency_key' => ['This return has already been posted to the inventory ledger with a different idempotency key.'],
-                ]);
-            }
+            Reject::if($lockedReturn->posted_to_ledger, 'idempotency_key', 'This return has already been posted to the inventory ledger with a different idempotency key.');
 
             if (! in_array($lockedReturn->status, [PurchaseOrderReturn::STATUS_INSPECTED, PurchaseOrderReturn::STATUS_REJECTED], true)) {
                 throw ValidationException::withMessages([

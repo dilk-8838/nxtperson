@@ -165,6 +165,22 @@ class User extends Authenticatable
             ->withTimestamps();
     }
 
+    /**
+     * Active member of a supplier that is not suspended, optionally in one of the given roles.
+     */
+    public function isActiveInSupplier(?int $organizationId, ?array $roles = null): bool
+    {
+        if ($organizationId === null) {
+            return false;
+        }
+
+        $query = $this->supplierOrganizations()
+            ->where('supplier_organizations.id', $organizationId)
+            ->where('supplier_organizations.verification_status', '!=', SupplierOrganization::STATUS_SUSPENDED);
+
+        return ($roles === null ? $query : $query->wherePivotIn('role_in_org', $roles))->exists();
+    }
+
     public function supplierMemberships()
     {
         return $this->hasMany(SupplierMember::class, 'user_id');
@@ -186,6 +202,22 @@ class User extends Authenticatable
             ->withPivot(['role_in_fpo', 'is_primary', 'status', 'deactivated_at'])
             ->wherePivot('status', FpoMember::STATUS_ACTIVE)
             ->withTimestamps();
+    }
+
+    /**
+     * Active member of an FPO that is not suspended, optionally in one of the given roles.
+     */
+    public function isActiveInFpo(?int $organizationId, ?array $roles = null): bool
+    {
+        if ($organizationId === null) {
+            return false;
+        }
+
+        $query = $this->fpoOrganizations()
+            ->where('fpo_organizations.id', $organizationId)
+            ->where('fpo_organizations.verification_status', '!=', FpoOrganization::STATUS_SUSPENDED);
+
+        return ($roles === null ? $query : $query->wherePivotIn('role_in_fpo', $roles))->exists();
     }
 
     public function fpoMemberships()

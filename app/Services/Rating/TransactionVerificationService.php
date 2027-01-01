@@ -9,6 +9,7 @@ use App\Models\PurchaseOrder;
 use App\Models\Rating;
 use App\Models\SupplierOrganization;
 use App\Models\User;
+use App\Support\Reject;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
@@ -25,18 +26,10 @@ class TransactionVerificationService
             default => null,
         };
 
-        if (! $class) {
-            throw ValidationException::withMessages([
-                'transaction_type' => ['Invalid transaction type specified.'],
-            ]);
-        }
+        Reject::if(! $class, 'transaction_type', 'Invalid transaction type specified.');
 
         $transaction = $class::find($id);
-        if (! $transaction) {
-            throw ValidationException::withMessages([
-                'transaction_id' => ['The specified transaction record was not found.'],
-            ]);
-        }
+        Reject::if(! $transaction, 'transaction_id', 'The specified transaction record was not found.');
 
         return $transaction;
     }
@@ -190,11 +183,7 @@ class TransactionVerificationService
      */
     public function validateEligibility(User $user, Model $transaction, string $targetType, int|string $targetId): void
     {
-        if (! $this->isTransactionCompleted($transaction)) {
-            throw ValidationException::withMessages([
-                'transaction' => ['Ratings can only be submitted for completed or delivered transactions.'],
-            ]);
-        }
+        Reject::if(! $this->isTransactionCompleted($transaction), 'transaction', 'Ratings can only be submitted for completed or delivered transactions.');
 
         $eligibleTargets = $this->getEligibleTargets($user, $transaction);
         $found = false;
@@ -202,19 +191,11 @@ class TransactionVerificationService
         foreach ($eligibleTargets as $t) {
             if ($t['type'] === $targetType && (int) $t['id'] === (int) $targetId) {
                 $found = true;
-                if ($t['already_rated']) {
-                    throw ValidationException::withMessages([
-                        'target' => ['You have already submitted a verified rating for this entity on this transaction.'],
-                    ]);
-                }
+                Reject::if($t['already_rated'], 'target', 'You have already submitted a verified rating for this entity on this transaction.');
                 break;
             }
         }
 
-        if (! $found) {
-            throw ValidationException::withMessages([
-                'target' => ['You are not authorized to rate this target entity for this transaction.'],
-            ]);
-        }
+        Reject::if(! $found, 'target', 'You are not authorized to rate this target entity for this transaction.');
     }
 }

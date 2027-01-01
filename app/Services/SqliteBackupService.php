@@ -416,7 +416,7 @@ class SqliteBackupService
         File::ensureDirectoryExists($stagingDir);
         $this->assertDirectoryWritable($stagingDir);
 
-        $requiredBytes = (int) max((int) filesize($backupFilePath) * 2, 10 * 1024 * 1024);
+        $requiredBytes = max((int) filesize($backupFilePath) * 2, 10 * 1024 * 1024);
         $this->assertSufficientDiskSpace($stagingDir, $requiredBytes);
 
         $stagedPath = $stagingDir.DIRECTORY_SEPARATOR.'.restore-staging-'.uniqid().'.sqlite';
@@ -483,18 +483,14 @@ class SqliteBackupService
             fwrite($out, self::STREAM_MAGIC);
             while (! feof($in)) {
                 $chunk = fread($in, $chunkSize);
-                if ($chunk === false) {
-                    throw new RuntimeException('Failed reading SQLite snapshot stream.');
-                }
+                throw_if($chunk === false, RuntimeException::class, 'Failed reading SQLite snapshot stream.');
                 if ($chunk === '') {
                     break;
                 }
                 $iv = random_bytes(12);
                 $tag = '';
                 $cipherChunk = openssl_encrypt($chunk, self::CIPHER, $primaryKey, OPENSSL_RAW_DATA, $iv, $tag);
-                if ($cipherChunk === false || strlen($tag) !== 16) {
-                    throw new RuntimeException('Streaming AES-256-GCM encryption failed.');
-                }
+                throw_if($cipherChunk === false || strlen($tag) !== 16, RuntimeException::class, 'Streaming AES-256-GCM encryption failed.');
                 fwrite($out, $iv.$tag.pack('N', strlen($cipherChunk)).$cipherChunk);
             }
         } finally {
@@ -537,9 +533,7 @@ class SqliteBackupService
         // Backward compatibility for legacy Crypt::encryptString(base64_encode(...)) backups
         $ciphertext = (string) file_get_contents($sourcePath);
         $decoded = base64_decode(Crypt::decryptString($ciphertext), true);
-        if ($decoded === false) {
-            throw new RuntimeException('Failed to decode legacy decrypted SQLite payload.');
-        }
+        throw_if($decoded === false, RuntimeException::class, 'Failed to decode legacy decrypted SQLite payload.');
         file_put_contents($destPath, $decoded);
     }
 
@@ -559,26 +553,20 @@ class SqliteBackupService
 
         try {
             $magic = fread($in, 4);
-            if ($magic !== self::STREAM_MAGIC) {
-                throw new RuntimeException('Invalid streaming backup header.');
-            }
+            throw_if($magic !== self::STREAM_MAGIC, RuntimeException::class, 'Invalid streaming backup header.');
 
             while (! feof($in)) {
                 $header = fread($in, 32);
                 if ($header === false || $header === '') {
                     break;
                 }
-                if (strlen($header) < 32) {
-                    throw new RuntimeException('Truncated encrypted backup chunk header.');
-                }
+                throw_if(strlen($header) < 32, RuntimeException::class, 'Truncated encrypted backup chunk header.');
 
                 $iv = substr($header, 0, 12);
                 $tag = substr($header, 12, 16);
                 $lenData = unpack('Nlen', substr($header, 28, 4));
                 $cipherLen = (int) ($lenData['len'] ?? 0);
-                if ($cipherLen <= 0) {
-                    throw new RuntimeException('Invalid encrypted backup chunk length.');
-                }
+                throw_if($cipherLen <= 0, RuntimeException::class, 'Invalid encrypted backup chunk length.');
 
                 $cipherChunk = '';
                 $remaining = $cipherLen;
@@ -591,14 +579,10 @@ class SqliteBackupService
                     $remaining -= strlen($part);
                 }
 
-                if (strlen($cipherChunk) !== $cipherLen) {
-                    throw new RuntimeException('Truncated encrypted backup chunk payload.');
-                }
+                throw_if(strlen($cipherChunk) !== $cipherLen, RuntimeException::class, 'Truncated encrypted backup chunk payload.');
 
                 $plain = openssl_decrypt($cipherChunk, self::CIPHER, $key, OPENSSL_RAW_DATA, $iv, $tag);
-                if ($plain === false) {
-                    throw new RuntimeException('GCM authentication tag mismatch.');
-                }
+                throw_if($plain === false, RuntimeException::class, 'GCM authentication tag mismatch.');
 
                 fwrite($out, $plain);
             }
@@ -618,9 +602,7 @@ class SqliteBackupService
             ...(array) config('app.previous_keys', []),
         ], fn ($k): bool => is_string($k) && $k !== '');
 
-        if ($rawKeys === []) {
-            throw new RuntimeException('APP_KEY must be configured for encrypted SQLite backups.');
-        }
+        throw_if($rawKeys === [], RuntimeException::class, 'APP_KEY must be configured for encrypted SQLite backups.');
 
         $resolved = [];
         foreach ($rawKeys as $rawKey) {

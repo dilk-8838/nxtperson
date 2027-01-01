@@ -48,22 +48,12 @@ class CommercialPaymentPolicy
             return true;
         }
 
-        if ($payment->invoice?->supplier_organization_id) {
-            if ($user->supplierOrganizations()
-                ->where('supplier_organizations.id', $payment->invoice->supplier_organization_id)
-                ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
-                ->exists()) {
-                return true;
-            }
+        if ($user->isActiveInSupplier($payment->invoice?->supplier_organization_id)) {
+            return true;
         }
 
-        if ($payment->invoice?->fpo_organization_id) {
-            if ($user->fpoOrganizations()
-                ->where('fpo_organizations.id', $payment->invoice->fpo_organization_id)
-                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                ->exists()) {
-                return true;
-            }
+        if ($user->isActiveInFpo($payment->invoice?->fpo_organization_id)) {
+            return true;
         }
 
         if ($payment->invoice_id === null && $payment->purchaseOrder) {
@@ -94,13 +84,7 @@ class CommercialPaymentPolicy
         }
 
         if ($order->buyer_organization_id) {
-            return $order->buyerOrganization?->hasActiveMember($user, [
-                BuyerMember::ROLE_OWNER,
-                BuyerMember::ROLE_ADMIN,
-                BuyerMember::ROLE_MANAGER,
-                BuyerMember::ROLE_PROCUREMENT_OFFICER,
-                BuyerMember::ROLE_FINANCE_APPROVER,
-            ]) ?? false;
+            return $order->buyerOrganization?->hasActiveMember($user, BuyerMember::PAYMENT_ROLES) ?? false;
         }
 
         return (int) $order->buyer_id === (int) $user->id;
@@ -124,13 +108,7 @@ class CommercialPaymentPolicy
         }
 
         if ($invoice->purchaseOrder?->buyer_organization_id) {
-            return $invoice->purchaseOrder->buyerOrganization?->hasActiveMember($user, [
-                BuyerMember::ROLE_OWNER,
-                BuyerMember::ROLE_ADMIN,
-                BuyerMember::ROLE_MANAGER,
-                BuyerMember::ROLE_PROCUREMENT_OFFICER,
-                BuyerMember::ROLE_FINANCE_APPROVER,
-            ]) ?? false;
+            return $invoice->purchaseOrder->buyerOrganization?->hasActiveMember($user, BuyerMember::PAYMENT_ROLES) ?? false;
         }
 
         return (int) $invoice->buyer_id === (int) $user->id;
@@ -168,24 +146,12 @@ class CommercialPaymentPolicy
             return true;
         }
 
-        if ($payment->invoice?->supplier_organization_id) {
-            if ($user->supplierOrganizations()
-                ->where('supplier_organizations.id', $payment->invoice->supplier_organization_id)
-                ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_org', ['owner', 'manager'])
-                ->exists()) {
-                return true;
-            }
+        if ($user->isActiveInSupplier($payment->invoice?->supplier_organization_id, ['owner', 'manager'])) {
+            return true;
         }
 
-        if ($payment->invoice?->fpo_organization_id) {
-            if ($user->fpoOrganizations()
-                ->where('fpo_organizations.id', $payment->invoice->fpo_organization_id)
-                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])
-                ->exists()) {
-                return true;
-            }
+        if ($user->isActiveInFpo($payment->invoice?->fpo_organization_id, ['admin', 'ceo', 'board_director'])) {
+            return true;
         }
 
         if ($payment->invoice_id === null && $payment->purchaseOrder) {

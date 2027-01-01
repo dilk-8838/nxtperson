@@ -8,9 +8,10 @@ use App\Models\FpoOperationalException;
 use App\Models\FpoOperationAuditLog;
 use App\Models\FpoWeightment;
 use App\Notifications\WeightDiscrepancyNotification;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 
 class FpoWeightmentController extends Controller
 {
@@ -19,25 +20,11 @@ class FpoWeightmentController extends Controller
      */
     public function store(Request $request, FpoGateEntry $entry)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         $this->authorize('recordWeightment', $entry);
 
-        if (! in_array($entry->status, [
-            FpoGateEntry::STATUS_REGISTERED,
-            FpoGateEntry::STATUS_ENTERED,
-            FpoGateEntry::STATUS_WEIGHED,
-            FpoGateEntry::STATUS_SAMPLING_PENDING,
-            FpoGateEntry::STATUS_ON_HOLD,
-            FpoGateEntry::STATUS_QUARANTINED,
-        ], true)) {
-            throw ValidationException::withMessages([
-                'status' => "Cannot record weightment when gate entry is in '{$entry->status}' status.",
-            ]);
-        }
+        $this->assertWeighable($entry);
 
         $validated = $request->validate([
             'fpo_gate_entry_item_id' => 'nullable|exists:fpo_gate_entry_items,id',
@@ -54,80 +41,16 @@ class FpoWeightmentController extends Controller
             $belongsToEntry = FpoGateEntryItem::where('id', $validated['fpo_gate_entry_item_id'])
                 ->where('fpo_gate_entry_id', $entry->id)
                 ->exists();
-            if (! $belongsToEntry) {
-                throw ValidationException::withMessages([
-                    'fpo_gate_entry_item_id' => 'The selected gate entry line item does not belong to this gate entry.',
-                ]);
-            }
+            Reject::if(! $belongsToEntry, 'fpo_gate_entry_item_id', 'The selected gate entry line item does not belong to this gate entry.');
         }
 
-        $gross = (float) $validated['gross_weight'];
-        $tare = (float) $validated['tare_weight'];
-
-        if ($gross < $tare) {
-            throw ValidationException::withMessages([
-                'gross_weight' => 'Gross weight must be greater than or equal to Tare weight.',
-            ]);
-        }
-
-        $net = round($gross - $tare, 2);
-        if ($net < 0) {
-            throw ValidationException::withMessages([
-                'gross_weight' => 'Calculated net weight cannot be negative.',
-            ]);
-        }
-
-        // Validate operational limits in kg
-        $grossInKg = FpoWeightment::convertToKg($gross, $validated['unit']);
-        $minKg = (float) config('agritech.weighbridge.min_gross_weight_kg', 10.0);
-        $maxKg = (float) config('agritech.weighbridge.max_gross_weight_kg', 60000.0);
-
-        if ($grossInKg < $minKg || $grossInKg > $maxKg) {
-            throw ValidationException::withMessages([
-                'gross_weight' => "Gross weight of {$grossInKg} kg is outside acceptable operational limits ({$minKg} kg - {$maxKg} kg).",
-            ]);
-        }
-
-        // Reconcile with declared delivery quantity
-        $declaredInKg = FpoWeightment::convertToKg((float) $entry->declared_quantity, $entry->declared_unit);
-        $netInKg = FpoWeightment::convertToKg($net, $validated['unit']);
-
-        $discrepancyPercentage = 0;
-        if ($declaredInKg > 0) {
-            $discrepancyPercentage = round(abs($netInKg - $declaredInKg) / $declaredInKg * 100, 2);
-        }
-
-        $tolerancePercent = (float) config('agritech.weight_discrepancy_tolerance_percentage', 5.0);
-        $hasDiscrepancy = $discrepancyPercentage > $tolerancePercent;
-
-        $weightmentNumber = 'WM-'.date('Ymd').'-'.rand(1000, 9999);
+        ['gross' => $gross, 'tare' => $tare, 'net' => $net, 'variance' => $discrepancyPercentage, 'tolerance' => $tolerancePercent, 'flagged' => $hasDiscrepancy] = $this->measure($entry, $validated);
+        $weightmentNumber = ReferenceNumber::make('WM');
         $isManual = ($validated['measurement_method'] === 'manual');
 
-        $weightment = \App\Support\SqliteSerializedWrite::run(function () use (
-            $entry,
-            $validated,
-            $gross,
-            $tare,
-            $net,
-            $discrepancyPercentage,
-            $hasDiscrepancy,
-            $weightmentNumber,
-            $isManual,
-            $user
-        ) {
+        $weightment = \App\Support\SqliteSerializedWrite::run(function () use ($entry, $validated, $gross, $tare, $net, $discrepancyPercentage, $tolerancePercent, $hasDiscrepancy, $weightmentNumber, $isManual, $user) {
             $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
-            if (! in_array($lockedEntry->status, [
-                FpoGateEntry::STATUS_REGISTERED,
-                FpoGateEntry::STATUS_ENTERED,
-                FpoGateEntry::STATUS_WEIGHED,
-                FpoGateEntry::STATUS_SAMPLING_PENDING,
-                FpoGateEntry::STATUS_ON_HOLD,
-                FpoGateEntry::STATUS_QUARANTINED,
-            ], true)) {
-                throw ValidationException::withMessages([
-                    'status' => "Cannot record weightment when gate entry is in '{$lockedEntry->status}' status.",
-                ]);
-            }
+            $this->assertWeighable($lockedEntry);
             $previousStatus = $lockedEntry->status;
 
             $seq = $lockedEntry->weightments()->count() + 1;
@@ -147,7 +70,7 @@ class FpoWeightmentController extends Controller
                 'is_manual_entry' => $isManual,
                 'discrepancy_flag' => $hasDiscrepancy,
                 'discrepancy_percentage' => $discrepancyPercentage,
-                'discrepancy_reason' => $hasDiscrepancy ? "Variance of {$discrepancyPercentage}% exceeds allowable tolerance of ".config('agritech.weight_discrepancy_tolerance_percentage', 5.0).'%' : null,
+                'discrepancy_reason' => $hasDiscrepancy ? "Variance of {$discrepancyPercentage}% exceeds allowable tolerance of {$tolerancePercent}%" : null,
                 'discrepancy_resolved' => false,
                 'is_accepted' => true,
                 'notes' => $validated['notes'] ?? null,
@@ -155,25 +78,11 @@ class FpoWeightmentController extends Controller
                 'measured_at' => now(),
             ]);
 
-            // Update line item measured quantity
-            if (! empty($validated['fpo_gate_entry_item_id'])) {
-                $item = FpoGateEntryItem::find($validated['fpo_gate_entry_item_id']);
-                if ($item) {
-                    $item->update([
-                        'measured_net_quantity' => $net,
-                        'status' => FpoGateEntryItem::STATUS_WEIGHED,
-                    ]);
-                }
-            } else {
-                // If single item, update the first line item
-                $firstItem = $entry->items()->first();
-                if ($firstItem) {
-                    $firstItem->update([
-                        'measured_net_quantity' => $net,
-                        'status' => FpoGateEntryItem::STATUS_WEIGHED,
-                    ]);
-                }
-            }
+            // The weighed line, or the first one when the whole delivery was weighed together
+            $item = empty($validated['fpo_gate_entry_item_id'])
+                ? $entry->items()->first()
+                : FpoGateEntryItem::find($validated['fpo_gate_entry_item_id']);
+            $item?->update(['measured_net_quantity' => $net, 'status' => FpoGateEntryItem::STATUS_WEIGHED]);
 
             // Update entry status
             $lockedEntry->status = FpoGateEntry::STATUS_WEIGHED;
@@ -182,7 +91,7 @@ class FpoWeightmentController extends Controller
             // If discrepancy exceeds tolerance, create operational exception
             if ($hasDiscrepancy) {
                 FpoOperationalException::create([
-                    'exception_number' => 'EXC-'.date('Ymd').'-'.rand(1000, 9999),
+                    'exception_number' => ReferenceNumber::make('EXC'),
                     'fpo_organization_id' => $lockedEntry->fpo_organization_id,
                     'fpo_gate_entry_id' => $lockedEntry->id,
                     'fpo_gate_entry_item_id' => $validated['fpo_gate_entry_item_id'] ?? null,
@@ -228,25 +137,11 @@ class FpoWeightmentController extends Controller
      */
     public function reweigh(Request $request, FpoGateEntry $entry)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         $this->authorize('recordWeightment', $entry);
 
-        if (! in_array($entry->status, [
-            FpoGateEntry::STATUS_REGISTERED,
-            FpoGateEntry::STATUS_ENTERED,
-            FpoGateEntry::STATUS_WEIGHED,
-            FpoGateEntry::STATUS_SAMPLING_PENDING,
-            FpoGateEntry::STATUS_ON_HOLD,
-            FpoGateEntry::STATUS_QUARANTINED,
-        ], true)) {
-            throw ValidationException::withMessages([
-                'status' => "Cannot record weightment when gate entry is in '{$entry->status}' status.",
-            ]);
-        }
+        $this->assertWeighable($entry);
 
         $validated = $request->validate([
             'original_weightment_id' => 'required|exists:fpo_weightments,id',
@@ -263,58 +158,16 @@ class FpoWeightmentController extends Controller
             ->where('fpo_gate_entry_id', $entry->id)
             ->firstOrFail();
 
-        $gross = (float) $validated['gross_weight'];
-        $tare = (float) $validated['tare_weight'];
-
-        if ($gross < $tare) {
-            throw ValidationException::withMessages([
-                'gross_weight' => 'Gross weight must be greater than or equal to Tare weight.',
-            ]);
-        }
-
-        $net = round($gross - $tare, 2);
-        $grossInKg = FpoWeightment::convertToKg($gross, $validated['unit']);
-        $minKg = (float) config('agritech.weighbridge.min_gross_weight_kg', 10.0);
-        $maxKg = (float) config('agritech.weighbridge.max_gross_weight_kg', 60000.0);
-
-        if ($grossInKg < $minKg || $grossInKg > $maxKg) {
-            throw ValidationException::withMessages([
-                'gross_weight' => "Gross weight of {$grossInKg} kg is outside acceptable operational limits ({$minKg} kg - {$maxKg} kg).",
-            ]);
-        }
-
-        $declaredInKg = FpoWeightment::convertToKg((float) $entry->declared_quantity, $entry->declared_unit);
-        $netInKg = FpoWeightment::convertToKg($net, $validated['unit']);
-        $discrepancyPercentage = $declaredInKg > 0
-            ? round(abs($netInKg - $declaredInKg) / $declaredInKg * 100, 2)
-            : 0.0;
-        $tolerancePercent = (float) config('agritech.weight_discrepancy_tolerance_percentage', 5.0);
-        $hasDiscrepancy = $discrepancyPercentage > $tolerancePercent;
-
-        $weightmentNumber = 'WM-'.date('Ymd').'-'.rand(1000, 9999);
+        ['gross' => $gross, 'tare' => $tare, 'net' => $net, 'variance' => $discrepancyPercentage, 'tolerance' => $tolerancePercent, 'flagged' => $hasDiscrepancy] = $this->measure($entry, $validated);
+        $weightmentNumber = ReferenceNumber::make('WM');
         $isManual = ($validated['measurement_method'] === 'manual');
 
         $newWeightment = \App\Support\SqliteSerializedWrite::run(function () use ($prior, $entry, $validated, $gross, $tare, $net, $discrepancyPercentage, $hasDiscrepancy, $tolerancePercent, $weightmentNumber, $isManual, $user) {
             $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
-            if (! in_array($lockedEntry->status, [
-                FpoGateEntry::STATUS_REGISTERED,
-                FpoGateEntry::STATUS_ENTERED,
-                FpoGateEntry::STATUS_WEIGHED,
-                FpoGateEntry::STATUS_SAMPLING_PENDING,
-                FpoGateEntry::STATUS_ON_HOLD,
-                FpoGateEntry::STATUS_QUARANTINED,
-            ], true)) {
-                throw ValidationException::withMessages([
-                    'status' => "Cannot record weightment when gate entry is in '{$lockedEntry->status}' status.",
-                ]);
-            }
+            $this->assertWeighable($lockedEntry);
 
             $lockedPrior = FpoWeightment::where('id', $prior->id)->lockForUpdate()->firstOrFail();
-            if (! $lockedPrior->is_accepted) {
-                throw ValidationException::withMessages([
-                    'original_weightment_id' => 'Cannot reweigh a measurement that has already been superseded.',
-                ]);
-            }
+            Reject::if(! $lockedPrior->is_accepted, 'original_weightment_id', 'Cannot reweigh a measurement that has already been superseded.');
 
             // Mark prior measurement as superseded
             $lockedPrior->update(['is_accepted' => false]);
@@ -351,7 +204,7 @@ class FpoWeightmentController extends Controller
 
                 if (! $hasOpenDisc) {
                     FpoOperationalException::create([
-                        'exception_number' => 'EXC-'.date('Ymd').'-'.rand(1000, 9999),
+                        'exception_number' => ReferenceNumber::make('EXC'),
                         'fpo_organization_id' => $lockedEntry->fpo_organization_id,
                         'fpo_gate_entry_id' => $lockedEntry->id,
                         'exception_type' => FpoOperationalException::TYPE_WEIGHT_DISCREPANCY,
@@ -395,25 +248,54 @@ class FpoWeightmentController extends Controller
             ->with('success', "Reweighment #{$newWeightment->weightment_number} completed. Prior measurement preserved in audit history.");
     }
 
+    private function assertWeighable(FpoGateEntry $entry): void
+    {
+        Reject::if(! in_array($entry->status, [
+            FpoGateEntry::STATUS_REGISTERED,
+            FpoGateEntry::STATUS_ENTERED,
+            FpoGateEntry::STATUS_WEIGHED,
+            FpoGateEntry::STATUS_SAMPLING_PENDING,
+            FpoGateEntry::STATUS_ON_HOLD,
+            FpoGateEntry::STATUS_QUARANTINED,
+        ], true), 'status', "Cannot record weightment when gate entry is in '{$entry->status}' status.");
+    }
+
+    /**
+     * Net weight and how far it is from what the delivery declared.
+     *
+     * @return array{gross: float, tare: float, net: float, variance: float, tolerance: float, flagged: bool}
+     */
+    private function measure(FpoGateEntry $entry, array $validated): array
+    {
+        $gross = (float) $validated['gross_weight'];
+        $tare = (float) $validated['tare_weight'];
+        Reject::if($gross < $tare, 'gross_weight', 'Gross weight must be greater than or equal to Tare weight.');
+
+        $grossKg = FpoWeightment::convertToKg($gross, $validated['unit']);
+        $minKg = (float) config('agritech.weighbridge.min_gross_weight_kg', 10.0);
+        $maxKg = (float) config('agritech.weighbridge.max_gross_weight_kg', 60000.0);
+        Reject::if($grossKg < $minKg || $grossKg > $maxKg, 'gross_weight', "Gross weight of {$grossKg} kg is outside acceptable operational limits ({$minKg} kg - {$maxKg} kg).");
+
+        $net = round($gross - $tare, 2);
+        $netKg = FpoWeightment::convertToKg($net, $validated['unit']);
+        $declaredKg = FpoWeightment::convertToKg((float) $entry->declared_quantity, $entry->declared_unit);
+        $variance = $declaredKg > 0 ? round(abs($netKg - $declaredKg) / $declaredKg * 100, 2) : 0.0;
+        $tolerance = (float) config('agritech.weight_discrepancy_tolerance_percentage', 5.0);
+
+        return ['gross' => $gross, 'tare' => $tare, 'net' => $net, 'variance' => $variance, 'tolerance' => $tolerance, 'flagged' => $variance > $tolerance];
+    }
+
     /**
      * Resolve weight discrepancy with authorized explanation or override.
      */
     public function resolveDiscrepancy(Request $request, FpoGateEntry $entry, FpoWeightment $weightment)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
-
-        if ($user->isSuspended()) {
-            abort(403, 'Your account is suspended.');
-        }
+        $user = $this->getActiveUser();
+        abort_if($user->isSuspended(), 403, 'Your account is suspended.');
 
         $this->authorize('update', $entry);
 
-        if ((int) $weightment->fpo_gate_entry_id !== (int) $entry->id) {
-            abort(404);
-        }
+        abort_if((int) $weightment->fpo_gate_entry_id !== (int) $entry->id, 404);
 
         $validated = $request->validate([
             'resolution_reason' => 'required|string|max:500',
@@ -421,17 +303,13 @@ class FpoWeightmentController extends Controller
 
         \App\Support\SqliteSerializedWrite::run(function () use ($weightment, $entry, $validated, $user) {
             $lockedUser = \App\Models\User::whereKey($user->id)->firstOrFail();
-            if (! $lockedUser->isActive()) {
-                abort(403, 'Your account is not active.');
-            }
+            abort_unless($lockedUser->isActive(), 403, 'Your account is not active.');
 
             $lockedEntry = FpoGateEntry::where('id', $entry->id)->lockForUpdate()->firstOrFail();
             $orgApproved = \App\Models\FpoOrganization::where('id', $lockedEntry->fpo_organization_id)
                 ->where('verification_status', \App\Models\FpoOrganization::STATUS_APPROVED)
                 ->exists();
-            if (! $orgApproved) {
-                abort(403, 'FPO organization is not approved or is suspended.');
-            }
+            abort_unless($orgApproved, 403, 'FPO organization is not approved or is suspended.');
 
             if (! $lockedUser->isAdmin()) {
                 $isActiveAuthorized = $lockedUser->fpoOrganizations()
@@ -440,31 +318,14 @@ class FpoWeightmentController extends Controller
                     ->wherePivotIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::OPERATOR_ROLES)
                     ->exists();
 
-                if (! $isActiveAuthorized) {
-                    abort(403, 'Unauthorized or suspended FPO membership for discrepancy resolution.');
-                }
+                abort_unless($isActiveAuthorized, 403, 'Unauthorized or suspended FPO membership for discrepancy resolution.');
             }
 
             $lockedWeightment = FpoWeightment::where('id', $weightment->id)->lockForUpdate()->firstOrFail();
-            if ((int) $lockedWeightment->fpo_gate_entry_id !== (int) $lockedEntry->id) {
-                abort(404);
-            }
-
-            if (! $lockedWeightment->discrepancy_flag || ! $lockedWeightment->is_accepted) {
-                throw ValidationException::withMessages([
-                    'resolution_reason' => 'Only active weighment records with an open discrepancy can be resolved.',
-                ]);
-            }
-
-            if ($lockedWeightment->discrepancy_resolved) {
-                throw ValidationException::withMessages([
-                    'resolution_reason' => 'This weight discrepancy has already been resolved.',
-                ]);
-            }
-
-            if ((int) $lockedWeightment->created_by === (int) $lockedUser->id) {
-                abort(403, 'Separation of duties: the weighment recorder cannot resolve their own weight discrepancy.');
-            }
+            abort_if((int) $lockedWeightment->fpo_gate_entry_id !== (int) $lockedEntry->id, 404);
+            Reject::if(! $lockedWeightment->discrepancy_flag || ! $lockedWeightment->is_accepted, 'resolution_reason', 'Only active weighment records with an open discrepancy can be resolved.');
+            Reject::if($lockedWeightment->discrepancy_resolved, 'resolution_reason', 'This weight discrepancy has already been resolved.');
+            abort_if((int) $lockedWeightment->created_by === (int) $lockedUser->id, 403, 'Separation of duties: the weighment recorder cannot resolve their own weight discrepancy.');
 
             $exceptions = $lockedEntry->exceptions()
                 ->where('exception_type', FpoOperationalException::TYPE_WEIGHT_DISCREPANCY)
@@ -473,9 +334,7 @@ class FpoWeightmentController extends Controller
                 ->get();
 
             foreach ($exceptions as $exception) {
-                if ((int) $exception->created_by === (int) $lockedUser->id) {
-                    abort(403, 'Separation of duties: the exception creator cannot resolve their own discrepancy exception.');
-                }
+                abort_if((int) $exception->created_by === (int) $lockedUser->id, 403, 'Separation of duties: the exception creator cannot resolve their own discrepancy exception.');
             }
 
             $lockedWeightment->update([
@@ -536,9 +395,7 @@ class FpoWeightmentController extends Controller
 
         $this->authorize('view', $entry);
 
-        if ((int) $weightment->fpo_gate_entry_id !== (int) $entry->id) {
-            abort(404);
-        }
+        abort_if((int) $weightment->fpo_gate_entry_id !== (int) $entry->id, 404);
 
         $entry->load(['fpoOrganization', 'farmer', 'sourceProduceLot', 'purchaseOrder']);
         $weightment->load(['gateEntryItem', 'originalWeightment', 'resolver', 'creator']);

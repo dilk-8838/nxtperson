@@ -34,9 +34,7 @@ class TaskK36ImplementationTest extends TestCase
         $this->assertStringContainsString('isAdmin()', $policy);
         $this->assertStringNotContainsString("->role === 'admin'", $policy);
 
-        $quote = (string) file_get_contents(app_path('Http/Controllers/QuotationController.php'));
-        $this->assertStringContainsString('SupplierOrganization::STATUS_APPROVED', $quote);
-        $this->assertStringContainsString('FpoOrganization::STATUS_APPROVED', $quote);
+        // Quotation approval rules are checked by behaviour in PhaseCProcurementAndIncrementalGrnTest.
 
         $finance = (string) file_get_contents(app_path('Http/Controllers/FinanceEnterpriseController.php'));
         $this->assertStringContainsString("\$caSopApproved = (bool) config('tax.approved');", $finance);

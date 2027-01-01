@@ -8,7 +8,10 @@ use App\Models\FpoGateExit;
 use App\Models\FpoOperationAuditLog;
 use App\Models\PurchaseOrder;
 use App\Models\Shipment;
+use App\Policies\FpoGateEntryPolicy;
 use App\Services\PurchaseOrderLifecycleService;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -30,12 +33,7 @@ class FpoGateExitController extends Controller
 
         [$currentUser, $organization] = $this->getFpoContext();
 
-        if (! $user->isAdmin() && ! $user->fpoOrganizations()
-            ->where('fpo_organizations.id', $organization->id)
-            ->wherePivotIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::OPERATOR_ROLES)
-            ->exists()) {
-            abort(403, 'Unauthorized FPO role for gate exit authorization.');
-        }
+        abort_unless($user->isAdmin() || $user->isActiveInFpo($organization->id, FpoGateEntryPolicy::OPERATOR_ROLES), 403, 'Unauthorized FPO role for gate exit authorization.');
 
         $query = FpoGateExit::with(['fpoOrganization', 'gateEntry', 'purchaseOrder.buyer', 'authorizer', 'recorder'])
             ->orderBy('id', 'desc');
@@ -85,12 +83,7 @@ class FpoGateExitController extends Controller
 
         [$currentUser, $organization] = $this->getFpoContext();
 
-        if (! $user->isAdmin() && ! $user->fpoOrganizations()
-            ->where('fpo_organizations.id', $organization->id)
-            ->wherePivotIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::OPERATOR_ROLES)
-            ->exists()) {
-            abort(403, 'Unauthorized FPO role for gate exit authorization.');
-        }
+        abort_unless($user->isAdmin() || $user->isActiveInFpo($organization->id, FpoGateEntryPolicy::OPERATOR_ROLES), 403, 'Unauthorized FPO role for gate exit authorization.');
 
         $gateEntryId = $request->input('gate_entry_id');
         $gateEntry = $gateEntryId ? FpoGateEntry::find($gateEntryId) : null;
@@ -114,19 +107,11 @@ class FpoGateExitController extends Controller
      */
     public function store(Request $request)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         [$currentUser, $organization] = $this->getFpoContext();
 
-        if (! $user->isAdmin() && ! $user->fpoOrganizations()
-            ->where('fpo_organizations.id', $organization->id)
-            ->wherePivotIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::OPERATOR_ROLES)
-            ->exists()) {
-            abort(403, 'Unauthorized FPO role for gate exit authorization.');
-        }
+        abort_unless($user->isAdmin() || $user->isActiveInFpo($organization->id, FpoGateEntryPolicy::OPERATOR_ROLES), 403, 'Unauthorized FPO role for gate exit authorization.');
 
         $validated = $request->validate([
             'movement_type' => 'required|string|in:order_dispatch,transfer,return_rejected,empty_exit',
@@ -144,23 +129,15 @@ class FpoGateExitController extends Controller
         // Always verify purchase order ownership whenever attached, regardless of movement type
         if (! empty($validated['purchase_order_id'])) {
             $attachedOrder = PurchaseOrder::findOrFail($validated['purchase_order_id']);
-            if (! $user->isAdmin() && (int) $attachedOrder->fpo_organization_id !== (int) $organization->id) {
-                abort(403, 'Purchase Order does not belong to your FPO organization.');
-            }
+            abort_if(! $user->isAdmin() && (int) $attachedOrder->fpo_organization_id !== (int) $organization->id, 403, 'Purchase Order does not belong to your FPO organization.');
         }
 
         // Purchase Order Dispatch Checks
         if ($validated['movement_type'] === FpoGateExit::MOVEMENT_ORDER_DISPATCH) {
-            if (empty($validated['purchase_order_id'])) {
-                throw ValidationException::withMessages([
-                    'purchase_order_id' => 'A valid Purchase Order reference is required for commercial order dispatch.',
-                ]);
-            }
+            Reject::if(empty($validated['purchase_order_id']), 'purchase_order_id', 'A valid Purchase Order reference is required for commercial order dispatch.');
 
             $order = PurchaseOrder::findOrFail($validated['purchase_order_id']);
-            if (! $user->isAdmin() && (int) $order->fpo_organization_id !== (int) $organization->id) {
-                abort(403, 'Purchase Order does not belong to your FPO organization.');
-            }
+            abort_if(! $user->isAdmin() && (int) $order->fpo_organization_id !== (int) $organization->id, 403, 'Purchase Order does not belong to your FPO organization.');
 
             // Disallow dispatch of unconfirmed, rejected, expired, or cancelled order
             if (in_array($order->status, [
@@ -186,29 +163,19 @@ class FpoGateExitController extends Controller
             $requestedKg = $inventoryService->toCanonicalKg((float) $validated['dispatched_quantity'], (string) $validated['unit']);
             $remainingKg = max(0.0, round($orderCanonicalKg - $alreadyDispatchedKg, 4));
 
-            if ($requestedKg > ($remainingKg + 0.01)) {
-                throw ValidationException::withMessages([
-                    'dispatched_quantity' => "Dispatched quantity ({$requestedKg} kg) exceeds remaining authorized order volume ({$remainingKg} kg).",
-                ]);
-            }
+            Reject::if($requestedKg > ($remainingKg + 0.01), 'dispatched_quantity', fn () => "Dispatched quantity ({$requestedKg} kg) exceeds remaining authorized order volume ({$remainingKg} kg).");
         }
 
         // Gate Entry checks if attached
         if (! empty($validated['fpo_gate_entry_id'])) {
             $gateEntry = FpoGateEntry::findOrFail($validated['fpo_gate_entry_id']);
-            if (! $user->isAdmin() && (int) $gateEntry->fpo_organization_id !== (int) $organization->id) {
-                abort(403, 'Gate entry does not belong to your FPO organization.');
-            }
+            abort_if(! $user->isAdmin() && (int) $gateEntry->fpo_organization_id !== (int) $organization->id, 403, 'Gate entry does not belong to your FPO organization.');
 
             // If entry is vehicle delivery, cannot exit if already exited
-            if ($gateEntry->status === FpoGateEntry::STATUS_EXITED) {
-                throw ValidationException::withMessages([
-                    'fpo_gate_entry_id' => "Gate Entry #{$gateEntry->entry_number} vehicle has already exited premises.",
-                ]);
-            }
+            Reject::if($gateEntry->status === FpoGateEntry::STATUS_EXITED, 'fpo_gate_entry_id', fn () => "Gate Entry #{$gateEntry->entry_number} vehicle has already exited premises.");
         }
 
-        $exitNumber = 'EXIT-'.date('Ymd').'-'.rand(1000, 9999);
+        $exitNumber = ReferenceNumber::make('EXIT');
 
         $exit = DB::transaction(function () use ($organization, $validated, $exitNumber, $user) {
             $exit = FpoGateExit::create([
@@ -271,10 +238,7 @@ class FpoGateExitController extends Controller
      */
     public function confirmActualExit(Request $request, FpoGateExit $exit)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         $this->authorize('confirmHandover', $exit);
 
@@ -337,10 +301,7 @@ class FpoGateExitController extends Controller
      */
     public function confirmHandover(Request $request, FpoGateExit $exit)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         $this->authorize('confirmHandover', $exit);
 

@@ -104,7 +104,7 @@
 
         @if($order->status === 'pending_confirmation' && ($isSellerParty || $user->isAdmin()))
             <div class="bg-white rounded-2xl border border-amber-300 p-6 shadow-xs space-y-4">
-                <h3 class="text-sm font-bold text-[#0c365b]">Seller Order Confirmation Required (SLA Expires: {{ $order->expires_at?->format('d M Y') ?? '7 Days' }})</h3>
+                <h3 class="text-sm font-bold text-[#0c365b]">Seller Order Confirmation Required (SLA Expires: {{ $order->expires_at?->format('d M Y') ?? 'not set' }})</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <form action="{{ route('orders.accept', $order->id) }}" method="POST" class="space-y-2">
                         @csrf

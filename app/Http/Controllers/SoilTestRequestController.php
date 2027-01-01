@@ -115,36 +115,7 @@ class SoilTestRequestController extends Controller
      */
     public function show(Request $request, SoilTestRequest $soilTestRequest)
     {
-        $hasValidToken = app(\App\Services\TrackingTokenService::class)->isValidRequest(
-            $request,
-            'soil',
-            (string) $soilTestRequest->id,
-            (int) ($soilTestRequest->tracking_token_generation ?? 1)
-        );
-
-        if (! $hasValidToken) {
-            $user = Auth::user();
-            if ($user && $user->isSuspended()) {
-                abort(403, 'Your account is suspended.');
-            }
-            $isOwner = $user
-                && (int) $user->id === (int) $soilTestRequest->farmer_id
-                && $user->phone === $soilTestRequest->phone;
-            $isScopedStaff = $user && $this->isAssignedOfficerOrOrgAdmin($user, $soilTestRequest->assigned_officer_id, $soilTestRequest->organization_type, $soilTestRequest->organization_id);
-            $isAdmin = $user && $user->isAdmin();
-
-            if (! $isOwner && ! $isScopedStaff && ! $isAdmin) {
-                abort(403, 'A valid signed tracking token or authorized account is required to view this soil test request.');
-            }
-
-            if ($isAdmin) {
-                Log::info('audit.soil.admin_view', [
-                    'admin_id' => $user->id,
-                    'soil_test_request_id' => $soilTestRequest->id,
-                    'request_number' => $soilTestRequest->request_number,
-                ]);
-            }
-        }
+        $this->authorizeTracking($request, $soilTestRequest, 'audit.soil.admin_view');
 
         return view('pages.soil-test-detail', [
             'soilTestRequest' => $soilTestRequest,
@@ -164,40 +135,9 @@ class SoilTestRequestController extends Controller
      */
     public function downloadReport(Request $request, SoilTestRequest $soilTestRequest)
     {
-        $hasValidToken = app(\App\Services\TrackingTokenService::class)->isValidRequest(
-            $request,
-            'soil',
-            (string) $soilTestRequest->id,
-            (int) ($soilTestRequest->tracking_token_generation ?? 1)
-        );
+        $this->authorizeTracking($request, $soilTestRequest, 'audit.soil.admin_download');
 
-        if (! $hasValidToken) {
-            $user = Auth::user();
-            if ($user && $user->isSuspended()) {
-                abort(403, 'Your account is suspended.');
-            }
-            $isOwner = $user
-                && (int) $user->id === (int) $soilTestRequest->farmer_id
-                && $user->phone === $soilTestRequest->phone;
-            $isScopedStaff = $user && $this->isAssignedOfficerOrOrgAdmin($user, $soilTestRequest->assigned_officer_id, $soilTestRequest->organization_type, $soilTestRequest->organization_id);
-            $isAdmin = $user && $user->isAdmin();
-
-            if (! $isOwner && ! $isScopedStaff && ! $isAdmin) {
-                abort(403, 'Unauthorized to download this soil health card.');
-            }
-
-            if ($isAdmin) {
-                Log::info('audit.soil.admin_download', [
-                    'admin_id' => $user->id,
-                    'soil_test_request_id' => $soilTestRequest->id,
-                    'request_number' => $soilTestRequest->request_number,
-                ]);
-            }
-        }
-
-        if (! in_array($soilTestRequest->status, [SoilTestRequest::STATUS_REPORT_AVAILABLE, SoilTestRequest::STATUS_COMPLETED], true)) {
-            abort(404, 'Soil health card report is not yet available.');
-        }
+        abort_unless(in_array($soilTestRequest->status, [SoilTestRequest::STATUS_REPORT_AVAILABLE, SoilTestRequest::STATUS_COMPLETED], true), 404, 'Soil health card report is not yet available.');
 
         $content = implode("\n", [
             'NxtPerson Agritech — Digital Soil Health Card',
@@ -213,5 +153,31 @@ class SoilTestRequestController extends Controller
             'Content-Type' => 'text/plain; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="soil-health-card-'.$soilTestRequest->request_number.'.txt"',
         ]);
+    }
+
+    /**
+     * Open to whoever holds the private link, the farmer, the assigned staff, and administrators (whose access is logged).
+     */
+    private function authorizeTracking(Request $request, SoilTestRequest $soilTestRequest, string $auditEvent): void
+    {
+        $generation = (int) ($soilTestRequest->tracking_token_generation ?? 1);
+        if (app(\App\Services\TrackingTokenService::class)->isValidRequest($request, 'soil', (string) $soilTestRequest->id, $generation)) {
+            return;
+        }
+
+        $user = Auth::user();
+        abort_if($user?->isSuspended(), 403, 'Your account is suspended.');
+
+        $isOwner = $user && (int) $user->id === (int) $soilTestRequest->farmer_id && $user->phone === $soilTestRequest->phone;
+        $isScopedStaff = $user && $this->isAssignedOfficerOrOrgAdmin($user, $soilTestRequest->assigned_officer_id, $soilTestRequest->organization_type, $soilTestRequest->organization_id);
+        abort_unless($isOwner || $isScopedStaff || $user?->isAdmin(), 403, 'A valid signed tracking token or authorized account is required to view this soil test request.');
+
+        if ($user->isAdmin()) {
+            Log::info($auditEvent, [
+                'admin_id' => $user->id,
+                'soil_test_request_id' => $soilTestRequest->id,
+                'request_number' => $soilTestRequest->request_number,
+            ]);
+        }
     }
 }

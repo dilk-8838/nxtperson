@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ReferenceNumber;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -68,7 +69,7 @@ class SoilTestRequest extends Model
 
     public static function generateRequestNumber(): string
     {
-        return 'STR-'.date('Ymd').'-'.strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+        return ReferenceNumber::make('STR');
     }
 
     public function getStatusLabelAttribute(): string

@@ -12,6 +12,8 @@ use App\Models\RfqInvitation;
 use App\Models\SupplierOrganization;
 use App\Models\User;
 use App\Notifications\RfqCreatedNotification;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -60,16 +62,12 @@ class RfqController extends Controller
     public function create(Request $request)
     {
         $user = $this->getActiveUser();
-        if (! $user->isBuyer() && ! $user->isAdmin()) {
-            abort(403, 'Buyer account required to create RFQs.');
-        }
+        abort_if(! $user->isBuyer() && ! $user->isAdmin(), 403, 'Buyer account required to create RFQs.');
 
         $requirement = null;
         if ($request->filled('requirement_id')) {
             $requirement = ProcurementRequirement::findOrFail($request->input('requirement_id'));
-            if (! $user->isAdmin() && (int) $requirement->buyer_id !== (int) $user->id) {
-                abort(403, 'You do not own the referenced procurement requirement.');
-            }
+            abort_if(! $user->isAdmin() && (int) $requirement->buyer_id !== (int) $user->id, 403, 'You do not own the referenced procurement requirement.');
         }
 
         $produceLot = null;
@@ -113,9 +111,7 @@ class RfqController extends Controller
     public function store(Request $request)
     {
         $user = $this->getActiveUser();
-        if (! $user->isBuyer() && ! $user->isAdmin()) {
-            abort(403, 'Buyer account required to create RFQs.');
-        }
+        abort_if(! $user->isBuyer() && ! $user->isAdmin(), 403, 'Buyer account required to create RFQs.');
 
         $validated = $request->validate([
             'title' => 'required|string|max:200',
@@ -137,7 +133,7 @@ class RfqController extends Controller
             'invited_sellers.*' => 'string',
         ]);
 
-        $rfqNumber = 'RFQ-'.date('Ymd').'-'.rand(1000, 9999);
+        $rfqNumber = ReferenceNumber::make('RFQ');
 
         $rfq = \App\Support\SqliteSerializedWrite::run(function () use ($user, $validated, $rfqNumber) {
             $lockedRequirement = null;
@@ -146,15 +142,8 @@ class RfqController extends Controller
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                if (! $user->isAdmin() && (int) $lockedRequirement->buyer_id !== (int) $user->id) {
-                    abort(403, 'You do not own the referenced procurement requirement.');
-                }
-
-                if ($lockedRequirement->status !== ProcurementRequirement::STATUS_OPEN) {
-                    throw ValidationException::withMessages([
-                        'procurement_requirement_id' => ['Only open procurement requirements can be converted into an RFQ.'],
-                    ]);
-                }
+                abort_if(! $user->isAdmin() && (int) $lockedRequirement->buyer_id !== (int) $user->id, 403, 'You do not own the referenced procurement requirement.');
+                Reject::if($lockedRequirement->status !== ProcurementRequirement::STATUS_OPEN, 'procurement_requirement_id', 'Only open procurement requirements can be converted into an RFQ.');
             }
 
             $rfq = Rfq::create([
@@ -188,11 +177,7 @@ class RfqController extends Controller
             if (! empty($validated['invited_sellers'])) {
                 foreach ($validated['invited_sellers'] as $target) {
                     $parts = explode(':', $target);
-                    if (count($parts) !== 2) {
-                        throw ValidationException::withMessages([
-                            'invited_sellers' => ['Invalid seller invitation format.'],
-                        ]);
-                    }
+                    Reject::if(count($parts) !== 2, 'invited_sellers', 'Invalid seller invitation format.');
 
                     [$type, $id] = $parts;
                     $targetId = (int) $id;
@@ -206,23 +191,17 @@ class RfqController extends Controller
 
                     if ($type === 'farmer') {
                         $farmer = User::where('id', $targetId)->where('role', 'farmer')->where('status', 'active')->first();
-                        if (! $farmer) {
-                            throw ValidationException::withMessages(['invited_sellers' => ['Selected farmer recipient is invalid or inactive.']]);
-                        }
+                        Reject::if(! $farmer, 'invited_sellers', 'Selected farmer recipient is invalid or inactive.');
                         $inv['recipient_user_id'] = $farmer->id;
                         $recipientUser = $farmer;
                     } elseif ($type === 'supplier') {
                         $org = SupplierOrganization::where('id', $targetId)->where('verification_status', SupplierOrganization::STATUS_APPROVED)->first();
-                        if (! $org) {
-                            throw ValidationException::withMessages(['invited_sellers' => ['Selected supplier organization is invalid or unapproved.']]);
-                        }
+                        Reject::if(! $org, 'invited_sellers', 'Selected supplier organization is invalid or unapproved.');
                         $inv['supplier_organization_id'] = $org->id;
                         $recipientUser = $org->primaryContact();
                     } elseif ($type === 'fpo') {
                         $fpo = FpoOrganization::where('id', $targetId)->where('verification_status', FpoOrganization::STATUS_APPROVED)->first();
-                        if (! $fpo) {
-                            throw ValidationException::withMessages(['invited_sellers' => ['Selected FPO organization is invalid or unapproved.']]);
-                        }
+                        Reject::if(! $fpo, 'invited_sellers', 'Selected FPO organization is invalid or unapproved.');
                         $inv['fpo_organization_id'] = $fpo->id;
                         $recipientUser = $fpo->primaryContact();
                     } else {
@@ -237,7 +216,7 @@ class RfqController extends Controller
                 }
             }
 
-            if (! empty($pendingNotifications)) {
+            if ($pendingNotifications !== []) {
                 DB::afterCommit(function () use ($pendingNotifications, $rfq, $user): void {
                     foreach ($pendingNotifications as $recipientUser) {
                         $recipientUser->notify(new RfqCreatedNotification($rfq, $user));

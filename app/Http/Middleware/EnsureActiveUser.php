@@ -17,9 +17,7 @@ class EnsureActiveUser
     {
         $user = $request->user();
 
-        if ($user && $user->isSuspended()) {
-            abort(403, 'Your account has been suspended by administration. Please contact support.');
-        }
+        abort_if($user && $user->isSuspended(), 403, 'Your account has been suspended by administration. Please contact support.');
 
         return $next($request);
     }

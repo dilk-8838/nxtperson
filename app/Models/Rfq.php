@@ -152,11 +152,7 @@ class Rfq extends Model
             ->where('fpo_organizations.verification_status', FpoOrganization::STATUS_APPROVED)
             ->pluck('fpo_organizations.id')
             ->all();
-        if (! empty($fpoOrgIds) && $this->invitations()->whereIn('fpo_organization_id', $fpoOrgIds)->exists()) {
-            return true;
-        }
-
-        return false;
+        return ! empty($fpoOrgIds) && $this->invitations()->whereIn('fpo_organization_id', $fpoOrgIds)->exists();
     }
 
     public function scopeVisibleToSeller(Builder $query, User $user): Builder

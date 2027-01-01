@@ -17,12 +17,7 @@
             <a href="{{ route('fpo.reports.print', $entry->id) }}" target="_blank" rel="noopener noreferrer"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-[#f6f7f9] border border-[#d6d9de] transition">
                 <x-icon name="printer" class="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Print View</span>
-            </a>
-            <a href="{{ route('fpo.reports.pdf', $entry->id) }}"
-                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition">
-                <x-icon name="file-text" class="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Download Official PDF</span>
+                <span>Print / Save as PDF</span>
             </a>
         </div>
     </div>
@@ -38,7 +33,7 @@
                     </div>
                     <div class="text-sm font-bold text-slate-800 mt-1">{{ $entry->fpoOrganization->name }}</div>
                     <div class="text-xs text-slate-600">{{ $entry->fpoOrganization->registered_address ?? 'APMC Compound' }}, {{ $entry->fpoOrganization->district }}, Gujarat</div>
-                    <div class="text-[11px] text-slate-500">Registration # {{ $entry->fpoOrganization->registration_number ?? 'U01100GJ2023PTC140221' }} &bull; Phone: {{ $entry->fpoOrganization->contact_phone ?? 'N/A' }}</div>
+                    <div class="text-[11px] text-slate-500">Registration # {{ $entry->fpoOrganization->registration_number ?? '—' }} &bull; Phone: {{ $entry->fpoOrganization->contact_phone ?? 'N/A' }}</div>
                 </div>
                 <div class="sm:text-right">
                     <span class="inline-block px-3 py-1 rounded bg-slate-100 border border-slate-300 font-mono font-bold text-xs text-slate-800">

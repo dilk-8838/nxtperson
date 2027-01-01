@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\NamesSeller;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class PurchaseOrder extends Model
 {
-    use HasFactory;
+    use HasFactory, NamesSeller;
 
     public const STATUS_PENDING_CONFIRMATION = 'pending_confirmation';
 
@@ -195,19 +196,6 @@ class PurchaseOrder extends Model
     public function statusLogs(): HasMany
     {
         return $this->hasMany(PurchaseOrderStatusLog::class, 'purchase_order_id')->orderBy('created_at', 'asc');
-    }
-
-    public function getSellerDisplayName(): string
-    {
-        if ($this->seller_type === 'supplier' && $this->supplierOrganization) {
-            return $this->supplierOrganization->name;
-        }
-
-        if ($this->seller_type === 'fpo' && $this->fpoOrganization) {
-            return $this->fpoOrganization->name;
-        }
-
-        return $this->sellerUser?->name ?? 'Direct Producer';
     }
 
     public function getOrderNumberAttribute(): string

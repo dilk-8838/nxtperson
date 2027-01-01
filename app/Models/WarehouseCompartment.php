@@ -66,15 +66,11 @@ class WarehouseCompartment extends Model
                 return;
             }
 
-            if ($compartment->exists && (int) $compartment->parent_id === (int) $compartment->id) {
-                throw new InvalidArgumentException('A compartment cannot be its own parent.');
-            }
+            throw_if($compartment->exists && (int) $compartment->parent_id === (int) $compartment->id, InvalidArgumentException::class, 'A compartment cannot be its own parent.');
 
             $parent = self::findOrFail($compartment->parent_id);
 
-            if ((int) $parent->warehouse_id !== (int) $compartment->warehouse_id) {
-                throw new InvalidArgumentException('Parent compartment must belong to the same warehouse.');
-            }
+            throw_if((int) $parent->warehouse_id !== (int) $compartment->warehouse_id, InvalidArgumentException::class, 'Parent compartment must belong to the same warehouse.');
 
             $parentLevel = self::HIERARCHY_LEVELS[$parent->type] ?? 0;
             $childLevel = self::HIERARCHY_LEVELS[$compartment->type] ?? 0;
@@ -87,9 +83,7 @@ class WarehouseCompartment extends Model
                 $ancestor = $parent;
                 $visited = [(int) $compartment->id];
                 while ($ancestor !== null) {
-                    if (in_array((int) $ancestor->id, $visited, true)) {
-                        throw new InvalidArgumentException('Circular compartment hierarchy detected.');
-                    }
+                    throw_if(in_array((int) $ancestor->id, $visited, true), InvalidArgumentException::class, 'Circular compartment hierarchy detected.');
                     $visited[] = (int) $ancestor->id;
                     $ancestor = $ancestor->parent_id ? self::find($ancestor->parent_id) : null;
                 }

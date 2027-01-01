@@ -7,6 +7,7 @@ use App\Models\Advisory;
 use App\Models\Crop;
 use App\Services\Advisory\CropAdvisoryEngineInterface;
 use App\Support\DemoMode;
+use App\Support\ReferenceNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -99,7 +100,7 @@ class AdvisoryController extends Controller
         $diagnosis = $this->advisoryEngine->diagnose($cropSlug, $symptomKey, $imagePath);
 
         // Generate clean ticket number
-        $ticketNumber = 'NX-'.strtoupper(substr($cropSlug, 0, 3)).'-'.date('Ymd').'-'.rand(1000, 9999);
+        $ticketNumber = ReferenceNumber::make('NX-'.strtoupper(substr($cropSlug, 0, 3)));
 
         // Farmer identity (from authenticated session or explicit input; demo defaults only in non-prod demo mode)
         $farmerName = $user ? $user->name : ($request->input('farmer_name') ?: ($isDemoAllowed ? 'Suresh Patel (Demo Farmer)' : null));
@@ -121,7 +122,7 @@ class AdvisoryController extends Controller
             'ai_diagnosis_title' => $isAiAvailable ? $diagnosis['title'] : 'Pending Agronomist Review (AI Unavailable)',
             'ai_diagnosis_description' => $diagnosis['description'],
             'ai_recommended_solution' => $isAiAvailable ? $diagnosis['solution'] : 'Automated recommendation unavailable; case queued for authorized agronomist review.',
-            'ai_confidence' => $isAiAvailable ? ($diagnosis['confidence'] ?? '94% Confidence') : 'N/A (Pending Review)',
+            'ai_confidence' => $isAiAvailable ? ($diagnosis['confidence'] ?? 'Not stated') : 'N/A (Pending Review)',
             'status' => $isAiAvailable ? 'ai_analyzed' : 'pending_agronomist',
             'assigned_agronomist' => null,
             'agronomist_notes' => null,
@@ -156,9 +157,7 @@ class AdvisoryController extends Controller
 
         if (! $hasValidToken) {
             $user = Auth::user();
-            if ($user && $user->isSuspended()) {
-                abort(403, 'Your account is suspended.');
-            }
+            abort_if($user && $user->isSuspended(), 403, 'Your account is suspended.');
             $isOwner = $user && (
                 $advisory->farmer_id !== null
                     ? (int) $advisory->farmer_id === (int) $user->id
@@ -167,9 +166,7 @@ class AdvisoryController extends Controller
             $isScopedStaff = $user && $this->isAssignedOfficerOrOrgAdmin($user, $advisory->assigned_officer_id, $advisory->organization_type, $advisory->organization_id);
             $isAdmin = $user && $user->isAdmin();
 
-            if (! $isOwner && ! $isScopedStaff && ! $isAdmin) {
-                abort(403, 'A valid signed tracking token or authorized account is required to view this advisory.');
-            }
+            abort_if(! $isOwner && ! $isScopedStaff && ! $isAdmin, 403, 'A valid signed tracking token or authorized account is required to view this advisory.');
 
             if ($isAdmin) {
                 Log::info('audit.advisory.admin_view', [
@@ -191,9 +188,7 @@ class AdvisoryController extends Controller
     public function escalate(Request $request, string $ticketNumber)
     {
         $user = Auth::user() ?? abort(401, 'Authentication required to escalate an advisory.');
-        if ($user->isSuspended()) {
-            abort(403, 'Your account is suspended.');
-        }
+        abort_if($user->isSuspended(), 403, 'Your account is suspended.');
 
         $advisory = Advisory::where('ticket_number', $ticketNumber)->firstOrFail();
 
@@ -203,9 +198,7 @@ class AdvisoryController extends Controller
         $isScopedStaff = $this->isAssignedOfficerOrOrgAdmin($user, $advisory->assigned_officer_id, $advisory->organization_type, $advisory->organization_id);
         $isAdmin = $user->isAdmin();
 
-        if (! $isOwner && ! $isScopedStaff && ! $isAdmin) {
-            abort(403, 'You are not authorized to escalate this advisory ticket.');
-        }
+        abort_if(! $isOwner && ! $isScopedStaff && ! $isAdmin, 403, 'You are not authorized to escalate this advisory ticket.');
 
         if (! in_array($advisory->status, ['ai_analyzed', 'analyzed'], true)) {
             return redirect()->route('advisory.show', $advisory->ticket_number)

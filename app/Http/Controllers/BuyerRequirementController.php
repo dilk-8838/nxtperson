@@ -6,6 +6,7 @@ use App\Models\Crop;
 use App\Models\ProcurementRequirement;
 use App\Models\ProductCategory;
 use App\Models\User;
+use App\Support\ReferenceNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -21,9 +22,7 @@ class BuyerRequirementController extends Controller
             return $user;
         }
 
-        if (! $user) {
-            abort(401, 'Unauthenticated.');
-        }
+        abort_unless($user, 401, 'Unauthenticated.');
 
         abort(403, 'Access restricted to buyer accounts.');
     }
@@ -95,7 +94,7 @@ class BuyerRequirementController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
-        $reqNumber = 'REQ-'.date('Ymd').'-'.rand(1000, 9999);
+        $reqNumber = ReferenceNumber::make('REQ');
 
         $requirement = ProcurementRequirement::create([
             'requirement_number' => $reqNumber,
@@ -127,9 +126,7 @@ class BuyerRequirementController extends Controller
     {
         $buyer = $this->getBuyerUser();
 
-        if ($requirement->buyer_id !== $buyer->id && ! $buyer->isAdmin()) {
-            abort(403, 'Unauthorized access to another buyer\'s procurement requirement.');
-        }
+        abort_if($requirement->buyer_id !== $buyer->id && ! $buyer->isAdmin(), 403, 'Unauthorized access to another buyer\'s procurement requirement.');
 
         $requirement->load(['crop', 'rfqs.quotations', 'rfqs.invitations']);
 
@@ -143,9 +140,7 @@ class BuyerRequirementController extends Controller
     {
         $buyer = $this->getBuyerUser();
 
-        if ($requirement->buyer_id !== $buyer->id && ! $buyer->isAdmin()) {
-            abort(403, 'Unauthorized.');
-        }
+        abort_if($requirement->buyer_id !== $buyer->id && ! $buyer->isAdmin(), 403, 'Unauthorized.');
 
         $requirement->update(['status' => ProcurementRequirement::STATUS_CANCELLED]);
 

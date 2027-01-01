@@ -8,7 +8,7 @@ use App\Models\ProduceLot;
 use App\Models\ProduceReservation;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
-use Illuminate\Support\Facades\DB;
+use App\Support\Reject;
 use Illuminate\Validation\ValidationException;
 
 class ProduceInventoryService
@@ -93,11 +93,7 @@ class ProduceInventoryService
             $lot->save();
         } elseif ($productId !== null) {
             $product = Product::where('id', $productId)->lockForUpdate()->firstOrFail();
-            if ((float) $product->stock_quantity < $quantity) {
-                throw ValidationException::withMessages([
-                    $errorKey => ["Product '{$product->name}' has insufficient inventory ({$product->stock_quantity} available, {$quantity} requested)."],
-                ]);
-            }
+            Reject::if((float) $product->stock_quantity < $quantity, $errorKey, fn () => "Product '{$product->name}' has insufficient inventory ({$product->stock_quantity} available, {$quantity} requested).");
 
             $product->stock_quantity = max(0, round((float) $product->stock_quantity - $quantity, 2));
             if ($product->stock_quantity <= 0) {
@@ -227,11 +223,7 @@ class ProduceInventoryService
         if ($produceLotId !== null) {
             $lot = ProduceLot::where('id', $produceLotId)->lockForUpdate()->first();
             if ($lot) {
-                if ((float) $lot->available_quantity_kg + 0.001 < $reversedQtyKg) {
-                    throw ValidationException::withMessages([
-                        'reversal' => 'Cannot reverse intake posting: posted stock has already been reserved or sold.',
-                    ]);
-                }
+                Reject::if((float) $lot->available_quantity_kg + 0.001 < $reversedQtyKg, 'reversal', 'Cannot reverse intake posting: posted stock has already been reserved or sold.');
                 $lot->available_quantity_kg = max(0, round((float) $lot->available_quantity_kg - $reversedQtyKg, 2));
                 $lot->confirmed_quantity_kg = max(0, round((float) $lot->confirmed_quantity_kg - $reversedQtyKg, 2));
                 $lot->save();
@@ -239,11 +231,7 @@ class ProduceInventoryService
         } elseif ($fpoCollectiveListingId !== null) {
             $collective = FpoCollectiveListing::where('id', $fpoCollectiveListingId)->lockForUpdate()->first();
             if ($collective) {
-                if ((float) $collective->available_quantity_kg + 0.001 < $reversedQtyKg) {
-                    throw ValidationException::withMessages([
-                        'reversal' => 'Cannot reverse intake posting: collective stock has already been reserved or sold.',
-                    ]);
-                }
+                Reject::if((float) $collective->available_quantity_kg + 0.001 < $reversedQtyKg, 'reversal', 'Cannot reverse intake posting: collective stock has already been reserved or sold.');
                 $collective->available_quantity_kg = max(0, round((float) $collective->available_quantity_kg - $reversedQtyKg, 2));
                 $collective->total_aggregated_quantity_kg = max(0, round((float) $collective->total_aggregated_quantity_kg - $reversedQtyKg, 2));
                 $collective->save();
@@ -362,11 +350,7 @@ class ProduceInventoryService
                 $hasVerifiedEvidence = $lockedRes->verifications()->where('accepted_quantity_kg', '>', 0)->exists();
                 $hasFullPoDispatch = $linkedPo && ((float) $linkedPo->dispatched_quantity + 0.01 >= (float) $lockedRes->quantity_kg);
 
-                if (! $hasVerifiedEvidence && ! $hasFullPoDispatch) {
-                    throw ValidationException::withMessages([
-                        'status' => 'ProduceReservation cannot be fulfilled without verified delivery evidence or complete linked PO dispatch.',
-                    ]);
-                }
+                Reject::if(! $hasVerifiedEvidence && ! $hasFullPoDispatch, 'status', 'ProduceReservation cannot be fulfilled without verified delivery evidence or complete linked PO dispatch.');
 
                 $alreadyMoved = $linkedPo ? min($qty, (float) $linkedPo->dispatched_quantity) : 0.0;
                 $remainingToMove = max(0.0, round($qty - $alreadyMoved, 2));
@@ -481,11 +465,7 @@ class ProduceInventoryService
             $lockedLot = ProduceLot::where('id', $lot->id)->lockForUpdate()->firstOrFail();
             $committedKg = round((float) $lockedLot->reserved_quantity_kg + (float) $lockedLot->sold_quantity_kg + (float) $lockedLot->aggregated_quantity_kg, 2);
 
-            if ($quantityInKg < $committedKg) {
-                throw ValidationException::withMessages([
-                    'quantity' => 'Cannot reduce total quantity below currently committed/reserved stock ('.number_format($committedKg, 1).' kg).',
-                ]);
-            }
+            Reject::if($quantityInKg < $committedKg, 'quantity', fn () => 'Cannot reduce total quantity below currently committed/reserved stock ('.number_format($committedKg, 1).' kg).');
 
             $lockedLot->variety = $validated['variety'];
             $lockedLot->quantity = $validated['quantity'];
@@ -544,11 +524,7 @@ class ProduceInventoryService
         return \App\Support\SqliteSerializedWrite::run(function () use ($listing): FpoCollectiveListing {
             $lockedListing = FpoCollectiveListing::where('id', $listing->id)->lockForUpdate()->firstOrFail();
 
-            if ((float) $lockedListing->reserved_quantity_kg > 0.001) {
-                throw ValidationException::withMessages([
-                    'listing' => 'Cannot withdraw collective listing while buyer reservations are active.',
-                ]);
-            }
+            Reject::if((float) $lockedListing->reserved_quantity_kg > 0.001, 'listing', 'Cannot withdraw collective listing while buyer reservations are active.');
 
             foreach ($lockedListing->memberAggregations()->lockForUpdate()->get() as $agg) {
                 if ($agg->status === FpoMemberAggregation::STATUS_POOLED) {

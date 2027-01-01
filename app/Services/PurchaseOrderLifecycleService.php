@@ -14,8 +14,8 @@ use App\Models\SupplierOrganization;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Notifications\PurchaseOrderStatusNotification;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Validation\ValidationException;
 
 class PurchaseOrderLifecycleService
@@ -33,28 +33,16 @@ class PurchaseOrderLifecycleService
      */
     public function createDirectOrder(User $buyer, array $data, array $items): PurchaseOrder
     {
-        if (empty($items)) {
-            throw ValidationException::withMessages([
-                'items' => ['A purchase order must contain at least one line item.'],
-            ]);
-        }
+        Reject::if($items === [], 'items', 'A purchase order must contain at least one line item.');
 
         if (! empty($data['buyer_organization_id'])) {
             $buyerOrg = BuyerOrganization::findOrFail($data['buyer_organization_id']);
-            if (! $buyerOrg->isActive()) {
-                throw ValidationException::withMessages([
-                    'buyer_organization_id' => ['Suspended or deactivated buyer organizations cannot create new purchase orders.'],
-                ]);
-            }
+            Reject::if(! $buyerOrg->isActive(), 'buyer_organization_id', 'Suspended or deactivated buyer organizations cannot create new purchase orders.');
         }
 
         if (! empty($data['warehouse_id'])) {
             $warehouse = Warehouse::findOrFail($data['warehouse_id']);
-            if ($warehouse->status !== 'active') {
-                throw ValidationException::withMessages([
-                    'warehouse_id' => ['Selected destination warehouse is not active.'],
-                ]);
-            }
+            Reject::if($warehouse->status !== 'active', 'warehouse_id', 'Selected destination warehouse is not active.');
             if (! $buyer->isAdmin()
                 && $warehouse->operator_buyer_org_id !== null
                 && (int) $warehouse->operator_buyer_org_id !== (int) ($data['buyer_organization_id'] ?? 0)
@@ -67,11 +55,7 @@ class PurchaseOrderLifecycleService
 
         if (! empty($data['dispatch_warehouse_id'])) {
             $dispatchWarehouse = Warehouse::findOrFail($data['dispatch_warehouse_id']);
-            if ($dispatchWarehouse->status !== 'active') {
-                throw ValidationException::withMessages([
-                    'dispatch_warehouse_id' => ['Selected dispatch warehouse is not active.'],
-                ]);
-            }
+            Reject::if($dispatchWarehouse->status !== 'active', 'dispatch_warehouse_id', 'Selected dispatch warehouse is not active.');
         }
 
         return \App\Support\SqliteSerializedWrite::run(function () use ($buyer, $data, $items): PurchaseOrder {
@@ -129,7 +113,7 @@ class PurchaseOrderLifecycleService
             $totalAmount = round($subtotal + $taxAmount + $additionalCharges, 2);
 
             $po = PurchaseOrder::create([
-                'po_number' => 'PO-'.date('Ymd').'-'.Str::upper(Str::random(5)),
+                'po_number' => ReferenceNumber::make('PO'),
                 'quotation_id' => $data['quotation_id'] ?? null,
                 'rfq_id' => $data['rfq_id'] ?? null,
                 'buyer_id' => $buyer->id,
@@ -247,11 +231,7 @@ class PurchaseOrderLifecycleService
                     'seller_accepted_at' => now(),
                 ]);
 
-            if ($updated === 0) {
-                throw ValidationException::withMessages([
-                    'order' => ['Only pending confirmation orders can be accepted by the seller.'],
-                ]);
-            }
+            Reject::if($updated === 0, 'order', 'Only pending confirmation orders can be accepted by the seller.');
 
             PurchaseOrderStatusLog::create([
                 'purchase_order_id' => $order->id,
@@ -337,11 +317,7 @@ class PurchaseOrderLifecycleService
                 ->whereIn('status', $allowedFromStatuses)
                 ->update($updateData);
 
-            if ($affected === 0) {
-                throw ValidationException::withMessages([
-                    'order' => ['This purchase order cannot be transitioned from its current state.'],
-                ]);
-            }
+            Reject::if($affected === 0, 'order', 'This purchase order cannot be transitioned from its current state.');
 
             $linkedReservation = $order->produce_reservation_id
                 ? ProduceReservation::where('id', $order->produce_reservation_id)->lockForUpdate()->first()
@@ -453,11 +429,7 @@ class PurchaseOrderLifecycleService
         }
 
         $activeShipments = $order->shipments->where('status', '!=', Shipment::STATUS_CANCELLED);
-        if ($activeShipments->isEmpty()) {
-            throw ValidationException::withMessages([
-                $errorKey => ['Structured Purchase Orders require at least one arrived Shipment and finalized GRN before delivery confirmation.'],
-            ]);
-        }
+        Reject::if($activeShipments->isEmpty(), $errorKey, 'Structured Purchase Orders require at least one arrived Shipment and finalized GRN before delivery confirmation.');
 
         $hasUnarrivedShipment = $activeShipments->contains(
             fn (Shipment $shipment): bool => ! in_array($shipment->status, [
@@ -465,32 +437,20 @@ class PurchaseOrderLifecycleService
                 Shipment::STATUS_DELIVERED,
             ], true)
         );
-        if ($hasUnarrivedShipment) {
-            throw ValidationException::withMessages([
-                $errorKey => ['Structured Purchase Orders cannot be marked delivered while shipments are still in transit or unarrived.'],
-            ]);
-        }
+        Reject::if($hasUnarrivedShipment, $errorKey, 'Structured Purchase Orders cannot be marked delivered while shipments are still in transit or unarrived.');
 
         $finalizedGrns = $order->goodsReceiptNotes
             ->where('status', GoodsReceiptNote::STATUS_FINALIZED)
             ->filter(fn (GoodsReceiptNote $grn): bool => ! $grn->isSuperseded());
 
-        if ($finalizedGrns->isEmpty()) {
-            throw ValidationException::withMessages([
-                $errorKey => ['Structured Purchase Orders require a finalized GRN before delivery confirmation.'],
-            ]);
-        }
+        Reject::if($finalizedGrns->isEmpty(), $errorKey, 'Structured Purchase Orders require a finalized GRN before delivery confirmation.');
 
         foreach ($activeShipments as $shipment) {
             $hasShipmentGrn = $finalizedGrns->contains(
                 fn (GoodsReceiptNote $grn): bool => (int) $grn->shipment_id === (int) $shipment->id
             );
 
-            if (! $hasShipmentGrn) {
-                throw ValidationException::withMessages([
-                    $errorKey => ["Shipment #{$shipment->shipment_number} must have a finalized GRN before the order can be marked delivered."],
-                ]);
-            }
+            Reject::if(! $hasShipmentGrn, $errorKey, fn () => "Shipment #{$shipment->shipment_number} must have a finalized GRN before the order can be marked delivered.");
         }
 
         $allGrnLines = $finalizedGrns->flatMap->lineItems;
@@ -513,11 +473,7 @@ class PurchaseOrderLifecycleService
                             : ($item->declared_net_weight_per_unit_kg !== null ? (float) $item->declared_net_weight_per_unit_kg : null)
                     ));
 
-                if ($itemAcceptedKg + 0.01 < $itemOrderedKg) {
-                    throw ValidationException::withMessages([
-                        $errorKey => ["Finalized GRN accepted quantities do not yet cover ordered quantity for '{$item->item_description}'."],
-                    ]);
-                }
+                Reject::if($itemAcceptedKg + 0.01 < $itemOrderedKg, $errorKey, fn () => "Finalized GRN accepted quantities do not yet cover ordered quantity for '{$item->item_description}'.");
             }
 
             return;
@@ -530,10 +486,6 @@ class PurchaseOrderLifecycleService
             $line->declared_net_weight_per_unit_kg !== null ? (float) $line->declared_net_weight_per_unit_kg : null
         ));
 
-        if ($acceptedCanonicalKg + 0.01 < $orderedCanonicalKg) {
-            throw ValidationException::withMessages([
-                $errorKey => ['Finalized GRN accepted quantities do not yet cover the full ordered quantity for delivery confirmation.'],
-            ]);
-        }
+        Reject::if($acceptedCanonicalKg + 0.01 < $orderedCanonicalKg, $errorKey, 'Finalized GRN accepted quantities do not yet cover the full ordered quantity for delivery confirmation.');
     }
 }

@@ -4,33 +4,14 @@ namespace App\Notifications;
 
 use App\Models\ProduceReservation;
 use App\Models\User;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class FarmerReservationReceivedNotification extends Notification
+class FarmerReservationReceivedNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public ProduceReservation $reservation,
         public User $buyer
     ) {}
 
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
-
-    /**
-     * Get the array representation of the notification.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(object $notifiable): array
     {
         $lot = $this->reservation->lot;

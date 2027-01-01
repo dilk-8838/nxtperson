@@ -10,10 +10,11 @@ use App\Models\ProduceLot;
 use App\Models\User;
 use App\Notifications\FpoProduceAggregatedNotification;
 use App\Services\ProduceInventoryService;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 
 class FpoAggregationController extends Controller
 {
@@ -110,7 +111,7 @@ class FpoAggregationController extends Controller
             'contributions.required' => 'You must select at least one member produce lot to aggregate.',
         ]);
 
-        $listingNumber = 'FPO-LOT-'.strtoupper(substr($validated['crop_slug'], 0, 3)).'-'.date('Ymd').'-'.rand(1000, 9999);
+        $listingNumber = ReferenceNumber::make('FPO-LOT-'.strtoupper(substr($validated['crop_slug'], 0, 3)));
 
         // Active members check
         $activeMemberUserIds = $organization->farmerMemberships()
@@ -118,12 +119,7 @@ class FpoAggregationController extends Controller
             ->pluck('farmer_user_id')
             ->toArray();
 
-        $collectiveListing = DB::transaction(function () use (
-            $organization,
-            $validated,
-            $listingNumber,
-            $activeMemberUserIds
-        ) {
+        $collectiveListing = DB::transaction(function () use ($organization, $validated, $listingNumber, $activeMemberUserIds) {
             $totalPooledKg = 0;
             $aggregationRecords = [];
 
@@ -136,11 +132,7 @@ class FpoAggregationController extends Controller
                 $previewLot = ProduceLot::findOrFail($produceLotId);
 
                 // Validate membership
-                if (! in_array($previewLot->farmer_id, $activeMemberUserIds)) {
-                    throw ValidationException::withMessages([
-                        'contributions' => "Farmer for Lot #{$previewLot->lot_number} is not an active member of {$organization->name}.",
-                    ]);
-                }
+                Reject::if(! in_array($previewLot->farmer_id, $activeMemberUserIds), 'contributions', fn () => "Farmer for Lot #{$previewLot->lot_number} is not an active member of {$organization->name}.");
 
                 $lockedLot = $inventoryService->commitLotToCollective($produceLotId, $commitKg);
 
@@ -209,9 +201,7 @@ class FpoAggregationController extends Controller
         [$user, $organization] = $this->getFpoContext();
         Gate::forUser($user)->authorize('view', $organization);
 
-        if ($listing->fpo_organization_id !== $organization->id && ! $user->isAdmin()) {
-            abort(403, 'Unauthorized access to another FPO\'s private collective listing.');
-        }
+        abort_if($listing->fpo_organization_id !== $organization->id && ! $user->isAdmin(), 403, 'Unauthorized access to another FPO\'s private collective listing.');
 
         $listing->load([
             'crop',
@@ -233,9 +223,7 @@ class FpoAggregationController extends Controller
         [$user, $organization] = $this->getFpoContext();
         Gate::forUser($user)->authorize('update', $organization);
 
-        if ($listing->fpo_organization_id !== $organization->id && ! $user->isAdmin()) {
-            abort(403, 'Unauthorized.');
-        }
+        abort_if($listing->fpo_organization_id !== $organization->id && ! $user->isAdmin(), 403, 'Unauthorized.');
 
         if (in_array($listing->status, [FpoCollectiveListing::STATUS_SOLD_OUT, FpoCollectiveListing::STATUS_WITHDRAWN])) {
             return redirect()->back()->with('error', 'Listing is already inactive.');

@@ -22,12 +22,7 @@ class ShipmentPolicy
         if ($shipment->warehouse_id !== null && $shipment->warehouse?->hasActiveStaffMember($user)) {
             return true;
         }
-
-        if ($shipment->logistics_organization_id !== null && $shipment->logisticsOrganization?->hasActiveMember($user)) {
-            return true;
-        }
-
-        return false;
+        return $shipment->logistics_organization_id !== null && $shipment->logisticsOrganization?->hasActiveMember($user);
     }
 
     public function create(User $user, PurchaseOrder $order): bool

@@ -90,17 +90,8 @@ class SqliteMigrationSafety
 
         $pdo = $connection->getPdo();
 
-        if ($connection->transactionLevel() !== 0 || $pdo->inTransaction()) {
-            throw new RuntimeException(
-                'SqliteMigrationSafety::runAtomicRebuild cannot run inside an active transaction.'
-            );
-        }
-
-        if ((int) $connection->scalar('PRAGMA foreign_keys') !== 1) {
-            throw new RuntimeException(
-                'SqliteMigrationSafety::runAtomicRebuild requires PRAGMA foreign_keys = 1 at entry.'
-            );
-        }
+        throw_if($connection->transactionLevel() !== 0 || $pdo->inTransaction(), RuntimeException::class, 'SqliteMigrationSafety::runAtomicRebuild cannot run inside an active transaction.');
+        throw_if((int) $connection->scalar('PRAGMA foreign_keys') !== 1, RuntimeException::class, 'SqliteMigrationSafety::runAtomicRebuild requires PRAGMA foreign_keys = 1 at entry.');
 
         $caughtException = null;
         $inLocalTransaction = false;
@@ -108,11 +99,7 @@ class SqliteMigrationSafety
         try {
             $pdo->exec('PRAGMA foreign_keys = 0');
 
-            if ((int) $connection->scalar('PRAGMA foreign_keys') !== 0) {
-                throw new RuntimeException(
-                    'Failed to disable PRAGMA foreign_keys prior to BEGIN IMMEDIATE.'
-                );
-            }
+            throw_if((int) $connection->scalar('PRAGMA foreign_keys') !== 0, RuntimeException::class, 'Failed to disable PRAGMA foreign_keys prior to BEGIN IMMEDIATE.');
 
             $pdo->exec('BEGIN IMMEDIATE');
             $inLocalTransaction = true;
@@ -123,11 +110,7 @@ class SqliteMigrationSafety
 
             $callback($connection);
 
-            if ((int) $connection->scalar('PRAGMA foreign_keys') !== 0) {
-                throw new RuntimeException(
-                    'PRAGMA foreign_keys was unexpectedly re-enabled during atomic rebuild.'
-                );
-            }
+            throw_if((int) $connection->scalar('PRAGMA foreign_keys') !== 0, RuntimeException::class, 'PRAGMA foreign_keys was unexpectedly re-enabled during atomic rebuild.');
 
             if ($snapshot !== null) {
                 self::verifySchemaSnapshot($connection, $snapshot);
@@ -141,12 +124,7 @@ class SqliteMigrationSafety
             }
 
             $integrityRows = $connection->select('PRAGMA integrity_check');
-            if (
-                count($integrityRows) !== 1
-                || (($integrityRows[0]->integrity_check ?? null) !== 'ok')
-            ) {
-                throw new RuntimeException('PRAGMA integrity_check failed after schema rebuild.');
-            }
+            throw_if(count($integrityRows) !== 1 || (($integrityRows[0]->integrity_check ?? null) !== 'ok'), RuntimeException::class, 'PRAGMA integrity_check failed after schema rebuild.');
 
             self::recordAtomicCommitReceipt($connection);
 
@@ -179,11 +157,7 @@ class SqliteMigrationSafety
             try {
                 $pdo->exec('PRAGMA foreign_keys = 1');
 
-                if ((int) $connection->scalar('PRAGMA foreign_keys') !== 1) {
-                    throw new RuntimeException(
-                        'Failed to restore PRAGMA foreign_keys = 1 after atomic rebuild.'
-                    );
-                }
+                throw_if((int) $connection->scalar('PRAGMA foreign_keys') !== 1, RuntimeException::class, 'Failed to restore PRAGMA foreign_keys = 1 after atomic rebuild.');
             } catch (Throwable $restoreException) {
                 if ($caughtException !== null) {
                     throw new RuntimeException(
@@ -509,11 +483,7 @@ class SqliteMigrationSafety
         ) !== null;
 
         if (! $hasReceiptTable) {
-            if (self::$activeOperation['require_receipt']) {
-                throw new RuntimeException(
-                    'SqliteMigrationSafety::runAtomicRebuild requires migration_commit_receipts table during protected migration execution.'
-                );
-            }
+            throw_if(self::$activeOperation['require_receipt'], RuntimeException::class, 'SqliteMigrationSafety::runAtomicRebuild requires migration_commit_receipts table during protected migration execution.');
 
             return;
         }

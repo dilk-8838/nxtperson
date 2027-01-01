@@ -19,9 +19,7 @@ class AdminGateOperationsController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        if (! $user || ! $user->isAdmin()) {
-            abort(403, 'Unauthorized. Platform Admin privileges required.');
-        }
+        abort_if(! $user || ! $user->isAdmin(), 403, 'Unauthorized. Platform Admin privileges required.');
 
         $fpos = FpoOrganization::all();
 

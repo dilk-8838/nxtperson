@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\NamesSeller;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Quotation extends Model
 {
-    use HasFactory;
+    use HasFactory, NamesSeller;
 
     public const STATUS_PENDING = 'pending';
 
@@ -96,19 +97,6 @@ class Quotation extends Model
     public function purchaseOrder(): HasOne
     {
         return $this->hasOne(PurchaseOrder::class, 'quotation_id');
-    }
-
-    public function getSellerDisplayName(): string
-    {
-        if ($this->seller_type === 'supplier' && $this->supplierOrganization) {
-            return $this->supplierOrganization->name;
-        }
-
-        if ($this->seller_type === 'fpo' && $this->fpoOrganization) {
-            return $this->fpoOrganization->name;
-        }
-
-        return $this->sellerUser?->name ?? 'Direct Producer';
     }
 
     public function isPending(): bool

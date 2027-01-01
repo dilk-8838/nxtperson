@@ -40,9 +40,7 @@ class DeliveryEvidenceController extends Controller
 
         $isParty = $this->isAuthorizedForTransaction($user, $transaction);
 
-        if (! $isParty) {
-            abort(403, 'You are not authorized to upload delivery evidence for this transaction.');
-        }
+        abort_unless($isParty, 403, 'You are not authorized to upload delivery evidence for this transaction.');
 
         foreach ($request->file('evidence_files') as $file) {
             $storedPath = $file->store('delivery_evidence/'.$transaction->id, 'local');
@@ -75,16 +73,12 @@ class DeliveryEvidenceController extends Controller
         $isAuthorized = (int) $user->id === (int) $evidence->uploaded_by
             || $this->isAuthorizedForTransaction($user, $transaction);
 
-        if (! $isAuthorized) {
-            abort(403, 'You are not authorized to access this delivery evidence.');
-        }
+        abort_unless($isAuthorized, 403, 'You are not authorized to access this delivery evidence.');
 
         $filePath = str_replace('storage/', '', $evidence->storage_path);
         $disk = Storage::disk('local')->exists($filePath) ? 'local' : (Storage::disk('public')->exists($filePath) ? 'public' : null);
 
-        if (! $disk) {
-            abort(404, 'Delivery evidence file not found.');
-        }
+        abort_unless($disk, 404, 'Delivery evidence file not found.');
 
         return Storage::disk($disk)->response($filePath, $evidence->original_filename ?: null, [
             'Cache-Control' => 'private, no-cache, no-store, must-revalidate',
@@ -111,9 +105,7 @@ class DeliveryEvidenceController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        if (! $this->isAuthorizedForTransaction($user, $reservation)) {
-            abort(403, 'You are not authorized to verify delivery for this reservation.');
-        }
+        abort_unless($this->isAuthorizedForTransaction($user, $reservation), 403, 'You are not authorized to verify delivery for this reservation.');
 
         $evidence = DeliveryEvidence::findOrFail($validated['delivery_evidence_id']);
         $verificationService->verifyDelivery($reservation, $evidence, $user, $validated, $validated['idempotency_key']);

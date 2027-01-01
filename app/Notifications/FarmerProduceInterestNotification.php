@@ -4,28 +4,15 @@ namespace App\Notifications;
 
 use App\Models\ProduceLot;
 use App\Models\User;
-use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
-class FarmerProduceInterestNotification extends Notification
+class FarmerProduceInterestNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public ProduceLot $lot,
         public User $buyer,
         public ?string $inquiryNote = null
     ) {}
-
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
 
     /**
      * Get the array representation of the notification.

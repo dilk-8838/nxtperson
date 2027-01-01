@@ -1,4 +1,23 @@
-# Current checkpoint — 1 January 2027 (`K38-OPT` clean-up; ready for owner testing)
+# Current checkpoint — 1 January 2027 (`K38-LEAN` whole-code simplification; ready for owner testing)
+**Full suite: `652/652` PHPUnit, `10,717` assertions; JS `8/8` | Production: `NO-GO` | Local commits only, not pushed.**
+
+- **Method:** Ponytail's rules (`DietrichGebert/ponytail`), PHPStan + Larastan, Rector and jscpd over every PHP file, all run outside the repository. No dependency was added.
+- **House style for new code:** `Reject::if($bad, 'field', 'message')` for form errors, `abort_if` / `abort_unless` / `throw_if` for the rest, `$user->isActiveInSupplier()` / `isActiveInFpo()` for membership, `ReferenceNumber::make('PO')` for references, `InAppNotification` as the notification base.
+- **Fixed on the way:**
+  - Accepting a quotation from a supplier company or FPO crashed (missing imports). Covered by a test that failed before the fix.
+  - References used four random digits a day and would clash at around a hundred records; they now use six letters and digits.
+  - Farmers without a profile were given an invented one, and blank details showed a made-up Kisan Credit Card number, survey number, land plots and a fixed "KYC Verified" badge. Pages now show real data or "Not added yet".
+  - FPO weighing slips and reports printed another company's registration number when the FPO had none.
+  - Adding an FPO member who did not exist created a farmer with a random phone number, and any account could be added as a farmer.
+  - The gate-entry PDF button never made a PDF (its library was never installed); it now opens the print page.
+- **Removed:** eleven scripts that only tested the browser test scripts.
+- **Kept on purpose:** about 1,900 lines of SQLite migration and backup protection. They can go if production moves to PostgreSQL or MySQL.
+- **Needs an owner/CA decision:** invoice numbers are random and longer than 16 characters; CGST Rule 46(b) asks for a consecutive serial of at most 16 characters per financial year.
+- **Checked:** old and new versions side by side on the same data, 1,160 page views across all roles, identical except the farmer pages above; browser purchase-to-refund journey; eight simultaneous checkouts, three times.
+
+---
+
+# Earlier on 1 January 2027 (`K38-OPT` clean-up; ready for owner testing)
 **Full suite: `649/649` PHPUnit, `10,683` assertions (fewer because the translation-parity tests loop over fewer keys) | Production: `NO-GO` | Local commits only, not pushed.**
 
 - **Removed:** unreferenced views, classes, model relations, unrouted soil-test admin actions, 170 unused translation keys per language, 14 unused images (3 MB), and values that controllers calculated but no page displayed.

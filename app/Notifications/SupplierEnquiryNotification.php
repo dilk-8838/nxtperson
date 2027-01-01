@@ -3,21 +3,12 @@
 namespace App\Notifications;
 
 use App\Models\SupplierEnquiry;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class SupplierEnquiryNotification extends Notification
+class SupplierEnquiryNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public SupplierEnquiry $enquiry
     ) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
 
     public function toArray(object $notifiable): array
     {

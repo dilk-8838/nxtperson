@@ -301,9 +301,7 @@ class AdminController extends Controller
     public function updateDistributorVerification(Request $request, Distributor $distributor)
     {
         $actor = \Illuminate\Support\Facades\Auth::user();
-        if (! $actor || $actor->role !== 'admin') {
-            abort(403, 'Administrator access is required to manage distributor verification.');
-        }
+        abort_if(! $actor || $actor->role !== 'admin', 403, 'Administrator access is required to manage distributor verification.');
 
         $validated = $request->validate([
             'action' => 'required|in:approve,reject,suspend,restore',
@@ -711,10 +709,7 @@ class AdminController extends Controller
      */
     public function streamVerificationDocument(Request $request, string $type, int $id): Response
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Authentication required to access verification records.');
-        }
+        $user = $this->getActiveUser();
 
         $target = match ($type) {
             'supplier' => SupplierOrganization::findOrFail($id),
@@ -736,18 +731,11 @@ class AdminController extends Controller
             $isAuthorized = ($target->user_id === $user->id);
         }
 
-        if (! $isAuthorized) {
-            abort(403, 'Unauthorized access to confidential verification credentials.');
-        }
-
-        if (empty($target->document_path)) {
-            abort(404, 'No verification document on file.');
-        }
+        abort_unless($isAuthorized, 403, 'Unauthorized access to confidential verification credentials.');
+        abort_if(empty($target->document_path), 404, 'No verification document on file.');
 
         $disk = Storage::disk('local');
-        if (! $disk->exists($target->document_path)) {
-            abort(404, 'Verification document file could not be located in secure storage.');
-        }
+        abort_unless($disk->exists($target->document_path), 404, 'Verification document file could not be located in secure storage.');
 
         $mime = $disk->mimeType($target->document_path) ?? 'application/octet-stream';
 

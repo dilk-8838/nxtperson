@@ -17,12 +17,12 @@ use App\Models\WarehouseStaffMembership;
 use App\Services\Dashboard\WarehouseMetricsProvider;
 use App\Services\InventoryLedgerService;
 use App\Services\OrganizationMembershipService;
+use App\Support\Reject;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -111,11 +111,7 @@ class EnterprisePortalController extends Controller
             $this->authorize('update', $ownerOrg);
         }
 
-        if ($ownerOrg->status !== 'active') {
-            throw ValidationException::withMessages([
-                'owner_id' => ['Owner organization must be active before creating a warehouse.'],
-            ]);
-        }
+        Reject::if($ownerOrg->status !== 'active', 'owner_id', 'Owner organization must be active before creating a warehouse.');
 
         if ($validated['operator_type'] === 'buyer') {
             $operatorOrg = BuyerOrganization::findOrFail($validated['operator_id']);
@@ -125,11 +121,7 @@ class EnterprisePortalController extends Controller
             $this->authorize('update', $operatorOrg);
         }
 
-        if ($operatorOrg->status !== 'active') {
-            throw ValidationException::withMessages([
-                'operator_id' => ['Operator organization must be active to operate a warehouse.'],
-            ]);
-        }
+        Reject::if($operatorOrg->status !== 'active', 'operator_id', 'Operator organization must be active to operate a warehouse.');
 
         $warehouse = Warehouse::create([
             'code' => 'WH-'.Str::upper(Str::random(6)),
@@ -181,9 +173,7 @@ class EnterprisePortalController extends Controller
 
         $type = (string) $request->query('type', 'balances');
         $allowed = ['balances', 'ledger', 'grns', 'shipments'];
-        if (! in_array($type, $allowed, true)) {
-            abort(422, 'Unsupported export report type.');
-        }
+        abort_unless(in_array($type, $allowed, true), 422, 'Unsupported export report type.');
 
         $safeCell = static function (mixed $value): string {
             $str = (string) ($value ?? '');
@@ -527,9 +517,7 @@ class EnterprisePortalController extends Controller
     ): RedirectResponse {
         $this->authorize('manageMembers', $organization);
 
-        if ((int) $member->buyer_organization_id !== (int) $organization->id) {
-            abort(403, 'Unauthorized action on another organization.');
-        }
+        abort_if((int) $member->buyer_organization_id !== (int) $organization->id, 403, 'Unauthorized action on another organization.');
 
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:'.implode(',', [BuyerMember::STATUS_ACTIVE, BuyerMember::STATUS_INACTIVE, BuyerMember::STATUS_SUSPENDED])],
@@ -553,9 +541,7 @@ class EnterprisePortalController extends Controller
     ): RedirectResponse {
         $this->authorize('manageMembers', $organization);
 
-        if ((int) $member->logistics_organization_id !== (int) $organization->id) {
-            abort(403, 'Unauthorized action on another organization.');
-        }
+        abort_if((int) $member->logistics_organization_id !== (int) $organization->id, 403, 'Unauthorized action on another organization.');
 
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:'.implode(',', [LogisticsMember::STATUS_ACTIVE, LogisticsMember::STATUS_INACTIVE, LogisticsMember::STATUS_SUSPENDED])],
@@ -579,9 +565,7 @@ class EnterprisePortalController extends Controller
     ): RedirectResponse {
         $this->authorize('manageStaff', $warehouse);
 
-        if ((int) $membership->warehouse_id !== (int) $warehouse->id) {
-            abort(403, 'Unauthorized action on another warehouse.');
-        }
+        abort_if((int) $membership->warehouse_id !== (int) $warehouse->id, 403, 'Unauthorized action on another warehouse.');
 
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:'.implode(',', [WarehouseStaffMembership::STATUS_ACTIVE, WarehouseStaffMembership::STATUS_INACTIVE, WarehouseStaffMembership::STATUS_SUSPENDED])],

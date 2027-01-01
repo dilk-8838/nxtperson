@@ -43,12 +43,7 @@ class InvoiceAdjustmentPolicy
         $isAuthorizedSeller = app(InvoicePolicy::class)->update($user, $invoice);
         $po = $invoice->purchaseOrder;
         $isAuthorizedBuyer = $po?->buyer_organization_id
-            ? ($po->buyerOrganization?->hasActiveMember($user, [
-                \App\Models\BuyerMember::ROLE_OWNER,
-                \App\Models\BuyerMember::ROLE_ADMIN,
-                \App\Models\BuyerMember::ROLE_MANAGER,
-                \App\Models\BuyerMember::ROLE_FINANCE_APPROVER,
-            ]) ?? false)
+            ? ($po->buyerOrganization?->hasActiveMember($user, \App\Models\BuyerMember::FINANCE_ROLES) ?? false)
             : ((int) $invoice->buyer_id === (int) $user->id);
 
         if (in_array($adjustmentType, [InvoiceAdjustment::TYPE_TYPOGRAPHICAL, InvoiceAdjustment::TYPE_CALCULATION, InvoiceAdjustment::TYPE_WRITE_OFF], true)) {
@@ -87,12 +82,7 @@ class InvoiceAdjustmentPolicy
 
         $po = $invoice->purchaseOrder;
         $isBuyerApprover = $po?->buyer_organization_id
-            ? ($po->buyerOrganization?->hasActiveMember($user, [
-                \App\Models\BuyerMember::ROLE_OWNER,
-                \App\Models\BuyerMember::ROLE_ADMIN,
-                \App\Models\BuyerMember::ROLE_MANAGER,
-                \App\Models\BuyerMember::ROLE_FINANCE_APPROVER,
-            ]) ?? false)
+            ? ($po->buyerOrganization?->hasActiveMember($user, \App\Models\BuyerMember::FINANCE_ROLES) ?? false)
             : ((int) $invoice->buyer_id === (int) $user->id);
 
         $isSellerApprover = app(InvoicePolicy::class)->update($user, $invoice);
@@ -107,17 +97,9 @@ class InvoiceAdjustmentPolicy
                 : ((int) $invoice->buyer_id === (int) $user->id);
 
             $isSellerSenior = $invoice->supplier_organization_id
-                ? $user->supplierOrganizations()
-                    ->where('supplier_organizations.id', $invoice->supplier_organization_id)
-                    ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
-                    ->wherePivot('role_in_org', 'owner')
-                    ->exists()
+                ? $user->isActiveInSupplier($invoice->supplier_organization_id, ['owner'])
                 : ($invoice->fpo_organization_id
-                    ? $user->fpoOrganizations()
-                        ->where('fpo_organizations.id', $invoice->fpo_organization_id)
-                        ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                        ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])
-                        ->exists()
+                    ? $user->isActiveInFpo($invoice->fpo_organization_id, ['admin', 'ceo', 'board_director'])
                     : false);
 
             return $adjustment->issuer_side === 'buyer' ? $isSellerSenior : ($isBuyerSenior || $isSellerSenior);
@@ -151,12 +133,7 @@ class InvoiceAdjustmentPolicy
         }
 
         $po = $invoice->purchaseOrder;
-        if ($po?->buyer_organization_id && ($po->buyerOrganization?->hasActiveMember($user, [
-            \App\Models\BuyerMember::ROLE_OWNER,
-            \App\Models\BuyerMember::ROLE_ADMIN,
-            \App\Models\BuyerMember::ROLE_MANAGER,
-            \App\Models\BuyerMember::ROLE_FINANCE_APPROVER,
-        ]) ?? false)) {
+        if ($po?->buyer_organization_id && ($po->buyerOrganization?->hasActiveMember($user, \App\Models\BuyerMember::FINANCE_ROLES) ?? false)) {
             return true;
         }
 
@@ -229,18 +206,10 @@ class InvoiceAdjustmentPolicy
 
         if ($refundRequest->approval_tier === RefundRequest::TIER_HIGH_VALUE) {
             if ($po?->supplier_organization_id) {
-                return $user->supplierOrganizations()
-                    ->where('supplier_organizations.id', $po->supplier_organization_id)
-                    ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
-                    ->wherePivot('role_in_org', 'owner')
-                    ->exists();
+                return $user->isActiveInSupplier($po->supplier_organization_id, ['owner']);
             }
             if ($po?->fpo_organization_id) {
-                return $user->fpoOrganizations()
-                    ->where('fpo_organizations.id', $po->fpo_organization_id)
-                    ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                    ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])
-                    ->exists();
+                return $user->isActiveInFpo($po->fpo_organization_id, ['admin', 'ceo', 'board_director']);
             }
 
             return false;

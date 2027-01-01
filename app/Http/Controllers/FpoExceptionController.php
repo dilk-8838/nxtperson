@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\ResolvesFpoGateContext;
 use App\Models\FpoGateEntry;
 use App\Models\FpoOperationalException;
 use App\Models\FpoOperationAuditLog;
+use App\Support\ReferenceNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -70,18 +71,11 @@ class FpoExceptionController extends Controller
      */
     public function store(Request $request, ?FpoGateEntry $entry = null)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
+        $user = $this->getActiveUser();
 
         [$currentUser, $organization] = $this->getFpoContext();
 
-        if (! $user->isAdmin() && ! $user->fpoOrganizations()
-            ->where('fpo_organizations.id', $organization->id)
-            ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-            ->wherePivotIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::QA_ROLES)
-            ->exists()) {
+        if (! $user->isAdmin() && ! $user->isActiveInFpo($organization->id, \App\Policies\FpoGateEntryPolicy::QA_ROLES)) {
             abort(403, 'Unauthorized FPO role to log operational exceptions.');
         }
 
@@ -97,12 +91,10 @@ class FpoExceptionController extends Controller
         $targetOrgId = $organization->id;
         if ($gateEntryId !== null) {
             $targetEntry = FpoGateEntry::findOrFail($gateEntryId);
-            if (! $user->isAdmin() && (int) $targetEntry->fpo_organization_id !== (int) $organization->id) {
-                abort(403, 'Gate entry does not belong to your FPO organization.');
-            }
+            abort_if(! $user->isAdmin() && (int) $targetEntry->fpo_organization_id !== (int) $organization->id, 403, 'Gate entry does not belong to your FPO organization.');
             $targetOrgId = (int) $targetEntry->fpo_organization_id;
         }
-        $exceptionNumber = 'EXC-'.date('Ymd').'-'.rand(1000, 9999);
+        $exceptionNumber = ReferenceNumber::make('EXC');
 
         $exception = \App\Support\SqliteSerializedWrite::run(function () use ($targetOrgId, $gateEntryId, $validated, $exceptionNumber, $user) {
             $exception = FpoOperationalException::create([
@@ -141,27 +133,15 @@ class FpoExceptionController extends Controller
      */
     public function resolve(Request $request, FpoOperationalException $exception)
     {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
-
-        if ($user->isSuspended()) {
-            abort(403, 'Your account is suspended.');
-        }
+        $user = $this->getActiveUser();
+        abort_if($user->isSuspended(), 403, 'Your account is suspended.');
 
         [$currentUser, $organization] = $this->getFpoContext();
 
         if (! $user->isAdmin()) {
-            if ((int) $exception->fpo_organization_id !== (int) $organization?->id) {
-                abort(403, 'Exception does not belong to your FPO organization.');
-            }
+            abort_if((int) $exception->fpo_organization_id !== (int) $organization?->id, 403, 'Exception does not belong to your FPO organization.');
 
-            if (! $user->fpoOrganizations()
-                ->where('fpo_organizations.id', $exception->fpo_organization_id)
-                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::OPERATOR_ROLES)
-                ->exists()) {
+            if (! $user->isActiveInFpo($exception->fpo_organization_id, \App\Policies\FpoGateEntryPolicy::OPERATOR_ROLES)) {
                 abort(403, 'Unauthorized FPO role to resolve operational exceptions.');
             }
         }
@@ -173,23 +153,17 @@ class FpoExceptionController extends Controller
 
         \App\Support\SqliteSerializedWrite::run(function () use ($exception, $validated, $user, $organization) {
             $lockedUser = \App\Models\User::whereKey($user->id)->firstOrFail();
-            if (! $lockedUser->isActive()) {
-                abort(403, 'Your account is not active.');
-            }
+            abort_unless($lockedUser->isActive(), 403, 'Your account is not active.');
 
             $lockedException = FpoOperationalException::where('id', $exception->id)->lockForUpdate()->firstOrFail();
 
             $orgApproved = \App\Models\FpoOrganization::where('id', $lockedException->fpo_organization_id)
                 ->where('verification_status', \App\Models\FpoOrganization::STATUS_APPROVED)
                 ->exists();
-            if (! $orgApproved) {
-                abort(403, 'FPO organization is not approved or is suspended.');
-            }
+            abort_unless($orgApproved, 403, 'FPO organization is not approved or is suspended.');
 
             if (! $lockedUser->isAdmin()) {
-                if ((int) $lockedException->fpo_organization_id !== (int) $organization?->id) {
-                    abort(403, 'Exception does not belong to your FPO organization.');
-                }
+                abort_if((int) $lockedException->fpo_organization_id !== (int) $organization?->id, 403, 'Exception does not belong to your FPO organization.');
 
                 $isActiveAuthorized = $lockedUser->fpoOrganizations()
                     ->where('fpo_organizations.id', $lockedException->fpo_organization_id)
@@ -197,9 +171,7 @@ class FpoExceptionController extends Controller
                     ->wherePivotIn('role_in_fpo', \App\Policies\FpoGateEntryPolicy::OPERATOR_ROLES)
                     ->exists();
 
-                if (! $isActiveAuthorized) {
-                    abort(403, 'Unauthorized or suspended FPO membership for exception resolution.');
-                }
+                abort_unless($isActiveAuthorized, 403, 'Unauthorized or suspended FPO membership for exception resolution.');
             }
 
             if (in_array($lockedException->status, [FpoOperationalException::STATUS_RESOLVED, FpoOperationalException::STATUS_CLOSED], true)) {
@@ -208,9 +180,7 @@ class FpoExceptionController extends Controller
                 ]);
             }
 
-            if ((int) $lockedException->created_by === (int) $lockedUser->id) {
-                abort(403, 'Separation of duties: the exception creator cannot resolve their own operational exception.');
-            }
+            abort_if((int) $lockedException->created_by === (int) $lockedUser->id, 403, 'Separation of duties: the exception creator cannot resolve their own operational exception.');
 
             if ($lockedException->exception_type === FpoOperationalException::TYPE_WEIGHT_DISCREPANCY && $lockedException->fpo_gate_entry_id) {
                 $linkedWeightments = \App\Models\FpoWeightment::where('fpo_gate_entry_id', $lockedException->fpo_gate_entry_id)
@@ -220,9 +190,7 @@ class FpoExceptionController extends Controller
                     ->get();
 
                 foreach ($linkedWeightments as $linkedWeightment) {
-                    if ((int) $linkedWeightment->created_by === (int) $lockedUser->id) {
-                        abort(403, 'Separation of duties: the weighment recorder cannot resolve their own weight discrepancy exception.');
-                    }
+                    abort_if((int) $linkedWeightment->created_by === (int) $lockedUser->id, 403, 'Separation of duties: the weighment recorder cannot resolve their own weight discrepancy exception.');
                 }
 
                 foreach ($linkedWeightments as $linkedWeightment) {

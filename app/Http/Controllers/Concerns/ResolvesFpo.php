@@ -28,9 +28,7 @@ trait ResolvesFpo
     {
         $user = Auth::user();
         if ($user) {
-            if (! $user->isFpo() && ! $user->isAdmin()) {
-                abort(403, 'FPO account required.');
-            }
+            abort_if(! $user->isFpo() && ! $user->isAdmin(), 403, 'FPO account required.');
 
             return $user;
         }

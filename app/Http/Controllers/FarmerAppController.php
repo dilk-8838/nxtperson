@@ -6,7 +6,7 @@ use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\CommunityPost;
 use App\Models\Crop;
 use App\Models\Distributor;
-use App\Models\FarmerProfile;
+use App\Models\LandParcel;
 use App\Models\MandiPrice;
 use App\Models\ProduceLot;
 use App\Models\Product;
@@ -31,27 +31,7 @@ class FarmerAppController extends Controller
         $district = $user->district ?? 'Rajkot';
 
         // 1. Farmer Profile & Crop Preferences
-        $profile = $user->farmerProfile;
-        if (! $profile) {
-            $profile = FarmerProfile::create([
-                'user_id' => $user->id,
-                'farm_name' => "{$user->name}'s Farm",
-                'village' => 'Gondal',
-                'taluka' => 'Gondal',
-                'district' => $district,
-                'state' => $user->state ?? 'Gujarat',
-                'pincode' => $user->pincode ?? '360311',
-                'total_acreage' => 12.5,
-                'cultivated_acreage' => 12.5,
-                'soil_type' => 'Deep Medium Black Cotton Soil',
-                'irrigation_type' => 'drip',
-                'crops_cultivated' => ['cotton', 'chilli', 'groundnut'],
-                'expected_harvest_date' => now()->addDays(35)->toDateString(),
-                'estimated_harvest_quantity' => 140,
-                'estimated_harvest_unit' => 'Quintal',
-                'verification_status' => 'verified',
-            ]);
-        }
+        $profile = $this->farmerProfile($user);
 
         $cultivatedCrops = $profile->crops_cultivated ?? ['cotton', 'chilli', 'groundnut'];
 
@@ -121,30 +101,7 @@ class FarmerAppController extends Controller
         }
 
         // 9. Enrolled Farm Plots
-        $plots = [
-            [
-                'name' => 'Kharif Cotton Plot A',
-                'crop' => 'Shankar-6 Cotton',
-                'crop_slug' => 'cotton',
-                'area' => '8.5 Acres',
-                'village' => $profile->village ?? 'Gondal',
-                'soil' => $profile->soil_type ?? 'Medium Black Cotton',
-                'stage' => 'Boll Formation Stage',
-                'health' => 'NDVI 0.76 (Good)',
-                'icon' => 'crop',
-            ],
-            [
-                'name' => 'Groundnut Demonstration Plot B',
-                'crop' => 'GG-20 Groundnut',
-                'crop_slug' => 'groundnut',
-                'area' => '4.0 Acres',
-                'village' => $profile->village ?? 'Gondal',
-                'soil' => 'Medium Black Soil',
-                'stage' => 'Pegging Stage',
-                'health' => 'NDVI 0.81 (Vigorous)',
-                'icon' => 'leaf',
-            ],
-        ];
+        $plots = LandParcel::where('farmer_id', $user->id)->orderBy('id')->get();
 
         return view('farmer.home', compact(
             'user',

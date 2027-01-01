@@ -15,10 +15,9 @@ use App\Models\User;
 use App\Models\WarehouseQualityTest;
 use App\Models\WarehouseSample;
 use App\Models\WarehouseWeightment;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Illuminate\Validation\ValidationException;
-use Throwable;
 
 class GrnService
 {
@@ -29,11 +28,7 @@ class GrnService
      */
     public function createDraftForShipment(Shipment $shipment, User $actor, array $lineItems, ?string $notes = null): GoodsReceiptNote
     {
-        if ($shipment->warehouse_id === null) {
-            throw ValidationException::withMessages([
-                'warehouse_id' => ['Shipment must be assigned to a destination warehouse before creating a GRN.'],
-            ]);
-        }
+        Reject::if($shipment->warehouse_id === null, 'warehouse_id', 'Shipment must be assigned to a destination warehouse before creating a GRN.');
 
         return \App\Support\SqliteSerializedWrite::run(function () use ($shipment, $actor, $lineItems, $notes): GoodsReceiptNote {
             $existingInitial = GoodsReceiptNote::where('shipment_id', $shipment->id)
@@ -51,7 +46,7 @@ class GrnService
             }
 
             $grn = GoodsReceiptNote::create([
-                'grn_number' => 'GRN-'.date('Ymd').'-'.Str::upper(Str::random(5)),
+                'grn_number' => ReferenceNumber::make('GRN'),
                 'purchase_order_id' => $shipment->purchase_order_id,
                 'shipment_id' => $shipment->id,
                 'warehouse_id' => $shipment->warehouse_id,
@@ -68,11 +63,7 @@ class GrnService
                 $rejected = (float) ($item['rejected_quantity'] ?? 0);
                 $quarantined = (float) ($item['quarantined_quantity'] ?? 0);
 
-                if (abs($received - ($accepted + $rejected + $quarantined)) > 0.001) {
-                    throw ValidationException::withMessages([
-                        'line_items' => ['Received quantity must equal Accepted + Rejected + Quarantined quantities.'],
-                    ]);
-                }
+                Reject::if(abs($received - ($accepted + $rejected + $quarantined)) > 0.001, 'line_items', 'Received quantity must equal Accepted + Rejected + Quarantined quantities.');
 
                 $grn->lineItems()->create([
                     'shipment_item_id' => $item['shipment_item_id'] ?? null,
@@ -105,46 +96,19 @@ class GrnService
         array $data,
         string $idempotencyKey
     ): GrnReceiptEvent {
-        if ($grn->status !== GoodsReceiptNote::STATUS_DRAFT || $grn->isFinalized()) {
-            throw ValidationException::withMessages([
-                'grn' => ['Incremental physical receipts can only be recorded on a draft GRN.'],
-            ]);
-        }
+        Reject::if($grn->status !== GoodsReceiptNote::STATUS_DRAFT || $grn->isFinalized(), 'grn', 'Incremental physical receipts can only be recorded on a draft GRN.');
 
         $received = (float) ($data['received_quantity'] ?? 0);
         $accepted = (float) ($data['accepted_quantity'] ?? 0);
         $rejected = (float) ($data['rejected_quantity'] ?? 0);
         $quarantined = (float) ($data['quarantined_quantity'] ?? 0);
 
-        if ($received <= 0) {
-            throw ValidationException::withMessages([
-                'received_quantity' => ['Incremental received quantity must be positive.'],
-            ]);
-        }
+        Reject::if($received <= 0, 'received_quantity', 'Incremental received quantity must be positive.');
+        Reject::if(abs($received - ($accepted + $rejected + $quarantined)) > 0.001, 'received_quantity', 'Received quantity must equal Accepted + Rejected + Quarantined quantities.');
 
-        if (abs($received - ($accepted + $rejected + $quarantined)) > 0.001) {
-            throw ValidationException::withMessages([
-                'received_quantity' => ['Received quantity must equal Accepted + Rejected + Quarantined quantities.'],
-            ]);
-        }
-
-        return \App\Support\SqliteSerializedWrite::run(function () use (
-            $grn,
-            $actor,
-            $shipmentItemId,
-            $data,
-            $idempotencyKey,
-            $received,
-            $accepted,
-            $rejected,
-            $quarantined
-        ): GrnReceiptEvent {
+        return \App\Support\SqliteSerializedWrite::run(function () use ($grn, $actor, $shipmentItemId, $data, $idempotencyKey, $received, $accepted, $rejected, $quarantined): GrnReceiptEvent {
             $lockedGrn = GoodsReceiptNote::findOrFail($grn->id);
-            if ($lockedGrn->status !== GoodsReceiptNote::STATUS_DRAFT || $lockedGrn->isFinalized()) {
-                throw ValidationException::withMessages([
-                    'grn' => ['Incremental physical receipts can only be recorded on a draft GRN.'],
-                ]);
-            }
+            Reject::if($lockedGrn->status !== GoodsReceiptNote::STATUS_DRAFT || $lockedGrn->isFinalized(), 'grn', 'Incremental physical receipts can only be recorded on a draft GRN.');
 
             $existingEvent = GrnReceiptEvent::where('idempotency_key', $idempotencyKey)->first();
             if ($existingEvent) {
@@ -210,29 +174,17 @@ class GrnService
 
     public function recordWeightment(GoodsReceiptNote $grn, User $weighbridgeClerk, array $data): WarehouseWeightment
     {
-        if ($grn->isFinalized()) {
-            throw ValidationException::withMessages([
-                'grn' => ['Cannot record weighment on a finalized GRN.'],
-            ]);
-        }
+        Reject::if($grn->isFinalized(), 'grn', 'Cannot record weighment on a finalized GRN.');
 
         $gross = (float) $data['gross_weight_kg'];
         $tare = (float) $data['tare_weight_kg'];
         $net = round($gross - $tare, 4);
 
-        if ($net <= 0) {
-            throw ValidationException::withMessages([
-                'net_weight_kg' => ['Net weight (Gross - Tare) must be positive.'],
-            ]);
-        }
+        Reject::if($net <= 0, 'net_weight_kg', 'Net weight (Gross - Tare) must be positive.');
 
         return \App\Support\SqliteSerializedWrite::run(function () use ($grn, $weighbridgeClerk, $data, $gross, $tare, $net): WarehouseWeightment {
             $lockedGrn = GoodsReceiptNote::findOrFail($grn->id);
-            if ($lockedGrn->isFinalized()) {
-                throw ValidationException::withMessages([
-                    'grn' => ['Cannot record weighment on a finalized GRN.'],
-                ]);
-            }
+            Reject::if($lockedGrn->isFinalized(), 'grn', 'Cannot record weighment on a finalized GRN.');
 
             return WarehouseWeightment::create([
                 'goods_receipt_note_id' => $lockedGrn->id,
@@ -250,23 +202,15 @@ class GrnService
 
     public function recordSampleAndQualityTest(GoodsReceiptNote $grn, User $qaAnalyst, array $data): WarehouseQualityTest
     {
-        if ($grn->isFinalized()) {
-            throw ValidationException::withMessages([
-                'grn' => ['Cannot record quality tests on a finalized GRN.'],
-            ]);
-        }
+        Reject::if($grn->isFinalized(), 'grn', 'Cannot record quality tests on a finalized GRN.');
 
         return \App\Support\SqliteSerializedWrite::run(function () use ($grn, $qaAnalyst, $data): WarehouseQualityTest {
             $lockedGrn = GoodsReceiptNote::findOrFail($grn->id);
-            if ($lockedGrn->isFinalized()) {
-                throw ValidationException::withMessages([
-                    'grn' => ['Cannot record quality tests on a finalized GRN.'],
-                ]);
-            }
+            Reject::if($lockedGrn->isFinalized(), 'grn', 'Cannot record quality tests on a finalized GRN.');
 
             $sample = WarehouseSample::create([
                 'goods_receipt_note_id' => $grn->id,
-                'sample_code' => $data['sample_code'] ?? ('SMP-'.date('Ymd').'-'.Str::upper(Str::random(5))),
+                'sample_code' => $data['sample_code'] ?? (ReferenceNumber::make('SMP')),
                 'seal_number' => $data['seal_number'] ?? null,
                 'sampled_by' => $qaAnalyst->id,
                 'sampled_at' => now(),
@@ -296,11 +240,7 @@ class GrnService
             $lockedGrn = GoodsReceiptNote::with(['lineItems', 'weightments', 'qualityTests', 'samples'])
                 ->findOrFail($grn->id);
 
-            if ($lockedGrn->isFinalized()) {
-                throw ValidationException::withMessages([
-                    'grn' => ['GRN is already finalized.'],
-                ]);
-            }
+            Reject::if($lockedGrn->isFinalized(), 'grn', 'GRN is already finalized.');
 
             if ($lockedGrn->lineItems->isEmpty() || $lockedGrn->weightments->isEmpty() || $lockedGrn->qualityTests->isEmpty()) {
                 throw ValidationException::withMessages([
@@ -310,11 +250,7 @@ class GrnService
 
             foreach ($lockedGrn->lineItems as $item) {
                 $sum = round((float) $item->accepted_quantity + (float) $item->rejected_quantity + (float) $item->quarantined_quantity, 4);
-                if (abs((float) $item->received_quantity - $sum) > 0.001) {
-                    throw ValidationException::withMessages([
-                        'line_items' => ["Line item '{$item->item_description}' quantities do not balance."],
-                    ]);
-                }
+                Reject::if(abs((float) $item->received_quantity - $sum) > 0.001, 'line_items', fn () => "Line item '{$item->item_description}' quantities do not balance.");
             }
 
             $payload = [
@@ -362,11 +298,7 @@ class GrnService
                     'finalized_by' => $warehouseManager->id,
                 ]);
 
-            if ($updated === 0) {
-                throw ValidationException::withMessages([
-                    'grn' => ['GRN could not be finalized because it is no longer in draft state.'],
-                ]);
-            }
+            Reject::if($updated === 0, 'grn', 'GRN could not be finalized because it is no longer in draft state.');
 
             return $lockedGrn->fresh(['lineItems', 'approvals']);
         });
@@ -377,32 +309,14 @@ class GrnService
      */
     public function recordCommercialDecision(GoodsReceiptNote $grn, User $buyerOfficer, string $decision, ?string $reason = null): GoodsReceiptNote
     {
-        if (! $grn->isFinalized()) {
-            throw ValidationException::withMessages([
-                'grn' => ['Physical GRN must be finalized before commercial acceptance or dispute.'],
-            ]);
-        }
-
-        if ($grn->commercial_status !== GoodsReceiptNote::COMMERCIAL_PENDING) {
-            throw ValidationException::withMessages([
-                'grn' => ['Commercial decision has already been recorded for this GRN.'],
-            ]);
-        }
+        Reject::if(! $grn->isFinalized(), 'grn', 'Physical GRN must be finalized before commercial acceptance or dispute.');
+        Reject::if($grn->commercial_status !== GoodsReceiptNote::COMMERCIAL_PENDING, 'grn', 'Commercial decision has already been recorded for this GRN.');
 
         return \App\Support\SqliteSerializedWrite::run(function () use ($grn, $buyerOfficer, $decision, $reason): GoodsReceiptNote {
             $lockedGrn = GoodsReceiptNote::findOrFail($grn->id);
 
-            if (! $lockedGrn->isFinalized()) {
-                throw ValidationException::withMessages([
-                    'grn' => ['Physical GRN must be finalized before commercial acceptance or dispute.'],
-                ]);
-            }
-
-            if ($lockedGrn->commercial_status !== GoodsReceiptNote::COMMERCIAL_PENDING) {
-                throw ValidationException::withMessages([
-                    'grn' => ['Commercial decision has already been recorded for this GRN.'],
-                ]);
-            }
+            Reject::if(! $lockedGrn->isFinalized(), 'grn', 'Physical GRN must be finalized before commercial acceptance or dispute.');
+            Reject::if($lockedGrn->commercial_status !== GoodsReceiptNote::COMMERCIAL_PENDING, 'grn', 'Commercial decision has already been recorded for this GRN.');
 
             $status = $decision === 'accept'
                 ? GoodsReceiptNote::COMMERCIAL_ACCEPTED
@@ -418,11 +332,7 @@ class GrnService
                     'commercial_dispute_reason' => $decision === 'dispute' ? $reason : null,
                 ]);
 
-            if ($updated === 0) {
-                throw ValidationException::withMessages([
-                    'grn' => ['Commercial decision has already been recorded for this GRN.'],
-                ]);
-            }
+            Reject::if($updated === 0, 'grn', 'Commercial decision has already been recorded for this GRN.');
 
             GrnApproval::create([
                 'goods_receipt_note_id' => $lockedGrn->id,
@@ -446,31 +356,15 @@ class GrnService
         User $requester,
         string $reason
     ): \App\Models\GrnSupersessionRequest {
-        if ($requester->isSuspended()) {
-            throw ValidationException::withMessages([
-                'supersession' => ['Suspended users cannot request GRN supersession.'],
-            ]);
-        }
-        if ((int) $original->id === (int) $replacement->id) {
-            throw ValidationException::withMessages([
-                'replacement_grn_id' => ['A GRN cannot supersede itself.'],
-            ]);
-        }
+        Reject::if($requester->isSuspended(), 'supersession', 'Suspended users cannot request GRN supersession.');
+        Reject::if((int) $original->id === (int) $replacement->id, 'replacement_grn_id', 'A GRN cannot supersede itself.');
 
         return \App\Support\SqliteSerializedWrite::run(function () use ($original, $replacement, $requester, $reason): \App\Models\GrnSupersessionRequest {
             $lockedOriginal = GoodsReceiptNote::where('id', $original->id)->lockForUpdate()->firstOrFail();
             $lockedReplacement = GoodsReceiptNote::where('id', $replacement->id)->lockForUpdate()->firstOrFail();
 
-            if (! $lockedOriginal->isFinalized()) {
-                throw ValidationException::withMessages([
-                    'original_grn_id' => ['Only an active finalized GRN can be superseded.'],
-                ]);
-            }
-            if (! $lockedReplacement->isFinalized()) {
-                throw ValidationException::withMessages([
-                    'replacement_grn_id' => ['Replacement GRN must be finalized before requesting supersession.'],
-                ]);
-            }
+            Reject::if(! $lockedOriginal->isFinalized(), 'original_grn_id', 'Only an active finalized GRN can be superseded.');
+            Reject::if(! $lockedReplacement->isFinalized(), 'replacement_grn_id', 'Replacement GRN must be finalized before requesting supersession.');
             if ((int) $lockedOriginal->purchase_order_id !== (int) $lockedReplacement->purchase_order_id
                 || (int) $lockedOriginal->warehouse_id !== (int) $lockedReplacement->warehouse_id) {
                 throw ValidationException::withMessages([
@@ -491,23 +385,10 @@ class GrnService
                     'replacement_grn_id' => ['This replacement GRN is already referenced by another pending supersession request.'],
                 ]);
             }
-            if (Invoice::where('goods_receipt_note_id', $lockedOriginal->id)
-                ->where('status', '!=', Invoice::STATUS_CANCELLED)
-                ->exists()) {
-                throw ValidationException::withMessages([
-                    'supersession' => ['Cannot supersede a GRN that has active non-cancelled invoices.'],
-                ]);
-            }
-            if (PurchaseOrderReturn::where('goods_receipt_note_id', $lockedOriginal->id)
-                ->where('status', '!=', 'cancelled')
-                ->exists()) {
-                throw ValidationException::withMessages([
-                    'supersession' => ['Cannot supersede a GRN that has active return records.'],
-                ]);
-            }
+            $this->assertNothingBuiltOn($lockedOriginal);
 
             return \App\Models\GrnSupersessionRequest::create([
-                'request_number' => 'SUPR-'.date('Ymd').'-'.Str::upper(Str::random(5)),
+                'request_number' => ReferenceNumber::make('SUPR'),
                 'original_grn_id' => $lockedOriginal->id,
                 'replacement_grn_id' => $lockedReplacement->id,
                 'status' => \App\Models\GrnSupersessionRequest::STATUS_PENDING,
@@ -526,40 +407,20 @@ class GrnService
         User $approver,
         ?string $decisionNotes = null
     ): GrnSupersession {
-        if ((int) $approver->id === (int) $request->requested_by) {
-            throw ValidationException::withMessages([
-                'supersession' => ['Separation of duties violation: requester cannot approve their own supersession request.'],
-            ]);
-        }
-        if ($approver->isSuspended()) {
-            throw ValidationException::withMessages([
-                'supersession' => ['Suspended users cannot approve GRN supersession requests.'],
-            ]);
-        }
+        Reject::if((int) $approver->id === (int) $request->requested_by, 'supersession', 'Separation of duties violation: requester cannot approve their own supersession request.');
+        Reject::if($approver->isSuspended(), 'supersession', 'Suspended users cannot approve GRN supersession requests.');
 
         return \App\Support\SqliteSerializedWrite::run(function () use ($request, $approver, $decisionNotes): GrnSupersession {
             $lockedReq = \App\Models\GrnSupersessionRequest::where('id', $request->id)->lockForUpdate()->firstOrFail();
-            if (! $lockedReq->isPending()) {
-                throw ValidationException::withMessages([
-                    'supersession' => ["Supersession request #{$lockedReq->request_number} has already been processed ({$lockedReq->status})."],
-                ]);
-            }
+            Reject::if(! $lockedReq->isPending(), 'supersession', fn () => "Supersession request #{$lockedReq->request_number} has already been processed ({$lockedReq->status}).");
 
             $requester = User::findOrFail($lockedReq->requested_by);
-            if ($requester->isSuspended()) {
-                throw ValidationException::withMessages([
-                    'supersession' => ['The requesting user account is suspended; this request cannot be executed.'],
-                ]);
-            }
+            Reject::if($requester->isSuspended(), 'supersession', 'The requesting user account is suspended; this request cannot be executed.');
 
             $original = GoodsReceiptNote::with(['warehouse', 'purchaseOrder'])->findOrFail($lockedReq->original_grn_id);
             $replacement = GoodsReceiptNote::findOrFail($lockedReq->replacement_grn_id);
 
-            if (! $requester->isAdmin() && ! $requester->can('supersede', $original)) {
-                throw ValidationException::withMessages([
-                    'supersession' => ['The requesting user no longer holds active warehouse governance authority for this GRN.'],
-                ]);
-            }
+            Reject::if(! $requester->isAdmin() && ! $requester->can('supersede', $original), 'supersession', 'The requesting user no longer holds active warehouse governance authority for this GRN.');
 
             if (! $approver->isAdmin()
                 && ! $approver->can('commercialDecide', $original)
@@ -582,11 +443,7 @@ class GrnService
                     'executed_at' => now(),
                 ]);
 
-            if ($updated !== 1) {
-                throw ValidationException::withMessages([
-                    'supersession' => ['Supersession request was already processed concurrently.'],
-                ]);
-            }
+            Reject::if($updated !== 1, 'supersession', 'Supersession request was already processed concurrently.');
 
             return $supersession;
         });
@@ -600,20 +457,12 @@ class GrnService
         User $reviewer,
         string $decisionNotes
     ): \App\Models\GrnSupersessionRequest {
-        if ($reviewer->isSuspended()) {
-            throw ValidationException::withMessages([
-                'supersession' => ['Suspended users cannot reject GRN supersession requests.'],
-            ]);
-        }
+        Reject::if($reviewer->isSuspended(), 'supersession', 'Suspended users cannot reject GRN supersession requests.');
 
         return \App\Support\SqliteSerializedWrite::run(function () use ($request, $reviewer, $decisionNotes): \App\Models\GrnSupersessionRequest {
             $lockedReq = \App\Models\GrnSupersessionRequest::where('id', $request->id)->lockForUpdate()->firstOrFail();
 
-            if ((int) $reviewer->id === (int) $lockedReq->requested_by) {
-                throw ValidationException::withMessages([
-                    'supersession' => ['Separation of duties violation: requester cannot reject their own supersession request.'],
-                ]);
-            }
+            Reject::if((int) $reviewer->id === (int) $lockedReq->requested_by, 'supersession', 'Separation of duties violation: requester cannot reject their own supersession request.');
 
             $updated = \App\Models\GrnSupersessionRequest::where('id', $lockedReq->id)
                 ->where('status', \App\Models\GrnSupersessionRequest::STATUS_PENDING)
@@ -624,11 +473,7 @@ class GrnService
                     'decision_notes' => trim($decisionNotes),
                 ]);
 
-            if ($updated !== 1) {
-                throw ValidationException::withMessages([
-                    'supersession' => ['Supersession request is no longer pending.'],
-                ]);
-            }
+            Reject::if($updated !== 1, 'supersession', 'Supersession request is no longer pending.');
 
             return $lockedReq->fresh();
         });
@@ -644,37 +489,20 @@ class GrnService
         User $secondaryAuthorizer,
         string $reason
     ): GrnSupersession {
-        if ($primaryAuthorizer->id === $secondaryAuthorizer->id) {
-            throw ValidationException::withMessages([
-                'secondary_authorized_by' => ['Quantity-changing GRN supersessions require two distinct authorizers.'],
-            ]);
-        }
-
-        if ((int) $original->id === (int) $replacement->id) {
-            throw ValidationException::withMessages([
-                'replacement_grn_id' => ['A GRN cannot supersede itself.'],
-            ]);
-        }
+        Reject::if($primaryAuthorizer->id === $secondaryAuthorizer->id, 'secondary_authorized_by', 'Quantity-changing GRN supersessions require two distinct authorizers.');
+        Reject::if((int) $original->id === (int) $replacement->id, 'replacement_grn_id', 'A GRN cannot supersede itself.');
 
         $createSupersession = function () use ($original, $replacement, $primaryAuthorizer, $secondaryAuthorizer, $reason): GrnSupersession {
             $lockedOriginal = GoodsReceiptNote::where('id', $original->id)->lockForUpdate()->firstOrFail();
             $lockedReplacement = GoodsReceiptNote::where('id', $replacement->id)->lockForUpdate()->firstOrFail();
 
-            if (! $lockedOriginal->isFinalized()) {
-                throw ValidationException::withMessages([
-                    'original_grn_id' => ['Only an active finalized GRN can be superseded.'],
-                ]);
-            }
+            Reject::if(! $lockedOriginal->isFinalized(), 'original_grn_id', 'Only an active finalized GRN can be superseded.');
 
             // Acyclic ancestry traversal: walk backward from original_grn_id; if replacement_grn_id is an ancestor, a cycle would form.
             $visited = [(int) $lockedReplacement->id];
             $currentId = (int) $lockedOriginal->id;
             while (true) {
-                if (in_array($currentId, $visited, true)) {
-                    throw ValidationException::withMessages([
-                        'supersession' => ['Circular GRN supersession chain detected and rejected.'],
-                    ]);
-                }
+                Reject::if(in_array($currentId, $visited, true), 'supersession', 'Circular GRN supersession chain detected and rejected.');
                 $visited[] = $currentId;
                 $parentLink = GrnSupersession::where('replacement_grn_id', $currentId)->first();
                 if (! $parentLink) {
@@ -683,11 +511,7 @@ class GrnService
                 $currentId = (int) $parentLink->original_grn_id;
             }
 
-            if (! $lockedReplacement->isFinalized()) {
-                throw ValidationException::withMessages([
-                    'replacement_grn_id' => ['Replacement GRN must be finalized before superseding the original GRN.'],
-                ]);
-            }
+            Reject::if(! $lockedReplacement->isFinalized(), 'replacement_grn_id', 'Replacement GRN must be finalized before superseding the original GRN.');
 
             if ((int) $lockedOriginal->purchase_order_id !== (int) $lockedReplacement->purchase_order_id
                 || (int) $lockedOriginal->warehouse_id !== (int) $lockedReplacement->warehouse_id) {
@@ -696,24 +520,10 @@ class GrnService
                 ]);
             }
 
-            if (Invoice::where('goods_receipt_note_id', $lockedOriginal->id)
-                ->where('status', '!=', Invoice::STATUS_CANCELLED)
-                ->exists()) {
-                throw ValidationException::withMessages([
-                    'supersession' => ['Cannot supersede a GRN that has active non-cancelled invoices.'],
-                ]);
-            }
-
-            if (PurchaseOrderReturn::where('goods_receipt_note_id', $lockedOriginal->id)
-                ->where('status', '!=', 'cancelled')
-                ->exists()) {
-                throw ValidationException::withMessages([
-                    'supersession' => ['Cannot supersede a GRN that has active return records.'],
-                ]);
-            }
+            $this->assertNothingBuiltOn($lockedOriginal);
 
             $supersession = GrnSupersession::create([
-                'supersession_number' => 'SUP-'.date('Ymd').'-'.Str::upper(Str::random(5)),
+                'supersession_number' => ReferenceNumber::make('SUP'),
                 'original_grn_id' => $lockedOriginal->id,
                 'replacement_grn_id' => $lockedReplacement->id,
                 'reason' => $reason,
@@ -743,5 +553,17 @@ class GrnService
             ->where('status', GoodsReceiptNote::STATUS_FINALIZED)
             ->whereNotIn('id', GrnSupersession::select('original_grn_id'))
             ->first();
+    }
+
+    /**
+     * A GRN that has already been invoiced or returned against cannot be replaced.
+     */
+    private function assertNothingBuiltOn(GoodsReceiptNote $grn): void
+    {
+        $invoiced = Invoice::where('goods_receipt_note_id', $grn->id)->where('status', '!=', Invoice::STATUS_CANCELLED)->exists();
+        Reject::if($invoiced, 'supersession', 'Cannot supersede a GRN that has active non-cancelled invoices.');
+
+        $returned = PurchaseOrderReturn::where('goods_receipt_note_id', $grn->id)->where('status', '!=', 'cancelled')->exists();
+        Reject::if($returned, 'supersession', 'Cannot supersede a GRN that has active return records.');
     }
 }

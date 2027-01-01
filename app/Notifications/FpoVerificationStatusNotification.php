@@ -3,34 +3,15 @@
 namespace App\Notifications;
 
 use App\Models\FpoOrganization;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class FpoVerificationStatusNotification extends Notification
+class FpoVerificationStatusNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public FpoOrganization $fpo,
         public string $status,
         public ?string $reason = null
     ) {}
 
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
-
-    /**
-     * Get the array representation of the notification.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(object $notifiable): array
     {
         $statusLabel = match ($this->status) {

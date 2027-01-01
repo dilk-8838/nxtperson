@@ -459,7 +459,7 @@ Route::middleware(['role:fpo,cooperative,admin'])->prefix('fpo')->name('fpo.')->
 
     // Individual Gate Entry Reports & PDF Export
     Route::get('/reports/{entry}', [FpoReportController::class, 'show'])->name('reports.show');
-    Route::get('/reports/{entry}/pdf', [FpoReportController::class, 'downloadPdf'])->name('reports.pdf');
+    Route::get('/reports/{entry}/pdf', fn (string $entry) => to_route('fpo.reports.print', $entry))->name('reports.pdf');
     Route::get('/reports/{entry}/print', [FpoReportController::class, 'printView'])->name('reports.print');
 });
 

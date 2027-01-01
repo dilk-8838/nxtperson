@@ -2,9 +2,7 @@
 
 namespace App\Policies;
 
-use App\Models\FpoOrganization;
 use App\Models\Quotation;
-use App\Models\SupplierOrganization;
 use App\Models\User;
 
 class QuotationPolicy
@@ -34,26 +32,11 @@ class QuotationPolicy
         }
 
         // Active member of non-suspended supplier organization
-        if ($quotation->supplier_organization_id) {
-            if ($user->supplierOrganizations()
-                ->where('supplier_organizations.id', $quotation->supplier_organization_id)
-                ->where('supplier_organizations.verification_status', '!=', SupplierOrganization::STATUS_SUSPENDED)
-                ->exists()) {
-                return true;
-            }
+        if ($user->isActiveInSupplier($quotation->supplier_organization_id)) {
+            return true;
         }
-
         // Active member of non-suspended FPO organization
-        if ($quotation->fpo_organization_id) {
-            if ($user->fpoOrganizations()
-                ->where('fpo_organizations.id', $quotation->fpo_organization_id)
-                ->where('fpo_organizations.verification_status', '!=', FpoOrganization::STATUS_SUSPENDED)
-                ->exists()) {
-                return true;
-            }
-        }
-
-        return false;
+        return $user->isActiveInFpo($quotation->fpo_organization_id);
     }
 
     /**
@@ -98,20 +81,8 @@ class QuotationPolicy
             return (int) $quotation->seller_user_id === (int) $user->id;
         }
 
-        if ($quotation->supplier_organization_id) {
-            return $user->supplierOrganizations()
-                ->where('supplier_organizations.id', $quotation->supplier_organization_id)
-                ->where('supplier_organizations.verification_status', '!=', SupplierOrganization::STATUS_SUSPENDED)
-                ->exists();
-        }
-
-        if ($quotation->fpo_organization_id) {
-            return $user->fpoOrganizations()
-                ->where('fpo_organizations.id', $quotation->fpo_organization_id)
-                ->where('fpo_organizations.verification_status', '!=', FpoOrganization::STATUS_SUSPENDED)
-                ->exists();
-        }
-
-        return false;
+        return $quotation->supplier_organization_id
+            ? $user->isActiveInSupplier($quotation->supplier_organization_id)
+            : $user->isActiveInFpo($quotation->fpo_organization_id);
     }
 }

@@ -34,27 +34,10 @@ class InvoicePolicy
             return true;
         }
 
-        if ($invoice->supplier_organization_id) {
-            if ($user->supplierOrganizations()
-                ->where('supplier_organizations.id', $invoice->supplier_organization_id)
-                ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_org', ['owner', 'manager', 'sales_rep'])
-                ->exists()) {
-                return true;
-            }
+        if ($user->isActiveInSupplier($invoice->supplier_organization_id, ['owner', 'manager', 'sales_rep'])) {
+            return true;
         }
-
-        if ($invoice->fpo_organization_id) {
-            if ($user->fpoOrganizations()
-                ->where('fpo_organizations.id', $invoice->fpo_organization_id)
-                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director', 'staff'])
-                ->exists()) {
-                return true;
-            }
-        }
-
-        return false;
+        return $user->isActiveInFpo($invoice->fpo_organization_id, ['admin', 'ceo', 'board_director', 'staff']);
     }
 
     /**
@@ -82,18 +65,11 @@ class InvoicePolicy
             return true;
         }
 
-        if ($po->buyer_organization_id && $po->buyerOrganization?->hasActiveMember($user, [
-            \App\Models\BuyerMember::ROLE_OWNER,
-            \App\Models\BuyerMember::ROLE_ADMIN,
-            \App\Models\BuyerMember::ROLE_MANAGER,
-            \App\Models\BuyerMember::ROLE_PROCUREMENT_OFFICER,
-        ])) {
+        if ($po->buyer_organization_id && $po->buyerOrganization?->hasActiveMember($user, \App\Models\BuyerMember::PROCUREMENT_ROLES)) {
             return true;
         }
 
         return app(PurchaseOrderPolicy::class)->isAuthorizedSellerOperator($user, $po);
-
-        return false;
     }
 
     /**
@@ -109,28 +85,13 @@ class InvoicePolicy
             return true;
         }
 
-        if ($invoice->supplier_organization_id) {
-            if ($user->supplierOrganizations()
-                ->where('supplier_organizations.id', $invoice->supplier_organization_id)
-                ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_org', ['owner', 'manager'])
-                ->exists()) {
-                return true;
-            }
-        }
-
-        if ($invoice->fpo_organization_id) {
-            return $user->fpoOrganizations()
-                ->where('fpo_organizations.id', $invoice->fpo_organization_id)
-                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])
-                ->exists();
-        }
-
-        if (! $invoice->supplier_organization_id && ! $invoice->fpo_organization_id && $invoice->seller_user_id === $user->id) {
+        if ($user->isActiveInSupplier($invoice->supplier_organization_id, ['owner', 'manager'])) {
             return true;
         }
 
-        return false;
+        if ($invoice->fpo_organization_id) {
+            return $user->isActiveInFpo($invoice->fpo_organization_id, ['admin', 'ceo', 'board_director']);
+        }
+        return ! $invoice->supplier_organization_id && ! $invoice->fpo_organization_id && $invoice->seller_user_id === $user->id;
     }
 }

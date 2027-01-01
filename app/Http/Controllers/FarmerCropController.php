@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\Crop;
-use App\Models\FarmerProfile;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -22,24 +21,7 @@ class FarmerCropController extends Controller
     {
         $user = $this->getActiveFarmer();
 
-        $profile = $user->farmerProfile;
-        if (! $profile) {
-            $profile = FarmerProfile::create([
-                'user_id' => $user->id,
-                'farm_name' => "{$user->name}'s Farm",
-                'village' => 'Gondal',
-                'taluka' => 'Gondal',
-                'district' => $user->district ?? 'Rajkot',
-                'state' => 'Gujarat',
-                'pincode' => '360311',
-                'total_acreage' => 12.5,
-                'cultivated_acreage' => 12.5,
-                'soil_type' => 'Deep Medium Black Cotton Soil',
-                'irrigation_type' => 'drip',
-                'crops_cultivated' => ['cotton', 'chilli', 'groundnut'],
-                'verification_status' => 'verified',
-            ]);
-        }
+        $profile = $this->farmerProfile($user);
 
         return [$user, $profile];
     }

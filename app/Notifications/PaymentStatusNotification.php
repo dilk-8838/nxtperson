@@ -3,22 +3,13 @@
 namespace App\Notifications;
 
 use App\Models\CommercialPayment;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class PaymentStatusNotification extends Notification
+class PaymentStatusNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public CommercialPayment $payment,
         public string $event // 'submitted', 'verified', 'rejected'
     ) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
 
     public function toArray(object $notifiable): array
     {

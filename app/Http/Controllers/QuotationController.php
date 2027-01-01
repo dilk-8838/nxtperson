@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\FpoOrganization;
 use App\Models\Quotation;
 use App\Models\Rfq;
+use App\Models\SupplierOrganization;
+use App\Models\User;
 use App\Notifications\QuotationReceivedNotification;
 use App\Notifications\QuotationStatusNotification;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class QuotationController extends Controller
 {
@@ -29,24 +34,7 @@ class QuotationController extends Controller
 
         $rfq->load(['buyer', 'produceLot', 'product', 'collectiveListing']);
 
-        $eligibleOrganizations = collect();
-        if ($user->isSupplier()) {
-            $query = $user->supplierOrganizations()
-                ->where('supplier_organizations.verification_status', \App\Models\SupplierOrganization::STATUS_APPROVED);
-            if ($rfq->isPrivateBidding()) {
-                $invitedIds = $rfq->invitations()->whereNotNull('supplier_organization_id')->pluck('supplier_organization_id')->all();
-                $query->whereIn('supplier_organizations.id', $invitedIds);
-            }
-            $eligibleOrganizations = $query->get(['supplier_organizations.id', 'supplier_organizations.name']);
-        } elseif ($user->isFpo()) {
-            $query = $user->fpoOrganizations()
-                ->where('fpo_organizations.verification_status', \App\Models\FpoOrganization::STATUS_APPROVED);
-            if ($rfq->isPrivateBidding()) {
-                $invitedIds = $rfq->invitations()->whereNotNull('fpo_organization_id')->pluck('fpo_organization_id')->all();
-                $query->whereIn('fpo_organizations.id', $invitedIds);
-            }
-            $eligibleOrganizations = $query->get(['fpo_organizations.id', 'fpo_organizations.name']);
-        }
+        $eligibleOrganizations = $this->quotableOrganizations($user, $rfq)?->get() ?? collect();
 
         return view('pages.quotation-create', compact('rfq', 'eligibleOrganizations'));
     }
@@ -82,141 +70,41 @@ class QuotationController extends Controller
         $totalAmount = round($subtotal + $extraCharges + $tax, 2);
 
         // Determine seller type & eligible org (honoring explicit selection and private-RFQ invitations)
-        $sellerType = 'farmer';
-        $supplierOrgId = null;
-        $fpoOrgId = null;
-        $requestedOrgId = isset($validated['organization_id']) ? (int) $validated['organization_id'] : null;
+        $sellerType = $user->isSupplier() ? 'supplier' : ($user->isFpo() ? 'fpo' : 'farmer');
+        $orgLabel = $sellerType === 'fpo' ? 'FPO' : $sellerType;
+        $orgColumn = "{$sellerType}_organization_id";
+        $orgId = null;
 
-        if ($user->isSupplier()) {
-            $sellerType = 'supplier';
-            $orgQuery = $user->supplierOrganizations()
-                ->where('supplier_organizations.verification_status', \App\Models\SupplierOrganization::STATUS_APPROVED);
-            if ($rfq->isPrivateBidding()) {
-                $invitedIds = $rfq->invitations()->whereNotNull('supplier_organization_id')->pluck('supplier_organization_id')->all();
-                $orgQuery->whereIn('supplier_organizations.id', $invitedIds);
-            }
-            if ($requestedOrgId !== null) {
-                $supplierOrgId = (clone $orgQuery)->where('supplier_organizations.id', $requestedOrgId)->value('supplier_organizations.id');
-                if ($supplierOrgId === null) {
-                    throw ValidationException::withMessages([
-                        'organization_id' => 'The selected supplier organization is not active, approved, or invited for this RFQ.',
-                    ]);
-                }
-            } else {
-                $eligibleIds = $orgQuery->pluck('supplier_organizations.id');
-                if ($eligibleIds->count() > 1) {
-                    throw ValidationException::withMessages([
-                        'organization_id' => 'Please explicitly select which eligible supplier organization is submitting this quotation.',
-                    ]);
-                }
-                $supplierOrgId = $eligibleIds->first();
-            }
-            if ($supplierOrgId === null) {
-                throw ValidationException::withMessages([
-                    'quotation' => 'An active, approved supplier organization is required to submit a supplier quotation.',
-                ]);
-            }
-        } elseif ($user->isFpo()) {
-            $sellerType = 'fpo';
-            $orgQuery = $user->fpoOrganizations()
-                ->where('fpo_organizations.verification_status', \App\Models\FpoOrganization::STATUS_APPROVED);
-            if ($rfq->isPrivateBidding()) {
-                $invitedIds = $rfq->invitations()->whereNotNull('fpo_organization_id')->pluck('fpo_organization_id')->all();
-                $orgQuery->whereIn('fpo_organizations.id', $invitedIds);
-            }
-            if ($requestedOrgId !== null) {
-                $fpoOrgId = (clone $orgQuery)->where('fpo_organizations.id', $requestedOrgId)->value('fpo_organizations.id');
-                if ($fpoOrgId === null) {
-                    throw ValidationException::withMessages([
-                        'organization_id' => 'The selected FPO organization is not active, approved, or invited for this RFQ.',
-                    ]);
-                }
-            } else {
-                $eligibleIds = $orgQuery->pluck('fpo_organizations.id');
-                if ($eligibleIds->count() > 1) {
-                    throw ValidationException::withMessages([
-                        'organization_id' => 'Please explicitly select which eligible FPO organization is submitting this quotation.',
-                    ]);
-                }
-                $fpoOrgId = $eligibleIds->first();
-            }
-            if ($fpoOrgId === null) {
-                throw ValidationException::withMessages([
-                    'quotation' => 'An active, approved FPO organization is required to submit an FPO quotation.',
-                ]);
-            }
+        if ($organizations = $this->quotableOrganizations($user, $rfq)) {
+            $eligibleIds = $organizations->get()->modelKeys();
+            $requestedOrgId = isset($validated['organization_id']) ? (int) $validated['organization_id'] : null;
+            Reject::if($requestedOrgId !== null && ! in_array($requestedOrgId, $eligibleIds, true), 'organization_id', "The selected {$orgLabel} organization is not active, approved, or invited for this RFQ.");
+            Reject::if($eligibleIds === [], 'quotation', "An active, approved {$orgLabel} organization is required to submit a quotation.");
+            Reject::if($requestedOrgId === null && count($eligibleIds) > 1, 'organization_id', "Please explicitly select which eligible {$orgLabel} organization is submitting this quotation.");
+            $orgId = $requestedOrgId ?? $eligibleIds[0];
         }
 
-        $quotationNumber = 'QT-'.date('Ymd').'-'.rand(1000, 9999);
+        $quotationNumber = ReferenceNumber::make('QT');
 
-        $quotation = \App\Support\SqliteSerializedWrite::run(function () use (
-            $rfq,
-            $user,
-            $sellerType,
-            $supplierOrgId,
-            $fpoOrgId,
-            $validated,
-            $quotedQty,
-            $unitPrice,
-            $extraCharges,
-            $tax,
-            $totalAmount,
-            $quotationNumber
-        ) {
+        $quotation = \App\Support\SqliteSerializedWrite::run(function () use ($rfq, $user, $sellerType, $orgLabel, $orgColumn, $orgId, $validated, $quotedQty, $unitPrice, $extraCharges, $tax, $totalAmount, $quotationNumber) {
             $lockedRfq = Rfq::where('id', $rfq->id)->lockForUpdate()->firstOrFail();
-            if (! $lockedRfq->isOpen()) {
-                throw ValidationException::withMessages([
-                    'quotation' => 'This RFQ is no longer open for quotation submissions.',
-                ]);
-            }
-            // Revalidate bidding mode & active approved org eligibility inside write lock.
-            if ($supplierOrgId !== null) {
-                $stillApproved = \App\Models\SupplierOrganization::where('id', $supplierOrgId)
-                    ->where('verification_status', \App\Models\SupplierOrganization::STATUS_APPROVED)
-                    ->exists();
-                $stillInvited = ! $lockedRfq->isPrivateBidding() || $lockedRfq->invitations()
-                    ->where('supplier_organization_id', $supplierOrgId)
-                    ->exists();
-                if (! $stillApproved || ! $stillInvited) {
-                    throw ValidationException::withMessages([
-                        'organization_id' => 'Supplier organization is no longer eligible to quote on this RFQ.',
-                    ]);
-                }
-            } elseif ($fpoOrgId !== null) {
-                $stillApproved = \App\Models\FpoOrganization::where('id', $fpoOrgId)
-                    ->where('verification_status', \App\Models\FpoOrganization::STATUS_APPROVED)
-                    ->exists();
-                $stillInvited = ! $lockedRfq->isPrivateBidding() || $lockedRfq->invitations()
-                    ->where('fpo_organization_id', $fpoOrgId)
-                    ->exists();
-                if (! $stillApproved || ! $stillInvited) {
-                    throw ValidationException::withMessages([
-                        'organization_id' => 'FPO organization is no longer eligible to quote on this RFQ.',
-                    ]);
-                }
-            }
+            Reject::if(! $lockedRfq->isOpen(), 'quotation', 'This RFQ is no longer open for quotation submissions.');
+            // Approval or the invitation may have been withdrawn since the page was opened.
+            $stillEligible = $orgId === null || ($this->isApproved($sellerType, $orgId)
+                && (! $lockedRfq->isPrivateBidding() || $lockedRfq->invitations()->where($orgColumn, $orgId)->exists()));
+            Reject::if(! $stillEligible, 'organization_id', ucfirst($orgLabel).' organization is no longer eligible to quote on this RFQ.');
 
-            $existingQuery = $lockedRfq->quotations()->where('status', Quotation::STATUS_PENDING);
-            if ($supplierOrgId !== null) {
-                $existingQuery->where('supplier_organization_id', $supplierOrgId);
-            } elseif ($fpoOrgId !== null) {
-                $existingQuery->where('fpo_organization_id', $fpoOrgId);
-            } else {
-                $existingQuery->where('seller_user_id', $user->id);
-            }
-            if ($existingQuery->exists()) {
-                throw ValidationException::withMessages([
-                    'quotation' => 'You already have an active quotation for this RFQ.',
-                ]);
-            }
+            $existingQuery = $lockedRfq->quotations()->where('status', Quotation::STATUS_PENDING)
+                ->where($orgId === null ? 'seller_user_id' : $orgColumn, $orgId ?? $user->id);
+            Reject::if($existingQuery->exists(), 'quotation', 'You already have an active quotation for this RFQ.');
 
             $quote = Quotation::create([
                 'quotation_number' => $quotationNumber,
                 'rfq_id' => $lockedRfq->id,
                 'seller_user_id' => $user->id,
                 'seller_type' => $sellerType,
-                'supplier_organization_id' => $supplierOrgId,
-                'fpo_organization_id' => $fpoOrgId,
+                'supplier_organization_id' => $sellerType === 'supplier' ? $orgId : null,
+                'fpo_organization_id' => $sellerType === 'fpo' ? $orgId : null,
                 'produce_lot_id' => $lockedRfq->produce_lot_id,
                 'product_id' => $lockedRfq->product_id,
                 'fpo_collective_listing_id' => $lockedRfq->fpo_collective_listing_id,
@@ -242,15 +130,8 @@ class QuotationController extends Controller
 
             // Update invitation status if exists (never match NULL org IDs)
             $lockedRfq->invitations()
-                ->where(function ($q) use ($user, $supplierOrgId, $fpoOrgId) {
-                    $q->where('recipient_user_id', $user->id);
-                    if ($supplierOrgId !== null) {
-                        $q->orWhere('supplier_organization_id', $supplierOrgId);
-                    }
-                    if ($fpoOrgId !== null) {
-                        $q->orWhere('fpo_organization_id', $fpoOrgId);
-                    }
-                })
+                ->where(fn ($q) => $q->where('recipient_user_id', $user->id)
+                    ->when($orgId !== null, fn ($org) => $org->orWhere($orgColumn, $orgId)))
                 ->update(['status' => 'quoted']);
 
             return $quote;
@@ -301,11 +182,7 @@ class QuotationController extends Controller
                 ->update(['status' => Quotation::STATUS_WITHDRAWN]);
         });
 
-        if ($updated === 0) {
-            throw ValidationException::withMessages([
-                'quotation' => 'This quotation is no longer pending and cannot be withdrawn.',
-            ]);
-        }
+        Reject::if($updated === 0, 'quotation', 'This quotation is no longer pending and cannot be withdrawn.');
 
         return redirect()->route('quotations.show', $quotation->id)
             ->with('success', "Quotation #{$quotation->quotation_number} has been withdrawn.");
@@ -324,38 +201,12 @@ class QuotationController extends Controller
             $lockedQuote = Quotation::where('id', $quotation->id)->lockForUpdate()->firstOrFail();
             $lockedRfq = Rfq::where('id', $quotation->rfq_id)->lockForUpdate()->firstOrFail();
 
-            if (! $lockedQuote->isAcceptable()) {
-                throw ValidationException::withMessages([
-                    'quotation' => 'This quotation is either no longer pending or has expired.',
-                ]);
-            }
+            Reject::if(! $lockedQuote->isAcceptable(), 'quotation', 'This quotation is either no longer pending or has expired.');
+            Reject::if(! $lockedRfq->isOpen(), 'quotation', 'This RFQ is no longer open for quotation acceptance.');
 
-            if (! $lockedRfq->isOpen()) {
-                throw ValidationException::withMessages([
-                    'quotation' => 'This RFQ is no longer open for quotation acceptance.',
-                ]);
-            }
-
-            if ($lockedQuote->supplier_organization_id !== null) {
-                $supplierOrgApproved = SupplierOrganization::where('id', $lockedQuote->supplier_organization_id)
-                    ->where('verification_status', SupplierOrganization::STATUS_APPROVED)
-                    ->exists();
-                if (! $supplierOrgApproved) {
-                    throw ValidationException::withMessages([
-                        'quotation' => 'The quoting supplier organization is no longer approved to receive awards.',
-                    ]);
-                }
-            }
-
-            if ($lockedQuote->fpo_organization_id !== null) {
-                $fpoOrgApproved = FpoOrganization::where('id', $lockedQuote->fpo_organization_id)
-                    ->where('verification_status', FpoOrganization::STATUS_APPROVED)
-                    ->exists();
-                if (! $fpoOrgApproved) {
-                    throw ValidationException::withMessages([
-                        'quotation' => 'The quoting FPO organization is no longer approved to receive awards.',
-                    ]);
-                }
+            foreach (['supplier' => 'supplier', 'fpo' => 'FPO'] as $type => $label) {
+                $orgId = $lockedQuote->{"{$type}_organization_id"};
+                Reject::if($orgId !== null && ! $this->isApproved($type, $orgId), 'quotation', "The quoting {$label} organization is no longer approved to receive awards.");
             }
 
             // 1. Concurrency-safe atomic transition for RFQ and winning quotation
@@ -363,21 +214,13 @@ class QuotationController extends Controller
                 ->whereIn('status', [Rfq::STATUS_OPEN, Rfq::STATUS_QUOTATIONS_RECEIVED])
                 ->update(['status' => Rfq::STATUS_ACCEPTED]);
 
-            if ($rfqAwarded === 0) {
-                throw ValidationException::withMessages([
-                    'quotation' => 'This RFQ has already been awarded and accepted.',
-                ]);
-            }
+            Reject::if($rfqAwarded === 0, 'quotation', 'This RFQ has already been awarded and accepted.');
 
             $quoteAwarded = Quotation::where('id', $lockedQuote->id)
                 ->where('status', Quotation::STATUS_PENDING)
                 ->update(['status' => Quotation::STATUS_ACCEPTED]);
 
-            if ($quoteAwarded === 0) {
-                throw ValidationException::withMessages([
-                    'quotation' => 'This quotation is either no longer pending or has expired.',
-                ]);
-            }
+            Reject::if($quoteAwarded === 0, 'quotation', 'This quotation is either no longer pending or has expired.');
 
             $orderQty = (float) $lockedQuote->quoted_quantity;
 
@@ -453,11 +296,7 @@ class QuotationController extends Controller
 
         DB::transaction(function () use ($quotation, $reason) {
             $locked = Quotation::where('id', $quotation->id)->lockForUpdate()->firstOrFail();
-            if (! $locked->isPending()) {
-                throw ValidationException::withMessages([
-                    'quotation' => 'This quotation is no longer in pending status.',
-                ]);
-            }
+            Reject::if(! $locked->isPending(), 'quotation', 'This quotation is no longer in pending status.');
 
             $locked->update([
                 'status' => Quotation::STATUS_DECLINED,
@@ -470,5 +309,30 @@ class QuotationController extends Controller
         }
 
         return redirect()->back()->with('success', "Quotation #{$quotation->quotation_number} has been declined.");
+    }
+
+    /**
+     * Approved organizations this user may quote for; a private RFQ counts only the invited ones. Null for farmers.
+     */
+    private function quotableOrganizations(User $user, Rfq $rfq): ?BelongsToMany
+    {
+        if (! $user->isSupplier() && ! $user->isFpo()) {
+            return null;
+        }
+
+        [$organizations, $type] = $user->isSupplier() ? [$user->supplierOrganizations(), 'supplier'] : [$user->fpoOrganizations(), 'fpo'];
+        $organizations->where("{$type}_organizations.verification_status", 'approved');
+        if ($rfq->isPrivateBidding()) {
+            $organizations->whereIn("{$type}_organizations.id", $rfq->invitations()->whereNotNull("{$type}_organization_id")->pluck("{$type}_organization_id"));
+        }
+
+        return $organizations;
+    }
+
+    private function isApproved(string $type, int $organizationId): bool
+    {
+        $model = $type === 'supplier' ? SupplierOrganization::class : FpoOrganization::class;
+
+        return $model::whereKey($organizationId)->where('verification_status', $model::STATUS_APPROVED)->exists();
     }
 }

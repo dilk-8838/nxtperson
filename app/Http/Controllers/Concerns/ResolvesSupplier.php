@@ -27,9 +27,7 @@ trait ResolvesSupplier
     {
         $user = Auth::user();
         if ($user) {
-            if (! $user->isSupplier() && ! $user->isAdmin()) {
-                abort(403, 'Supplier account required.');
-            }
+            abort_if(! $user->isSupplier() && ! $user->isAdmin(), 403, 'Supplier account required.');
 
             return $user;
         }

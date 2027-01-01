@@ -52,13 +52,8 @@ class RfqPolicy
                 return true;
             }
         }
-
         // Target produce lot owner
-        if ($rfq->produce_lot_id && $rfq->produceLot && (int) $rfq->produceLot->farmer_id === (int) $user->id) {
-            return true;
-        }
-
-        return false;
+        return $rfq->produce_lot_id && $rfq->produceLot && (int) $rfq->produceLot->farmer_id === (int) $user->id;
     }
 
     /**

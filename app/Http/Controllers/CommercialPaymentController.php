@@ -6,6 +6,8 @@ use App\Models\CommercialPayment;
 use App\Models\Invoice;
 use App\Models\PurchaseOrder;
 use App\Notifications\PaymentStatusNotification;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use App\Support\RowLock;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -68,19 +70,11 @@ class CommercialPaymentController extends Controller
                 ->where('status', '!=', CommercialPayment::STATUS_REJECTED)
                 ->exists();
 
-            if ($duplicate) {
-                throw ValidationException::withMessages([
-                    'transaction_reference' => ["The payment transaction reference '{$normalizedRef}' has already been submitted for an active or verified payment."],
-                ]);
-            }
+            Reject::if($duplicate, 'transaction_reference', fn () => "The payment transaction reference '{$normalizedRef}' has already been submitted for an active or verified payment.");
         }
 
         $submittedPaise = Invoice::parseMoneyToPaise($validated['amount']);
-        if ($submittedPaise === null || $submittedPaise < 1) {
-            throw ValidationException::withMessages([
-                'amount' => ['The payment amount must be at least ₹0.01 and at most ₹9,999,999,999.99 with at most 2 decimal places.'],
-            ]);
-        }
+        Reject::if($submittedPaise === null || $submittedPaise < 1, 'amount', 'The payment amount must be at least ₹0.01 and at most ₹9,999,999,999.99 with at most 2 decimal places.');
 
         return [
             'validated' => $validated,
@@ -119,7 +113,7 @@ class CommercialPaymentController extends Controller
                 $submittedAmount = sprintf('%d.%02d', $rupees, $cents);
 
                 return CommercialPayment::create([
-                    'payment_number' => 'ADV-'.date('Ymd').'-'.rand(1000, 9999),
+                    'payment_number' => ReferenceNumber::make('ADV'),
                     'transaction_type' => 'advance',
                     'is_advance' => true,
                     'invoice_id' => null,
@@ -178,26 +172,13 @@ class CommercialPaymentController extends Controller
                 $lockedInvoice = RowLock::acquire(Invoice::class, $invoice->id);
 
                 // 2. Authoritative check on invoice status eligibility
-                if ($lockedInvoice->isPaid() || $lockedInvoice->payment_status === Invoice::PAYMENT_PAID) {
-                    throw ValidationException::withMessages([
-                        'amount' => ['This invoice is already fully paid and cannot accept further payments.'],
-                    ]);
-                }
-
-                if ($lockedInvoice->status === Invoice::STATUS_CANCELLED) {
-                    throw ValidationException::withMessages([
-                        'amount' => ['This invoice has been cancelled and cannot accept payments.'],
-                    ]);
-                }
+                Reject::if($lockedInvoice->isPaid() || $lockedInvoice->payment_status === Invoice::PAYMENT_PAID, 'amount', 'This invoice is already fully paid and cannot accept further payments.');
+                Reject::if($lockedInvoice->status === Invoice::STATUS_CANCELLED, 'amount', 'This invoice has been cancelled and cannot accept payments.');
 
                 // 3. Recalculate authoritative outstanding balance in integer paise after obtaining the lock
                 $balancePaise = $lockedInvoice->balanceDuePaise();
 
-                if ($balancePaise <= 0) {
-                    throw ValidationException::withMessages([
-                        'amount' => ['This invoice has no outstanding balance due.'],
-                    ]);
-                }
+                Reject::if($balancePaise <= 0, 'amount', 'This invoice has no outstanding balance due.');
 
                 if ($submittedPaise > $balancePaise) {
                     $formattedSubmitted = number_format($submittedPaise / 100, 2);
@@ -214,7 +195,7 @@ class CommercialPaymentController extends Controller
                 $cents = $submittedPaise % 100;
                 $submittedAmount = sprintf('%d.%02d', $rupees, $cents);
 
-                $paymentNumber = 'PAY-'.date('Ymd').'-'.rand(1000, 9999);
+                $paymentNumber = ReferenceNumber::make('PAY');
 
                 $createdPayment = CommercialPayment::create([
                     'payment_number' => $paymentNumber,
@@ -363,11 +344,7 @@ class CommercialPaymentController extends Controller
         }
 
         $invoice = Invoice::findOrFail($payment->invoice_id);
-        if ($invoice->status === Invoice::STATUS_CANCELLED) {
-            throw ValidationException::withMessages([
-                'payment' => ['This invoice was cancelled. Reject this entry and record any money received as an advance payment.'],
-            ]);
-        }
+        Reject::if($invoice->status === Invoice::STATUS_CANCELLED, 'payment', 'This invoice was cancelled. Reject this entry and record any money received as an advance payment.');
 
         if ((Invoice::parseMoneyToPaise((string) $payment->amount) ?? 0) > $invoice->balanceDuePaise()) {
             throw ValidationException::withMessages([
@@ -383,9 +360,7 @@ class CommercialPaymentController extends Controller
     {
         $this->authorize('view', $payment);
 
-        if (! $payment->proof_document_path || ! Storage::exists($payment->proof_document_path)) {
-            abort(404, 'Payment proof document not found.');
-        }
+        abort_if(! $payment->proof_document_path || ! Storage::exists($payment->proof_document_path), 404, 'Payment proof document not found.');
 
         return Storage::response($payment->proof_document_path);
     }

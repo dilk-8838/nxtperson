@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\Product;
-use Illuminate\Validation\ValidationException;
+use App\Support\Reject;
 
 /**
  * Single source of GST classification and calculation, in integer paise (OD-FIN-006).
@@ -63,9 +63,7 @@ class GstService
      */
     public function assertTransactionsAllowed(string $errorKey): void
     {
-        if (! $this->transactionsAllowed()) {
-            throw ValidationException::withMessages([$errorKey => [__('messages.farmer_app.tax_rules_pending')]]);
-        }
+        Reject::if(! $this->transactionsAllowed(), $errorKey, fn () => __('messages.farmer_app.tax_rules_pending'));
     }
 
     public static function formatPaise(int $paise): string

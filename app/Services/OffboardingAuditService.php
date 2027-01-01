@@ -102,94 +102,40 @@ class OffboardingAuditService
     public function findActiveReplacementAdminId(string $organizationType, int $organizationId, int $excludeUserId): ?int
     {
         return match ($organizationType) {
-            'buyer_organization', 'buyer' => BuyerMember::where('buyer_organization_id', $organizationId)
-                ->whereIn('role_in_org', BuyerMember::ADMIN_ROLES)
-                ->where('status', BuyerMember::STATUS_ACTIVE)
-                ->where('user_id', '!=', $excludeUserId)
-                ->whereHas('user', fn ($u) => $u->where('status', 'active'))
-                ->orderBy('id')
-                ->value('user_id'),
-            'logistics_organization', 'logistics' => LogisticsMember::where('logistics_organization_id', $organizationId)
-                ->whereIn('role_in_org', LogisticsMember::ADMIN_ROLES)
-                ->where('status', LogisticsMember::STATUS_ACTIVE)
-                ->where('user_id', '!=', $excludeUserId)
-                ->whereHas('user', fn ($u) => $u->where('status', 'active'))
-                ->orderBy('id')
-                ->value('user_id'),
-            'supplier_organization', 'supplier' => SupplierMember::where('supplier_organization_id', $organizationId)
-                ->whereIn('role_in_org', SupplierMember::ADMIN_ROLES)
-                ->where('status', SupplierMember::STATUS_ACTIVE)
-                ->where('user_id', '!=', $excludeUserId)
-                ->whereHas('user', fn ($u) => $u->where('status', 'active'))
-                ->orderBy('id')
-                ->value('user_id'),
-            'fpo_organization', 'fpo' => FpoMember::where('fpo_organization_id', $organizationId)
-                ->whereIn('role_in_fpo', FpoMember::ADMIN_ROLES)
-                ->where('status', FpoMember::STATUS_ACTIVE)
-                ->where('user_id', '!=', $excludeUserId)
-                ->whereHas('user', fn ($u) => $u->where('status', 'active'))
-                ->orderBy('id')
-                ->value('user_id'),
+            'buyer_organization', 'buyer' => $this->firstOtherAdmin(BuyerMember::class, 'buyer_organization_id', $organizationId, 'role_in_org', BuyerMember::ADMIN_ROLES, $excludeUserId),
+            'logistics_organization', 'logistics' => $this->firstOtherAdmin(LogisticsMember::class, 'logistics_organization_id', $organizationId, 'role_in_org', LogisticsMember::ADMIN_ROLES, $excludeUserId),
+            'supplier_organization', 'supplier' => $this->firstOtherAdmin(SupplierMember::class, 'supplier_organization_id', $organizationId, 'role_in_org', SupplierMember::ADMIN_ROLES, $excludeUserId),
+            'fpo_organization', 'fpo' => $this->firstOtherAdmin(FpoMember::class, 'fpo_organization_id', $organizationId, 'role_in_fpo', FpoMember::ADMIN_ROLES, $excludeUserId),
             'warehouse' => $this->findActiveWarehouseReplacementAdminId($organizationId, $excludeUserId),
             default => null,
         };
     }
 
     /**
-     * Resolve an active replacement admin for a warehouse (manager or operator org admin).
+     * A warehouse falls to another manager, then to an administrator of the company operating it.
      */
     protected function findActiveWarehouseReplacementAdminId(int $warehouseId, int $excludeUserId): ?int
     {
-        $managerUserId = WarehouseStaffMembership::where('warehouse_id', $warehouseId)
-            ->where('role_in_facility', WarehouseStaffMembership::ROLE_WAREHOUSE_MANAGER)
-            ->where('status', WarehouseStaffMembership::STATUS_ACTIVE)
+        $warehouse = Schema::hasTable('warehouses') ? Warehouse::find($warehouseId) : null;
+
+        return $this->firstOtherAdmin(WarehouseStaffMembership::class, 'warehouse_id', $warehouseId, 'role_in_facility', [WarehouseStaffMembership::ROLE_WAREHOUSE_MANAGER], $excludeUserId)
+            ?? ($warehouse?->operator_buyer_org_id ? $this->findActiveReplacementAdminId('buyer', $warehouse->operator_buyer_org_id, $excludeUserId) : null)
+            ?? ($warehouse?->operator_logistics_org_id ? $this->findActiveReplacementAdminId('logistics', $warehouse->operator_logistics_org_id, $excludeUserId) : null);
+    }
+
+    /**
+     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $membership
+     * @param  list<string>  $adminRoles
+     */
+    private function firstOtherAdmin(string $membership, string $orgColumn, int $organizationId, string $roleColumn, array $adminRoles, int $excludeUserId): ?int
+    {
+        return $membership::where($orgColumn, $organizationId)
+            ->whereIn($roleColumn, $adminRoles)
+            ->where('status', 'active')
             ->where('user_id', '!=', $excludeUserId)
             ->whereHas('user', fn ($u) => $u->where('status', 'active'))
             ->orderBy('id')
             ->value('user_id');
-
-        if ($managerUserId !== null) {
-            return (int) $managerUserId;
-        }
-
-        if (! Schema::hasTable('warehouses')) {
-            return null;
-        }
-
-        $warehouse = Warehouse::find($warehouseId);
-        if (! $warehouse) {
-            return null;
-        }
-
-        if ($warehouse->operator_buyer_org_id !== null) {
-            $buyerAdminId = BuyerMember::where('buyer_organization_id', $warehouse->operator_buyer_org_id)
-                ->whereIn('role_in_org', BuyerMember::ADMIN_ROLES)
-                ->where('status', BuyerMember::STATUS_ACTIVE)
-                ->where('user_id', '!=', $excludeUserId)
-                ->whereHas('user', fn ($u) => $u->where('status', 'active'))
-                ->orderBy('id')
-                ->value('user_id');
-
-            if ($buyerAdminId !== null) {
-                return (int) $buyerAdminId;
-            }
-        }
-
-        if ($warehouse->operator_logistics_org_id !== null) {
-            $logisticsAdminId = LogisticsMember::where('logistics_organization_id', $warehouse->operator_logistics_org_id)
-                ->whereIn('role_in_org', LogisticsMember::ADMIN_ROLES)
-                ->where('status', LogisticsMember::STATUS_ACTIVE)
-                ->where('user_id', '!=', $excludeUserId)
-                ->whereHas('user', fn ($u) => $u->where('status', 'active'))
-                ->orderBy('id')
-                ->value('user_id');
-
-            if ($logisticsAdminId !== null) {
-                return (int) $logisticsAdminId;
-            }
-        }
-
-        return null;
     }
 
     /**

@@ -45,23 +45,23 @@
                                 Verified Gujarat Farmer
                             </span>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#fafcf7] text-[#3f5a47] border border-[#d4e4d0]">
-                                <x-icon name="map-pin" class="w-3.5 h-3.5 inline-block" /> {{ $profile->village ?? 'Gondal' }}, {{ $district }} Hub
+                                <x-icon name="map-pin" class="w-3.5 h-3.5 inline-block" /> {{ implode(', ', array_filter([$profile->village, $district])) }}
                             </span>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#eaf4e8] text-[#15803d]">
-                                KYC Verified
-                            </span>
+                            @if($profile->isVerified())
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#eaf4e8] text-[#15803d]">KYC Verified</span>
+                            @endif
                         </div>
                         <h1 class="text-2xl sm:text-3xl font-extrabold text-[#14532d] tracking-tight">
-                            {{ $user ? $user->name : 'Suresh Patel' }}
+                            {{ $user->name }}
                         </h1>
                         <p class="text-xs sm:text-sm text-slate-500 mt-0.5 flex flex-wrap items-center gap-3">
-                            <span>Holding: <strong>{{ $profile->farm_name ?? 'Patel Agro Farms' }}</strong></span>
+                            <span>Holding: <strong>{{ $profile->farm_name }}</strong></span>
                             <span>•</span>
-                            <span><x-icon name="crop" class="w-4 h-4 inline-block" /> Total Land: <strong>{{ $profile->total_acreage ?? 18.5 }} Acres</strong> ({{ $profile->cultivated_acreage ?? 17.0 }} Cultivated)</span>
+                            <span><x-icon name="crop" class="w-4 h-4 inline-block" /> Total Land: <strong>{{ $profile->total_acreage }} Acres</strong> ({{ $profile->cultivated_acreage }} Cultivated)</span>
                             <span>•</span>
-                            <span><x-icon name="cloud-sun" class="w-4 h-4 inline-block" /> Irrigation: <strong>{{ ucfirst($profile->irrigation_type ?? 'drip') }}</strong></span>
+                            <span><x-icon name="cloud-sun" class="w-4 h-4 inline-block" /> Irrigation: <strong>{{ ucfirst($profile->irrigation_type ?? 'not added yet') }}</strong></span>
                             <span>•</span>
-                            <span><x-icon name="leaf" class="w-4 h-4 inline-block" /> Soil: <strong>{{ $profile->soil_type ?? 'Medium Black Cotton Soil' }}</strong></span>
+                            <span><x-icon name="leaf" class="w-4 h-4 inline-block" /> Soil: <strong>{{ $profile->soil_type ?? 'Not added yet' }}</strong></span>
                         </p>
 
                         <!-- Profile Completion Progress Bar -->
@@ -133,36 +133,28 @@
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2">
                             <span class="text-xl"><x-icon name="tractor" class="w-5 h-5 inline-block" /></span>
-                            <h2 class="text-lg font-bold text-stone-900">Enrolled Farm Plots (3 Active Plots)</h2>
+                            <h2 class="text-lg font-bold text-stone-900">Enrolled Farm Plots ({{ $plots->count() }})</h2>
                         </div>
-                        <span class="text-xs text-stone-500">Telemetry Sync: Just now</span>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        @foreach($plots as $p)
-                            <div class="bg-white rounded-3xl border border-stone-200/80 p-5 shadow-xs hover:border-emerald-300 transition-all flex flex-col justify-between">
-                                <div>
-                                    <div class="flex items-center justify-between mb-2">
-                                        <span class="text-2xl">{{ $p['icon'] }}</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $p['health_badge'] }}">
-                                            {{ $p['health'] }}
-                                        </span>
-                                    </div>
-                                    <h3 class="font-bold text-stone-900 text-sm mb-0.5">{{ $p['name'] }}</h3>
-                                    <p class="text-xs text-emerald-800 font-semibold mb-2">{{ $p['crop'] }} • {{ $p['area'] }}</p>
-                                    
-                                    <div class="space-y-1 text-[11px] text-stone-600 border-t border-stone-100 pt-2 mb-3">
-                                        <div><strong>Location:</strong> {{ $p['village'] }}</div>
-                                        <div><strong>Soil:</strong> {{ $p['soil'] }}</div>
-                                        <div><strong>Stage:</strong> {{ $p['stage'] }}</div>
-                                    </div>
+                        @forelse($plots as $plot)
+                            <div class="bg-white rounded-3xl border border-stone-200/80 p-5 shadow-xs hover:border-emerald-300 transition-all">
+                                <div class="flex items-center justify-between mb-2">
+                                    <x-icon name="crop" class="w-6 h-6" />
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-100 text-emerald-800 border-emerald-300">{{ $plot->health_status }}</span>
                                 </div>
-
-                                <a href="{{ route('crops.show', $p['crop_slug']) }}" class="inline-flex items-center justify-center gap-1 w-full py-2 rounded-xl bg-stone-50 hover:bg-emerald-50 text-emerald-800 text-xs font-bold transition-colors">
-                                    <span>Agronomic Guide →</span>
-                                </a>
+                                <h3 class="font-bold text-stone-900 text-sm mb-0.5">{{ $plot->farm_name }}</h3>
+                                <p class="text-xs text-emerald-800 font-semibold mb-2">{{ $plot->crop_name }} • {{ (float) $plot->area_acres }} Acres</p>
+                                <div class="space-y-1 text-[11px] text-stone-600 border-t border-stone-100 pt-2">
+                                    <div><strong>Location:</strong> {{ $plot->village ?? '—' }}</div>
+                                    <div><strong>Soil:</strong> {{ $plot->soil_type ?? '—' }}</div>
+                                    <div><strong>Stage:</strong> {{ $plot->crop_stage ?? '—' }}</div>
+                                </div>
                             </div>
-                        @endforeach
+                        @empty
+                            <p class="col-span-full py-6 text-center text-xs text-stone-500">No farm plots enrolled yet.</p>
+                        @endforelse
                     </div>
                 </div>
 
@@ -317,8 +309,8 @@
                                     <div class="font-bold text-[#0c365b]">{{ $fpo->name }}</div>
                                     <div class="text-[11px] text-teal-800">{{ $fpo->organization_type }} • {{ $fpo->district }}</div>
                                     <div class="text-[11px] text-slate-500 pt-1 flex items-center justify-between border-t border-teal-100 mt-2">
-                                        <span>Code: <strong>{{ $fpo->pivot->member_code ?? 'SKPC-MEM-001' }}</strong></span>
-                                        <span>Shares: <strong>{{ $fpo->pivot->share_units ?? 10 }} Units</strong></span>
+                                        <span>Code: <strong>{{ $fpo->pivot->member_code ?? '—' }}</strong></span>
+                                        <span>Shares: <strong>{{ $fpo->pivot->share_units ?? 0 }} Units</strong></span>
                                     </div>
                                 </div>
                             @endforeach
@@ -380,35 +372,35 @@
             @csrf
             <div>
                 <label for="modal_farm_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Farm / Holding Name</label>
-                <input type="text" name="farm_name" id="modal_farm_name" value="{{ $profile->farm_name ?? 'Patel Agro Farms' }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                <input type="text" name="farm_name" id="modal_farm_name" value="{{ $profile->farm_name }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label for="modal_farmer_village" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Village</label>
-                    <input type="text" name="village" id="modal_farmer_village" value="{{ $profile->village ?? 'Gondal' }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="text" name="village" id="modal_farmer_village" value="{{ $profile->village }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
                 <div>
                     <label for="modal_farmer_district" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">District</label>
-                    <input type="text" name="district" id="modal_farmer_district" value="{{ $profile->district ?? 'Rajkot' }}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="text" name="district" id="modal_farmer_district" value="{{ $profile->district }}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label for="modal_total_acreage" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Total Acreage</label>
-                    <input type="number" step="0.1" name="total_acreage" id="modal_total_acreage" value="{{ $profile->total_acreage ?? 18.5 }}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="number" step="0.1" name="total_acreage" id="modal_total_acreage" value="{{ $profile->total_acreage }}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
                 <div>
                     <label for="modal_cultivated_acreage" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Cultivated Acreage</label>
-                    <input type="number" step="0.1" name="cultivated_acreage" id="modal_cultivated_acreage" value="{{ $profile->cultivated_acreage ?? 17.0 }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="number" step="0.1" name="cultivated_acreage" id="modal_cultivated_acreage" value="{{ $profile->cultivated_acreage }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label for="modal_soil_type" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Soil Type</label>
-                    <input type="text" name="soil_type" id="modal_soil_type" value="{{ $profile->soil_type ?? 'Medium Black Cotton Soil' }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="text" name="soil_type" id="modal_soil_type" value="{{ $profile->soil_type }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
                 <div>
                     <label for="modal_irrigation_type" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Irrigation Method</label>
@@ -425,11 +417,11 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label for="modal_harvest_quantity" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Estimated Harvest</label>
-                    <input type="number" step="0.1" name="estimated_harvest_quantity" id="modal_harvest_quantity" value="{{ $profile->estimated_harvest_quantity ?? 245.0 }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="number" step="0.1" name="estimated_harvest_quantity" id="modal_harvest_quantity" value="{{ $profile->estimated_harvest_quantity }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
                 <div>
                     <label for="modal_harvest_unit" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Unit</label>
-                    <input type="text" name="estimated_harvest_unit" id="modal_harvest_unit" value="{{ $profile->estimated_harvest_unit ?? 'Quintal' }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="text" name="estimated_harvest_unit" id="modal_harvest_unit" value="{{ $profile->estimated_harvest_unit }}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
             </div>
 

@@ -47,7 +47,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5 pt-4 border-t border-white/15 text-xs">
             <div class="bg-white/10 rounded-xl p-2.5">
                 <span class="text-[10px] text-emerald-200 uppercase font-bold block">Farmland Area</span>
-                <span class="text-sm font-extrabold text-white">{{ $profile->total_acreage ?? 12.5 }} Acres</span>
+                <span class="text-sm font-extrabold text-white">{{ $profile->total_acreage }} Acres</span>
             </div>
             <div class="bg-white/10 rounded-xl p-2.5">
                 <span class="text-[10px] text-emerald-200 uppercase font-bold block">Selected Crops</span>
@@ -99,23 +99,23 @@
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
                 <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Soil Classification</span>
-                <span class="font-extrabold text-slate-900 mt-0.5 block">{{ $profile->soil_type ?? 'Medium Black Cotton Soil' }}</span>
+                <span class="font-extrabold text-slate-900 mt-0.5 block">{{ $profile->soil_type ?? 'Not added yet' }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
                 <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Irrigation Infrastructure</span>
-                <span class="font-extrabold text-slate-900 mt-0.5 block capitalize">{{ $profile->irrigation_type ?? 'Drip' }} System</span>
+                <span class="font-extrabold text-slate-900 mt-0.5 block capitalize">{{ $profile->irrigation_type ?? 'Not added yet' }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
                 <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Estimated Harvest Window</span>
-                <span class="font-extrabold text-slate-900 mt-0.5 block">{{ $profile->expected_harvest_date ? $profile->expected_harvest_date->format('M Y') : 'Winter 2026' }}</span>
+                <span class="font-extrabold text-slate-900 mt-0.5 block">{{ $profile->expected_harvest_date ? $profile->expected_harvest_date->format('M Y') : 'Not added yet' }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
                 <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Survey / Khata Number</span>
-                <span class="font-mono font-extrabold text-slate-900 mt-0.5 block">{{ $profile->survey_number ?? 'SRV-104/2B' }}</span>
+                <span class="font-mono font-extrabold text-slate-900 mt-0.5 block">{{ $profile->survey_number ?? 'Not added yet' }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
                 <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Kisan Credit Card (KCC)</span>
-                <span class="font-mono font-extrabold text-slate-900 mt-0.5 block">{{ $profile->kisan_credit_card ?? 'KCC-GJ-2024-9981' }}</span>
+                <span class="font-mono font-extrabold text-slate-900 mt-0.5 block">{{ $profile->kisan_credit_card ?? 'Not added yet' }}</span>
             </div>
         </div>
     </div>

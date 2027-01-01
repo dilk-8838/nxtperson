@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ReferenceNumber;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -51,6 +52,6 @@ class BuyerMeeting extends Model
 
     public static function generateMeetingNumber(): string
     {
-        return 'MTG-'.date('Ymd').'-'.strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+        return ReferenceNumber::make('MTG');
     }
 }

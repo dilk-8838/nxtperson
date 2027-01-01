@@ -227,9 +227,7 @@ class SqliteMigrationPreflightService
             return ['status' => 'skipped', 'driver' => $connection->getDriverName()];
         }
 
-        if ((int) $connection->scalar('PRAGMA foreign_keys') !== 1) {
-            throw new RuntimeException('SQLite migration preflight failed: PRAGMA foreign_keys must be 1.');
-        }
+        throw_if((int) $connection->scalar('PRAGMA foreign_keys') !== 1, RuntimeException::class, 'SQLite migration preflight failed: PRAGMA foreign_keys must be 1.');
 
         $tempTables = $connection->select(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE '__temp__%'"
@@ -314,11 +312,7 @@ class SqliteMigrationPreflightService
 
     public function assertBackupReadiness(Connection $connection): void
     {
-        if (! (bool) config('agritech.backup.enabled', false)) {
-            throw new RuntimeException(
-                'Backup readiness check failed: AGRITECH_BACKUP_ENABLED must be true for protected production migrations.'
-            );
-        }
+        throw_unless((bool) config('agritech.backup.enabled', false), RuntimeException::class, 'Backup readiness check failed: AGRITECH_BACKUP_ENABLED must be true for protected production migrations.');
 
         $backupDir = (string) config('agritech.backup.storage_path', storage_path('app/backups/sqlite'));
         if (! is_dir($backupDir)) {
@@ -392,9 +386,7 @@ class SqliteMigrationPreflightService
         ?string $operator = null,
         ?int $batchOverride = null,
     ): array {
-        if ($connection->getDriverName() !== 'sqlite') {
-            throw new RuntimeException('db:sqlite-reconcile-migration supports sqlite connections only.');
-        }
+        throw_if($connection->getDriverName() !== 'sqlite', RuntimeException::class, 'db:sqlite-reconcile-migration supports sqlite connections only.');
 
         if (! in_array($direction, ['up', 'down'], true)) {
             throw new RuntimeException("Invalid direction [{$direction}]. Expected 'up' or 'down'.");
@@ -404,16 +396,12 @@ class SqliteMigrationPreflightService
         $this->acquireLock($connection);
 
         try {
-            if ((int) $connection->scalar('PRAGMA foreign_keys') !== 1) {
-                throw new RuntimeException('Reconciliation failed: PRAGMA foreign_keys must be 1.');
-            }
+            throw_if((int) $connection->scalar('PRAGMA foreign_keys') !== 1, RuntimeException::class, 'Reconciliation failed: PRAGMA foreign_keys must be 1.');
 
             $tempTables = $connection->select(
                 "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE '__temp__%'"
             );
-            if ($tempTables !== []) {
-                throw new RuntimeException('Reconciliation aborted: leftover __temp__* tables detected.');
-            }
+            throw_if($tempTables !== [], RuntimeException::class, 'Reconciliation aborted: leftover __temp__* tables detected.');
 
             $this->assertSqliteIntegrityHealthy($connection);
 
@@ -574,9 +562,7 @@ class SqliteMigrationPreflightService
         }
 
         $integrityRows = $connection->select('PRAGMA integrity_check');
-        if (count($integrityRows) !== 1 || (($integrityRows[0]->integrity_check ?? null) !== 'ok')) {
-            throw new RuntimeException('SQLite integrity check failed: PRAGMA integrity_check did not return ok.');
-        }
+        throw_if(count($integrityRows) !== 1 || (($integrityRows[0]->integrity_check ?? null) !== 'ok'), RuntimeException::class, 'SQLite integrity check failed: PRAGMA integrity_check did not return ok.');
     }
 
     private function assertNoDuplicateMigrationRecords(Connection $connection): void

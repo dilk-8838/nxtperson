@@ -43,12 +43,37 @@ class FarmerExperienceTest extends TestCase
         $this->actingAs($farmer);
         session(['demo_role' => 'farmer']);
 
+        \App\Models\LandParcel::where('farmer_id', $farmer->id)->delete();
+        $this->get(route('dashboard'))->assertOk()->assertSee('No farm plots enrolled yet.');
+
+        \App\Models\LandParcel::create([
+            'parcel_code' => 'LP-OWN-1', 'farmer_id' => $farmer->id, 'farm_name' => 'North Field', 'district' => 'Rajkot', 'taluka' => 'Gondal',
+            'village' => 'Gondal', 'area_acres' => 3.5, 'crop_name' => 'Cumin', 'crop_stage' => 'Flowering', 'soil_type' => 'Loam', 'irrigation_type' => 'drip',
+            'center_latitude' => 22.1, 'center_longitude' => 70.8, 'boundary_geojson' => [], 'imagery_date' => now(),
+        ]);
+
         $response = $this->get(route('dashboard'));
         $response->assertOk();
         $response->assertSee('Enrolled Farm Plots');
-        $response->assertSee('Kharif Cotton Plot A');
+        $response->assertSee('North Field');
+        $response->assertDontSee('NDVI 0.76');
         $response->assertSee('Crop Advisory');
         $response->assertSee('APMC Mandi Benchmarks');
+    }
+
+    public function test_a_new_farmer_is_never_shown_invented_farm_or_identity_details(): void
+    {
+        $farmer = User::factory()->create(['role' => 'farmer', 'status' => 'active', 'district' => 'Anand']);
+
+        foreach (['dashboard', 'farmer.home', 'farmer.my-farm'] as $name) {
+            $this->actingAs($farmer)->get(route($name))->assertOk()
+                ->assertDontSee('KCC-GJ-2024-9981')->assertDontSee('SRV-104/2B')->assertDontSee('12.5 Acres')->assertDontSee('Kharif Cotton Plot A');
+        }
+
+        $profile = $farmer->farmerProfile()->sole();
+        $this->assertSame(0.0, $profile->total_acreage);
+        $this->assertNull($profile->soil_type);
+        $this->assertNull($profile->estimated_harvest_quantity);
     }
 
     public function test_crop_advisory_submission_stores_record_and_generates_diagnosis(): void

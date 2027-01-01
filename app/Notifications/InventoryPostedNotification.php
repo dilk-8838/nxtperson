@@ -4,22 +4,13 @@ namespace App\Notifications;
 
 use App\Models\FpoGateEntry;
 use App\Models\FpoInventoryPosting;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class InventoryPostedNotification extends Notification
+class InventoryPostedNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public FpoGateEntry $entry,
         public FpoInventoryPosting $posting
     ) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
 
     public function toArray(object $notifiable): array
     {

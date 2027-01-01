@@ -98,12 +98,7 @@ class GoodsReceiptNotePolicy
 
         $po = $grn->purchaseOrder;
         if ($po->buyer_organization_id !== null) {
-            return $po->buyerOrganization?->hasActiveMember($user, [
-                BuyerMember::ROLE_OWNER,
-                BuyerMember::ROLE_ADMIN,
-                BuyerMember::ROLE_MANAGER,
-                BuyerMember::ROLE_PROCUREMENT_OFFICER,
-            ]) ?? false;
+            return $po->buyerOrganization?->hasActiveMember($user, BuyerMember::PROCUREMENT_ROLES) ?? false;
         }
 
         return (int) $po->buyer_id === (int) $user->id;

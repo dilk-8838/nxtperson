@@ -3,21 +3,12 @@
 namespace App\Notifications;
 
 use App\Models\Quotation;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class QuotationReceivedNotification extends Notification
+class QuotationReceivedNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public Quotation $quotation
     ) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
 
     public function toArray(object $notifiable): array
     {

@@ -3,21 +3,12 @@
 namespace App\Notifications;
 
 use App\Models\Invoice;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class InvoiceGeneratedNotification extends Notification
+class InvoiceGeneratedNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public Invoice $invoice
     ) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
 
     public function toArray(object $notifiable): array
     {

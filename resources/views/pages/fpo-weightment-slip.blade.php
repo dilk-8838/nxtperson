@@ -34,7 +34,7 @@
                     <div class="text-xl font-black text-emerald-800 tracking-tight">NxtPerson Agritech</div>
                     <div class="text-xs text-slate-600 font-medium">{{ $entry->fpoOrganization->name }}</div>
                     <div class="text-[11px] text-slate-500">{{ $entry->fpoOrganization->registered_address ?? 'Station Road, APMC Compound' }}, {{ $entry->fpoOrganization->district }}, Gujarat</div>
-                    <div class="text-[10px] text-slate-400">Reg No: {{ $entry->fpoOrganization->registration_number ?? 'U01100GJ2023PTC140221' }}</div>
+                    <div class="text-[10px] text-slate-400">Reg No: {{ $entry->fpoOrganization->registration_number ?? '—' }}</div>
                 </div>
                 <div class="text-right">
                     <span class="inline-block px-3 py-1 rounded bg-slate-100 border border-slate-300 font-mono font-bold text-xs text-slate-800">

@@ -3,13 +3,10 @@
 namespace App\Notifications;
 
 use App\Models\ProduceLot;
-use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
-class ProduceAvailableNotification extends Notification
+class ProduceAvailableNotification extends InAppNotification
 {
-    use Queueable;
-
     public ProduceLot $lot;
 
     /**
@@ -18,16 +15,6 @@ class ProduceAvailableNotification extends Notification
     public function __construct(ProduceLot $lot)
     {
         $this->lot = $lot;
-    }
-
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
     }
 
     /**

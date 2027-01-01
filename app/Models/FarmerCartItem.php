@@ -118,6 +118,6 @@ class FarmerCartItem extends Model
             ];
         })->values()->all();
 
-        return hash('sha256', (string) json_encode($rows, JSON_THROW_ON_ERROR));
+        return hash('sha256', json_encode($rows, JSON_THROW_ON_ERROR));
     }
 }

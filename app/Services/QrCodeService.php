@@ -112,9 +112,7 @@ class QrCodeService
     {
         $len = strlen($text);
 
-        if ($len === 0) {
-            throw new InvalidArgumentException('QR Code text cannot be empty.');
-        }
+        throw_if($len === 0, InvalidArgumentException::class, 'QR Code text cannot be empty.');
 
         if ($len > 106) {
             throw new InvalidArgumentException("QR Code text length ({$len} bytes) exceeds maximum supported single-block capacity of 106 bytes.");

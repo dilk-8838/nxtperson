@@ -19,6 +19,8 @@ use App\Notifications\FarmerProduceInterestNotification;
 use App\Notifications\FarmerReservationReceivedNotification;
 use App\Services\ProduceInventoryService;
 use App\Services\Rating\ReputationCalculationService;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -39,9 +41,7 @@ class BuyerMarketplaceController extends Controller
             return $user;
         }
 
-        if (! $user) {
-            abort(401, 'Unauthenticated.');
-        }
+        abort_unless($user, 401, 'Unauthenticated.');
 
         abort(403, 'Access restricted to buyer accounts.');
     }
@@ -169,9 +169,7 @@ class BuyerMarketplaceController extends Controller
         // Security check: Buyers can ONLY view lots in inventory_available or partially_sold
         if (! in_array($lot->status, [ProduceLot::STATUS_INVENTORY_AVAILABLE, ProduceLot::STATUS_PARTIALLY_SOLD, ProduceLot::STATUS_SOLD_OUT])) {
             $user = Auth::user();
-            if (! $user || (! $user->isAdmin() && $user->id !== $lot->farmer_id)) {
-                abort(404, 'Produce lot is not published or currently unavailable.');
-            }
+            abort_if(! $user || (! $user->isAdmin() && $user->id !== $lot->farmer_id), 404, 'Produce lot is not published or currently unavailable.');
         }
 
         $lot->load(['crop', 'images', 'latestAssessment', 'farmer']);
@@ -201,11 +199,7 @@ class BuyerMarketplaceController extends Controller
             // Lock lot row for concurrency safety
             $lockedLot = ProduceLot::where('id', $lot->id)->lockForUpdate()->firstOrFail();
 
-            if (! in_array($lockedLot->status, [ProduceLot::STATUS_INVENTORY_AVAILABLE, ProduceLot::STATUS_PARTIALLY_SOLD])) {
-                throw ValidationException::withMessages([
-                    'quantity_kg' => 'This produce lot is no longer open for buyer orders.',
-                ]);
-            }
+            Reject::if(! in_array($lockedLot->status, [ProduceLot::STATUS_INVENTORY_AVAILABLE, ProduceLot::STATUS_PARTIALLY_SOLD]), 'quantity_kg', 'This produce lot is no longer open for buyer orders.');
 
             if ($lockedLot->available_quantity_kg < $requestedKg) {
                 throw ValidationException::withMessages([
@@ -225,7 +219,7 @@ class BuyerMarketplaceController extends Controller
                 $requestedKg
             );
 
-            $resNumber = 'RES-'.strtoupper(substr($lockedLot->crop_slug, 0, 3)).'-'.date('Ymd').'-'.rand(1000, 9999);
+            $resNumber = ReferenceNumber::make('RES-'.strtoupper(substr($lockedLot->crop_slug, 0, 3)));
 
             $reservation = ProduceReservation::create([
                 'reservation_number' => $resNumber,
@@ -239,7 +233,7 @@ class BuyerMarketplaceController extends Controller
             ]);
 
             // Persist unified PurchaseOrder linked to this reservation in pending_confirmation
-            $poNumber = 'PO-'.date('Ymd').'-'.rand(1000, 9999);
+            $poNumber = ReferenceNumber::make('PO');
             $po = PurchaseOrder::create([
                 'po_number' => $poNumber,
                 'produce_reservation_id' => $reservation->id,
@@ -460,9 +454,7 @@ class BuyerMarketplaceController extends Controller
     public function cancelMeeting(Request $request, BuyerMeeting $meeting)
     {
         $buyer = $this->getBuyerUser();
-        if ($meeting->buyer_id !== $buyer->id) {
-            abort(403, 'Unauthorized meeting action.');
-        }
+        abort_if($meeting->buyer_id !== $buyer->id, 403, 'Unauthorized meeting action.');
 
         $meeting->update(['status' => BuyerMeeting::STATUS_CANCELLED]);
 

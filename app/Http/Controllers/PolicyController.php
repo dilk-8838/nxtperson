@@ -18,9 +18,7 @@ class PolicyController extends Controller
     public function show(string $slug, PolicyRegistryService $policyRegistry)
     {
         $policy = $policyRegistry->findBySlug($slug);
-        if (! $policy) {
-            abort(404);
-        }
+        abort_unless($policy, 404);
 
         $isAdminReviewer = Auth::user()?->isAdmin() ?? false;
         $isPublished = ($policy['status'] ?? 'draft') === 'approved';

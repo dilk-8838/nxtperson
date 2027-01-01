@@ -16,9 +16,7 @@ class SampleProduceGradingProvider implements ProduceGradingServiceInterface
     public function assess(ProduceLot $lot, array $imagePaths = []): array
     {
         $standards = $this->getCropStandards($lot->crop_slug);
-        $variety = strtolower($lot->variety ?? '');
         $description = strtolower($lot->description ?? '');
-        $farmingMethod = strtolower($lot->farming_method ?? 'conventional');
         $photoCount = count($imagePaths);
 
         // Evaluate sample heuristics based on crop-specific defect triggers

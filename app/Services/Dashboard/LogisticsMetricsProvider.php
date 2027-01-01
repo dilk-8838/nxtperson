@@ -43,9 +43,7 @@ class LogisticsMetricsProvider implements DashboardMetricsProvider
             $organization = LogisticsOrganization::findOrFail($orgId);
         }
 
-        if (! $actor->can('view', $organization)) {
-            abort(403, 'Unauthorized to view metrics for this logistics organization.');
-        }
+        abort_unless($actor->can('view', $organization), 403, 'Unauthorized to view metrics for this logistics organization.');
 
         $base = Shipment::query()->where('logistics_organization_id', $organization->id);
         if ($from) {
@@ -87,70 +85,14 @@ class LogisticsMetricsProvider implements DashboardMetricsProvider
             ->count();
 
         return [
-            [
-                'key' => 'active_shipments',
-                'label' => 'Active Shipments',
-                'value' => $activeShipments,
-                'source' => 'shipments',
-                'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status IN (draft, dispatch_authorized, dispatched, in_transit, arrived_at_gate)',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'awaiting_dispatch',
-                'label' => 'Awaiting Dispatch',
-                'value' => $awaitingDispatch,
-                'source' => 'shipments',
-                'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status IN (draft, dispatch_authorized)',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'in_transit',
-                'label' => 'In Transit',
-                'value' => $inTransit,
-                'source' => 'shipments',
-                'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status IN (dispatched, in_transit)',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'arrived_at_gate',
-                'label' => 'Arrived at Gate',
-                'value' => $arrivedAtGate,
-                'source' => 'shipments',
-                'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status = arrived_at_gate',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'completed_deliveries',
-                'label' => 'Completed Deliveries',
-                'value' => $completedDeliveries,
-                'source' => 'shipments',
-                'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status = delivered',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'cancelled_shipments',
-                'label' => 'Cancelled',
-                'value' => $cancelledShipments,
-                'source' => 'shipments',
-                'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status = cancelled',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'pending_evidence',
-                'label' => 'Pending Evidence',
-                'value' => $pendingEvidence,
-                'source' => 'shipments',
-                'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status IN (arrived_at_gate, delivered) AND delivery_evidence_path IS NULL',
-                'ca_approved' => true,
-            ],
-            [
-                'key' => 'active_staff',
-                'label' => 'Active Team Members',
-                'value' => $activeStaff,
-                'source' => 'logistics_members',
-                'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status = active',
-                'ca_approved' => true,
-            ],
+            ['key' => 'active_shipments', 'label' => 'Active Shipments', 'value' => $activeShipments, 'source' => 'shipments', 'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status IN (draft, dispatch_authorized, dispatched, in_transit, arrived_at_gate)', 'ca_approved' => true],
+            ['key' => 'awaiting_dispatch', 'label' => 'Awaiting Dispatch', 'value' => $awaitingDispatch, 'source' => 'shipments', 'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status IN (draft, dispatch_authorized)', 'ca_approved' => true],
+            ['key' => 'in_transit', 'label' => 'In Transit', 'value' => $inTransit, 'source' => 'shipments', 'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status IN (dispatched, in_transit)', 'ca_approved' => true],
+            ['key' => 'arrived_at_gate', 'label' => 'Arrived at Gate', 'value' => $arrivedAtGate, 'source' => 'shipments', 'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status = arrived_at_gate', 'ca_approved' => true],
+            ['key' => 'completed_deliveries', 'label' => 'Completed Deliveries', 'value' => $completedDeliveries, 'source' => 'shipments', 'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status = delivered', 'ca_approved' => true],
+            ['key' => 'cancelled_shipments', 'label' => 'Cancelled', 'value' => $cancelledShipments, 'source' => 'shipments', 'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status = cancelled', 'ca_approved' => true],
+            ['key' => 'pending_evidence', 'label' => 'Pending Evidence', 'value' => $pendingEvidence, 'source' => 'shipments', 'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status IN (arrived_at_gate, delivered) AND delivery_evidence_path IS NULL', 'ca_approved' => true],
+            ['key' => 'active_staff', 'label' => 'Active Team Members', 'value' => $activeStaff, 'source' => 'logistics_members', 'calculation' => 'COUNT(*) WHERE logistics_organization_id = :id AND status = active', 'ca_approved' => true],
         ];
     }
 

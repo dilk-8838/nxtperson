@@ -4,22 +4,13 @@ namespace App\Notifications;
 
 use App\Models\FpoGateEntry;
 use App\Models\FpoWeightment;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 
-class WeightDiscrepancyNotification extends Notification
+class WeightDiscrepancyNotification extends InAppNotification
 {
-    use Queueable;
-
     public function __construct(
         public FpoGateEntry $entry,
         public FpoWeightment $weightment
     ) {}
-
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
 
     public function toArray(object $notifiable): array
     {

@@ -12,6 +12,8 @@ use App\Models\PaymentAllocation;
 use App\Models\PurchaseOrder;
 use App\Models\RefundRequest;
 use App\Models\User;
+use App\Support\ReferenceNumber;
+use App\Support\Reject;
 use App\Support\RowLock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -34,11 +36,7 @@ class FinancialReconciliationService
         ?float $taxRatePercent = null,
         string $documentType = 'commercial_invoice'
     ): Invoice {
-        if (! $grn->isFinalized() || $grn->commercial_status !== GoodsReceiptNote::COMMERCIAL_ACCEPTED) {
-            throw ValidationException::withMessages([
-                'grn' => ['GRN must be physically finalized and commercially accepted before invoicing.'],
-            ]);
-        }
+        Reject::if(! $grn->isFinalized() || $grn->commercial_status !== GoodsReceiptNote::COMMERCIAL_ACCEPTED, 'grn', 'GRN must be physically finalized and commercially accepted before invoicing.');
 
         $this->gst->assertTransactionsAllowed('grn');
         $grn->load(['lineItems', 'purchaseOrder']);
@@ -60,11 +58,7 @@ class FinancialReconciliationService
         [$taxPaise, $taxRatePercent] = $this->grnInvoiceTax($po, $netSubtotalPaise, $taxRatePercent);
         $totalPaise = $netSubtotalPaise + $taxPaise;
 
-        if ($totalPaise <= 0) {
-            throw ValidationException::withMessages([
-                'grn' => ['Accepted commercial value must be positive to generate an invoice.'],
-            ]);
-        }
+        Reject::if($totalPaise <= 0, 'grn', 'Accepted commercial value must be positive to generate an invoice.');
 
         return DB::transaction(function () use ($grn, $po, $actor, $acceptedQty, $netSubtotalPaise, $taxRatePercent, $taxPaise, $totalPaise, $documentType): Invoice {
             $existing = Invoice::where('goods_receipt_note_id', $grn->id)
@@ -76,7 +70,7 @@ class FinancialReconciliationService
             }
 
             $invoice = Invoice::create([
-                'invoice_number' => 'INV-'.date('Ymd').'-'.Str::upper(Str::random(5)),
+                'invoice_number' => ReferenceNumber::make('INV'),
                 'document_type' => $documentType,
                 'purchase_order_id' => $po->id,
                 'goods_receipt_note_id' => $grn->id,
@@ -163,32 +157,14 @@ class FinancialReconciliationService
         int $amountPaise,
         string $reason
     ): CommercialPayment {
-        if (! in_array($transactionType, ['refund', 'reversal'], true)) {
-            throw ValidationException::withMessages([
-                'transaction_type' => ['Compensating transaction must be either refund or reversal.'],
-            ]);
-        }
-
-        if ($originalPayment->status !== CommercialPayment::STATUS_VERIFIED) {
-            throw ValidationException::withMessages([
-                'payment' => ['Only verified payments can be refunded or reversed via compensating transactions.'],
-            ]);
-        }
-
-        if (! $actor->isAdmin() && (int) $actor->id === (int) $originalPayment->payer_user_id) {
-            throw ValidationException::withMessages([
-                'payment' => ['Payers cannot initiate or execute self-refunds on their own payments.'],
-            ]);
-        }
+        Reject::if(! in_array($transactionType, ['refund', 'reversal'], true), 'transaction_type', 'Compensating transaction must be either refund or reversal.');
+        Reject::if($originalPayment->status !== CommercialPayment::STATUS_VERIFIED, 'payment', 'Only verified payments can be refunded or reversed via compensating transactions.');
+        Reject::if(! $actor->isAdmin() && (int) $actor->id === (int) $originalPayment->payer_user_id, 'payment', 'Payers cannot initiate or execute self-refunds on their own payments.');
 
         return DB::transaction(function () use ($originalPayment, $actor, $transactionType, $amountPaise, $reason): CommercialPayment {
             $lockedPayment = RowLock::acquire(CommercialPayment::class, $originalPayment->id);
 
-            if ($lockedPayment->status !== CommercialPayment::STATUS_VERIFIED) {
-                throw ValidationException::withMessages([
-                    'payment' => ['Only verified payments can be refunded or reversed via compensating transactions.'],
-                ]);
-            }
+            Reject::if($lockedPayment->status !== CommercialPayment::STATUS_VERIFIED, 'payment', 'Only verified payments can be refunded or reversed via compensating transactions.');
 
             $originalPaise = Invoice::parseMoneyToPaise((string) $lockedPayment->amount) ?? 0;
             $alreadyCompensatedPaise = $this->sumUnsignedPaise(
@@ -252,17 +228,9 @@ class FinancialReconciliationService
         ?string $evidencePath = null,
         ?string $idempotencyKey = null
     ): RefundRequest {
-        if (! in_array($transactionType, ['refund', 'reversal'], true)) {
-            throw ValidationException::withMessages(['transaction_type' => ['Transaction type must be refund or reversal.']]);
-        }
-
-        if ($payment->status !== CommercialPayment::STATUS_VERIFIED) {
-            throw ValidationException::withMessages(['payment' => ['Only verified payments can be refunded or reversed.']]);
-        }
-
-        if (! $initiator->isAdmin() && (int) $initiator->id === (int) $payment->payer_user_id) {
-            throw ValidationException::withMessages(['payment' => ['Payers cannot initiate refund requests on their own payments.']]);
-        }
+        Reject::if(! in_array($transactionType, ['refund', 'reversal'], true), 'transaction_type', 'Transaction type must be refund or reversal.');
+        Reject::if($payment->status !== CommercialPayment::STATUS_VERIFIED, 'payment', 'Only verified payments can be refunded or reversed.');
+        Reject::if(! $initiator->isAdmin() && (int) $initiator->id === (int) $payment->payer_user_id, 'payment', 'Payers cannot initiate refund requests on their own payments.');
 
         $normalizedKey = $idempotencyKey !== null && trim($idempotencyKey) !== '' ? substr(trim($idempotencyKey), 0, 128) : null;
         $payloadHash = $normalizedKey !== null
@@ -288,25 +256,17 @@ class FinancialReconciliationService
             }
 
             $lockedPayment = CommercialPayment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
-            if ($lockedPayment->status !== CommercialPayment::STATUS_VERIFIED) {
-                throw ValidationException::withMessages(['payment' => ['Only verified payments can be refunded or reversed.']]);
-            }
-            if (! $initiator->isAdmin() && (int) $initiator->id === (int) $lockedPayment->payer_user_id) {
-                throw ValidationException::withMessages(['payment' => ['Payers cannot initiate refund requests on their own payments.']]);
-            }
+            Reject::if($lockedPayment->status !== CommercialPayment::STATUS_VERIFIED, 'payment', 'Only verified payments can be refunded or reversed.');
+            Reject::if(! $initiator->isAdmin() && (int) $initiator->id === (int) $lockedPayment->payer_user_id, 'payment', 'Payers cannot initiate refund requests on their own payments.');
 
             $originalPaise = Invoice::parseMoneyToPaise((string) $lockedPayment->amount);
-            if ($originalPaise === null) {
-                throw ValidationException::withMessages(['payment' => ['Stored payment amount has invalid monetary precision.']]);
-            }
+            Reject::if($originalPaise === null, 'payment', 'Stored payment amount has invalid monetary precision.');
             $alreadyCompensatedPaise = 0;
             foreach (CommercialPayment::where('parent_payment_id', $lockedPayment->id)
                 ->where('status', CommercialPayment::STATUS_VERIFIED)
                 ->pluck('amount') as $compAmt) {
                 $p = Invoice::parseMoneyToPaise(ltrim((string) $compAmt, '-'));
-                if ($p === null) {
-                    throw ValidationException::withMessages(['payment' => ['Stored compensating payment amount has invalid precision.']]);
-                }
+                Reject::if($p === null, 'payment', 'Stored compensating payment amount has invalid precision.');
                 $alreadyCompensatedPaise += $p;
             }
             $alreadyAllocatedPaise = (int) PaymentAllocation::where('commercial_payment_id', $lockedPayment->id)
@@ -325,7 +285,7 @@ class FinancialReconciliationService
             $tier = $amountPaise >= $threshold ? RefundRequest::TIER_HIGH_VALUE : RefundRequest::TIER_ORDINARY;
 
             return RefundRequest::create([
-                'request_number' => 'RFR-'.date('Ymd').'-'.Str::upper(Str::random(5)),
+                'request_number' => ReferenceNumber::make('RFR'),
                 'idempotency_key' => $normalizedKey,
                 'idempotency_payload_hash' => $payloadHash,
                 'commercial_payment_id' => $lockedPayment->id,
@@ -342,16 +302,12 @@ class FinancialReconciliationService
 
     public function approveRefundRequest(RefundRequest $refundRequest, User $approver): RefundRequest
     {
-        if ((int) $refundRequest->initiated_by === (int) $approver->id) {
-            throw ValidationException::withMessages(['refund' => ['Refund initiator cannot approve their own request.']]);
-        }
+        Reject::if((int) $refundRequest->initiated_by === (int) $approver->id, 'refund', 'Refund initiator cannot approve their own request.');
 
         return DB::transaction(function () use ($refundRequest, $approver): RefundRequest {
             $locked = RowLock::acquire(RefundRequest::class, $refundRequest->id);
 
-            if ($locked->status !== RefundRequest::STATUS_PENDING_APPROVAL) {
-                throw ValidationException::withMessages(['refund' => ['Only pending refund requests can be approved.']]);
-            }
+            Reject::if($locked->status !== RefundRequest::STATUS_PENDING_APPROVAL, 'refund', 'Only pending refund requests can be approved.');
 
             $locked->update([
                 'status' => RefundRequest::STATUS_APPROVED,
@@ -365,16 +321,12 @@ class FinancialReconciliationService
 
     public function rejectRefundRequest(RefundRequest $refundRequest, User $actor, string $reason): RefundRequest
     {
-        if ((int) $refundRequest->initiated_by === (int) $actor->id) {
-            throw ValidationException::withMessages(['refund' => ['Refund initiator cannot reject via approval action.']]);
-        }
+        Reject::if((int) $refundRequest->initiated_by === (int) $actor->id, 'refund', 'Refund initiator cannot reject via approval action.');
 
         return DB::transaction(function () use ($refundRequest, $actor, $reason): RefundRequest {
             $locked = RowLock::acquire(RefundRequest::class, $refundRequest->id);
 
-            if ($locked->status !== RefundRequest::STATUS_PENDING_APPROVAL) {
-                throw ValidationException::withMessages(['refund' => ['Only pending refund requests can be rejected.']]);
-            }
+            Reject::if($locked->status !== RefundRequest::STATUS_PENDING_APPROVAL, 'refund', 'Only pending refund requests can be rejected.');
 
             $locked->update([
                 'status' => RefundRequest::STATUS_REJECTED,
@@ -389,24 +341,14 @@ class FinancialReconciliationService
 
     public function executeRefundRequest(RefundRequest $refundRequest, User $executor): RefundRequest
     {
-        if ($executor->isSuspended()) {
-            throw ValidationException::withMessages(['refund' => ['Suspended users cannot execute refund requests.']]);
-        }
+        Reject::if($executor->isSuspended(), 'refund', 'Suspended users cannot execute refund requests.');
 
         return \App\Support\SqliteSerializedWrite::run(function () use ($refundRequest, $executor): RefundRequest {
             $locked = RefundRequest::where('id', $refundRequest->id)->lockForUpdate()->firstOrFail();
 
-            if ((int) $locked->approved_by === (int) $executor->id) {
-                throw ValidationException::withMessages(['refund' => ['Refund approver cannot execute their own approved refund.']]);
-            }
-
-            if ((int) $locked->initiated_by === (int) $executor->id) {
-                throw ValidationException::withMessages(['refund' => ['Refund initiator cannot execute their own refund request.']]);
-            }
-
-            if ($locked->status !== RefundRequest::STATUS_APPROVED) {
-                throw ValidationException::withMessages(['refund' => ['Only approved refund requests can be executed.']]);
-            }
+            Reject::if((int) $locked->approved_by === (int) $executor->id, 'refund', 'Refund approver cannot execute their own approved refund.');
+            Reject::if((int) $locked->initiated_by === (int) $executor->id, 'refund', 'Refund initiator cannot execute their own refund request.');
+            Reject::if($locked->status !== RefundRequest::STATUS_APPROVED, 'refund', 'Only approved refund requests can be executed.');
 
             $comp = $this->recordCompensatingRefundOrReversal(
                 $locked->commercialPayment,
@@ -425,9 +367,7 @@ class FinancialReconciliationService
                     'executed_payment_id' => $comp->id,
                 ]);
 
-            if ($updated !== 1) {
-                throw ValidationException::withMessages(['refund' => ['Refund request was already executed concurrently.']]);
-            }
+            Reject::if($updated !== 1, 'refund', 'Refund request was already executed concurrently.');
 
             return $locked->fresh(['executedPayment']);
         });
@@ -448,28 +388,20 @@ class FinancialReconciliationService
         ?string $issuerSide = null,
         string $effect = InvoiceAdjustment::EFFECT_INCREASE
     ): InvoiceAdjustment {
-        if (! in_array($adjustmentType, InvoiceAdjustment::ALL_TYPES, true)) {
-            throw ValidationException::withMessages(['adjustment_type' => ['Invalid adjustment type specified.']]);
-        }
+        Reject::if(! in_array($adjustmentType, InvoiceAdjustment::ALL_TYPES, true), 'adjustment_type', 'Invalid adjustment type specified.');
 
         if ($adjustmentType === InvoiceAdjustment::TYPE_TYPOGRAPHICAL) {
-            if ($amountPaise !== 0) {
-                throw ValidationException::withMessages(['amount' => ['Typographical corrections must have zero financial impact (₹0.00).']]);
-            }
+            Reject::if($amountPaise !== 0, 'amount', 'Typographical corrections must have zero financial impact (₹0.00).');
         } elseif ($amountPaise <= 0) {
             throw ValidationException::withMessages(['amount' => ['Adjustment amount must be positive.']]);
         }
 
-        if ($adjustmentType === InvoiceAdjustment::TYPE_TAX_ADJUSTMENT && ! $caSopApproved) {
-            throw ValidationException::withMessages([
-                'ca_sop_approved' => ['Tax adjustments require explicit CA SOP approval.'],
-            ]);
-        }
+        Reject::if($adjustmentType === InvoiceAdjustment::TYPE_TAX_ADJUSTMENT && ! $caSopApproved, 'ca_sop_approved', 'Tax adjustments require explicit CA SOP approval.');
 
         // OD-FIN-005: every adjustment starts pending; only approveAdjustment() by a different actor can apply it.
         return DB::transaction(function () use ($invoice, $actor, $adjustmentType, $amountPaise, $reason, $grnId, $caSopApproved, $evidencePath, $issuerSide, $effect): InvoiceAdjustment {
             $adjustment = new InvoiceAdjustment([
-                'adjustment_number' => 'ADJ-'.date('Ymd').'-'.Str::upper(Str::random(5)),
+                'adjustment_number' => ReferenceNumber::make('ADJ'),
                 'invoice_id' => $invoice->id,
                 'goods_receipt_note_id' => $grnId,
                 'adjustment_type' => $adjustmentType,
@@ -491,20 +423,12 @@ class FinancialReconciliationService
 
     public function approveAdjustment(InvoiceAdjustment $adjustment, User $approver): InvoiceAdjustment
     {
-        if ((int) $adjustment->issued_by === (int) $approver->id) {
-            throw ValidationException::withMessages([
-                'adjustment' => ['Adjustment requester cannot self-approve their own adjustment.'],
-            ]);
-        }
+        Reject::if((int) $adjustment->issued_by === (int) $approver->id, 'adjustment', 'Adjustment requester cannot self-approve their own adjustment.');
 
         return DB::transaction(function () use ($adjustment, $approver): InvoiceAdjustment {
             $locked = RowLock::acquire(InvoiceAdjustment::class, $adjustment->id);
 
-            if ($locked->status !== 'issued') {
-                throw ValidationException::withMessages([
-                    'adjustment' => ['Only pending issued adjustments can be approved.'],
-                ]);
-            }
+            Reject::if($locked->status !== 'issued', 'adjustment', 'Only pending issued adjustments can be approved.');
             $this->assertAdminSettlementReviewer($locked, $approver);
             $this->assertAdjustmentFitsInvoice($this->lockInvoice($locked->invoice_id), $locked);
 
@@ -522,20 +446,12 @@ class FinancialReconciliationService
 
     public function rejectAdjustment(InvoiceAdjustment $adjustment, User $actor, string $reason): InvoiceAdjustment
     {
-        if ((int) $adjustment->issued_by === (int) $actor->id) {
-            throw ValidationException::withMessages([
-                'adjustment' => ['Adjustment requester cannot self-reject via approval action.'],
-            ]);
-        }
+        Reject::if((int) $adjustment->issued_by === (int) $actor->id, 'adjustment', 'Adjustment requester cannot self-reject via approval action.');
 
         return DB::transaction(function () use ($adjustment, $actor, $reason): InvoiceAdjustment {
             $locked = RowLock::acquire(InvoiceAdjustment::class, $adjustment->id);
 
-            if ($locked->status !== 'issued') {
-                throw ValidationException::withMessages([
-                    'adjustment' => ['Only pending issued adjustments can be rejected.'],
-                ]);
-            }
+            Reject::if($locked->status !== 'issued', 'adjustment', 'Only pending issued adjustments can be rejected.');
             $this->assertAdminSettlementReviewer($locked, $actor);
 
             $locked->update([
@@ -563,13 +479,8 @@ class FinancialReconciliationService
      */
     private function assertAdjustmentFitsInvoice(Invoice $invoice, InvoiceAdjustment $adjustment): void
     {
-        if ($invoice->status === Invoice::STATUS_CANCELLED) {
-            throw ValidationException::withMessages(['adjustment' => ['Cancelled invoices cannot be adjusted.']]);
-        }
-
-        if (-$adjustment->signedPaise() > $invoice->adjustedTotalPaise()) {
-            throw ValidationException::withMessages(['amount' => ['This reduction exceeds the current adjusted invoice total.']]);
-        }
+        Reject::if($invoice->status === Invoice::STATUS_CANCELLED, 'adjustment', 'Cancelled invoices cannot be adjusted.');
+        Reject::if(-$adjustment->signedPaise() > $invoice->adjustedTotalPaise(), 'amount', 'This reduction exceeds the current adjusted invoice total.');
     }
 
     /**
@@ -577,11 +488,7 @@ class FinancialReconciliationService
      */
     private function assertAdminSettlementReviewer(InvoiceAdjustment $adjustment, User $reviewer): void
     {
-        if ($adjustment->isAdminMediatedSettlement() && ! $reviewer->isAdmin()) {
-            throw ValidationException::withMessages([
-                'adjustment' => ['A settlement mediated by an administrator must be reviewed by a second administrator.'],
-            ]);
-        }
+        Reject::if($adjustment->isAdminMediatedSettlement() && ! $reviewer->isAdmin(), 'adjustment', 'A settlement mediated by an administrator must be reviewed by a second administrator.');
     }
 
     /**
@@ -685,31 +592,11 @@ class FinancialReconciliationService
      */
     public function allocatePayment(CommercialPayment $payment, Invoice $invoice, int $amountPaise, ?string $notes = null): PaymentAllocation
     {
-        if ($amountPaise <= 0) {
-            throw ValidationException::withMessages(['amount' => ['Allocated amount must be positive.']]);
-        }
-
-        if ($payment->status !== CommercialPayment::STATUS_VERIFIED) {
-            throw ValidationException::withMessages(['payment' => ['Only verified payments can be allocated to invoices.']]);
-        }
-
-        if ($payment->invoice_id !== null) {
-            throw ValidationException::withMessages([
-                'payment' => ['Only advance payments (unlinked to an invoice) can be allocated across invoices.'],
-            ]);
-        }
-
-        if ($invoice->status === Invoice::STATUS_CANCELLED) {
-            throw ValidationException::withMessages([
-                'invoice' => ['Cannot allocate payments to a cancelled invoice.'],
-            ]);
-        }
-
-        if ((int) $payment->payer_user_id !== (int) $invoice->buyer_id) {
-            throw ValidationException::withMessages([
-                'payment' => ['Payment payer does not match target invoice buyer.'],
-            ]);
-        }
+        Reject::if($amountPaise <= 0, 'amount', 'Allocated amount must be positive.');
+        Reject::if($payment->status !== CommercialPayment::STATUS_VERIFIED, 'payment', 'Only verified payments can be allocated to invoices.');
+        Reject::if($payment->invoice_id !== null, 'payment', 'Only advance payments (unlinked to an invoice) can be allocated across invoices.');
+        Reject::if($invoice->status === Invoice::STATUS_CANCELLED, 'invoice', 'Cannot allocate payments to a cancelled invoice.');
+        Reject::if((int) $payment->payer_user_id !== (int) $invoice->buyer_id, 'payment', 'Payment payer does not match target invoice buyer.');
 
         if ($payment->recipient_user_id !== null && $invoice->seller_user_id !== null
             && (int) $payment->recipient_user_id !== (int) $invoice->seller_user_id) {
@@ -722,17 +609,11 @@ class FinancialReconciliationService
             $lockedPayment = RowLock::acquire(CommercialPayment::class, $payment->id);
             $lockedInvoice = RowLock::acquire(Invoice::class, $invoice->id);
 
-            if ($lockedPayment->status !== CommercialPayment::STATUS_VERIFIED || $lockedPayment->invoice_id !== null) {
-                throw ValidationException::withMessages(['payment' => ['Only verified advance payments can be allocated to invoices.']]);
-            }
-            if ($lockedInvoice->status === Invoice::STATUS_CANCELLED) {
-                throw ValidationException::withMessages(['invoice' => ['Cannot allocate payments to a cancelled invoice.']]);
-            }
+            Reject::if($lockedPayment->status !== CommercialPayment::STATUS_VERIFIED || $lockedPayment->invoice_id !== null, 'payment', 'Only verified advance payments can be allocated to invoices.');
+            Reject::if($lockedInvoice->status === Invoice::STATUS_CANCELLED, 'invoice', 'Cannot allocate payments to a cancelled invoice.');
 
             $paymentPaise = Invoice::parseMoneyToPaise((string) $lockedPayment->amount) ?? 0;
-            if ($paymentPaise <= 0) {
-                throw ValidationException::withMessages(['payment' => ['Only positive payments can be allocated.']]);
-            }
+            Reject::if($paymentPaise <= 0, 'payment', 'Only positive payments can be allocated.');
 
             $refundedPaise = $this->sumUnsignedPaise(
                 CommercialPayment::where('parent_payment_id', $lockedPayment->id)
@@ -745,18 +626,10 @@ class FinancialReconciliationService
                 ->sum('amount_paise');
             $remainingUnallocated = max(0, $paymentPaise - $refundedPaise - $alreadyAllocated - $reservedForRefundPaise);
 
-            if ($amountPaise > $remainingUnallocated) {
-                throw ValidationException::withMessages([
-                    'amount' => ['Allocation exceeds remaining unallocated amount on this verified payment.'],
-                ]);
-            }
+            Reject::if($amountPaise > $remainingUnallocated, 'amount', 'Allocation exceeds remaining unallocated amount on this verified payment.');
 
             $invoiceBalanceDue = $lockedInvoice->balanceDuePaise();
-            if ($amountPaise > $invoiceBalanceDue) {
-                throw ValidationException::withMessages([
-                    'amount' => ['Allocation exceeds remaining balance due on the target invoice.'],
-                ]);
-            }
+            Reject::if($amountPaise > $invoiceBalanceDue, 'amount', 'Allocation exceeds remaining balance due on the target invoice.');
 
             $allocation = PaymentAllocation::create([
                 'commercial_payment_id' => $lockedPayment->id,
@@ -820,9 +693,7 @@ class FinancialReconciliationService
         foreach ($order->payments()->where('status', CommercialPayment::STATUS_VERIFIED)->get() as $pay) {
             $rawAmt = trim((string) $pay->amount);
             $absPaise = Invoice::parseMoneyToPaise(ltrim($rawAmt, '-'));
-            if ($absPaise === null) {
-                throw ValidationException::withMessages(['payment' => ['Stored payment amount has invalid monetary precision.']]);
-            }
+            Reject::if($absPaise === null, 'payment', 'Stored payment amount has invalid monetary precision.');
             $paise = str_starts_with($rawAmt, '-') ? -$absPaise : $absPaise;
             if ($paise >= 0) {
                 $allocatedElsewherePaise = (int) PaymentAllocation::where('commercial_payment_id', $pay->id)
@@ -876,9 +747,7 @@ class FinancialReconciliationService
         $total = 0;
         foreach ($amounts as $amount) {
             $parsed = Invoice::parseMoneyToPaise(ltrim(trim((string) $amount), '-'));
-            if ($parsed === null) {
-                throw ValidationException::withMessages(['payment' => ['Stored compensating payment amount has invalid monetary precision.']]);
-            }
+            Reject::if($parsed === null, 'payment', 'Stored compensating payment amount has invalid monetary precision.');
             $total += $parsed;
         }
 
