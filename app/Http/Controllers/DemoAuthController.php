@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFpo;
+use App\Http\Controllers\Concerns\ResolvesSupplier;
 use App\Models\BuyerProfile;
 use App\Models\FarmerProfile;
-use App\Models\FpoFarmerMembership;
-use App\Models\FpoMember;
-use App\Models\FpoOrganization;
-use App\Models\SupplierMember;
-use App\Models\SupplierOrganization;
 use App\Models\User;
+use App\Support\DemoMode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DemoAuthController extends Controller
 {
+    use ResolvesFpo, ResolvesSupplier;
+
     /**
      * Show simulated demo login page.
      */
@@ -29,8 +29,7 @@ class DemoAuthController extends Controller
     public function switchRole(Request $request)
     {
         // Enforce non-production & demo mode check
-        $isProdEnv = app()->isProduction() || config('app.env') === 'production';
-        if ($isProdEnv || ! config('app.demo_mode', false)) {
+        if (! DemoMode::enabled()) {
             abort(403, 'Demo role switching is disabled in production mode.');
         }
 
@@ -170,30 +169,7 @@ class DemoAuthController extends Controller
                 'verified_at' => now(),
             ]);
         } elseif ($role === 'supplier' && ! $user->supplierOrganizations()->exists()) {
-            $org = SupplierOrganization::firstOrCreate(
-                ['slug' => 'agritech-inputs-gujarat'],
-                [
-                    'name' => 'AgriTech Inputs Gujarat Pvt Ltd',
-                    'category' => 'multi_category',
-                    'description' => 'Direct manufacturer & distributor of certified hybrid seeds, micronutrients, bio-fertilizers, and farm equipment.',
-                    'gst_number' => '24AAACA1234A1Z5',
-                    'license_number' => 'GUJ/AGRI/DIST/2026/889',
-                    'authorized_representative_name' => $user->name,
-                    'contact_email' => $user->email,
-                    'contact_phone' => $user->phone,
-                    'operating_address' => 'GIDC Industrial Estate, Phase 2, Anand',
-                    'district' => 'Anand',
-                    'state' => 'Gujarat',
-                    'pincode' => '388001',
-                    'verification_status' => SupplierOrganization::STATUS_APPROVED,
-                    'verified_at' => now(),
-                ]
-            );
-
-            SupplierMember::firstOrCreate(
-                ['supplier_organization_id' => $org->id, 'user_id' => $user->id],
-                ['role_in_org' => 'owner', 'is_primary_contact' => true]
-            );
+            $this->demoSupplierOrganization($user);
         } elseif ($role === 'buyer' && ! $user->buyerProfile()->exists()) {
             BuyerProfile::create([
                 'user_id' => $user->id,
@@ -212,50 +188,7 @@ class DemoAuthController extends Controller
                 'verified_at' => now(),
             ]);
         } elseif ($role === 'fpo' && ! $user->fpoOrganizations()->exists()) {
-            $fpo = FpoOrganization::firstOrCreate(
-                ['slug' => 'saurashtra-kisan-producer-co'],
-                [
-                    'name' => 'Saurashtra Kisan Producer Company Ltd',
-                    'organization_type' => 'Farmer Producer Company (FPC)',
-                    'registration_number' => 'U01100GJ2023PTC140221',
-                    'incorporation_year' => 2023,
-                    'description' => 'NABARD-supported farmer producer organization aggregating 450+ smallholder cotton, groundnut, and cumin growers across Rajkot and Gondal.',
-                    'registered_address' => 'Station Road, APMC Compound, Gondal',
-                    'village' => 'Gondal',
-                    'taluka' => 'Gondal',
-                    'district' => 'Rajkot',
-                    'state' => 'Gujarat',
-                    'pincode' => '360311',
-                    'authorized_representative_name' => $user->name,
-                    'contact_email' => $user->email,
-                    'contact_phone' => $user->phone,
-                    'bank_name' => 'State Bank of India (Gondal Branch)',
-                    'bank_account_number' => '38992010992',
-                    'ifsc_code' => 'SBIN0000382',
-                    'verification_status' => FpoOrganization::STATUS_APPROVED,
-                    'verified_at' => now(),
-                ]
-            );
-
-            FpoMember::firstOrCreate(
-                ['fpo_organization_id' => $fpo->id, 'user_id' => $user->id],
-                ['role_in_fpo' => 'admin', 'is_primary' => true]
-            );
-
-            // Link demo farmer to this FPO
-            $demoFarmer = User::where('email', 'suresh.patel@demo.nxtperson.farm')->first();
-            if ($demoFarmer) {
-                FpoFarmerMembership::firstOrCreate(
-                    ['fpo_organization_id' => $fpo->id, 'farmer_user_id' => $demoFarmer->id],
-                    [
-                        'member_code' => 'SKPC-MEM-001',
-                        'share_units' => 10,
-                        'status' => 'active',
-                        'joined_at' => now()->subMonths(6)->toDateString(),
-                        'notes' => 'Founding member farmer (Gondal cluster).',
-                    ]
-                );
-            }
+            $this->demoFpoOrganization($user);
         }
 
         Auth::login($user);
@@ -270,7 +203,7 @@ class DemoAuthController extends Controller
      */
     public function simulateSendOtp(Request $request)
     {
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+        if (! DemoMode::enabled()) {
             abort(403, 'Simulated OTP is only available in non-production demo mode.');
         }
 
@@ -318,7 +251,7 @@ class DemoAuthController extends Controller
      */
     public function simulateVerifyOtp(Request $request)
     {
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+        if (! DemoMode::enabled()) {
             abort(403, 'Simulated OTP is only available in non-production demo mode.');
         }
 
@@ -372,7 +305,7 @@ class DemoAuthController extends Controller
      */
     public function unlockAdmin(Request $request)
     {
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
+        if (! DemoMode::enabled()) {
             abort(403, 'Demo operations are disabled in production mode.');
         }
 

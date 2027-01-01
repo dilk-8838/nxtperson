@@ -170,6 +170,16 @@ class AdminFunctionalityTest extends TestCase
         $updateResponse->assertRedirect('/admin/distributors');
         $this->assertDatabaseHas('distributors', ['business_name' => 'Morbi Kisan Agro Hub & Cold Storage']);
 
+        // Unticking "Active" in the edit form must really take the distributor out of the directory.
+        $this->actingAs($this->adminUser)->get('/admin/distributors')
+            ->assertSee('<input type="hidden" name="is_active" value="0">', false);
+        $this->actingAs($this->adminUser)
+            ->put("/admin/distributors/{$distributor->id}", $distributor->fresh()->only([
+                'business_name', 'name', 'license_number', 'district', 'taluka', 'address', 'pincode', 'phone',
+            ]) + ['is_active' => '0'])
+            ->assertRedirect('/admin/distributors');
+        $this->assertFalse((bool) $distributor->fresh()->is_active);
+
         // 3. Delete Distributor
         $deleteResponse = $this->actingAs($this->adminUser)
             ->withSession(['demo_role' => 'admin'])

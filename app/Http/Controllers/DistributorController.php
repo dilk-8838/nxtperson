@@ -77,7 +77,6 @@ class DistributorController extends Controller
             ? Distributor::where('is_active', true)->whereNotNull('state')->distinct()->orderBy('state')->pluck('state')->all()
             : ['Gujarat'];
         $categories = ProductCategory::all();
-        $googlePlacesEnabled = $googlePlaces->isEnabled();
 
         return view('pages.distributors-directory', compact(
             'distributors',
@@ -85,8 +84,7 @@ class DistributorController extends Controller
             'states',
             'categories',
             'verifiedOnly',
-            'hasVerificationSchema',
-            'googlePlacesEnabled'
+            'hasVerificationSchema'
         ));
     }
 }

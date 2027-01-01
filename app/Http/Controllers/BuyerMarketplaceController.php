@@ -12,9 +12,7 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderStatusLog;
-use App\Models\Quotation;
 use App\Models\Rating;
-use App\Models\Rfq;
 use App\Models\User;
 use App\Notifications\AdminReservationAlertNotification;
 use App\Notifications\FarmerProduceInterestNotification;
@@ -22,9 +20,11 @@ use App\Notifications\FarmerReservationReceivedNotification;
 use App\Services\ProduceInventoryService;
 use App\Services\Rating\ReputationCalculationService;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 class BuyerMarketplaceController extends Controller
@@ -47,6 +47,31 @@ class BuyerMarketplaceController extends Controller
     }
 
     /**
+     * Apply the query-string filters the buyer actually filled in, plus one free-text search.
+     *
+     * @param  array<string, array{0: string, 1: string}>  $filters  input name => [column, operator]
+     * @param  list<string>  $searchColumns
+     */
+    private function applyFilters(Builder $query, Request $request, array $filters, array $searchColumns): void
+    {
+        foreach ($filters as $input => [$column, $operator]) {
+            if ($request->filled($input)) {
+                $value = $request->input($input);
+                $query->where($column, $operator, $operator === '=' ? $value : (float) $value);
+            }
+        }
+
+        if ($request->filled('search')) {
+            $term = trim((string) $request->input('search'));
+            $query->where(function ($q) use ($searchColumns, $term): void {
+                foreach ($searchColumns as $column) {
+                    $q->orWhere($column, 'like', "%{$term}%");
+                }
+            });
+        }
+    }
+
+    /**
      * Buyer Produce Marketplace (Browse certified available produce, supplier inputs, and FPO bulk lots).
      */
     public function index(Request $request)
@@ -54,59 +79,31 @@ class BuyerMarketplaceController extends Controller
         $currentTab = $request->input('tab', 'produce');
 
         // 1. Farm Produce Lots
+        $onSale = [ProduceLot::STATUS_INVENTORY_AVAILABLE, ProduceLot::STATUS_PARTIALLY_SOLD];
         $produceQuery = ProduceLot::with(['crop', 'primaryImage', 'latestAssessment', 'farmer'])
-            ->whereIn('status', [ProduceLot::STATUS_INVENTORY_AVAILABLE, ProduceLot::STATUS_PARTIALLY_SOLD])
+            ->whereIn('status', $onSale)
             ->where('available_quantity_kg', '>', 0)
             ->orderBy('published_at', 'desc');
-
-        if ($request->filled('crop')) {
-            $produceQuery->where('crop_slug', $request->input('crop'));
+        $this->applyFilters($produceQuery, $request, [
+            'crop' => ['crop_slug', '='],
+            'district' => ['district', '='],
+            'grade' => ['approved_grade', '='],
+            'min_quantity' => ['available_quantity_kg', '>='],
+        ], ['variety', 'lot_number', 'description']);
+        foreach (['price_min' => '>=', 'price_max' => '<='] as $input => $operator) {
+            if ($request->filled($input)) {
+                $price = (float) $request->input($input);
+                $produceQuery->where(fn ($q) => $q->where('buyer_sale_price_per_kg', $operator, $price)
+                    ->orWhere(fn ($sub) => $sub->whereNull('buyer_sale_price_per_kg')->where('expected_price_per_kg', $operator, $price)));
+            }
         }
-        if ($request->filled('district')) {
-            $produceQuery->where('district', $request->input('district'));
-        }
-        if ($request->filled('grade')) {
-            $produceQuery->where('approved_grade', $request->input('grade'));
-        }
-        if ($request->filled('min_quantity')) {
-            $produceQuery->where('available_quantity_kg', '>=', (float) $request->input('min_quantity'));
-        }
-        if ($request->filled('price_min')) {
-            $pMin = (float) $request->input('price_min');
-            $produceQuery->where(function ($q) use ($pMin) {
-                $q->where('buyer_sale_price_per_kg', '>=', $pMin)
-                    ->orWhere(function ($sub) use ($pMin) {
-                        $sub->whereNull('buyer_sale_price_per_kg')
-                            ->where('expected_price_per_kg', '>=', $pMin);
-                    });
-            });
-        }
-        if ($request->filled('price_max')) {
-            $pMax = (float) $request->input('price_max');
-            $produceQuery->where(function ($q) use ($pMax) {
-                $q->where('buyer_sale_price_per_kg', '<=', $pMax)
-                    ->orWhere(function ($sub) use ($pMax) {
-                        $sub->whereNull('buyer_sale_price_per_kg')
-                            ->where('expected_price_per_kg', '<=', $pMax);
-                    });
-            });
-        }
-        if ($request->filled('harvest_after')) {
-            $produceQuery->whereDate('harvest_date', '>=', $request->input('harvest_after'));
-        }
-        if ($request->filled('harvest_before')) {
-            $produceQuery->whereDate('harvest_date', '<=', $request->input('harvest_before'));
+        foreach (['harvest_after' => '>=', 'harvest_before' => '<='] as $input => $operator) {
+            if ($request->filled($input)) {
+                $produceQuery->whereDate('harvest_date', $operator, $request->input($input));
+            }
         }
         if ($request->input('seller_type') === 'fpo') {
             $produceQuery->whereRaw('1 = 0');
-        }
-        if ($request->filled('search')) {
-            $term = trim($request->input('search'));
-            $produceQuery->where(function ($q) use ($term) {
-                $q->where('variety', 'like', "%{$term}%")
-                    ->orWhere('lot_number', 'like', "%{$term}%")
-                    ->orWhere('description', 'like', "%{$term}%");
-            });
         }
         $lots = $produceQuery->paginate(12)->withQueryString();
 
@@ -116,30 +113,13 @@ class BuyerMarketplaceController extends Controller
             ->where('is_available', true)
             ->where('stock_quantity', '>', 0)
             ->orderBy('id', 'desc');
-
-        if ($request->filled('category')) {
-            $productQuery->where('category_slug', $request->input('category'));
-        }
-        if ($request->filled('manufacturer_id')) {
-            $productQuery->where('manufacturer_id', $request->input('manufacturer_id'));
-        }
-        if ($request->filled('supplier_id')) {
-            $productQuery->where('supplier_organization_id', $request->input('supplier_id'));
-        }
-        if ($request->filled('price_min')) {
-            $productQuery->where('unit_price', '>=', (float) $request->input('price_min'));
-        }
-        if ($request->filled('price_max')) {
-            $productQuery->where('unit_price', '<=', (float) $request->input('price_max'));
-        }
-        if ($request->filled('search')) {
-            $term = trim($request->input('search'));
-            $productQuery->where(function ($q) use ($term) {
-                $q->where('name', 'like', "%{$term}%")
-                    ->orWhere('brand_name', 'like', "%{$term}%")
-                    ->orWhere('description', 'like', "%{$term}%");
-            });
-        }
+        $this->applyFilters($productQuery, $request, [
+            'category' => ['category_slug', '='],
+            'manufacturer_id' => ['manufacturer_id', '='],
+            'supplier_id' => ['supplier_organization_id', '='],
+            'price_min' => ['unit_price', '>='],
+            'price_max' => ['unit_price', '<='],
+        ], ['name', 'brand_name', 'description']);
         $products = $productQuery->paginate(12, ['*'], 'products_page')->withQueryString();
 
         // 3. FPO Collective Bulk Listings
@@ -147,32 +127,15 @@ class BuyerMarketplaceController extends Controller
             ->whereIn('status', [FpoCollectiveListing::STATUS_PUBLISHED, FpoCollectiveListing::STATUS_PARTIALLY_SOLD])
             ->where('available_quantity_kg', '>', 0)
             ->orderBy('published_at', 'desc');
-
-        if ($request->filled('crop')) {
-            $fpoQuery->where('crop_slug', $request->input('crop'));
-        }
-        if ($request->filled('district')) {
-            $fpoQuery->where('district', $request->input('district'));
-        }
-        if ($request->filled('min_quantity')) {
-            $fpoQuery->where('available_quantity_kg', '>=', (float) $request->input('min_quantity'));
-        }
-        if ($request->filled('price_min')) {
-            $fpoQuery->where('asking_price_per_kg', '>=', (float) $request->input('price_min'));
-        }
-        if ($request->filled('price_max')) {
-            $fpoQuery->where('asking_price_per_kg', '<=', (float) $request->input('price_max'));
-        }
+        $this->applyFilters($fpoQuery, $request, [
+            'crop' => ['crop_slug', '='],
+            'district' => ['district', '='],
+            'min_quantity' => ['available_quantity_kg', '>='],
+            'price_min' => ['asking_price_per_kg', '>='],
+            'price_max' => ['asking_price_per_kg', '<='],
+        ], ['title', 'listing_number', 'variety']);
         if ($request->input('seller_type') === 'farmer') {
             $fpoQuery->whereRaw('1 = 0');
-        }
-        if ($request->filled('search')) {
-            $term = trim($request->input('search'));
-            $fpoQuery->where(function ($q) use ($term) {
-                $q->where('title', 'like', "%{$term}%")
-                    ->orWhere('listing_number', 'like', "%{$term}%")
-                    ->orWhere('variety', 'like', "%{$term}%");
-            });
         }
         $collectiveListings = $fpoQuery->paginate(12, ['*'], 'fpo_page')->withQueryString();
 
@@ -182,7 +145,7 @@ class BuyerMarketplaceController extends Controller
         $districts = ['Rajkot', 'Anand', 'Banaskantha', 'Surat', 'Mehsana', 'Junagadh', 'Ahmedabad', 'Kheda', 'Vadodara', 'Amreli', 'Bhavnagar', 'Patan'];
 
         $stats = [
-            'available_lots_count' => ProduceLot::whereIn('status', [ProduceLot::STATUS_INVENTORY_AVAILABLE, ProduceLot::STATUS_PARTIALLY_SOLD])
+            'available_lots_count' => ProduceLot::whereIn('status', $onSale)
                 ->where('available_quantity_kg', '>', 0)
                 ->count(),
             'total_available_tonnes' => round(ProduceLot::whereIn('status', [ProduceLot::STATUS_INVENTORY_AVAILABLE, ProduceLot::STATUS_PARTIALLY_SOLD])
@@ -319,10 +282,7 @@ class BuyerMarketplaceController extends Controller
         }
 
         // Notify administrators of reservation for operational triage
-        $admins = User::where('role', 'admin')->get();
-        foreach ($admins as $admin) {
-            $admin->notify(new AdminReservationAlertNotification($reservation, $lot->fresh()));
-        }
+        Notification::send(User::where('role', 'admin')->get(), new AdminReservationAlertNotification($reservation, $lot->fresh()));
 
         return redirect()->route('buyer.dashboard')
             ->with('success', "Order #{$reservation->reservation_number} confirmed! Reserved ".number_format($requestedKg, 1)." kg of {$lot->variety} for ₹".number_format($reservation->total_price, 2).'.');
@@ -368,28 +328,12 @@ class BuyerMarketplaceController extends Controller
             return redirect()->to($buyer->authorizedDashboardUrl());
         }
 
-        // 1. Purchase Orders of Buyer
+        // Purchase orders of the buyer
         $purchaseOrders = PurchaseOrder::where('buyer_id', $buyer->id)
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // 2. Reservations
-        $reservations = ProduceReservation::with(['lot.crop', 'lot.primaryImage'])
-            ->where('buyer_id', $buyer->id)
-            ->orderBy('id', 'desc')
-            ->paginate(10);
-
-        // 3. Overview Metrics (Real Database Calculations)
-        // 3.1 Active Orders: Orders in non-terminal states
-        $activeOrdersCount = $purchaseOrders->whereIn('status', [
-            PurchaseOrder::STATUS_PENDING_CONFIRMATION,
-            PurchaseOrder::STATUS_CONFIRMED,
-            PurchaseOrder::STATUS_PROCESSING,
-            PurchaseOrder::STATUS_READY_FOR_DISPATCH,
-            PurchaseOrder::STATUS_DISPATCHED,
-        ])->count();
-
-        // 3.2 Total Cost: Committed expenditure on confirmed/delivered/processing POs
+        // Total Cost: Committed expenditure on confirmed/delivered/processing POs
         $totalCost = $purchaseOrders->whereIn('status', [
             PurchaseOrder::STATUS_CONFIRMED,
             PurchaseOrder::STATUS_PROCESSING,
@@ -398,10 +342,7 @@ class BuyerMarketplaceController extends Controller
             PurchaseOrder::STATUS_DELIVERED,
         ])->sum('total_amount');
 
-        // 3.3 Total Sales: Direct sales/export contracts (Institutional buyer procurement perspective)
-        $totalSales = 0.00;
-
-        // 3.4 Overall Growth: Calculated period comparison (Last 30 days vs prior 30 days)
+        // Overall Growth: Calculated period comparison (Last 30 days vs prior 30 days)
         $last30DaysCost = PurchaseOrder::where('buyer_id', $buyer->id)
             ->where('created_at', '>=', now()->subDays(30))
             ->sum('total_amount');
@@ -412,80 +353,27 @@ class BuyerMarketplaceController extends Controller
             ? round((($last30DaysCost - $prev30DaysCost) / $prev30DaysCost) * 100, 1)
             : null;
 
-        // 3.5 Pending Inspection: Reservations in requested state + POs in processing
+        // Pending Inspection: Reservations in requested state + POs in processing
         $pendingInspectionCount = ProduceReservation::where('buyer_id', $buyer->id)
             ->where('status', 'requested')
             ->count() + $purchaseOrders->where('status', PurchaseOrder::STATUS_PROCESSING)->count();
 
-        // 3.6 Monthly Procurement: Aggregated for current month
+        // Monthly Procurement: Aggregated for current month
         $monthlyProcurementAmount = PurchaseOrder::where('buyer_id', $buyer->id)
             ->whereMonth('created_at', now()->month)
             ->whereYear('created_at', now()->year)
             ->sum('total_amount');
-        $monthlyProcurementQuantityKg = PurchaseOrder::where('buyer_id', $buyer->id)
-            ->whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->sum('quantity');
 
-        // 3.7 Average Supplier Quality: Computed strictly from verified ratings (no hardcoded fallback)
+        // Average Supplier Quality: Computed strictly from verified ratings (no hardcoded fallback)
         $avgRating = Rating::avg('overall_rating');
         $avgQualityScore = $avgRating !== null ? round((float) $avgRating, 1) : null;
 
-        // 4. Monthly Procurement Trend (Last 6 Months)
-        $monthlyTrend = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $m = now()->subMonths($i);
-            $mCost = PurchaseOrder::where('buyer_id', $buyer->id)
-                ->whereMonth('created_at', $m->month)
-                ->whereYear('created_at', $m->year)
-                ->sum('total_amount');
-            $mQty = PurchaseOrder::where('buyer_id', $buyer->id)
-                ->whereMonth('created_at', $m->month)
-                ->whereYear('created_at', $m->year)
-                ->sum('quantity');
-            $monthlyTrend[] = [
-                'month' => $m->format('M Y'),
-                'short' => $m->format('M'),
-                'amount' => (float) $mCost,
-                'quantity_quintal' => (float) $mQty,
-            ];
-        }
-
-        // 5. Calendar / Meetings
+        // Calendar / Meetings
         $meetings = BuyerMeeting::where('buyer_id', $buyer->id)
             ->orderBy('scheduled_at', 'asc')
             ->get();
 
-        // 6. Total Quotes Breakdown
-        $buyerRfqs = Rfq::where('buyer_id', $buyer->id)->pluck('id');
-        $quotesReceived = Quotation::whereIn('rfq_id', $buyerRfqs)->where('status', Quotation::STATUS_PENDING)->count();
-        $quotesPending = Rfq::where('buyer_id', $buyer->id)->where('status', Rfq::STATUS_OPEN)->count();
-        $quotesInProcess = Rfq::where('buyer_id', $buyer->id)->whereIn('status', [Rfq::STATUS_QUOTATIONS_RECEIVED, Rfq::STATUS_PARTIALLY_ACCEPTED])->count();
-
-        // 7. Deliveries Breakdown
-        $deliveriesUpcoming = $purchaseOrders->whereIn('status', [
-            PurchaseOrder::STATUS_CONFIRMED,
-            PurchaseOrder::STATUS_PROCESSING,
-            PurchaseOrder::STATUS_READY_FOR_DISPATCH,
-        ]);
-        $deliveriesInTransit = $purchaseOrders->where('status', PurchaseOrder::STATUS_DISPATCHED);
-        $deliveriesDelivered = $purchaseOrders->where('status', PurchaseOrder::STATUS_DELIVERED);
-        $deliveriesDelayed = $purchaseOrders->filter(function ($po) {
-            return $po->status !== PurchaseOrder::STATUS_DELIVERED
-                && $po->status !== PurchaseOrder::STATUS_CANCELLED
-                && $po->estimated_delivery_date
-                && Carbon::parse($po->estimated_delivery_date)->isPast();
-        });
-
-        // 8. Average Price Index
-        $averagePrices = [
-            ['commodity' => 'Bt-Cotton (Lint / Fiber)', 'unit' => 'Quintal', 'avg_price' => 7200, 'mandi_benchmark' => 7100, 'trend' => '+1.4%'],
-            ['commodity' => 'Grade-A Groundnut (Samrat Pod)', 'unit' => 'Quintal', 'avg_price' => 6500, 'mandi_benchmark' => 6420, 'trend' => '+1.2%'],
-            ['commodity' => 'Processing Potato (Kufri Jyoti)', 'unit' => 'Quintal', 'avg_price' => 2100, 'mandi_benchmark' => 2050, 'trend' => '+2.4%'],
-            ['commodity' => 'Grand Naine Banana (G9 Export)', 'unit' => 'Quintal', 'avg_price' => 1850, 'mandi_benchmark' => 1800, 'trend' => '-0.8%'],
-        ];
-
-        // 9. Track Order Query
+        // Track Order Query
         $trackedOrder = null;
         $trackQuery = $request->query('track_id');
         if ($trackQuery) {
@@ -518,51 +406,18 @@ class BuyerMarketplaceController extends Controller
             }
         }
 
-        $notifications = $buyer->notifications()->take(10)->get();
-        $unreadCount = $buyer->unreadNotifications()->count();
-
-        // Preserved for backward compatibility with existing tests
-        $stats = [
-            'active_reservations_count' => ProduceReservation::where('buyer_id', $buyer->id)->whereIn('status', ['requested', 'confirmed'])->count(),
-            'total_procured_kg' => ProduceReservation::where('buyer_id', $buyer->id)->whereIn('status', ['confirmed', 'fulfilled'])->sum('quantity_kg'),
-            'total_spend' => ProduceReservation::where('buyer_id', $buyer->id)->whereIn('status', ['confirmed', 'fulfilled'])->sum('total_price'),
-            'unread_notifications' => $unreadCount,
-        ];
-
-        $reputationService = app(ReputationCalculationService::class);
-        $buyerReputation = $reputationService->getReputation(User::class, $buyer->id);
-
         $dashboard = app(\App\Services\Dashboard\BuyerMetricsProvider::class)->viewData($buyer, $request);
 
         return view('pages.buyer-dashboard', compact(
             'dashboard',
             'buyer',
-            'purchaseOrders',
-            'reservations',
-            'notifications',
-            'unreadCount',
-            'stats',
-            'buyerReputation',
-            'activeOrdersCount',
             'totalCost',
-            'totalSales',
             'growthPercent',
             'pendingInspectionCount',
             'monthlyProcurementAmount',
-            'monthlyProcurementQuantityKg',
             'avgQualityScore',
-            'monthlyTrend',
             'meetings',
-            'quotesReceived',
-            'quotesPending',
-            'quotesInProcess',
-            'deliveriesUpcoming',
-            'deliveriesInTransit',
-            'deliveriesDelivered',
-            'deliveriesDelayed',
-            'averagePrices',
-            'trackedOrder',
-            'trackQuery'
+            'trackedOrder'
         ));
     }
 
@@ -623,7 +478,7 @@ class BuyerMarketplaceController extends Controller
         $notifications = $buyer->notifications()->paginate(15);
         $unreadCount = $buyer->unreadNotifications()->count();
 
-        return view('pages.buyer-notifications', compact('buyer', 'notifications', 'unreadCount'));
+        return view('pages.buyer-notifications', compact('notifications', 'unreadCount'));
     }
 
     /**

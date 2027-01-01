@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFpo;
 use App\Models\FarmerProfile;
 use App\Models\FpoFarmerMembership;
 use App\Models\FpoMember;
-use App\Models\FpoOrganization;
 use App\Models\User;
 use App\Notifications\FpoFarmerMembershipNotification;
 use App\Services\OrganizationMembershipService;
@@ -16,101 +16,7 @@ use Illuminate\Support\Str;
 
 class FpoDashboardController extends Controller
 {
-    /**
-     * Resolve active FPO user (with demo fallback).
-     */
-    protected function getFpoUser(): User
-    {
-        $user = Auth::user();
-        if ($user) {
-            if (! $user->isFpo() && ! $user->isAdmin()) {
-                abort(403, 'FPO account required.');
-            }
-
-            return $user;
-        }
-
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
-            abort(401, 'Authentication required.');
-        }
-
-        $user = User::firstOrCreate(
-            ['email' => 'fpo.saurashtra@demo.nxtperson.farm'],
-            [
-                'name' => 'Saurashtra Kisan Producer Co. (Demo FPO)',
-                'phone' => '9876543250',
-                'role' => 'fpo',
-                'status' => 'active',
-                'district' => 'Rajkot',
-                'state' => 'Gujarat',
-                'pincode' => '360001',
-                'password' => bcrypt('demo1234'),
-            ]
-        );
-
-        return $user;
-    }
-
-    /**
-     * Ensure FPO organization exists for user.
-     */
-    protected function getOrCreateFpoOrg(User $user): FpoOrganization
-    {
-        $org = $user->primaryFpoOrganization();
-        if (! $org) {
-            $isDemoAllowed = ! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false);
-            if (! $isDemoAllowed || Auth::check()) {
-                abort(403, 'No active FPO organization membership.');
-            }
-
-            $org = FpoOrganization::firstOrCreate(
-                ['slug' => 'saurashtra-kisan-producer-co'],
-                [
-                    'name' => 'Saurashtra Kisan Producer Company Ltd',
-                    'organization_type' => 'Farmer Producer Company (FPC)',
-                    'registration_number' => 'U01100GJ2023PTC140221',
-                    'incorporation_year' => 2023,
-                    'description' => 'Farmer producer organization aggregating 450+ smallholder cotton, groundnut, and cumin growers across Rajkot and Gondal.',
-                    'registered_address' => 'Station Road, APMC Compound, Gondal',
-                    'village' => 'Gondal',
-                    'taluka' => 'Gondal',
-                    'district' => $user->district ?? 'Rajkot',
-                    'state' => 'Gujarat',
-                    'pincode' => '360311',
-                    'authorized_representative_name' => $user->name,
-                    'contact_email' => $user->email,
-                    'contact_phone' => $user->phone ?? '9876543250',
-                    'bank_name' => 'State Bank of India (Gondal Branch)',
-                    'bank_account_number' => '38992010992',
-                    'ifsc_code' => 'SBIN0000382',
-                    'verification_status' => FpoOrganization::STATUS_APPROVED,
-                    'verified_at' => now(),
-                ]
-            );
-
-            FpoMember::firstOrCreate(
-                ['fpo_organization_id' => $org->id, 'user_id' => $user->id],
-                ['role_in_fpo' => 'admin', 'is_primary' => true]
-            );
-
-            // Link demo farmer as member
-            $demoFarmer = User::where('email', 'suresh.patel@demo.nxtperson.farm')->first();
-            if ($demoFarmer) {
-                FpoFarmerMembership::firstOrCreate(
-                    ['fpo_organization_id' => $org->id, 'farmer_user_id' => $demoFarmer->id],
-                    [
-                        'member_code' => 'SKPC-MEM-001',
-                        'share_units' => 10,
-                        'status' => 'active',
-                        'joined_at' => now()->subMonths(6)->toDateString(),
-                        'notes' => 'Founding member farmer (Gondal cluster).',
-                    ]
-                );
-            }
-        }
-
-        return $org;
-    }
+    use ResolvesFpo;
 
     /**
      * FPO Cooperative Management Dashboard.
@@ -120,43 +26,22 @@ class FpoDashboardController extends Controller
         $user = $this->getFpoUser();
         $organization = $this->getOrCreateFpoOrg($user);
 
-        // Management team
-        $teamMembers = $organization->fpoMembers()
-            ->with('user')
-            ->orderBy('id', 'asc')
-            ->get();
-
         // Farmer memberships
-        $farmerMemberships = $organization->farmerMemberships()
+        $memberships = $organization->farmerMemberships()
             ->with(['farmerUser.farmerProfile', 'farmerUser.produceLots'])
             ->orderBy('id', 'desc')
             ->paginate(10);
 
-        // Aggregated statistics calculated from real records
-        $totalMembers = $organization->farmerMemberships()->count();
-        $activeMembers = $organization->farmerMemberships()->where('status', 'active')->count();
+        $activeMemberCount = $organization->farmerMemberships()->where('status', 'active')->count();
         $totalAcreage = $organization->totalMemberAcreage();
-        $distinctCrops = $organization->distinctMemberCrops();
-
-        $notifications = $user->notifications()->take(6)->get();
-
-        $memberships = $farmerMemberships;
-        $activeMemberCount = $activeMembers;
-        $memberCrops = $distinctCrops;
+        $memberCrops = $organization->distinctMemberCrops();
 
         return view('pages.fpo-dashboard', compact(
-            'user',
             'organization',
-            'teamMembers',
-            'farmerMemberships',
             'memberships',
-            'totalMembers',
-            'activeMembers',
             'activeMemberCount',
             'totalAcreage',
-            'distinctCrops',
-            'memberCrops',
-            'notifications'
+            'memberCrops'
         ));
     }
 

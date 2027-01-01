@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesSupplier;
 use App\Models\Distributor;
-use App\Models\Product;
 use App\Models\SupplierMember;
-use App\Models\SupplierOrganization;
 use App\Models\User;
 use App\Services\OrganizationMembershipService;
 use Illuminate\Http\Request;
@@ -15,81 +14,7 @@ use Illuminate\Support\Str;
 
 class SupplierDashboardController extends Controller
 {
-    /**
-     * Resolve active supplier user (with demo fallback).
-     */
-    protected function getSupplierUser(): User
-    {
-        $user = Auth::user();
-        if ($user) {
-            if (! $user->isSupplier() && ! $user->isAdmin()) {
-                abort(403, 'Supplier account required.');
-            }
-
-            return $user;
-        }
-
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
-            abort(401, 'Authentication required.');
-        }
-
-        $user = User::firstOrCreate(
-            ['email' => 'supplier.agritech@demo.nxtperson.farm'],
-            [
-                'name' => 'AgriTech Inputs Gujarat (Demo Supplier)',
-                'phone' => '9876543220',
-                'role' => 'supplier',
-                'status' => 'active',
-                'district' => 'Anand',
-                'state' => 'Gujarat',
-                'pincode' => '388001',
-                'password' => bcrypt('demo1234'),
-            ]
-        );
-
-        return $user;
-    }
-
-    /**
-     * Ensure supplier organization exists for user.
-     */
-    protected function getOrCreateSupplierOrg(User $user): SupplierOrganization
-    {
-        $org = $user->primarySupplierOrganization();
-        if (! $org) {
-            $isDemoAllowed = ! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false);
-            if (! $isDemoAllowed || Auth::check()) {
-                abort(403, 'No active supplier organization membership.');
-            }
-
-            $org = SupplierOrganization::firstOrCreate(
-                ['slug' => 'agritech-inputs-gujarat'],
-                [
-                    'name' => 'AgriTech Inputs Gujarat Pvt Ltd',
-                    'category' => 'multi_category',
-                    'description' => 'Manufacturer and distributor of certified hybrid seeds, micronutrients, bio-fertilizers, and farm equipment.',
-                    'gst_number' => '24AAACA1234A1Z5',
-                    'license_number' => 'GUJ/AGRI/DIST/2026/889',
-                    'authorized_representative_name' => $user->name,
-                    'contact_email' => $user->email,
-                    'contact_phone' => $user->phone ?? '9876543220',
-                    'operating_address' => 'GIDC Industrial Estate, Phase 2, Anand',
-                    'district' => $user->district ?? 'Anand',
-                    'state' => 'Gujarat',
-                    'pincode' => $user->pincode ?? '388001',
-                    'verification_status' => SupplierOrganization::STATUS_APPROVED,
-                    'verified_at' => now(),
-                ]
-            );
-
-            SupplierMember::firstOrCreate(
-                ['supplier_organization_id' => $org->id, 'user_id' => $user->id],
-                ['role_in_org' => 'owner', 'is_primary_contact' => true]
-            );
-        }
-
-        return $org;
-    }
+    use ResolvesSupplier;
 
     /**
      * Supplier Business Dashboard (DASH-007).
@@ -113,24 +38,11 @@ class SupplierDashboardController extends Controller
         $user = $this->getSupplierUser();
         $organization = $this->getOrCreateSupplierOrg($user);
 
-        $teamMembers = $organization->supplierMembers()
-            ->with('user')
-            ->orderBy('id', 'asc')
-            ->get();
-
-        $catalogCount = \App\Models\Product::where('supplier_organization_id', $organization->id)->count();
-        $distributorNetworkCount = Distributor::count();
-        $notifications = $user->notifications()->take(6)->get();
         $dashboard = app(\App\Services\Dashboard\SupplierMetricsProvider::class)->viewData($user, $organization, $request, $mode);
 
         return view('pages.supplier-dashboard', compact(
             'dashboard',
-            'user',
-            'organization',
-            'teamMembers',
-            'catalogCount',
-            'distributorNetworkCount',
-            'notifications'
+            'organization'
         ));
     }
 

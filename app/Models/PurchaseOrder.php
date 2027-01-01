@@ -122,11 +122,6 @@ class PurchaseOrder extends Model
         return $this->belongsTo(Warehouse::class, 'warehouse_id');
     }
 
-    public function qualitySpec(): BelongsTo
-    {
-        return $this->belongsTo(CommodityQualitySpec::class, 'quality_spec_id');
-    }
-
     public function items(): HasMany
     {
         return $this->hasMany(PurchaseOrderItem::class, 'purchase_order_id');
@@ -165,11 +160,6 @@ class PurchaseOrder extends Model
     public function rfq(): BelongsTo
     {
         return $this->belongsTo(Rfq::class, 'rfq_id');
-    }
-
-    public function produceReservation(): BelongsTo
-    {
-        return $this->belongsTo(ProduceReservation::class, 'produce_reservation_id');
     }
 
     public function supplierOrganization(): BelongsTo

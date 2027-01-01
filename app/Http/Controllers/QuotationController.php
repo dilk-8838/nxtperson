@@ -2,34 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\PurchaseOrder;
-use App\Models\PurchaseOrderStatusLog;
 use App\Models\Quotation;
 use App\Models\Rfq;
-use App\Models\User;
 use App\Notifications\QuotationReceivedNotification;
 use App\Notifications\QuotationStatusNotification;
-use App\Services\ProduceInventoryService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class QuotationController extends Controller
 {
-    /**
-     * Resolve active user.
-     */
-    protected function getActiveUser(): User
-    {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated.');
-        }
-
-        return $user;
-    }
-
     /**
      * Show form for seller to submit quotation on an RFQ.
      */
@@ -66,7 +48,7 @@ class QuotationController extends Controller
             $eligibleOrganizations = $query->get(['fpo_organizations.id', 'fpo_organizations.name']);
         }
 
-        return view('pages.quotation-create', compact('rfq', 'user', 'eligibleOrganizations'));
+        return view('pages.quotation-create', compact('rfq', 'eligibleOrganizations'));
     }
 
     /**
@@ -288,7 +270,7 @@ class QuotationController extends Controller
      */
     public function show(Quotation $quotation)
     {
-        $user = $this->getActiveUser();
+        $this->getActiveUser();
         $this->authorize('view', $quotation);
 
         $quotation->load([
@@ -302,7 +284,7 @@ class QuotationController extends Controller
             'purchaseOrder',
         ]);
 
-        return view('pages.quotation-detail', compact('quotation', 'user'));
+        return view('pages.quotation-detail', compact('quotation'));
     }
 
     /**
@@ -310,7 +292,7 @@ class QuotationController extends Controller
      */
     public function withdraw(Quotation $quotation)
     {
-        $user = $this->getActiveUser();
+        $this->getActiveUser();
         $this->authorize('update', $quotation);
 
         $updated = DB::transaction(function () use ($quotation): int {

@@ -171,16 +171,6 @@ class FpoGateEntry extends Model
         return $this->hasMany(FpoOperationAuditLog::class, 'fpo_gate_entry_id')->orderBy('created_at', 'asc');
     }
 
-    public function isVehicleDelivery(): bool
-    {
-        return $this->entry_type === self::ENTRY_TYPE_VEHICLE;
-    }
-
-    public function hasOpenExceptions(): bool
-    {
-        return $this->exceptions()->whereIn('status', ['open', 'under_review', 'reopened'])->exists();
-    }
-
     public function getStatusLabel(): string
     {
         return match ($this->status) {

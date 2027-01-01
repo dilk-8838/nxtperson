@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Crop;
+use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\FarmerProfile;
 use App\Models\ProduceLot;
 use App\Models\ProduceReservation;
@@ -11,50 +11,18 @@ use App\Models\User;
 use App\Services\Rating\ReputationCalculationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class FarmerMyFarmController extends Controller
 {
-    /**
-     * Resolve active farmer user with demo fallback.
-     */
-    protected function getFarmerUser(): User
-    {
-        $user = Auth::user();
-        if ($user) {
-            if (! $user->isFarmer() && ! $user->isAdmin()) {
-                abort(403, 'Farmer account required.');
-            }
-
-            return $user;
-        }
-
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
-            abort(401, 'Authentication required.');
-        }
-
-        return User::firstOrCreate(
-            ['email' => 'suresh.patel@demo.nxtperson.farm'],
-            [
-                'name' => 'Suresh Patel',
-                'phone' => '9876543210',
-                'role' => 'farmer',
-                'status' => 'active',
-                'district' => 'Rajkot',
-                'state' => 'Gujarat',
-                'pincode' => '360311',
-                'password' => bcrypt('demo1234'),
-            ]
-        );
-    }
+    use ResolvesFarmer;
 
     /**
      * Display My Farm and farmer profile hub.
      */
     public function index(): View
     {
-        $user = $this->getFarmerUser();
+        $user = $this->getActiveFarmer();
         $district = $user->district ?? 'Rajkot';
 
         $profile = $user->farmerProfile;
@@ -78,9 +46,6 @@ class FarmerMyFarmController extends Controller
                 'verification_status' => 'verified',
             ]);
         }
-
-        $cultivatedCrops = $profile->crops_cultivated ?? ['cotton', 'chilli', 'groundnut'];
-        $crops = Crop::whereIn('slug', $cultivatedCrops)->get();
 
         // 1. Farmer Produce Lots
         $lots = ProduceLot::with(['crop', 'primaryImage', 'latestAssessment'])
@@ -109,7 +74,6 @@ class FarmerMyFarmController extends Controller
         return view('farmer.my-farm', compact(
             'user',
             'profile',
-            'crops',
             'lots',
             'reservations',
             'inputOrders',
@@ -122,7 +86,7 @@ class FarmerMyFarmController extends Controller
      */
     public function updateProfile(Request $request): RedirectResponse
     {
-        $user = $this->getFarmerUser();
+        $user = $this->getActiveFarmer();
         $profile = $user->farmerProfile;
 
         if (! $profile) {

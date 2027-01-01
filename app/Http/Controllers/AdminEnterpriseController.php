@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\BuyerMember;
 use App\Models\BuyerOrganization;
 use App\Models\CorporateEnquiry;
-use App\Models\Dispute;
 use App\Models\FpoMember;
 use App\Models\FpoOrganization;
 use App\Models\LogisticsMember;
@@ -24,7 +23,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AdminEnterpriseController extends Controller
@@ -36,13 +34,12 @@ class AdminEnterpriseController extends Controller
         $buyerOrgs = BuyerOrganization::orderByDesc('id')->take(20)->get();
         $logisticsOrgs = LogisticsOrganization::orderByDesc('id')->take(20)->get();
         $warehouses = Warehouse::with(['ownerBuyerOrganization', 'ownerLogisticsOrganization', 'operatorBuyerOrganization', 'operatorLogisticsOrganization'])->orderByDesc('id')->take(20)->get();
-        $disputes = Dispute::orderByDesc('id')->take(20)->get();
         $outboxFailures = OutboxEvent::whereIn('status', [OutboxEvent::STATUS_FAILED, OutboxEvent::STATUS_PERMANENTLY_FAILED])
             ->orderByDesc('id')
             ->take(25)
             ->get();
 
-        return view('pages.admin-enterprise', compact('enquiries', 'recoveryRequests', 'buyerOrgs', 'logisticsOrgs', 'warehouses', 'disputes', 'outboxFailures'));
+        return view('pages.admin-enterprise', compact('enquiries', 'recoveryRequests', 'buyerOrgs', 'logisticsOrgs', 'warehouses', 'outboxFailures'));
     }
 
     public function reviewBuyerOrg(Request $request, BuyerOrganization $organization): RedirectResponse

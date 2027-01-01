@@ -136,8 +136,5 @@ return [
         'featured_focus' => 'મુખ્ય ફોકસ',
         'bottom_status' => 'NxTPerson સંકલિત ઇકોસિસ્ટમ • બધા માર્ગો સક્રિય',
         'esc_hint' => 'બંધ કરવા Esc દબાવો',
-        'close_drawer' => 'મેનુ બંધ કરો',
-        'open_drawer' => 'મેનુ ખોલો',
-        'menu_label' => 'મેનુ',
     ],
 ];

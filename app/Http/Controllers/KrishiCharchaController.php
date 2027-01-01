@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\CommunityComment;
 use App\Models\CommunityLike;
 use App\Models\CommunityPost;
@@ -17,33 +18,14 @@ use Illuminate\View\View;
 
 class KrishiCharchaController extends Controller
 {
+    use ResolvesFarmer;
+
     /**
-     * Resolve active farmer user with demo fallback.
+     * Any signed-in member may take part; the demo farmer stands in only in demo mode.
      */
     protected function getActiveUser(): User
     {
-        $user = Auth::user();
-        if ($user) {
-            return $user;
-        }
-
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
-            abort(401, 'Authentication required.');
-        }
-
-        return User::firstOrCreate(
-            ['email' => 'suresh.patel@demo.nxtperson.farm'],
-            [
-                'name' => 'Suresh Patel',
-                'phone' => '9876543210',
-                'role' => 'farmer',
-                'status' => 'active',
-                'district' => 'Rajkot',
-                'state' => 'Gujarat',
-                'pincode' => '360311',
-                'password' => bcrypt('demo1234'),
-            ]
-        );
+        return Auth::user() ?? $this->demoFarmer();
     }
 
     /**
@@ -90,7 +72,7 @@ class KrishiCharchaController extends Controller
             ->orderBy('en_name')
             ->get();
 
-        return view('farmer.charcha', compact('posts', 'user', 'activeCrops', 'selectedFilter', 'myCropSlugs'));
+        return view('farmer.charcha', compact('posts', 'user', 'activeCrops', 'selectedFilter'));
     }
 
     /**
@@ -106,7 +88,7 @@ class KrishiCharchaController extends Controller
 
         $myCropSlugs = $user->farmerProfile?->crops_cultivated ?? [];
 
-        return view('farmer.charcha-create', compact('crops', 'myCropSlugs', 'user'));
+        return view('farmer.charcha-create', compact('crops', 'myCropSlugs'));
     }
 
     /**
@@ -164,7 +146,7 @@ class KrishiCharchaController extends Controller
         $user = $this->getActiveUser();
         $isLiked = $post->isLikedByUser($user);
 
-        return view('farmer.charcha-show', compact('post', 'user', 'isLiked'));
+        return view('farmer.charcha-show', compact('post', 'isLiked'));
     }
 
     /**

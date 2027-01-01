@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\Distributor;
 use App\Models\FarmerCartItem;
 use App\Models\Product;
@@ -12,44 +13,12 @@ use App\Services\GstService;
 use App\Services\Rating\ReputationCalculationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class FarmerShopController extends Controller
 {
-    /**
-     * Resolve active farmer user with demo fallback.
-     */
-    protected function getActiveFarmer(): User
-    {
-        $user = Auth::user();
-        if ($user) {
-            if (! $user->isFarmer() && ! $user->isAdmin()) {
-                abort(403, 'Farmer account required.');
-            }
-
-            return $user;
-        }
-
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
-            abort(401, 'Authentication required.');
-        }
-
-        return User::firstOrCreate(
-            ['email' => 'suresh.patel@demo.nxtperson.farm'],
-            [
-                'name' => 'Suresh Patel',
-                'phone' => '9876543210',
-                'role' => 'farmer',
-                'status' => 'active',
-                'district' => 'Rajkot',
-                'state' => 'Gujarat',
-                'pincode' => '360311',
-                'password' => bcrypt('demo1234'),
-            ]
-        );
-    }
+    use ResolvesFarmer;
 
     /**
      * Agri Shop Homepage.
@@ -91,25 +60,16 @@ class FarmerShopController extends Controller
             ->take(4)
             ->get();
 
-        // Featured Products
-        $featuredProducts = Product::where('is_active', true)
-            ->where('is_featured', true)
-            ->take(4)
-            ->get();
-
         // Local Agricultural Stores (Distributors)
         $stores = Distributor::where('is_active', true)
             ->withCount('products')
             ->get();
 
         return view('farmer.shop', compact(
-            'user',
             'categories',
             'products',
             'recommendedProducts',
-            'featuredProducts',
-            'stores',
-            'myCrops'
+            'stores'
         ));
     }
 
@@ -201,7 +161,6 @@ class FarmerShopController extends Controller
     public function addToCart(Request $request, Product $product): RedirectResponse
     {
         $user = $this->getActiveFarmer();
-
 
         if (! $product->is_active) {
             return back()->withErrors([

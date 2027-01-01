@@ -9,7 +9,6 @@ use App\Models\User;
 use App\Services\ProduceReservationVerificationService;
 use App\Services\Rating\TransactionVerificationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class DeliveryEvidenceController extends Controller
@@ -17,16 +16,6 @@ class DeliveryEvidenceController extends Controller
     public function __construct(
         protected TransactionVerificationService $verificationService
     ) {}
-
-    protected function getActiveUser(): User
-    {
-        $user = Auth::user();
-        if ($user) {
-            return $user;
-        }
-
-        abort(401, 'Authentication required to access delivery evidence workflows.');
-    }
 
     /**
      * Store delivery confirmation evidence for a transaction.

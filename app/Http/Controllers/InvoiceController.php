@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\CommercialPayment;
-use App\Models\GoodsReceiptNote;
 use App\Models\Invoice;
 use App\Models\PaymentAllocation;
 use App\Models\PurchaseOrder;
@@ -11,27 +10,14 @@ use App\Models\User;
 use App\Notifications\InvoiceGeneratedNotification;
 use App\Services\FinancialReconciliationService;
 use App\Services\GstService;
+use App\Support\RowLock;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class InvoiceController extends Controller
 {
-    /**
-     * Resolve active user.
-     */
-    protected function getActiveUser(): User
-    {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated.');
-        }
-
-        return $user;
-    }
-
     /**
      * List commercial invoices relevant to the authenticated user.
      */
@@ -116,6 +102,7 @@ class InvoiceController extends Controller
             'fpoOrganization',
             'payments.verifier',
             'payments.payer',
+            'payments.refundRequests',
             'adjustments',
             'allocations.payment',
         ]);
@@ -225,12 +212,7 @@ class InvoiceController extends Controller
         try {
             $result = DB::transaction(function () use ($order) {
                 // Serialized write lock on purchase order to prevent concurrent race conditions
-                if (DB::getDriverName() === 'sqlite') {
-                    DB::table('purchase_orders')->where('id', $order->id)->update(['updated_at' => now()]);
-                    $lockedOrder = PurchaseOrder::findOrFail($order->id);
-                } else {
-                    $lockedOrder = PurchaseOrder::where('id', $order->id)->lockForUpdate()->firstOrFail();
-                }
+                $lockedOrder = RowLock::acquire(PurchaseOrder::class, $order->id);
 
                 // Check for existing active invoice within transaction
                 $existing = $lockedOrder->invoices()->where('status', '!=', Invoice::STATUS_CANCELLED)->first();

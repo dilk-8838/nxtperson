@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ChecksScopedStaff;
 use App\Models\LandParcel;
 use App\Models\SoilTestRequest;
 use App\Models\User;
+use App\Support\DemoMode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\URL;
 
 class SoilTestRequestController extends Controller
 {
+    use ChecksScopedStaff;
+
     /**
      * Display the Know Your Soil service page with prominent "Book a Request" CTA and farmer tracking.
      */
@@ -47,7 +49,7 @@ class SoilTestRequestController extends Controller
     public function store(Request $request)
     {
         $user = Auth::user();
-        $isDemoAllowed = ! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false);
+        $isDemoAllowed = DemoMode::enabled();
         if (! $user && ! $isDemoAllowed) {
             return redirect()->route('login')->with('error', 'Please sign in to submit a soil testing request.');
         }
@@ -211,84 +213,5 @@ class SoilTestRequestController extends Controller
             'Content-Type' => 'text/plain; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="soil-health-card-'.$soilTestRequest->request_number.'.txt"',
         ]);
-    }
-
-    protected function isAssignedOfficerOrOrgAdmin(\App\Models\User $user, ?int $assignedOfficerId, ?string $orgType, ?int $orgId): bool
-    {
-        if ($user->isSuspended()) {
-            return false;
-        }
-
-        if ($assignedOfficerId !== null && (int) $assignedOfficerId === (int) $user->id) {
-            return true;
-        }
-
-        if ($orgId === null || $orgType === null) {
-            return false;
-        }
-
-        return match ($orgType) {
-            'fpo', 'fpo_organization' => $user->fpoOrganizations()
-                ->where('fpo_organizations.id', $orgId)
-                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])
-                ->exists(),
-            'buyer', 'buyer_organization' => $user->buyerOrganizations()
-                ->where('buyer_organizations.id', $orgId)
-                ->where('buyer_organizations.status', \App\Models\BuyerOrganization::STATUS_ACTIVE)
-                ->wherePivotIn('role_in_org', ['owner', 'admin'])
-                ->exists(),
-            'supplier', 'supplier_organization' => $user->supplierOrganizations()
-                ->where('supplier_organizations.id', $orgId)
-                ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_org', ['owner', 'admin'])
-                ->exists(),
-            default => false,
-        };
-    }
-
-    /**
-     * Admin Index for Soil Test Requests.
-     */
-    public function adminIndex(Request $request)
-    {
-        $status = $request->query('status');
-        $query = SoilTestRequest::with('farmer')->orderBy('created_at', 'desc');
-
-        if ($status) {
-            $query->where('status', $status);
-        }
-
-        $requests = $query->paginate(15);
-
-        return view('pages.admin-soil-tests', compact('requests', 'status'));
-    }
-
-    /**
-     * Admin update status of a soil test request.
-     */
-    public function adminUpdateStatus(Request $request, SoilTestRequest $soilTestRequest)
-    {
-        $validated = $request->validate([
-            'status' => 'required|string|in:submitted,under_review,scheduled,sample_collection,testing_in_progress,report_available,completed,cancelled',
-            'admin_notes' => 'nullable|string|max:1000',
-        ]);
-
-        $updates = [
-            'status' => $validated['status'],
-            'admin_notes' => $validated['admin_notes'] ?? $soilTestRequest->admin_notes,
-        ];
-
-        if ($validated['status'] === SoilTestRequest::STATUS_SCHEDULED && ! $soilTestRequest->scheduled_at) {
-            $updates['scheduled_at'] = now()->addDays(2);
-        } elseif ($validated['status'] === SoilTestRequest::STATUS_SAMPLE_COLLECTION && ! $soilTestRequest->sample_collected_at) {
-            $updates['sample_collected_at'] = now();
-        } elseif ($validated['status'] === SoilTestRequest::STATUS_REPORT_AVAILABLE && ! $soilTestRequest->report_available_at) {
-            $updates['report_available_at'] = now();
-        }
-
-        $soilTestRequest->update($updates);
-
-        return redirect()->back()->with('success', "Request #{$soilTestRequest->request_number} status updated to ".ucfirst(str_replace('_', ' ', $validated['status'])));
     }
 }

@@ -2,85 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesSupplier;
 use App\Models\Manufacturer;
 use App\Models\Product;
 use App\Models\ProductCategory;
-use App\Models\SupplierMember;
-use App\Models\SupplierOrganization;
-use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class SupplierProductController extends Controller
 {
-    /**
-     * Resolve active supplier user and their organization.
-     */
-    protected function getSupplierContext(): array
-    {
-        $user = Auth::user();
-        $isDemoAllowed = ! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false);
-
-        if ($user) {
-            if (! $user->isSupplier() && ! $user->isAdmin()) {
-                abort(403, 'Supplier account required.');
-            }
-        } else {
-            if (! $isDemoAllowed) {
-                abort(401, 'Authentication required.');
-            }
-
-            $user = User::firstOrCreate(
-                ['email' => 'supplier.agritech@demo.nxtperson.farm'],
-                [
-                    'name' => 'AgriTech Inputs Gujarat (Demo Supplier)',
-                    'phone' => '9876543220',
-                    'role' => 'supplier',
-                    'status' => 'active',
-                    'district' => 'Anand',
-                    'state' => 'Gujarat',
-                    'pincode' => '388001',
-                    'password' => bcrypt('demo1234'),
-                ]
-            );
-        }
-
-        $org = $user->primarySupplierOrganization();
-        if (! $org) {
-            if (! $isDemoAllowed || Auth::check()) {
-                abort(403, 'No active supplier organization membership.');
-            }
-
-            $org = SupplierOrganization::firstOrCreate(
-                ['slug' => 'agritech-inputs-gujarat'],
-                [
-                    'name' => 'AgriTech Inputs Gujarat Pvt Ltd',
-                    'category' => 'multi_category',
-                    'description' => 'Manufacturer and distributor of certified hybrid seeds, micronutrients, bio-fertilizers, and farm equipment.',
-                    'gst_number' => '24AAACA1234A1Z5',
-                    'license_number' => 'GUJ/AGRI/DIST/2026/889',
-                    'authorized_representative_name' => $user->name,
-                    'contact_email' => $user->email,
-                    'contact_phone' => $user->phone ?? '9876543220',
-                    'operating_address' => 'GIDC Industrial Estate, Phase 2, Anand',
-                    'district' => $user->district ?? 'Anand',
-                    'state' => 'Gujarat',
-                    'pincode' => $user->pincode ?? '388001',
-                    'verification_status' => SupplierOrganization::STATUS_APPROVED,
-                    'verified_at' => now(),
-                ]
-            );
-
-            SupplierMember::firstOrCreate(
-                ['supplier_organization_id' => $org->id, 'user_id' => $user->id],
-                ['role_in_org' => 'owner', 'is_primary_contact' => true]
-            );
-        }
-
-        return [$user, $org];
-    }
+    use ResolvesSupplier;
 
     /**
      * Display supplier organization's product catalogue and inventory.
@@ -130,7 +62,7 @@ class SupplierProductController extends Controller
                 ->value('total') ?? 0,
         ];
 
-        return view('pages.supplier-products', compact('products', 'categories', 'stats', 'organization', 'user'));
+        return view('pages.supplier-products', compact('products', 'categories', 'stats', 'organization'));
     }
 
     /**
@@ -141,9 +73,8 @@ class SupplierProductController extends Controller
         [$user, $organization] = $this->getSupplierContext();
 
         $categories = ProductCategory::all();
-        $manufacturers = Manufacturer::where('is_verified', true)->orderBy('name')->get();
 
-        return view('pages.supplier-product-create', compact('categories', 'manufacturers', 'organization', 'user'));
+        return view('pages.supplier-product-create', compact('categories', 'organization'));
     }
 
     /**
@@ -228,9 +159,8 @@ class SupplierProductController extends Controller
         }
 
         $categories = ProductCategory::all();
-        $manufacturers = Manufacturer::where('is_verified', true)->orderBy('name')->get();
 
-        return view('pages.supplier-product-edit', compact('product', 'categories', 'manufacturers', 'organization', 'user'));
+        return view('pages.supplier-product-edit', compact('product', 'categories', 'organization'));
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\CommunityPost;
 use App\Models\Crop;
 use App\Models\Distributor;
@@ -9,57 +10,24 @@ use App\Models\FarmerProfile;
 use App\Models\MandiPrice;
 use App\Models\ProduceLot;
 use App\Models\Product;
-use App\Models\User;
 use App\Services\Weather\WeatherServiceInterface;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class FarmerAppController extends Controller
 {
+    use ResolvesFarmer;
+
     public function __construct(
         protected WeatherServiceInterface $weatherService
     ) {}
-
-    /**
-     * Resolve active farmer user with demo fallback.
-     */
-    protected function getFarmerUser(): User
-    {
-        $user = Auth::user();
-        if ($user) {
-            if (! $user->isFarmer() && ! $user->isAdmin()) {
-                abort(403, 'Farmer account required.');
-            }
-
-            return $user;
-        }
-
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
-            abort(401, 'Authentication required.');
-        }
-
-        return User::firstOrCreate(
-            ['email' => 'suresh.patel@demo.nxtperson.farm'],
-            [
-                'name' => 'Suresh Patel',
-                'phone' => '9876543210',
-                'role' => 'farmer',
-                'status' => 'active',
-                'district' => 'Rajkot',
-                'state' => 'Gujarat',
-                'pincode' => '360311',
-                'password' => bcrypt('demo1234'),
-            ]
-        );
-    }
 
     /**
      * Display the mobile-first Farmer App Home Dashboard.
      */
     public function home(Request $request): View
     {
-        $user = $this->getFarmerUser();
+        $user = $this->getActiveFarmer();
         $district = $user->district ?? 'Rajkot';
 
         // 1. Farmer Profile & Crop Preferences
@@ -181,7 +149,6 @@ class FarmerAppController extends Controller
         return view('farmer.home', compact(
             'user',
             'profile',
-            'cultivatedCrops',
             'myCrops',
             'mandiPrices',
             'weather',

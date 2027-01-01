@@ -73,9 +73,4 @@ class FpoInventoryPosting extends Model
     {
         return $this->belongsTo(User::class, 'posted_by');
     }
-
-    public function reverser(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'reversed_by');
-    }
 }

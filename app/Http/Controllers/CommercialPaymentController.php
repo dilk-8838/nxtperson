@@ -5,12 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\CommercialPayment;
 use App\Models\Invoice;
 use App\Models\PurchaseOrder;
-use App\Models\User;
 use App\Notifications\PaymentStatusNotification;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Support\RowLock;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -18,19 +16,6 @@ use Illuminate\Validation\ValidationException;
 
 class CommercialPaymentController extends Controller
 {
-    /**
-     * Resolve active user.
-     */
-    protected function getActiveUser(): User
-    {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated.');
-        }
-
-        return $user;
-    }
-
     /**
      * Validate and normalize shared commercial payment submission inputs.
      *
@@ -121,12 +106,7 @@ class CommercialPaymentController extends Controller
 
         try {
             $payment = DB::transaction(function () use ($order, $user, $validated, $submittedPaise, $proofPath, $normalizedRef) {
-                if (DB::getDriverName() === 'sqlite') {
-                    DB::table('purchase_orders')->where('id', $order->id)->update(['updated_at' => now()]);
-                    $lockedOrder = PurchaseOrder::findOrFail($order->id);
-                } else {
-                    $lockedOrder = PurchaseOrder::where('id', $order->id)->lockForUpdate()->firstOrFail();
-                }
+                $lockedOrder = RowLock::acquire(PurchaseOrder::class, $order->id);
 
                 if (in_array($lockedOrder->status, [PurchaseOrder::STATUS_CANCELLED, PurchaseOrder::STATUS_REJECTED, PurchaseOrder::STATUS_EXPIRED], true)) {
                     throw ValidationException::withMessages([
@@ -195,22 +175,7 @@ class CommercialPaymentController extends Controller
         try {
             $payment = DB::transaction(function () use ($invoice, $user, $validated, $submittedPaise, $proofPath, $normalizedRef) {
                 // 1. Acquire invoice lock before balance calculation
-                if (DB::getDriverName() === 'sqlite') {
-                    // Under SQLite, execute the write operation FIRST to immediately acquire
-                    // RESERVED write lock and eliminate read-to-write lock upgrade deadlocks (SQLITE_BUSY).
-                    $affected = DB::table('invoices')
-                        ->where('id', $invoice->id)
-                        ->update(['updated_at' => now()]);
-
-                    if ($affected !== 1) {
-                        throw (new ModelNotFoundException)->setModel(Invoice::class, [$invoice->id]);
-                    }
-
-                    $lockedInvoice = Invoice::findOrFail($invoice->id);
-                } else {
-                    // For MySQL and PostgreSQL, utilize native row-level pessimistic locking
-                    $lockedInvoice = Invoice::where('id', $invoice->id)->lockForUpdate()->firstOrFail();
-                }
+                $lockedInvoice = RowLock::acquire(Invoice::class, $invoice->id);
 
                 // 2. Authoritative check on invoice status eligibility
                 if ($lockedInvoice->isPaid() || $lockedInvoice->payment_status === Invoice::PAYMENT_PAID) {
@@ -317,12 +282,7 @@ class CommercialPaymentController extends Controller
         $decision = $validated['decision'];
 
         $verifiedPayment = DB::transaction(function () use ($payment, $user, $decision, $validated) {
-            if (DB::getDriverName() === 'sqlite') {
-                DB::table('commercial_payments')->where('id', $payment->id)->update(['updated_at' => now()]);
-                $lockedPayment = CommercialPayment::findOrFail($payment->id);
-            } else {
-                $lockedPayment = CommercialPayment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
-            }
+            $lockedPayment = RowLock::acquire(CommercialPayment::class, $payment->id);
 
             if (! in_array($lockedPayment->status, [CommercialPayment::STATUS_PENDING, CommercialPayment::STATUS_PENDING_VERIFICATION], true)) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
@@ -341,12 +301,7 @@ class CommercialPaymentController extends Controller
 
                 // Check invoice settlement with integer-paise precision (advance payments have invoice_id = null)
                 if ($lockedPayment->invoice_id !== null) {
-                    if (DB::getDriverName() === 'sqlite') {
-                        DB::table('invoices')->where('id', $lockedPayment->invoice_id)->update(['updated_at' => now()]);
-                        $invoice = Invoice::findOrFail($lockedPayment->invoice_id);
-                    } else {
-                        $invoice = Invoice::where('id', $lockedPayment->invoice_id)->lockForUpdate()->firstOrFail();
-                    }
+                    $invoice = RowLock::acquire(Invoice::class, $lockedPayment->invoice_id);
 
                     $totalVerifiedPaise = $invoice->totalVerifiedPaidPaise();
                     $totalInvoicePaise = $invoice->adjustedTotalPaise();

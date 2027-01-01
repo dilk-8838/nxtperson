@@ -157,18 +157,6 @@ return [
     ],
 
     'nav_ui' => [
-        'home_aria' => 'NxTPerson Home',
-        'main_nav_aria' => 'Main Navigation',
-        'notifications' => 'Notifications',
-        'mark_all_read' => 'Mark all as read',
-        'no_unread' => 'No unread notifications',
-        'caught_up' => "You're caught up with your updates.",
-        'view_all_notifications' => 'View all notification history',
-        'my_dashboard' => 'My Dashboard',
-        'profile_settings' => 'Profile & Settings',
-        'enterprise_portal' => 'Enterprise Portal',
-        'disputes' => 'Disputes & Mediation',
         'breadcrumb_aria' => 'Breadcrumb',
-        'return_home' => 'Return to Homepage',
     ],
 ];

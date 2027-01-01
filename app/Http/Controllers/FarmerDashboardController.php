@@ -2,65 +2,31 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\Advisory;
 use App\Models\FarmerProfile;
 use App\Models\MandiPrice;
-use App\Models\ProduceLot;
-use App\Models\ProduceReservation;
 use App\Models\User;
 use App\Services\Weather\WeatherServiceInterface;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class FarmerDashboardController extends Controller
 {
+    use ResolvesFarmer;
+
     public function __construct(
         protected WeatherServiceInterface $weatherService
     ) {}
-
-    /**
-     * Resolve the active farmer user (handles demo fallback).
-     */
-    protected function getFarmerUser(): User
-    {
-        $user = Auth::user();
-        if ($user) {
-            if (! $user->isFarmer() && ! $user->isAdmin()) {
-                abort(403, 'Farmer account required.');
-            }
-
-            return $user;
-        }
-
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
-            abort(401, 'Authentication required.');
-        }
-
-        // Demo fallback
-        return User::firstOrCreate(
-            ['email' => 'suresh.patel@demo.nxtperson.farm'],
-            [
-                'name' => 'Suresh Patel (Demo Farmer)',
-                'phone' => '9876543210',
-                'role' => 'farmer',
-                'status' => 'active',
-                'district' => 'Rajkot',
-                'state' => 'Gujarat',
-                'pincode' => '360001',
-                'password' => bcrypt('demo1234'),
-            ]
-        );
-    }
 
     /**
      * Display the comprehensive Farmer Portal dashboard.
      */
     public function index()
     {
-        $user = $this->getFarmerUser();
+        $user = $this->getActiveFarmer();
         $district = $user->district ?? 'Rajkot';
 
-        // 1. Persisted Farmer Profile
+        // Persisted Farmer Profile
         $profile = $user->farmerProfile;
         if (! $profile) {
             $profile = FarmerProfile::create([
@@ -84,45 +50,19 @@ class FarmerDashboardController extends Controller
             ]);
         }
 
-        // 2. Real Persisted Produce Lots
-        $lots = ProduceLot::with(['crop', 'primaryImage', 'latestAssessment'])
-            ->where('farmer_id', $user->id)
-            ->orderBy('id', 'desc')
-            ->take(6)
-            ->get();
-
-        $lotStats = [
-            'total_lots' => ProduceLot::where('farmer_id', $user->id)->count(),
-            'approved_lots' => ProduceLot::where('farmer_id', $user->id)->whereIn('status', [
-                ProduceLot::STATUS_APPROVED_FOR_PROCUREMENT,
-                ProduceLot::STATUS_PURCHASE_CONFIRMED,
-                ProduceLot::STATUS_INVENTORY_AVAILABLE,
-                ProduceLot::STATUS_PARTIALLY_SOLD,
-            ])->count(),
-            'total_quantity_kg' => (float) ProduceLot::where('farmer_id', $user->id)->sum('quantity_in_kg'),
-        ];
-
-        // 3. Real Persisted Reservations on this farmer's produce lots
-        $lotIds = ProduceLot::where('farmer_id', $user->id)->pluck('id');
-        $reservations = ProduceReservation::with(['buyer', 'lot.crop'])
-            ->whereIn('produce_lot_id', $lotIds)
-            ->orderBy('id', 'desc')
-            ->take(5)
-            ->get();
-
-        // 4. Linked FPO / Cooperative Affiliations
+        // Linked FPO / Cooperative Affiliations
         $fpos = $user->associatedFpos()->get();
 
-        // 5. Farmer's Advisory Tickets (strictly scoped to this farmer)
+        // Farmer's Advisory Tickets (strictly scoped to this farmer)
         $advisories = Advisory::where('farmer_phone', $user->phone)
             ->orderBy('created_at', 'desc')
             ->take(6)
             ->get();
 
-        // 6. Localized Gujarat Agro-Weather Telemetry
+        // Localized Gujarat Agro-Weather Telemetry
         $weather = $this->weatherService->getZoneWeather($district);
 
-        // 7. APMC Mandi Rates for farmer's cultivated crops (respect production provider availability)
+        // APMC Mandi Rates for farmer's cultivated crops (respect production provider availability)
         $cultivatedCrops = $profile->crops_cultivated ?? ['cotton', 'groundnut'];
         $allMandiPrices = app(\App\Services\Mandi\MandiPriceServiceInterface::class)->getLatestPrices();
         if (app()->isProduction() && $allMandiPrices->isEmpty()) {
@@ -182,9 +122,6 @@ class FarmerDashboardController extends Controller
             'profile',
             'district',
             'plots',
-            'lots',
-            'lotStats',
-            'reservations',
             'fpos',
             'advisories',
             'weather',
@@ -197,7 +134,7 @@ class FarmerDashboardController extends Controller
      */
     public function updateProfile(Request $request)
     {
-        $user = $this->getFarmerUser();
+        $user = $this->getActiveFarmer();
         $profile = $user->farmerProfile;
 
         if ($profile) {

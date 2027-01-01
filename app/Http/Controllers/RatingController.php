@@ -23,9 +23,9 @@ use App\Services\Rating\EvidenceUploadService;
 use App\Services\Rating\ReputationCalculationService;
 use App\Services\Rating\TransactionVerificationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -36,16 +36,6 @@ class RatingController extends Controller
         protected ReputationCalculationService $reputationService,
         protected EvidenceUploadService $uploadService
     ) {}
-
-    protected function getActiveUser(): User
-    {
-        $user = Auth::user();
-        if ($user) {
-            return $user;
-        }
-
-        abort(401, 'Authentication required to submit or manage ratings.');
-    }
 
     /**
      * Show rating creation form for a specific completed transaction.
@@ -112,8 +102,7 @@ class RatingController extends Controller
             'eligibleTargets',
             'selectedTarget',
             'categories',
-            'predefinedReasons',
-            'user'
+            'predefinedReasons'
         ));
     }
 
@@ -297,10 +286,7 @@ class RatingController extends Controller
         }
 
         // Notify administrators regarding the active dispute
-        $admins = User::where('role', 'admin')->get();
-        foreach ($admins as $admin) {
-            $admin->notify(new RatingDisputedNotification($rating, $dispute));
-        }
+        Notification::send(User::where('role', 'admin')->get(), new RatingDisputedNotification($rating, $dispute));
 
         return redirect()->back()->with('success', 'Your formal dispute has been submitted for administrator review. The rating has been placed under investigation.');
     }
@@ -332,10 +318,7 @@ class RatingController extends Controller
         ]);
 
         // Notify administrators of the reported review
-        $admins = User::where('role', 'admin')->get();
-        foreach ($admins as $admin) {
-            $admin->notify(new RatingReportedNotification($rating, $report));
-        }
+        Notification::send(User::where('role', 'admin')->get(), new RatingReportedNotification($rating, $report));
 
         return redirect()->back()->with('success', 'Thank you for reporting this review. Our moderation team will review it.');
     }

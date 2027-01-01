@@ -113,12 +113,4 @@ class FpoWeightment extends Model
             default => round($weight, 2),
         };
     }
-
-    /**
-     * Convert net weight to kg.
-     */
-    public function getNetWeightInKg(): float
-    {
-        return self::convertToKg((float) $this->net_weight, $this->unit);
-    }
 }

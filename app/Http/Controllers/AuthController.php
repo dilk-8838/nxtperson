@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -165,10 +166,7 @@ class AuthController extends Controller
                 ]);
 
                 // Notify admin of new supplier submission
-                $admins = User::where('role', 'admin')->get();
-                foreach ($admins as $admin) {
-                    $admin->notify(new SupplierRegistrationSubmittedNotification($supplierOrg));
-                }
+                Notification::send(User::where('role', 'admin')->get(), new SupplierRegistrationSubmittedNotification($supplierOrg));
 
                 Auth::login($user);
                 $request->session()->regenerate();
@@ -199,10 +197,7 @@ class AuthController extends Controller
 
                 // Notify admin of new buyer submission if pending verification
                 if ($docPath) {
-                    $admins = User::where('role', 'admin')->get();
-                    foreach ($admins as $admin) {
-                        $admin->notify(new BuyerVerificationStatusNotification($buyerProfile, BuyerProfile::STATUS_PENDING));
-                    }
+                    Notification::send(User::where('role', 'admin')->get(), new BuyerVerificationStatusNotification($buyerProfile, BuyerProfile::STATUS_PENDING));
                 }
 
                 Auth::login($user);
@@ -244,10 +239,7 @@ class AuthController extends Controller
                 ]);
 
                 // Notify admin of new FPO submission
-                $admins = User::where('role', 'admin')->get();
-                foreach ($admins as $admin) {
-                    $admin->notify(new FpoRegistrationSubmittedNotification($fpoOrg));
-                }
+                Notification::send(User::where('role', 'admin')->get(), new FpoRegistrationSubmittedNotification($fpoOrg));
 
                 Auth::login($user);
                 $request->session()->regenerate();

@@ -49,11 +49,6 @@ class ProduceReservationVerification extends Model
         return $this->belongsTo(ProduceReservation::class, 'produce_reservation_id');
     }
 
-    public function deliveryEvidence(): BelongsTo
-    {
-        return $this->belongsTo(DeliveryEvidence::class, 'delivery_evidence_id');
-    }
-
     public function submitter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'submitted_by');

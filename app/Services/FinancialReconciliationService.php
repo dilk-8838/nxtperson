@@ -12,6 +12,7 @@ use App\Models\PaymentAllocation;
 use App\Models\PurchaseOrder;
 use App\Models\RefundRequest;
 use App\Models\User;
+use App\Support\RowLock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -181,12 +182,7 @@ class FinancialReconciliationService
         }
 
         return DB::transaction(function () use ($originalPayment, $actor, $transactionType, $amountPaise, $reason): CommercialPayment {
-            if (DB::getDriverName() === 'sqlite') {
-                DB::table('commercial_payments')->where('id', $originalPayment->id)->update(['updated_at' => now()]);
-                $lockedPayment = CommercialPayment::findOrFail($originalPayment->id);
-            } else {
-                $lockedPayment = CommercialPayment::where('id', $originalPayment->id)->lockForUpdate()->firstOrFail();
-            }
+            $lockedPayment = RowLock::acquire(CommercialPayment::class, $originalPayment->id);
 
             if ($lockedPayment->status !== CommercialPayment::STATUS_VERIFIED) {
                 throw ValidationException::withMessages([
@@ -351,12 +347,7 @@ class FinancialReconciliationService
         }
 
         return DB::transaction(function () use ($refundRequest, $approver): RefundRequest {
-            if (DB::getDriverName() === 'sqlite') {
-                DB::table('refund_requests')->where('id', $refundRequest->id)->update(['updated_at' => now()]);
-                $locked = RefundRequest::findOrFail($refundRequest->id);
-            } else {
-                $locked = RefundRequest::where('id', $refundRequest->id)->lockForUpdate()->firstOrFail();
-            }
+            $locked = RowLock::acquire(RefundRequest::class, $refundRequest->id);
 
             if ($locked->status !== RefundRequest::STATUS_PENDING_APPROVAL) {
                 throw ValidationException::withMessages(['refund' => ['Only pending refund requests can be approved.']]);
@@ -379,12 +370,7 @@ class FinancialReconciliationService
         }
 
         return DB::transaction(function () use ($refundRequest, $actor, $reason): RefundRequest {
-            if (DB::getDriverName() === 'sqlite') {
-                DB::table('refund_requests')->where('id', $refundRequest->id)->update(['updated_at' => now()]);
-                $locked = RefundRequest::findOrFail($refundRequest->id);
-            } else {
-                $locked = RefundRequest::where('id', $refundRequest->id)->lockForUpdate()->firstOrFail();
-            }
+            $locked = RowLock::acquire(RefundRequest::class, $refundRequest->id);
 
             if ($locked->status !== RefundRequest::STATUS_PENDING_APPROVAL) {
                 throw ValidationException::withMessages(['refund' => ['Only pending refund requests can be rejected.']]);
@@ -512,12 +498,7 @@ class FinancialReconciliationService
         }
 
         return DB::transaction(function () use ($adjustment, $approver): InvoiceAdjustment {
-            if (DB::getDriverName() === 'sqlite') {
-                DB::table('invoice_adjustments')->where('id', $adjustment->id)->update(['updated_at' => now()]);
-                $locked = InvoiceAdjustment::findOrFail($adjustment->id);
-            } else {
-                $locked = InvoiceAdjustment::where('id', $adjustment->id)->lockForUpdate()->firstOrFail();
-            }
+            $locked = RowLock::acquire(InvoiceAdjustment::class, $adjustment->id);
 
             if ($locked->status !== 'issued') {
                 throw ValidationException::withMessages([
@@ -548,12 +529,7 @@ class FinancialReconciliationService
         }
 
         return DB::transaction(function () use ($adjustment, $actor, $reason): InvoiceAdjustment {
-            if (DB::getDriverName() === 'sqlite') {
-                DB::table('invoice_adjustments')->where('id', $adjustment->id)->update(['updated_at' => now()]);
-                $locked = InvoiceAdjustment::findOrFail($adjustment->id);
-            } else {
-                $locked = InvoiceAdjustment::where('id', $adjustment->id)->lockForUpdate()->firstOrFail();
-            }
+            $locked = RowLock::acquire(InvoiceAdjustment::class, $adjustment->id);
 
             if ($locked->status !== 'issued') {
                 throw ValidationException::withMessages([
@@ -579,13 +555,7 @@ class FinancialReconciliationService
      */
     private function lockInvoice(int $invoiceId): Invoice
     {
-        if (DB::getDriverName() === 'sqlite') {
-            DB::table('invoices')->where('id', $invoiceId)->update(['updated_at' => now()]);
-
-            return Invoice::findOrFail($invoiceId);
-        }
-
-        return Invoice::where('id', $invoiceId)->lockForUpdate()->firstOrFail();
+        return RowLock::acquire(Invoice::class, $invoiceId);
     }
 
     /**
@@ -749,15 +719,8 @@ class FinancialReconciliationService
         }
 
         return DB::transaction(function () use ($payment, $invoice, $amountPaise, $notes): PaymentAllocation {
-            if (DB::getDriverName() === 'sqlite') {
-                DB::table('commercial_payments')->where('id', $payment->id)->update(['updated_at' => now()]);
-                DB::table('invoices')->where('id', $invoice->id)->update(['updated_at' => now()]);
-                $lockedPayment = CommercialPayment::findOrFail($payment->id);
-                $lockedInvoice = Invoice::findOrFail($invoice->id);
-            } else {
-                $lockedPayment = CommercialPayment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
-                $lockedInvoice = Invoice::where('id', $invoice->id)->lockForUpdate()->firstOrFail();
-            }
+            $lockedPayment = RowLock::acquire(CommercialPayment::class, $payment->id);
+            $lockedInvoice = RowLock::acquire(Invoice::class, $invoice->id);
 
             if ($lockedPayment->status !== CommercialPayment::STATUS_VERIFIED || $lockedPayment->invoice_id !== null) {
                 throw ValidationException::withMessages(['payment' => ['Only verified advance payments can be allocated to invoices.']]);
@@ -829,7 +792,10 @@ class FinancialReconciliationService
      */
     public function getOrderReconciliationSummary(PurchaseOrder $order): array
     {
-        $invoices = $order->invoices()->where('status', '!=', Invoice::STATUS_CANCELLED)->get();
+        $invoices = $order->invoices()
+            ->where('status', '!=', Invoice::STATUS_CANCELLED)
+            ->with(['adjustments' => fn ($q) => $q->where('status', 'applied')])
+            ->get();
         $invoicedPaise = 0;
         $creditNotesPaise = 0;
         $debitNotesPaise = 0;
@@ -839,7 +805,7 @@ class FinancialReconciliationService
         foreach ($invoices as $inv) {
             $invoicedPaise += $inv->totalAmountPaise();
 
-            foreach (InvoiceAdjustment::where('invoice_id', $inv->id)->where('status', 'applied')->get() as $adj) {
+            foreach ($inv->adjustments as $adj) {
                 $signedPaise = $adj->signedPaise();
                 if ($signedPaise < 0) {
                     $creditNotesPaise -= $signedPaise;

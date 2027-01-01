@@ -34,7 +34,7 @@ class AdminRatingController extends Controller
      */
     public function index(Request $request)
     {
-        $admin = $this->getActiveAdmin();
+        $this->getActiveAdmin();
 
         $query = Rating::with([
             'reviewer',
@@ -99,7 +99,7 @@ class AdminRatingController extends Controller
             'reported' => $reportedCount,
         ];
 
-        return view('pages.admin-ratings-index', compact('ratings', 'stats', 'admin'));
+        return view('pages.admin-ratings-index', compact('ratings', 'stats'));
     }
 
     /**
@@ -107,7 +107,7 @@ class AdminRatingController extends Controller
      */
     public function show(Rating $rating)
     {
-        $admin = $this->getActiveAdmin();
+        $this->getActiveAdmin();
 
         $rating->load([
             'reviewer',
@@ -120,7 +120,7 @@ class AdminRatingController extends Controller
             'reports.reporter',
         ]);
 
-        return view('pages.admin-rating-show', compact('rating', 'admin'));
+        return view('pages.admin-rating-show', compact('rating'));
     }
 
     /**

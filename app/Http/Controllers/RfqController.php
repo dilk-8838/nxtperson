@@ -13,25 +13,11 @@ use App\Models\SupplierOrganization;
 use App\Models\User;
 use App\Notifications\RfqCreatedNotification;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class RfqController extends Controller
 {
-    /**
-     * Resolve active user.
-     */
-    protected function getActiveUser(): User
-    {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated.');
-        }
-
-        return $user;
-    }
-
     /**
      * Display RFQs list for either Buyer (created) or Seller (invited).
      */
@@ -56,7 +42,7 @@ class RfqController extends Controller
                 'accepted' => Rfq::where('buyer_id', $user->id)->where('status', Rfq::STATUS_ACCEPTED)->count(),
             ];
 
-            return view('pages.rfq-buyer-index', compact('rfqs', 'stats', 'user'));
+            return view('pages.rfq-buyer-index', compact('rfqs', 'stats'));
         }
 
         $query = Rfq::with(['buyer', 'quotations'])
@@ -322,7 +308,7 @@ class RfqController extends Controller
      */
     public function close(Rfq $rfq)
     {
-        $user = $this->getActiveUser();
+        $this->getActiveUser();
         $this->authorize('update', $rfq);
 
         $rfq->update(['status' => Rfq::STATUS_CLOSED]);

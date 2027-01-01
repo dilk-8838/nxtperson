@@ -78,11 +78,6 @@ class Shipment extends Model
         return $this->belongsTo(LogisticsOrganization::class, 'logistics_organization_id');
     }
 
-    public function authorizedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'dispatch_authorized_by');
-    }
-
     public function items(): HasMany
     {
         return $this->hasMany(ShipmentItem::class, 'shipment_id');

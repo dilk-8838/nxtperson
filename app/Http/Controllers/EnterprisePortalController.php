@@ -21,10 +21,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EnterprisePortalController extends Controller
 {
@@ -44,7 +44,7 @@ class EnterprisePortalController extends Controller
 
         $allWarehouses = $warehouses->merge($ownedOrOperatedWarehouses)->unique('id');
 
-        return view('pages.enterprise.organizations', compact('user', 'buyerOrgs', 'logisticsOrgs', 'allWarehouses'));
+        return view('pages.enterprise.organizations', compact('buyerOrgs', 'logisticsOrgs', 'allWarehouses'));
     }
 
     public function storeBuyerOrg(Request $request, OrganizationMembershipService $service): RedirectResponse
@@ -90,7 +90,7 @@ class EnterprisePortalController extends Controller
 
     public function storeWarehouse(Request $request): RedirectResponse
     {
-        $user = Auth::user() ?? abort(401);
+        Auth::user() ?? abort(401);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],

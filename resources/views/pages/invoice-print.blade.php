@@ -1,3 +1,10 @@
+@php
+    // Each of these re-reads the ledger, so work them out once per page.
+    $netAdjustmentsPaise = $invoice->netAdjustmentsPaise();
+    $adjustedTotalPaise = max(0, $invoice->totalAmountPaise() + $netAdjustmentsPaise);
+    $totalVerifiedPaidPaise = $invoice->totalVerifiedPaidPaise();
+    $balanceDue = max(0, $adjustedTotalPaise - $totalVerifiedPaidPaise) / 100;
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -137,14 +144,20 @@
                     <span>Total Invoice Amount:</span>
                     <span class="text-base text-emerald-800">₹{{ number_format((float)$invoice->total_amount, 2) }}</span>
                 </div>
+                @if($netAdjustmentsPaise !== 0)
+                    <div class="flex justify-between text-xs text-stone-700 font-bold pt-1">
+                        <span>Applied {{ $netAdjustmentsPaise < 0 ? 'Credit' : 'Debit' }} Notes (net):</span>
+                        <span>{{ $netAdjustmentsPaise < 0 ? '-' : '+' }}₹{{ number_format(abs($netAdjustmentsPaise) / 100, 2) }}</span>
+                    </div>
+                @endif
                 <div class="flex justify-between text-xs text-emerald-700 font-bold pt-1">
                     <span>Verified Settlements:</span>
-                    <span>₹{{ number_format((float)$invoice->totalVerifiedPaid(), 2) }}</span>
+                    <span>₹{{ number_format($totalVerifiedPaidPaise / 100, 2) }}</span>
                 </div>
                 <div class="flex justify-between text-sm font-black text-stone-900 pt-1 border-t border-dashed border-stone-300">
                     <span>Net Balance Payable:</span>
-                    <span class="{{ $invoice->balanceDue() > 0 ? 'text-rose-700' : 'text-emerald-700' }}">
-                        ₹{{ number_format((float)$invoice->balanceDue(), 2) }}
+                    <span class="{{ $balanceDue > 0 ? 'text-rose-700' : 'text-emerald-700' }}">
+                        ₹{{ number_format($balanceDue, 2) }}
                     </span>
                 </div>
             </div>

@@ -2,46 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\Crop;
 use App\Models\FarmerProfile;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class FarmerCropController extends Controller
 {
+    use ResolvesFarmer;
+
     /**
      * Resolve the active farmer user and ensure profile exists.
      */
     protected function getFarmerProfile(): array
     {
-        $user = Auth::user();
-        if ($user) {
-            if (! $user->isFarmer() && ! $user->isAdmin()) {
-                abort(403, 'Farmer account required.');
-            }
-        } else {
-            if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
-                abort(401, 'Authentication required.');
-            }
-
-            $user = User::firstOrCreate(
-                ['email' => 'suresh.patel@demo.nxtperson.farm'],
-                [
-                    'name' => 'Suresh Patel (Demo Farmer)',
-                    'phone' => '9876543210',
-                    'role' => 'farmer',
-                    'status' => 'active',
-                    'district' => 'Rajkot',
-                    'state' => 'Gujarat',
-                    'pincode' => '360001',
-                    'password' => bcrypt('demo1234'),
-                ]
-            );
-        }
+        $user = $this->getActiveFarmer();
 
         $profile = $user->farmerProfile;
         if (! $profile) {
@@ -79,7 +58,7 @@ class FarmerCropController extends Controller
 
         $selectedCrops = $profile->crops_cultivated ?? ['cotton', 'chilli', 'groundnut'];
 
-        return view('farmer.crops-select', compact('allCrops', 'selectedCrops', 'user', 'profile'));
+        return view('farmer.crops-select', compact('allCrops', 'selectedCrops'));
     }
 
     /**

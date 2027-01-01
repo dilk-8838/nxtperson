@@ -2,53 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\Advisory;
 use App\Models\Crop;
-use App\Models\User;
 use App\Services\Advisory\CropAdvisoryEngineInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class FarmerAdvisoryController extends Controller
 {
+    use ResolvesFarmer;
+
     public function __construct(
         protected CropAdvisoryEngineInterface $advisoryEngine
     ) {}
-
-    /**
-     * Resolve active farmer user.
-     */
-    protected function getActiveFarmer(): User
-    {
-        $user = Auth::user();
-        if ($user) {
-            if (! $user->isFarmer() && ! $user->isAdmin()) {
-                abort(403, 'Farmer account required.');
-            }
-
-            return $user;
-        }
-
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
-            abort(401, 'Authentication required.');
-        }
-
-        return User::firstOrCreate(
-            ['email' => 'suresh.patel@demo.nxtperson.farm'],
-            [
-                'name' => 'Suresh Patel',
-                'phone' => '9876543210',
-                'role' => 'farmer',
-                'status' => 'active',
-                'district' => 'Rajkot',
-                'state' => 'Gujarat',
-                'pincode' => '360311',
-                'password' => bcrypt('demo1234'),
-            ]
-        );
-    }
 
     /**
      * Display the advisory submission screen and past diagnostic tickets.
@@ -74,7 +42,7 @@ class FarmerAdvisoryController extends Controller
 
         $latestResult = session('latest_advisory_result');
 
-        return view('farmer.advisory', compact('user', 'profile', 'allCrops', 'selectedCrop', 'pastTickets', 'latestResult'));
+        return view('farmer.advisory', compact('allCrops', 'selectedCrop', 'pastTickets', 'latestResult'));
     }
 
     /**

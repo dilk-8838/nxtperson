@@ -83,11 +83,6 @@ class FpoGateExit extends Model
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
-    public function handoverConfirmer(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'handover_confirmed_by');
-    }
-
     public function getStatusBadgeClass(): string
     {
         return match ($this->status) {

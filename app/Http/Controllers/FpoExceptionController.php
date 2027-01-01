@@ -2,44 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFpoGateContext;
 use App\Models\FpoGateEntry;
-use App\Models\FpoMember;
 use App\Models\FpoOperationalException;
 use App\Models\FpoOperationAuditLog;
-use App\Models\FpoOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class FpoExceptionController extends Controller
 {
-    /**
-     * Resolve active FPO user and organization context.
-     */
-    protected function getFpoContext(): array
-    {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
-
-        if ($user->isAdmin()) {
-            $org = FpoOrganization::first();
-
-            return [$user, $org];
-        }
-
-        if (! $user->isFpo()) {
-            abort(403, 'Unauthorized');
-        }
-
-        $org = $user->primaryFpoOrganization();
-        if (! $org) {
-            abort(403, 'You are not assigned to an active FPO organization.');
-        }
-
-        return [$user, $org];
-    }
+    use ResolvesFpoGateContext;
 
     /**
      * Display operational exceptions register.
@@ -90,7 +62,7 @@ class FpoExceptionController extends Controller
             'resolved' => (clone $query)->where('status', FpoOperationalException::STATUS_RESOLVED)->count(),
         ];
 
-        return view('pages.fpo-exceptions-index', compact('exceptions', 'stats', 'organization', 'user'));
+        return view('pages.fpo-exceptions-index', compact('exceptions', 'stats', 'organization'));
     }
 
     /**

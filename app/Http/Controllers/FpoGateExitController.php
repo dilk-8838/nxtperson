@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFpoGateContext;
 use App\Models\FpoGateEntry;
 use App\Models\FpoGateExit;
-use App\Models\FpoMember;
 use App\Models\FpoOperationAuditLog;
-use App\Models\FpoOrganization;
 use App\Models\PurchaseOrder;
 use App\Models\Shipment;
 use App\Services\PurchaseOrderLifecycleService;
@@ -17,33 +16,7 @@ use Illuminate\Validation\ValidationException;
 
 class FpoGateExitController extends Controller
 {
-    /**
-     * Resolve active FPO user and organization context.
-     */
-    protected function getFpoContext(): array
-    {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
-
-        if ($user->isAdmin()) {
-            $org = FpoOrganization::first();
-
-            return [$user, $org];
-        }
-
-        if (! $user->isFpo()) {
-            abort(403, 'Unauthorized access to FPO Gate Operations.');
-        }
-
-        $org = $user->primaryFpoOrganization();
-        if (! $org) {
-            abort(403, 'You are not assigned to an active FPO organization.');
-        }
-
-        return [$user, $org];
-    }
+    use ResolvesFpoGateContext;
 
     /**
      * Display gate exits register.
@@ -97,7 +70,7 @@ class FpoGateExitController extends Controller
             'dispatched_volume' => (clone $query)->where('status', FpoGateExit::STATUS_EXITED)->sum('dispatched_quantity'),
         ];
 
-        return view('pages.fpo-gate-exit-index', compact('exits', 'stats', 'organization', 'user'));
+        return view('pages.fpo-gate-exit-index', compact('exits', 'stats', 'organization'));
     }
 
     /**
@@ -133,7 +106,7 @@ class FpoGateExitController extends Controller
             ->whereNotIn('status', [FpoGateEntry::STATUS_EXITED, FpoGateEntry::STATUS_CANCELLED])
             ->get();
 
-        return view('pages.fpo-gate-exit-create', compact('gateEntry', 'eligibleOrders', 'vehiclesInside', 'organization', 'user'));
+        return view('pages.fpo-gate-exit-create', compact('gateEntry', 'eligibleOrders', 'vehiclesInside', 'organization'));
     }
 
     /**

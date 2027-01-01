@@ -35,11 +35,6 @@ class OrganizationOwnerRecoveryAuditLog extends Model
         ];
     }
 
-    public function recoveryRequest(): BelongsTo
-    {
-        return $this->belongsTo(OrganizationOwnerRecoveryRequest::class, 'recovery_request_id');
-    }
-
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_user_id');

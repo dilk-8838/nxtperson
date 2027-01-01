@@ -181,6 +181,7 @@
 
                                                 <div>
                                                     <label class="inline-flex items-center gap-2 text-xs font-bold text-stone-700 cursor-pointer">
+                                                        <input type="hidden" name="is_active" value="0">
                                                         <input type="checkbox" name="is_active" value="1" {{ $dist->is_active ? 'checked' : '' }} class="rounded text-purple-600 focus:ring-purple-500">
                                                         <span>Active in Search Directory</span>
                                                     </label>

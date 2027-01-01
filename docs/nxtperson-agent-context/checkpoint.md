@@ -1,4 +1,16 @@
-# Current checkpoint — 1 January 2027 (`K38-F1D` built; ready for owner testing)
+# Current checkpoint — 1 January 2027 (`K38-OPT` clean-up; ready for owner testing)
+**Full suite: `649/649` PHPUnit, `10,683` assertions (fewer because the translation-parity tests loop over fewer keys) | Production: `NO-GO` | Local commits only, not pushed.**
+
+- **Removed:** unreferenced views, classes, model relations, unrouted soil-test admin actions, 170 unused translation keys per language, 14 unused images (3 MB), and values that controllers calculated but no page displayed.
+- **Shared code:** `App\Support\RowLock` (row locking on SQLite and server databases), `App\Support\DemoMode` (the only demo-fallback check), `app/Http/Controllers/Concerns/*` (who is acting), `Dashboard\FiltersOrderDashboard`. Use these instead of copying the blocks again.
+- **Queries per page:** buyer dashboard 59 to 32, invoice page 42-48 to 22-28, printed invoice 18-20 to 11-13.
+- **Two fixes found on the way:** unticking "Active" now deactivates a distributor; the printed invoice shows applied credit/debit notes, so total, settlements and balance add up.
+- **How behaviour was checked:** old and new versions ran side by side on identical data; 1,147 page views across all roles plus 486 in Hindi and Gujarati matched, apart from random form keys and the distributor fix. Browser purchase-to-refund journey and eight simultaneous checkouts repeated.
+- **Owner decision needed:** buyers and farmers who register without a document are marked verified at once, while those who upload one wait for review (`AuthController::register`).
+
+---
+
+# Earlier on 1 January 2027 (`K38-F1D` built; ready for owner testing)
 **Full suite: `649/649` PHPUnit, `11,416` assertions; JS `8/8` | Production: `NO-GO` | Local commits only, not pushed.**
 
 - **`F1D`:** `GstService` is the only GST calculator, in integer paise. Each order line uses its product's HSN and rate (admin override, else `config/tax.php` category default); CGST/SGST/IGST appear on the invoice when both states are known. Unclassified products block checkout.

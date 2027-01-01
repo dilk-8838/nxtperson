@@ -164,14 +164,6 @@ class FpoGateEntryPolicy
     }
 
     /**
-     * Determine whether user can authorize exit.
-     */
-    public function authorizeExit(User $user, FpoGateEntry $entry): bool
-    {
-        return $this->update($user, $entry);
-    }
-
-    /**
      * Determine whether user can export or download individual entry report / PDF.
      */
     public function exportReport(User $user, FpoGateEntry $entry): bool

@@ -10,7 +10,6 @@ use App\Models\FpoWeightment;
 use App\Notifications\WeightDiscrepancyNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class FpoWeightmentController extends Controller
@@ -544,6 +543,6 @@ class FpoWeightmentController extends Controller
         $entry->load(['fpoOrganization', 'farmer', 'sourceProduceLot', 'purchaseOrder']);
         $weightment->load(['gateEntryItem', 'originalWeightment', 'resolver', 'creator']);
 
-        return view('pages.fpo-weightment-slip', compact('entry', 'weightment', 'user'));
+        return view('pages.fpo-weightment-slip', compact('entry', 'weightment'));
     }
 }

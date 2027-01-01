@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 class Distributor extends Model
@@ -92,11 +91,6 @@ class Distributor extends Model
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
-    }
-
-    public function verificationLogs(): HasMany
-    {
-        return $this->hasMany(DistributorVerificationLog::class)->orderByDesc('id');
     }
 
     public function hasActiveContract(?Carbon $asOf = null): bool

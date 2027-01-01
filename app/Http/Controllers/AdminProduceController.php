@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Events\ProduceInventoryPublished;
-use App\Models\Crop;
 use App\Models\ProduceGradingAssessment;
 use App\Models\ProduceLot;
 use App\Models\ProduceReservation;
@@ -47,7 +46,6 @@ class AdminProduceController extends Controller
         }
 
         $lots = $query->paginate(15)->withQueryString();
-        $crops = Crop::where('is_active', true)->get();
 
         $stats = [
             'pending_review_count' => ProduceLot::whereIn('status', [ProduceLot::STATUS_SUBMITTED, ProduceLot::STATUS_ASSESSED, ProduceLot::STATUS_UNDER_REVIEW])->count(),
@@ -58,7 +56,7 @@ class AdminProduceController extends Controller
             'total_reservations' => ProduceReservation::count(),
         ];
 
-        return view('pages.admin-produce-index', compact('lots', 'crops', 'stats', 'status'));
+        return view('pages.admin-produce-index', compact('lots', 'stats', 'status'));
     }
 
     /**

@@ -27,6 +27,6 @@ class PolicyController extends Controller
         $canViewDraft = $isPublished || $isAdminReviewer;
         $related = $policyRegistry->related($slug);
 
-        return view('pages.policies.show', compact('policy', 'related', 'isPublished', 'isAdminReviewer', 'canViewDraft'));
+        return view('pages.policies.show', compact('policy', 'related', 'isPublished', 'canViewDraft'));
     }
 }

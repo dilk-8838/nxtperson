@@ -101,11 +101,6 @@ class FpoOrganization extends Model
             ->withTimestamps();
     }
 
-    public function gateEntries(): HasMany
-    {
-        return $this->hasMany(FpoGateEntry::class, 'fpo_organization_id');
-    }
-
     public function gateExits(): HasMany
     {
         return $this->hasMany(FpoGateExit::class, 'fpo_organization_id');
@@ -114,11 +109,6 @@ class FpoOrganization extends Model
     public function inventoryPostings(): HasMany
     {
         return $this->hasMany(FpoInventoryPosting::class, 'fpo_organization_id');
-    }
-
-    public function operationalExceptions(): HasMany
-    {
-        return $this->hasMany(FpoOperationalException::class, 'fpo_organization_id');
     }
 
     /**

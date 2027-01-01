@@ -97,14 +97,6 @@ class OffboardingAuditService
     }
 
     /**
-     * Check whether another active administrator exists for the organization.
-     */
-    public function hasActiveReplacementAdmin(string $organizationType, int $organizationId, int $excludeUserId): bool
-    {
-        return $this->findActiveReplacementAdminId($organizationType, $organizationId, $excludeUserId) !== null;
-    }
-
-    /**
      * Find the user ID of another active administrator for the organization, if any.
      */
     public function findActiveReplacementAdminId(string $organizationType, int $organizationId, int $excludeUserId): ?int

@@ -158,18 +158,6 @@ return [
     ],
 
     'nav_ui' => [
-        'home_aria' => 'NxTPerson होम',
-        'main_nav_aria' => 'मुख्य नेविगेशन',
-        'notifications' => 'सूचनाएं',
-        'mark_all_read' => 'सभी पढ़े गए चिह्नित करें',
-        'no_unread' => 'कोई अपठित सूचना नहीं है',
-        'caught_up' => 'आप अपने सभी अपडेट देख चुके हैं।',
-        'view_all_notifications' => 'सभी सूचनाओं का इतिहास देखें',
-        'my_dashboard' => 'मेरा डैशबोर्ड',
-        'profile_settings' => 'प्रोफ़ाइल और सेटिंग्स',
-        'enterprise_portal' => 'एंटरप्राइज़ पोर्टल',
-        'disputes' => 'विवाद और मध्यस्थता',
         'breadcrumb_aria' => 'ब्रेडक्रम्ब',
-        'return_home' => 'होमपेज पर लौटें',
     ],
 ];

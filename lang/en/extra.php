@@ -135,8 +135,5 @@ return [
         'featured_focus' => 'Featured Focus',
         'bottom_status' => 'NxTPerson Integrated Ecosystem • All routes active',
         'esc_hint' => 'Press Esc to close',
-        'close_drawer' => 'Close menu',
-        'open_drawer' => 'Open menu',
-        'menu_label' => 'Menu',
     ],
 ];

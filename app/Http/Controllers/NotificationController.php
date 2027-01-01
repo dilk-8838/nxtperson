@@ -4,18 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends Controller
 {
-    /**
-     * Resolve the active authenticated user.
-     */
-    protected function getActiveUser(): User
-    {
-        return Auth::user() ?? abort(401, 'Authentication required.');
-    }
-
     /**
      * Notification History Center (For Farmer, Buyer, Admin, Distributor).
      */

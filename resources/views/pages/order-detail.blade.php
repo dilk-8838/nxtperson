@@ -23,9 +23,9 @@
             @php
                 $isStructuredOrder = $order->warehouse_id !== null || $order->buyer_organization_id !== null || $order->items->isNotEmpty();
             @endphp
-            @if($order->latestInvoice())
-                <a href="{{ route('invoices.show', $order->latestInvoice()->id) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-semibold">
-                    View Tax Invoice #{{ $order->latestInvoice()->invoice_number }}
+            @if($latestInvoice = $order->latestInvoice())
+                <a href="{{ route('invoices.show', $latestInvoice->id) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12px] font-semibold">
+                    View Tax Invoice #{{ $latestInvoice->invoice_number }}
                 </a>
             @elseif(! $isStructuredOrder && ! in_array($order->status, ['cancelled', 'pending_confirmation', 'rejected', 'expired'], true))
                 <form action="{{ route('orders.invoice.generate', $order->id) }}" method="POST">

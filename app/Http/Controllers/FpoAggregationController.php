@@ -2,94 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFpo;
 use App\Models\Crop;
 use App\Models\FpoCollectiveListing;
-use App\Models\FpoMember;
 use App\Models\FpoMemberAggregation;
-use App\Models\FpoOrganization;
 use App\Models\ProduceLot;
 use App\Models\User;
 use App\Notifications\FpoProduceAggregatedNotification;
 use App\Services\ProduceInventoryService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class FpoAggregationController extends Controller
 {
-    /**
-     * Resolve active FPO user and their organization.
-     */
-    protected function getFpoContext(): array
-    {
-        $user = Auth::user();
-        $isDemoAllowed = ! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false);
-
-        if ($user) {
-            if (! $user->isFpo() && ! $user->isAdmin()) {
-                abort(403, 'FPO account required.');
-            }
-        } else {
-            if (! $isDemoAllowed) {
-                abort(401, 'Authentication required.');
-            }
-
-            $user = User::firstOrCreate(
-                ['email' => 'fpo.saurashtra@demo.nxtperson.farm'],
-                [
-                    'name' => 'Saurashtra Kisan Producer Co. (Demo FPO)',
-                    'phone' => '9876543250',
-                    'role' => 'fpo',
-                    'status' => 'active',
-                    'district' => 'Rajkot',
-                    'state' => 'Gujarat',
-                    'pincode' => '360001',
-                    'password' => bcrypt('demo1234'),
-                ]
-            );
-        }
-
-        $org = $user->primaryFpoOrganization();
-        if (! $org) {
-            if (! $isDemoAllowed || Auth::check()) {
-                abort(403, 'No active FPO organization membership.');
-            }
-
-            $org = FpoOrganization::firstOrCreate(
-                ['slug' => 'saurashtra-kisan-producer-co'],
-                [
-                    'name' => 'Saurashtra Kisan Producer Company Ltd',
-                    'organization_type' => 'Farmer Producer Company (FPC)',
-                    'registration_number' => 'U01100GJ2023PTC140221',
-                    'incorporation_year' => 2023,
-                    'description' => 'Farmer producer organization aggregating 450+ smallholder cotton, groundnut, and cumin growers across Rajkot and Gondal.',
-                    'registered_address' => 'Station Road, APMC Compound, Gondal',
-                    'village' => 'Gondal',
-                    'taluka' => 'Gondal',
-                    'district' => $user->district ?? 'Rajkot',
-                    'state' => 'Gujarat',
-                    'pincode' => '360311',
-                    'authorized_representative_name' => $user->name,
-                    'contact_email' => $user->email,
-                    'contact_phone' => $user->phone ?? '9876543250',
-                    'bank_name' => 'State Bank of India (Gondal Branch)',
-                    'bank_account_number' => '38992010992',
-                    'ifsc_code' => 'SBIN0000382',
-                    'verification_status' => FpoOrganization::STATUS_APPROVED,
-                    'verified_at' => now(),
-                ]
-            );
-
-            FpoMember::firstOrCreate(
-                ['fpo_organization_id' => $org->id, 'user_id' => $user->id],
-                ['role_in_fpo' => 'admin', 'is_primary' => true]
-            );
-        }
-
-        return [$user, $org];
-    }
+    use ResolvesFpo;
 
     /**
      * Display FPO collective listings and member aggregations.
@@ -121,7 +49,7 @@ class FpoAggregationController extends Controller
             'total_aggregations' => FpoMemberAggregation::where('fpo_organization_id', $organization->id)->count(),
         ];
 
-        return view('pages.fpo-collective-index', compact('listings', 'crops', 'stats', 'organization', 'user'));
+        return view('pages.fpo-collective-index', compact('listings', 'crops', 'stats', 'organization'));
     }
 
     /**
@@ -153,7 +81,7 @@ class FpoAggregationController extends Controller
         $crops = Crop::where('is_active', true)->orderBy('en_name')->get();
         $districts = ['Rajkot', 'Anand', 'Banaskantha', 'Surat', 'Mehsana', 'Junagadh', 'Ahmedabad', 'Kheda', 'Vadodara', 'Amreli', 'Bhavnagar', 'Patan'];
 
-        return view('pages.fpo-collective-create', compact('eligibleLots', 'crops', 'districts', 'organization', 'user'));
+        return view('pages.fpo-collective-create', compact('eligibleLots', 'crops', 'districts', 'organization'));
     }
 
     /**
@@ -294,7 +222,7 @@ class FpoAggregationController extends Controller
             'purchaseOrders.buyer',
         ]);
 
-        return view('pages.fpo-collective-detail', compact('listing', 'organization', 'user'));
+        return view('pages.fpo-collective-detail', compact('listing'));
     }
 
     /**

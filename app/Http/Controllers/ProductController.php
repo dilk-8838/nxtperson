@@ -56,13 +56,11 @@ class ProductController extends Controller
             ->withQueryString();
 
         $categories = ProductCategory::all();
-        $manufacturers = Manufacturer::where('is_verified', true)->orderBy('name')->get();
         $crops = Crop::where('is_active', true)->orderBy('en_name')->get();
 
         return view('pages.products-catalog', compact(
             'products',
             'categories',
-            'manufacturers',
             'crops'
         ));
     }
@@ -79,15 +77,9 @@ class ProductController extends Controller
         // Relevant crops
         $targetCrops = Crop::whereIn('slug', $product->target_crops ?? [])->get();
 
-        // Related inputs in same category
-        $relatedProducts = Product::where('category_slug', $product->category_slug)
-            ->where('id', '!=', $product->id)
-            ->take(3)
-            ->get();
-
         $reputationService = app(ReputationCalculationService::class);
         $productReputation = $reputationService->getReputation(Product::class, $product->id);
 
-        return view('pages.product-detail', compact('product', 'targetCrops', 'relatedProducts', 'productReputation'));
+        return view('pages.product-detail', compact('product', 'targetCrops', 'productReputation'));
     }
 }

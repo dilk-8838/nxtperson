@@ -28,6 +28,8 @@ use Illuminate\Http\Request;
  */
 class BuyerMetricsProvider implements DashboardMetricsProvider
 {
+    use FiltersOrderDashboard;
+
     public const VALID_TABS = [
         'overview',
         'procurement',
@@ -96,9 +98,7 @@ class BuyerMetricsProvider implements DashboardMetricsProvider
             ->whereIn('status', [Rfq::STATUS_OPEN, Rfq::STATUS_QUOTATIONS_RECEIVED, Rfq::STATUS_PARTIALLY_ACCEPTED])
             ->count();
 
-        $receivedQuotations = $rfqIds->isNotEmpty()
-            ? Quotation::query()->whereIn('rfq_id', $rfqIds)->count()
-            : 0;
+        $receivedQuotations = Quotation::query()->whereIn('rfq_id', $rfqIds)->count();
 
         $pendingReservations = ProduceReservation::query()
             ->where('buyer_id', $actor->id)
@@ -113,26 +113,20 @@ class BuyerMetricsProvider implements DashboardMetricsProvider
             PurchaseOrder::STATUS_DISPATCHED,
         ])->count();
 
-        $pendingDeliveries = $poIds->isNotEmpty()
-            ? Shipment::query()
-                ->whereIn('purchase_order_id', $poIds)
-                ->whereIn('status', [Shipment::STATUS_DISPATCHED, Shipment::STATUS_IN_TRANSIT, Shipment::STATUS_ARRIVED_AT_GATE])
-                ->count()
-            : 0;
+        $pendingDeliveries = Shipment::query()
+            ->whereIn('purchase_order_id', $poIds)
+            ->whereIn('status', [Shipment::STATUS_DISPATCHED, Shipment::STATUS_IN_TRANSIT, Shipment::STATUS_ARRIVED_AT_GATE])
+            ->count();
 
-        $pendingGrns = $poIds->isNotEmpty()
-            ? GoodsReceiptNote::query()
-                ->whereIn('purchase_order_id', $poIds)
-                ->where('status', GoodsReceiptNote::STATUS_DRAFT)
-                ->count()
-            : 0;
+        $pendingGrns = GoodsReceiptNote::query()
+            ->whereIn('purchase_order_id', $poIds)
+            ->where('status', GoodsReceiptNote::STATUS_DRAFT)
+            ->count();
 
-        $openDisputes = $poIds->isNotEmpty()
-            ? Dispute::query()
-                ->whereIn('purchase_order_id', $poIds)
-                ->whereIn('status', [Dispute::STATUS_OPEN, Dispute::STATUS_UNDER_REVIEW, Dispute::STATUS_ESCALATED])
-                ->count()
-            : 0;
+        $openDisputes = Dispute::query()
+            ->whereIn('purchase_order_id', $poIds)
+            ->whereIn('status', [Dispute::STATUS_OPEN, Dispute::STATUS_UNDER_REVIEW, Dispute::STATUS_ESCALATED])
+            ->count();
 
         $activeMembers = $org instanceof BuyerOrganization
             ? $org->members()->where('status', BuyerMember::STATUS_ACTIVE)->count()
@@ -214,37 +208,16 @@ class BuyerMetricsProvider implements DashboardMetricsProvider
         ];
 
         if ($activeTab === 'overview') {
-            $palette = [
-                PurchaseOrder::STATUS_PENDING_CONFIRMATION => ['Pending', '#d97706'],
-                PurchaseOrder::STATUS_CONFIRMED => ['Confirmed', '#0284c7'],
-                PurchaseOrder::STATUS_PROCESSING => ['Processing', '#0c365b'],
-                PurchaseOrder::STATUS_READY_FOR_DISPATCH => ['Ready', '#6366f1'],
-                PurchaseOrder::STATUS_DISPATCHED => ['Dispatched', '#0ea5e9'],
-                PurchaseOrder::STATUS_DELIVERED => ['Delivered', '#059669'],
-                PurchaseOrder::STATUS_CANCELLED => ['Cancelled', '#e11d48'],
-            ];
-            $data['poStatusDistribution'] = (clone $poScope)
-                ->selectRaw('status, COUNT(*) as row_count')
-                ->groupBy('status')
-                ->get()
-                ->map(function ($r) use ($palette): array {
-                    [$label, $color] = $palette[$r->status] ?? [ucfirst(str_replace('_', ' ', (string) $r->status)), '#64748b'];
-
-                    return ['label' => $label, 'count' => (int) $r->row_count, 'color' => $color];
-                })
-                ->values()
-                ->all();
+            $data['poStatusDistribution'] = $this->orderStatusDistribution($poScope);
 
             $data['recentOrders'] = (clone $poScope)->latest('updated_at')->limit(6)->get();
-            $data['pendingGrns'] = $poIds->isNotEmpty()
-                ? GoodsReceiptNote::query()
-                    ->with(['purchaseOrder:id,po_number', 'shipment:id,shipment_number'])
-                    ->whereIn('purchase_order_id', $poIds)
-                    ->where('status', GoodsReceiptNote::STATUS_DRAFT)
-                    ->latest('id')
-                    ->limit(5)
-                    ->get()
-                : new Collection;
+            $data['pendingGrns'] = GoodsReceiptNote::query()
+                ->with(['purchaseOrder:id,po_number', 'shipment:id,shipment_number'])
+                ->whereIn('purchase_order_id', $poIds)
+                ->where('status', GoodsReceiptNote::STATUS_DRAFT)
+                ->latest('id')
+                ->limit(5)
+                ->get();
         }
 
         if ($activeTab === 'procurement') {
@@ -269,66 +242,42 @@ class BuyerMetricsProvider implements DashboardMetricsProvider
         }
 
         if ($activeTab === 'orders') {
-            $ordQ = clone $poScope;
-            if ($search !== '') {
-                $ordQ->where(fn ($sub) => $sub->where('po_number', 'like', "%{$search}%")->orWhere('item_description', 'like', "%{$search}%"));
-            }
-            if ($statusFilter !== '') {
-                $ordQ->where('status', $statusFilter);
-            }
-            $data['paginatedOrders'] = $ordQ->latest('id')->paginate(15, ['*'], 'orders_page')->withQueryString();
+            $data['paginatedOrders'] = $this->paginatedOrders($poScope, $search, $statusFilter);
         }
 
         if ($activeTab === 'deliveries') {
-            $data['paginatedShipments'] = $poIds->isNotEmpty()
-                ? Shipment::query()
-                    ->with(['purchaseOrder:id,po_number', 'warehouse:id,code,name'])
-                    ->whereIn('purchase_order_id', $poIds)
-                    ->latest('id')
-                    ->paginate(10, ['*'], 'ship_page')
-                    ->withQueryString()
-                : Shipment::query()->whereRaw('1 = 0')->paginate(10);
+            $data['paginatedShipments'] = Shipment::query()
+                ->with(['purchaseOrder:id,po_number', 'warehouse:id,code,name'])
+                ->whereIn('purchase_order_id', $poIds)
+                ->latest('id')
+                ->paginate(10, ['*'], 'ship_page')
+                ->withQueryString();
 
-            $data['paginatedGrns'] = $poIds->isNotEmpty()
-                ? GoodsReceiptNote::query()
-                    ->with(['purchaseOrder:id,po_number', 'shipment:id,shipment_number'])
-                    ->whereIn('purchase_order_id', $poIds)
-                    ->latest('id')
-                    ->paginate(10, ['*'], 'grn_page')
-                    ->withQueryString()
-                : GoodsReceiptNote::query()->whereRaw('1 = 0')->paginate(10);
+            $data['paginatedGrns'] = GoodsReceiptNote::query()
+                ->with(['purchaseOrder:id,po_number', 'shipment:id,shipment_number'])
+                ->whereIn('purchase_order_id', $poIds)
+                ->latest('id')
+                ->paginate(10, ['*'], 'grn_page')
+                ->withQueryString();
         }
 
         if ($activeTab === 'commercial') {
-            $data['paginatedInvoices'] = $poIds->isNotEmpty()
-                ? Invoice::query()
-                    ->whereIn('purchase_order_id', $poIds)
-                    ->latest('id')
-                    ->paginate(10, ['*'], 'inv_page')
-                    ->withQueryString()
-                : Invoice::query()->whereRaw('1 = 0')->paginate(10);
+            $data['paginatedInvoices'] = Invoice::query()
+                ->whereIn('purchase_order_id', $poIds)
+                ->latest('id')
+                ->paginate(10, ['*'], 'inv_page')
+                ->withQueryString();
 
-            $data['paginatedDisputes'] = $poIds->isNotEmpty()
-                ? Dispute::query()
-                    ->with(['purchaseOrder:id,po_number'])
-                    ->whereIn('purchase_order_id', $poIds)
-                    ->latest('id')
-                    ->paginate(10, ['*'], 'disp_page')
-                    ->withQueryString()
-                : Dispute::query()->whereRaw('1 = 0')->paginate(10);
+            $data['paginatedDisputes'] = Dispute::query()
+                ->with(['purchaseOrder:id,po_number'])
+                ->whereIn('purchase_order_id', $poIds)
+                ->latest('id')
+                ->paginate(10, ['*'], 'disp_page')
+                ->withQueryString();
         }
 
         if ($activeTab === 'team' && $organization) {
-            $members = $organization->members;
-            if ($statusFilter !== '') {
-                $members = $members->where('status', $statusFilter);
-            }
-            if ($search !== '') {
-                $needle = mb_strtolower($search);
-                $members = $members->filter(fn ($m) => str_contains(mb_strtolower((string) $m->user?->name), $needle)
-                    || str_contains(mb_strtolower((string) $m->user?->email), $needle));
-            }
-            $data['filteredMembers'] = $members->values();
+            $data['filteredMembers'] = $this->filteredMembers($organization->members, $search, $statusFilter);
         }
 
         return $data;

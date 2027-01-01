@@ -47,7 +47,7 @@ class FpoReportController extends Controller
         $reportNumber = 'REP-'.date('Ymd').'-'.str_pad($entry->id, 5, '0', STR_PAD_LEFT);
         $generatedAt = now();
 
-        return view('pages.fpo-gate-entry-report', compact('entry', 'reportNumber', 'generatedAt', 'user'));
+        return view('pages.fpo-gate-entry-report', compact('entry', 'reportNumber', 'generatedAt'));
     }
 
     /**
@@ -133,6 +133,6 @@ class FpoReportController extends Controller
         $reportNumber = 'REP-'.date('Ymd').'-'.str_pad($entry->id, 5, '0', STR_PAD_LEFT);
         $generatedAt = now();
 
-        return view('pages.fpo-gate-entry-print', compact('entry', 'reportNumber', 'generatedAt', 'user'));
+        return view('pages.fpo-gate-entry-print', compact('entry', 'reportNumber', 'generatedAt'));
     }
 }

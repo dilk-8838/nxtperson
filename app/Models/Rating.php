@@ -106,19 +106,9 @@ class Rating extends Model
         return $this->overall_rating <= 2;
     }
 
-    public function requiresEvidence(): bool
-    {
-        return $this->isNegative();
-    }
-
     public function isPublished(): bool
     {
         return $this->status === self::STATUS_PUBLISHED;
-    }
-
-    public function isDisputed(): bool
-    {
-        return $this->status === self::STATUS_DISPUTED;
     }
 
     /**

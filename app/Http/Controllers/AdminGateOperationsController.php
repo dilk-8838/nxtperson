@@ -73,6 +73,6 @@ class AdminGateOperationsController extends Controller
             ->take(10)
             ->get();
 
-        return view('pages.admin-gate-operations', compact('entries', 'stats', 'fpos', 'recentAuditLogs', 'user'));
+        return view('pages.admin-gate-operations', compact('entries', 'stats', 'fpos', 'recentAuditLogs'));
     }
 }

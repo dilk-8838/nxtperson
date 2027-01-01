@@ -23,13 +23,8 @@ class MandiController extends Controller
             $mandiRates = new LengthAwarePaginator([], 0, 12, 1, ['path' => $request->url()]);
             $yards = collect();
             $crops = Crop::where('is_active', true)->orderBy('en_name')->get();
-            $stats = [
-                'total_commodities' => 0,
-                'total_yards' => 0,
-                'highest_rate' => null,
-            ];
 
-            return view('pages.mandi-full', compact('mandiRates', 'yards', 'crops', 'stats'));
+            return view('pages.mandi-full', compact('mandiRates', 'yards', 'crops'));
         }
 
         $query = MandiPrice::query();
@@ -60,12 +55,6 @@ class MandiController extends Controller
         $yards = MandiPrice::select('yard_name')->distinct()->pluck('yard_name');
         $crops = Crop::where('is_active', true)->orderBy('en_name')->get();
 
-        $stats = [
-            'total_commodities' => MandiPrice::count(),
-            'total_yards' => $yards->count(),
-            'highest_rate' => MandiPrice::max('modal_price'),
-        ];
-
-        return view('pages.mandi-full', compact('mandiRates', 'yards', 'crops', 'stats'));
+        return view('pages.mandi-full', compact('mandiRates', 'yards', 'crops'));
     }
 }

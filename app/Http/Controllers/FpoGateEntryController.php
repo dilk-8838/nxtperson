@@ -2,17 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFpoGateContext;
 use App\Models\Crop;
 use App\Models\FpoCollectiveListing;
 use App\Models\FpoGateEntry;
 use App\Models\FpoGateEntryItem;
-use App\Models\FpoMember;
 use App\Models\FpoOperationalException;
 use App\Models\FpoOperationAuditLog;
-use App\Models\FpoOrganization;
 use App\Models\ProduceLot;
 use App\Models\PurchaseOrder;
-use App\Models\User;
 use App\Notifications\GateEntryRegisteredNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,33 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 class FpoGateEntryController extends Controller
 {
-    /**
-     * Resolve active FPO user and organization context.
-     */
-    protected function getFpoContext(): array
-    {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated');
-        }
-
-        if ($user->isAdmin()) {
-            $org = FpoOrganization::first();
-
-            return [$user, $org];
-        }
-
-        if (! $user->isFpo()) {
-            abort(403, 'Unauthorized access to FPO Gate Operations.');
-        }
-
-        $org = $user->primaryFpoOrganization();
-        if (! $org) {
-            abort(403, 'You are not assigned to an active FPO organization.');
-        }
-
-        return [$user, $org];
-    }
+    use ResolvesFpoGateContext;
 
     /**
      * Gate operations register and dashboard.
@@ -133,9 +105,8 @@ class FpoGateEntryController extends Controller
         ];
 
         $crops = Crop::where('is_active', true)->get();
-        $organizations = $user->isAdmin() ? FpoOrganization::all() : collect([$organization]);
 
-        return view('pages.fpo-gate-dashboard', compact('entries', 'stats', 'crops', 'organizations', 'organization', 'user'));
+        return view('pages.fpo-gate-dashboard', compact('entries', 'stats', 'crops', 'organization'));
     }
 
     /**
@@ -164,19 +135,12 @@ class FpoGateEntryController extends Controller
             ->orderBy('id', 'desc')
             ->get();
 
-        // Collective listings of this FPO
-        $collectiveListings = $organization->collectiveListings()
-            ->whereIn('status', [FpoCollectiveListing::STATUS_PUBLISHED, FpoCollectiveListing::STATUS_PARTIALLY_SOLD])
-            ->get();
-
         // Pending Purchase Orders
         $purchaseOrders = PurchaseOrder::where('fpo_organization_id', $organization->id)
             ->whereIn('status', [PurchaseOrder::STATUS_CONFIRMED, PurchaseOrder::STATUS_PROCESSING, PurchaseOrder::STATUS_READY_FOR_DISPATCH])
             ->get();
 
-        $crops = Crop::where('is_active', true)->get();
-
-        return view('pages.fpo-gate-entry-create', compact('organization', 'memberFarmers', 'sourceLots', 'collectiveListings', 'purchaseOrders', 'crops', 'user'));
+        return view('pages.fpo-gate-entry-create', compact('organization', 'memberFarmers', 'sourceLots', 'purchaseOrders'));
     }
 
     /**

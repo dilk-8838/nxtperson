@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\Crop;
 use App\Models\ProduceGradingAssessment;
 use App\Models\ProduceLot;
@@ -14,10 +15,13 @@ use App\Services\ProduceInventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 class ProduceLotController extends Controller
 {
+    use ResolvesFarmer;
+
     public function __construct(
         protected ProduceGradingServiceInterface $gradingService,
         protected ProducePricingServiceInterface $pricingService
@@ -28,28 +32,7 @@ class ProduceLotController extends Controller
      */
     protected function getFarmerUser(): User
     {
-        $user = Auth::user();
-        if ($user) {
-            return $user;
-        }
-
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
-            abort(401, 'Authentication required.');
-        }
-
-        // In demo mode, resolve demo farmer
-        return User::firstOrCreate(
-            ['phone' => '9876543210'],
-            [
-                'name' => 'Suresh Patel (Demo Farmer)',
-                'email' => 'suresh.patel@demo.nxtperson.farm',
-                'role' => 'farmer',
-                'district' => 'Rajkot',
-                'state' => 'Gujarat',
-                'pincode' => '360001',
-                'password' => bcrypt('demo1234'),
-            ]
-        );
+        return Auth::user() ?? $this->demoFarmer();
     }
 
     /**
@@ -72,7 +55,6 @@ class ProduceLotController extends Controller
         }
 
         $lots = $query->paginate(10)->withQueryString();
-        $crops = Crop::where('is_active', true)->get();
 
         $stats = [
             'total_lots' => ProduceLot::where('farmer_id', $farmer->id)->count(),
@@ -87,7 +69,7 @@ class ProduceLotController extends Controller
                 ->sum('confirmed_quantity_kg'),
         ];
 
-        return view('pages.farmer-lots-index', compact('lots', 'crops', 'stats', 'farmer'));
+        return view('pages.farmer-lots-index', compact('lots', 'stats'));
     }
 
     /**
@@ -231,10 +213,7 @@ class ProduceLotController extends Controller
             }
 
             // Notify administrators about new harvest lot requiring verification
-            $admins = User::where('role', 'admin')->get();
-            foreach ($admins as $admin) {
-                $admin->notify(new AdminNewLotSubmittedNotification($lot));
-            }
+            Notification::send(User::where('role', 'admin')->get(), new AdminNewLotSubmittedNotification($lot));
 
             $flashMessage = ($assessmentResult['is_available'] ?? true)
                 ? "Produce Lot #{$lot->lot_number} successfully registered. Simulated quality assessment completed ({$assessmentResult['grade']} Grade)."
@@ -288,10 +267,9 @@ class ProduceLotController extends Controller
                 ->with('error', 'Completed or cancelled produce lots cannot be edited.');
         }
 
-        $crops = Crop::where('is_active', true)->orderBy('en_name')->get();
         $districts = ['Rajkot', 'Anand', 'Banaskantha', 'Surat', 'Mehsana', 'Junagadh', 'Ahmedabad', 'Kheda', 'Vadodara', 'Amreli', 'Bhavnagar', 'Patan'];
 
-        return view('pages.farmer-lot-edit', compact('lot', 'crops', 'districts'));
+        return view('pages.farmer-lot-edit', compact('lot', 'districts'));
     }
 
     /**

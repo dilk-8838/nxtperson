@@ -56,7 +56,7 @@ class BuyerRequirementController extends Controller
             'fulfilled' => ProcurementRequirement::where('buyer_id', $buyer->id)->where('status', ProcurementRequirement::STATUS_FULFILLED)->count(),
         ];
 
-        return view('pages.buyer-requirements-index', compact('requirements', 'stats', 'buyer'));
+        return view('pages.buyer-requirements-index', compact('requirements', 'stats'));
     }
 
     /**
@@ -133,7 +133,7 @@ class BuyerRequirementController extends Controller
 
         $requirement->load(['crop', 'rfqs.quotations', 'rfqs.invitations']);
 
-        return view('pages.buyer-requirement-detail', compact('requirement', 'buyer'));
+        return view('pages.buyer-requirement-detail', compact('requirement'));
     }
 
     /**

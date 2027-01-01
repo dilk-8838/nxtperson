@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ChecksScopedStaff;
 use App\Models\Advisory;
 use App\Models\Crop;
 use App\Services\Advisory\CropAdvisoryEngineInterface;
+use App\Support\DemoMode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 class AdvisoryController extends Controller
 {
+    use ChecksScopedStaff;
+
     protected CropAdvisoryEngineInterface $advisoryEngine;
 
     public function __construct(CropAdvisoryEngineInterface $advisoryEngine)
@@ -27,12 +29,8 @@ class AdvisoryController extends Controller
     public function index()
     {
         $crops = Crop::where('is_active', true)->orderBy('en_name')->get();
-        $user = Auth::user();
-        $recentAdvisories = $user
-            ? Advisory::where('farmer_phone', $user->phone)->orderBy('created_at', 'desc')->take(6)->get()
-            : collect();
 
-        return view('pages.advisory-hub', compact('crops', 'recentAdvisories'));
+        return view('pages.advisory-hub', compact('crops'));
     }
 
     /**
@@ -51,7 +49,7 @@ class AdvisoryController extends Controller
         ]);
 
         $user = Auth::user();
-        $isDemoAllowed = ! app()->isProduction() && config('app.env') !== 'production' && config('app.demo_mode', false);
+        $isDemoAllowed = DemoMode::enabled();
         if (! $user && ! $isDemoAllowed) {
             $request->validate([
                 'farmer_name' => 'required|string|max:100',
@@ -185,40 +183,6 @@ class AdvisoryController extends Controller
         $crop = Crop::where('slug', $advisory->crop_slug)->first();
 
         return view('pages.advisory-detail', compact('advisory', 'crop'));
-    }
-
-    protected function isAssignedOfficerOrOrgAdmin(\App\Models\User $user, ?int $assignedOfficerId, ?string $orgType, ?int $orgId): bool
-    {
-        if ($user->isSuspended()) {
-            return false;
-        }
-
-        if ($assignedOfficerId !== null && (int) $assignedOfficerId === (int) $user->id) {
-            return true;
-        }
-
-        if ($orgId === null || $orgType === null) {
-            return false;
-        }
-
-        return match ($orgType) {
-            'fpo', 'fpo_organization' => $user->fpoOrganizations()
-                ->where('fpo_organizations.id', $orgId)
-                ->where('fpo_organizations.verification_status', '!=', \App\Models\FpoOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_fpo', ['admin', 'ceo', 'board_director'])
-                ->exists(),
-            'buyer', 'buyer_organization' => $user->buyerOrganizations()
-                ->where('buyer_organizations.id', $orgId)
-                ->where('buyer_organizations.status', \App\Models\BuyerOrganization::STATUS_ACTIVE)
-                ->wherePivotIn('role_in_org', ['owner', 'admin'])
-                ->exists(),
-            'supplier', 'supplier_organization' => $user->supplierOrganizations()
-                ->where('supplier_organizations.id', $orgId)
-                ->where('supplier_organizations.verification_status', '!=', \App\Models\SupplierOrganization::STATUS_SUSPENDED)
-                ->wherePivotIn('role_in_org', ['owner', 'admin'])
-                ->exists(),
-            default => false,
-        };
     }
 
     /**

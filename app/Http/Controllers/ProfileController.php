@@ -80,7 +80,6 @@ class ProfileController extends Controller
 
         return view('pages.profile', compact(
             'user',
-            'role',
             'farmerProfile',
             'buyerProfile',
             'supplierOrg',
@@ -312,7 +311,7 @@ class ProfileController extends Controller
     {
         $user = $this->getActiveUser();
 
-        $validated = $request->validate([
+        $request->validate([
             'verification_document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 

@@ -136,8 +136,5 @@ return [
         'featured_focus' => 'प्रमुख फ़ोकस',
         'bottom_status' => 'NxTPerson एकीकृत पारिस्थितिकी तंत्र • सभी मार्ग सक्रिय',
         'esc_hint' => 'बंद करने के लिए Esc दबाएं',
-        'close_drawer' => 'मेनू बंद करें',
-        'open_drawer' => 'मेनू खोलें',
-        'menu_label' => 'मेनू',
     ],
 ];

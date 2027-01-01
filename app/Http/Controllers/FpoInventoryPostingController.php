@@ -254,6 +254,6 @@ class FpoInventoryPostingController extends Controller
 
         $entries = $query->paginate(15)->withQueryString();
 
-        return view('pages.fpo-reconciliation', compact('entries', 'org', 'user'));
+        return view('pages.fpo-reconciliation', compact('entries', 'org'));
     }
 }

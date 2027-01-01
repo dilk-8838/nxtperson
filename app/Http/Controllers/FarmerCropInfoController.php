@@ -2,57 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesFarmer;
 use App\Models\Crop;
 use App\Models\CropGuide;
 use App\Models\CropVideo;
 use App\Models\MandiPrice;
 use App\Models\Product;
-use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class FarmerCropInfoController extends Controller
 {
-    /**
-     * Resolve active farmer user with demo fallback.
-     */
-    protected function getFarmerUser(): User
-    {
-        $user = Auth::user();
-        if ($user) {
-            if (! $user->isFarmer() && ! $user->isAdmin()) {
-                abort(403, 'Farmer account required.');
-            }
-
-            return $user;
-        }
-
-        if (app()->isProduction() || config('app.env') === 'production' || ! config('app.demo_mode', false)) {
-            abort(401, 'Authentication required.');
-        }
-
-        return User::firstOrCreate(
-            ['email' => 'suresh.patel@demo.nxtperson.farm'],
-            [
-                'name' => 'Suresh Patel',
-                'phone' => '9876543210',
-                'role' => 'farmer',
-                'status' => 'active',
-                'district' => 'Rajkot',
-                'state' => 'Gujarat',
-                'pincode' => '360311',
-                'password' => bcrypt('demo1234'),
-            ]
-        );
-    }
+    use ResolvesFarmer;
 
     /**
      * Display the personalized Crop Info Knowledge Hub.
      */
     public function index(Request $request): View
     {
-        $user = $this->getFarmerUser();
+        $user = $this->getActiveFarmer();
         $profile = $user->farmerProfile;
         $myCropSlugs = $profile->crops_cultivated ?? ['cotton', 'chilli', 'groundnut'];
 
@@ -106,22 +74,13 @@ class FarmerCropInfoController extends Controller
             $relatedProducts = Product::where('is_active', true)->take(4)->get();
         }
 
-        // 6. Other available crops catalogue
-        $allOtherCrops = Crop::where('is_active', true)
-            ->whereNotIn('slug', ['grain', 'rice'])
-            ->whereNotIn('slug', $myCropSlugs)
-            ->orderBy('en_name')
-            ->get();
-
         return view('farmer.crop-info', compact(
-            'user',
             'myCrops',
             'activeCrop',
             'guide',
             'videos',
             'mandiPrices',
-            'relatedProducts',
-            'allOtherCrops'
+            'relatedProducts'
         ));
     }
 }

@@ -33,7 +33,6 @@ class SatelliteMappingController extends Controller
             ? $parcels->firstWhere('parcel_code', $selectedCode) ?? $parcels->first()
             : $parcels->first();
 
-        $telemetry = $selectedParcel ? $this->provider->getParcelTelemetry($selectedParcel) : null;
         $isConfigured = $this->provider->isConfigured();
         $missingConfig = $this->provider->getMissingConfiguration();
         $tileUrl = $this->provider->getTileLayerUrl();
@@ -42,7 +41,6 @@ class SatelliteMappingController extends Controller
         return view('pages.satellite-mapping', compact(
             'parcels',
             'selectedParcel',
-            'telemetry',
             'isConfigured',
             'missingConfig',
             'tileUrl',

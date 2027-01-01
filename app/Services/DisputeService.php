@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceAdjustment;
 use App\Models\PurchaseOrder;
 use App\Models\User;
+use App\Support\RowLock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -237,13 +238,7 @@ class DisputeService
 
     private function lockDispute(int $disputeId): Dispute
     {
-        if (DB::getDriverName() === 'sqlite') {
-            DB::table('disputes')->where('id', $disputeId)->update(['updated_at' => now()]);
-
-            return Dispute::findOrFail($disputeId);
-        }
-
-        return Dispute::where('id', $disputeId)->lockForUpdate()->firstOrFail();
+        return RowLock::acquire(Dispute::class, $disputeId);
     }
 
     /**

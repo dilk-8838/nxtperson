@@ -6,31 +6,16 @@ use App\Models\BuyerOrganization;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderStatusLog;
 use App\Models\Shipment;
-use App\Models\User;
 use App\Notifications\PurchaseOrderStatusNotification;
 use App\Services\FinancialReconciliationService;
 use App\Services\PurchaseOrderLifecycleService;
 use App\Services\Rating\TransactionVerificationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PurchaseOrderController extends Controller
 {
-    /**
-     * Resolve active user.
-     */
-    protected function getActiveUser(): User
-    {
-        $user = Auth::user();
-        if (! $user) {
-            abort(401, 'Unauthenticated.');
-        }
-
-        return $user;
-    }
-
     /**
      * Display purchase orders list.
      */

@@ -8,6 +8,13 @@
 @endsection
 
 @section('dashboard-content')
+@php
+    // Each of these re-reads the ledger, so work them out once per page.
+    $netAdjustmentsPaise = $invoice->netAdjustmentsPaise();
+    $adjustedTotalPaise = max(0, $invoice->totalAmountPaise() + $netAdjustmentsPaise);
+    $totalVerifiedPaidPaise = $invoice->totalVerifiedPaidPaise();
+    $balanceDue = max(0, $adjustedTotalPaise - $totalVerifiedPaidPaise) / 100;
+@endphp
 <div class="space-y-5">
 
     {{-- Breadcrumb --}}
@@ -129,24 +136,24 @@
                             <span>Total Invoice Value:</span>
                             <span class="text-base text-emerald-800">₹{{ number_format((float)$invoice->total_amount, 2) }}</span>
                         </div>
-                        @if($invoice->netAdjustmentsPaise() !== 0)
-                            <div class="flex justify-between text-xs font-bold {{ $invoice->netAdjustmentsPaise() < 0 ? 'text-amber-700' : 'text-blue-700' }}">
+                        @if($netAdjustmentsPaise !== 0)
+                            <div class="flex justify-between text-xs font-bold {{ $netAdjustmentsPaise < 0 ? 'text-amber-700' : 'text-blue-700' }}">
                                 <span>Net Adjustments:</span>
-                                <span>{{ $invoice->netAdjustmentsPaise() < 0 ? '-' : '+' }}₹{{ number_format(abs($invoice->netAdjustmentsPaise()) / 100, 2) }}</span>
+                                <span>{{ $netAdjustmentsPaise < 0 ? '-' : '+' }}₹{{ number_format(abs($netAdjustmentsPaise) / 100, 2) }}</span>
                             </div>
                             <div class="flex justify-between text-sm font-black text-stone-900">
                                 <span>Adjusted Invoice Total:</span>
-                                <span class="text-emerald-900">₹{{ number_format($invoice->adjustedTotalPaise() / 100, 2) }}</span>
+                                <span class="text-emerald-900">₹{{ number_format($adjustedTotalPaise / 100, 2) }}</span>
                             </div>
                         @endif
                         <div class="flex justify-between text-xs text-emerald-700 font-bold">
                             <span>Total Verified Paid:</span>
-                            <span>₹{{ number_format((float)$invoice->totalVerifiedPaid(), 2) }}</span>
+                            <span>₹{{ number_format($totalVerifiedPaidPaise / 100, 2) }}</span>
                         </div>
                         <div class="flex justify-between text-sm font-black text-stone-900 pt-1 border-t border-dashed border-stone-200">
                             <span>Outstanding Balance:</span>
-                            <span class="{{ $invoice->balanceDue() > 0 ? 'text-rose-700' : 'text-emerald-700' }}">
-                                ₹{{ number_format((float)$invoice->balanceDue(), 2) }}
+                            <span class="{{ $balanceDue > 0 ? 'text-rose-700' : 'text-emerald-700' }}">
+                                ₹{{ number_format($balanceDue, 2) }}
                             </span>
                         </div>
                     </div>
@@ -257,8 +264,7 @@
                                                         </form>
                                                     </details>
                                                 @endcan
-                                                @php $refundRequests = \App\Models\RefundRequest::where('commercial_payment_id', $payment->id)->latest('id')->get(); @endphp
-                                                @foreach($refundRequests as $rfr)
+                                                @foreach($payment->refundRequests as $rfr)
                                                     <div class="mt-1.5 p-2 rounded-lg bg-stone-50 border border-stone-200 text-[10px] text-left space-y-1">
                                                         <div class="font-bold">#{{ $rfr->request_number }} ({{ strtoupper($rfr->status) }} &bull; {{ $rfr->approval_tier }}) &mdash; ₹{{ number_format($rfr->amount_paise / 100, 2) }}</div>
                                                         @can('approveRefundRequest', $rfr)
@@ -389,7 +395,7 @@
                         </form>
                     @endcan
 
-                    @if(isset($allocatablePayments) && $allocatablePayments->isNotEmpty() && $invoice->balanceDue() > 0)
+                    @if(isset($allocatablePayments) && $allocatablePayments->isNotEmpty() && $balanceDue > 0)
                         @can('allocatePayment', [\App\Models\InvoiceAdjustment::class, $invoice])
                             <div class="pt-3 border-t border-stone-200 space-y-3 text-xs">
                                 <h4 class="font-bold text-stone-800 uppercase tracking-wider">Allocate Verified Advance / Cross-Invoice Payment</h4>
@@ -398,7 +404,7 @@
                                         @csrf
                                         <input type="hidden" name="invoice_id" value="{{ $invoice->id }}">
                                         <span class="font-bold text-emerald-900">#{{ $allocPay->payment_number }} (Available: ₹{{ number_format($allocPay->remaining_unallocated_paise / 100, 2) }})</span>
-                                        <input type="number" step="0.01" min="0.01" max="{{ min($allocPay->remaining_unallocated_paise / 100, $invoice->balanceDue()) }}" name="amount" required placeholder="Allocate (₹)" class="w-32 rounded-lg border border-emerald-300 px-2 py-1 bg-white">
+                                        <input type="number" step="0.01" min="0.01" max="{{ min($allocPay->remaining_unallocated_paise / 100, $balanceDue) }}" name="amount" required placeholder="Allocate (₹)" class="w-32 rounded-lg border border-emerald-300 px-2 py-1 bg-white">
                                         <input type="text" name="notes" placeholder="Allocation note" class="rounded-lg border border-emerald-300 px-2 py-1 bg-white">
                                         <button type="submit" class="px-3 py-1 rounded-lg bg-[#00875a] text-white font-bold">Allocate</button>
                                     </form>
@@ -411,7 +417,7 @@
 
             {{-- Record New Offline Payment (Buyer Column) --}}
             <div class="lg:col-span-1">
-                @if($invoice->balanceDue() > 0 && auth()->user()?->can('submit', [\App\Models\CommercialPayment::class, $invoice]))
+                @if($balanceDue > 0 && auth()->user()?->can('submit', [\App\Models\CommercialPayment::class, $invoice]))
                     <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs space-y-4">
                         <div class="flex items-center gap-2 pb-3 border-b border-stone-100">
                             <x-icon name="credit-card" class="w-5 h-5 text-emerald-700" />
@@ -426,8 +432,8 @@
 
                             <div>
                                 <label for="amount" class="block font-bold text-stone-700 mb-1">Payment Amount (₹)</label>
-                                <input type="number" step="0.01" min="0.01" max="{{ $invoice->balanceDue() }}" name="amount" id="amount" value="{{ old('amount', $invoice->balanceDue()) }}" required class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
-                                <span class="text-[10px] text-stone-400">Outstanding: ₹{{ number_format($invoice->balanceDue(), 2) }}</span>
+                                <input type="number" step="0.01" min="0.01" max="{{ $balanceDue }}" name="amount" id="amount" value="{{ old('amount', $balanceDue) }}" required class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                                <span class="text-[10px] text-stone-400">Outstanding: ₹{{ number_format($balanceDue, 2) }}</span>
                             </div>
 
                             <div>
@@ -467,7 +473,7 @@
                             </button>
                         </form>
                     </div>
-                @elseif($invoice->balanceDue() <= 0)
+                @elseif($balanceDue <= 0)
                     <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs text-center space-y-2">
                         <x-icon name="check-circle" class="w-8 h-8 text-emerald-600 mx-auto" />
                         <h3 class="text-sm font-bold text-stone-900">Invoice Fully Settled</h3>
@@ -480,7 +486,7 @@
                         <x-icon name="clock" class="w-8 h-8 text-amber-600 mx-auto" />
                         <h3 class="text-sm font-bold text-stone-900">Awaiting Buyer Payment</h3>
                         <p class="text-xs text-stone-500">
-                            Outstanding balance due: ₹{{ number_format($invoice->balanceDue(), 2) }}.
+                            Outstanding balance due: ₹{{ number_format($balanceDue, 2) }}.
                         </p>
                     </div>
                 @endif

@@ -118,57 +118,11 @@ class AdminController extends Controller
     }
 
     /**
-     * Store new product.
+     * Validate the product form and return the catalogue columns it controls.
+     *
+     * @return array<string, mixed>
      */
-    public function storeProduct(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'manufacturer_id' => 'required|exists:manufacturers,id',
-            'category_slug' => 'required|string',
-            'active_ingredient' => 'nullable|string|max:255',
-            'package_size' => 'nullable|string|max:255',
-            'price_guide' => 'nullable|string|max:255',
-            'hsn_code' => 'nullable|required_with:gst_rate_bps|regex:/^\d{4,8}$/',
-            'gst_rate_bps' => ['nullable', 'required_with:hsn_code', 'integer', Rule::in(config('tax.allowed_rates_bps'))],
-            'description' => 'required|string',
-            'usage_instructions' => 'nullable|string',
-            'safety_guidelines' => 'nullable|string',
-            'target_crops' => 'nullable|array',
-            'is_featured' => 'nullable|boolean',
-        ]);
-
-        $slug = Str::slug($validated['name']);
-        // Check uniqueness
-        if (Product::where('slug', $slug)->exists()) {
-            $slug .= '-'.Str::random(5);
-        }
-
-        Product::create([
-            'manufacturer_id' => $validated['manufacturer_id'],
-            'category_slug' => $validated['category_slug'],
-            'name' => $validated['name'],
-            'slug' => $slug,
-            'active_ingredient' => $validated['active_ingredient'] ?? null,
-            'package_size' => $validated['package_size'] ?? null,
-            'price_guide' => $validated['price_guide'] ?? null,
-            'hsn_code' => $validated['hsn_code'] ?? null,
-            'gst_rate_bps' => $validated['gst_rate_bps'] ?? null,
-            'description' => $validated['description'],
-            'usage_instructions' => $validated['usage_instructions'] ?? null,
-            'safety_guidelines' => $validated['safety_guidelines'] ?? null,
-            'target_crops' => $request->input('target_crops', []),
-            'is_featured' => $request->boolean('is_featured'),
-            'is_active' => true,
-        ]);
-
-        return redirect()->route('admin.products')->with('success', "Product '{$validated['name']}' successfully added to catalog.");
-    }
-
-    /**
-     * Update existing product.
-     */
-    public function updateProduct(Request $request, Product $product)
+    private function validatedProduct(Request $request): array
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -187,7 +141,7 @@ class AdminController extends Controller
             'is_active' => 'nullable|boolean',
         ]);
 
-        $product->update([
+        return [
             'manufacturer_id' => $validated['manufacturer_id'],
             'category_slug' => $validated['category_slug'],
             'name' => $validated['name'],
@@ -201,8 +155,33 @@ class AdminController extends Controller
             'safety_guidelines' => $validated['safety_guidelines'] ?? null,
             'target_crops' => $request->input('target_crops', []),
             'is_featured' => $request->boolean('is_featured'),
-            'is_active' => $request->boolean('is_active'),
-        ]);
+        ];
+    }
+
+    /**
+     * Store new product.
+     */
+    public function storeProduct(Request $request)
+    {
+        $attributes = $this->validatedProduct($request);
+
+        $slug = Str::slug($attributes['name']);
+        // Check uniqueness
+        if (Product::where('slug', $slug)->exists()) {
+            $slug .= '-'.Str::random(5);
+        }
+
+        Product::create($attributes + ['slug' => $slug, 'is_active' => true]);
+
+        return redirect()->route('admin.products')->with('success', "Product '{$attributes['name']}' successfully added to catalog.");
+    }
+
+    /**
+     * Update existing product.
+     */
+    public function updateProduct(Request $request, Product $product)
+    {
+        $product->update($this->validatedProduct($request) + ['is_active' => $request->boolean('is_active')]);
 
         return redirect()->route('admin.products')->with('success', "Product '{$product->name}' updated successfully.");
     }
@@ -249,9 +228,11 @@ class AdminController extends Controller
     }
 
     /**
-     * Store new distributor.
+     * Validate the distributor form and return the columns it controls.
+     *
+     * @return array<string, mixed>
      */
-    public function storeDistributor(Request $request)
+    private function validatedDistributor(Request $request): array
     {
         $validated = $request->validate([
             'business_name' => 'required|string|max:255',
@@ -267,7 +248,7 @@ class AdminController extends Controller
             'is_active' => 'nullable|boolean',
         ]);
 
-        Distributor::create([
+        return [
             'business_name' => $validated['business_name'],
             'name' => $validated['name'],
             'license_number' => $validated['license_number'],
@@ -279,9 +260,17 @@ class AdminController extends Controller
             'whatsapp' => $validated['whatsapp'] ?? $validated['phone'],
             'authorized_categories' => $request->input('authorized_categories', []),
             'is_active' => $request->boolean('is_active', true),
-        ]);
+        ];
+    }
 
-        return redirect()->route('admin.distributors')->with('success', "Distributor '{$validated['business_name']}' created successfully.");
+    /**
+     * Store new distributor.
+     */
+    public function storeDistributor(Request $request)
+    {
+        $distributor = Distributor::create($this->validatedDistributor($request));
+
+        return redirect()->route('admin.distributors')->with('success', "Distributor '{$distributor->business_name}' created successfully.");
     }
 
     /**
@@ -289,33 +278,7 @@ class AdminController extends Controller
      */
     public function updateDistributor(Request $request, Distributor $distributor)
     {
-        $validated = $request->validate([
-            'business_name' => 'required|string|max:255',
-            'name' => 'required|string|max:255',
-            'license_number' => 'required|string|max:255',
-            'district' => 'required|string|max:255',
-            'taluka' => 'required|string|max:255',
-            'address' => 'required|string',
-            'pincode' => 'required|digits:6',
-            'phone' => 'required|string|max:255',
-            'whatsapp' => 'nullable|string|max:255',
-            'authorized_categories' => 'nullable|array',
-            'is_active' => 'nullable|boolean',
-        ]);
-
-        $distributor->update([
-            'business_name' => $validated['business_name'],
-            'name' => $validated['name'],
-            'license_number' => $validated['license_number'],
-            'district' => $validated['district'],
-            'taluka' => $validated['taluka'],
-            'address' => $validated['address'],
-            'pincode' => $validated['pincode'],
-            'phone' => $validated['phone'],
-            'whatsapp' => $validated['whatsapp'] ?? $validated['phone'],
-            'authorized_categories' => $request->input('authorized_categories', []),
-            'is_active' => $request->boolean('is_active', true),
-        ]);
+        $distributor->update($this->validatedDistributor($request));
 
         return redirect()->route('admin.distributors')->with('success', "Distributor '{$distributor->business_name}' updated successfully.");
     }
