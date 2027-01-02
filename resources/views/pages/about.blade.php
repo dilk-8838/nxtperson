@@ -374,7 +374,7 @@
     </section>
 
     {{-- 5. PHILOSOPHY & CORE VALUES --}}
-    <section id="values" class="py-16 sm:py-20 bg-[#f8fafc] border-b border-slate-200">
+    <section id="values" class="py-16 sm:py-20 bg-white border-b border-slate-200">
         <div class="agri-container">
             <div class="max-w-3xl space-y-2">
                 <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('l3.about_story.tbl_eyebrow') }}</p>
