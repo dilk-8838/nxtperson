@@ -139,7 +139,7 @@
 ## 2 January 2027: K38 follow-ups and K39
 
 - K38-BARS, K38-FOOTER, K38-LOGOS: shared section bar on twelve pages, registered office (Anand) in the footer, Zoho and GSFC logos.
-- K39-AGRITECH: farming-first look in `frontend-agritech/`, not switched on. Its README explains how to open it beside the normal website.
-- K39-POLISH: both looks reviewed with a design and accessibility toolkit. No text under 12 px, labels that repeated the heading removed, skip link, correct heading order, larger tap areas, logged-in admin menu no longer overlaps at 1280 px, lighter pictures and logos.
+- K39-AGRITECH: an alternative farming-first look was built and deleted the same day at the owner's request; it can be restored from commit `703cf23`.
+- K39-POLISH: website reviewed with a design and accessibility toolkit. No text under 12 px, labels that repeated the heading removed, skip link, correct heading order, larger tap areas, logged-in admin menu no longer overlaps at 1280 px, lighter pictures and logos.
 - Kept on purpose: status labels (draft, demonstration, roadmap dates) and the Technology / Agritech / Packaging names on the About page (client feedback K4).
 
