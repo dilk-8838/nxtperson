@@ -33,7 +33,7 @@
 - **Look:** `/crops` page added to the menu; branded error pages; no gap above the footer on About; pale text darkened and 246 form fields labelled; icons no longer squash; "Adani" removed from demo data.
 - **Cleanup:** old screenshots, finished audit reports, Antigravity agent files and one-off test scripts were removed (still in Git history). The client's PDF is kept on the PC only, because this repository is public.
 - **Not tested here:** Firefox and Safari, real email delivery, real SMS or payment gateways, the Windows PC itself.
-- **Open:** credit/debit note series (CGST Rule 53), CA's written GST confirmation, GSFC and Zoho logo files, native Hindi/Gujarati review, an order with rejected goods stays "dispatched" although it can be invoiced and paid.
+- **Open:** credit/debit note series (CGST Rule 53), CA's written GST confirmation, native Hindi/Gujarati review, an order with rejected goods stays "dispatched" although it can be invoiced and paid.
 
 ---
 
@@ -41,7 +41,7 @@
 **Production: `NO-GO`. After pulling: `php artisan migrate`, `npm run build`, `php artisan config:clear`.**
 
 - **Whole-site image fault (client report):** an unlayered `height: auto` rule in `app.css`, present since the first commit, cancelled every Tailwind height on images, icons and maps. It now sits in `@layer base`.
-- **Partners:** one component, `<x-partner-logos>`, fed by `config('brand.partners')`; Salesforce, Zoho, Microsoft Dynamics 365 and HubSpot added at the client's request. GSFC and Zoho show as text until logo files are supplied.
+- **Partners:** one component, `<x-partner-logos>`, fed by `config('brand.partners')`; Salesforce, Zoho, Microsoft Dynamics 365 and HubSpot added at the client's request.
 - **Crashes fixed:** farmer advisory result page, advance payment on an order, `/services`.
 - **Rules fixed:** a lot on sale or sold can no longer be rejected, re-graded or re-priced; steps keep their order; a farmer cannot raise an approved quantity; a private RFQ needs at least one invited seller; rejected farmers see the reason; dispute settlements are typed in rupees, not paise; price and weight boxes accept round numbers; the advisory page no longer claims a named agronomist or university verified the result.
 - **Icons:** two styles behind `ICON_STYLE` (default `illustrated`). `docs/icon-styles.md` explains how to switch and how to delete the one not chosen.

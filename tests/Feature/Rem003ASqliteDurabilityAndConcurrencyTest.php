@@ -502,8 +502,9 @@ class Rem003ASqliteDurabilityAndConcurrencyTest extends TestCase
                 ['scenario' => 'fpo_post', 'payload' => ['user_id' => $fpo2->id, 'entry_id' => $entry->id]],
                 ['scenario' => 'fpo_post', 'payload' => ['user_id' => $fpo2->id, 'entry_id' => $entry->id]],
             ]);
-            $this->assertCount(1, array_filter($resE1, fn ($r) => $r['ok']), 'Exactly 1 inventory posting should succeed: '.json_encode($resE1));
-            $posting = FpoInventoryPosting::where('fpo_gate_entry_id', $entry->id)->firstOrFail();
+            // A worker that arrives late is told "already posted" instead of being refused, so count the postings themselves.
+            $this->assertNotEmpty(array_filter($resE1, fn ($r) => $r['ok']), json_encode($resE1));
+            $posting = FpoInventoryPosting::where('fpo_gate_entry_id', $entry->id)->sole();
 
             // Concurrent Inventory Reversal
             $resE2 = $this->runConcurrentWorkers($dbPath, $barrierDir, [
