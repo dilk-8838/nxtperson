@@ -226,9 +226,6 @@
     </footer>
 
     @stack('scripts')
-    @unless(auth()->user()?->isAdmin())
-        <x-chat-assistant />
-    @endunless
 </body>
 </html>
 
