@@ -130,7 +130,7 @@ return [
         'link_contact' => 'Contact Us',
         'col_locations' => 'Locations & Contact',
         'head_office' => 'Head Office (Ahmedabad):',
-        'registered_office' => 'Registered Office:',
+        'registered_office' => 'Registered Office (Anand):',
         'official_email' => 'Official Email:',
         'download_app' => 'Download Farmer App',
         'policies_title' => 'Policies & Compliance',

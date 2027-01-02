@@ -58,13 +58,12 @@ class TaskK4ClientFeedbackTest extends TestCase
         );
     }
 
-    public function test_footer_uses_clean_registered_office_heading_and_preserves_anand_address(): void
+    public function test_footer_names_the_city_of_the_registered_office_and_keeps_its_address(): void
     {
         $response = $this->get(route('home'));
 
         $response->assertOk();
-        $response->assertDontSee('Registered Office (Anand)');
-        $response->assertSee('Registered Office:');
+        $response->assertSee('Registered Office (Anand):');
         $response->assertSee('Dist. Anand 388 220, Gujarat');
     }
 

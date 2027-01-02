@@ -131,7 +131,7 @@ return [
         'link_contact' => 'સંપર્ક કરો',
         'col_locations' => 'સ્થાનો અને સંપર્ક',
         'head_office' => 'મુખ્ય કાર્યાલય (અમદાવાદ):',
-        'registered_office' => 'નોંધાયેલ કાર્યાલય:',
+        'registered_office' => 'નોંધાયેલ કાર્યાલય (આણંદ):',
         'official_email' => 'સત્તાવાર ઇમેઇલ:',
         'download_app' => 'ખેડૂત એપ ડાઉનલોડ કરો',
         'policies_title' => 'નીતિઓ અને પાલન',

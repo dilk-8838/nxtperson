@@ -131,7 +131,7 @@ return [
         'link_contact' => 'संपर्क करें',
         'col_locations' => 'स्थान और संपर्क',
         'head_office' => 'मुख्य कार्यालय (अहमदाबाद):',
-        'registered_office' => 'पंजीकृत कार्यालय:',
+        'registered_office' => 'पंजीकृत कार्यालय (आणंद):',
         'official_email' => 'आधिकारिक ईमेल:',
         'download_app' => 'किसान ऐप डाउनलोड करें',
         'policies_title' => 'नीतियां और अनुपालन',

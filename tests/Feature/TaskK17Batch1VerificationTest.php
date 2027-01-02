@@ -116,7 +116,6 @@ class TaskK17Batch1VerificationTest extends TestCase
         $this->assertStringNotContainsString('dilkhush-labana-73180b3b5', $html);
         $this->assertStringContainsString('https://www.linkedin.com/in/talatisnehal/', $html);
         $this->assertStringContainsString('https://www.linkedin.com/in/karanbhatt1/', $html);
-        $this->assertStringNotContainsString('Registered Office (Anand)', $html);
         $this->assertStringContainsString('i-Hub', $html);
         $this->assertStringContainsString('GSFC', $html);
     }
