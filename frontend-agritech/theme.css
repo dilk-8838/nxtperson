@@ -1,0 +1,8 @@
+
+
+/* Farming-first look: added after resources/css/app.css by vite.config.js. */
+
+/* A field instead of an office behind the page headings. */
+main img[src$='hero-collaboration.webp'] {
+    content: url('/images/generated/hero-agriculture.webp');
+}
