@@ -1,5 +1,4 @@
 /* Illustrated icon style only (config/icons.php). A tile that holds just one large icon becomes a soft round badge. */
-.nxi-badge,
 :is(span, div):has(> .nxi-colour:only-child)[class*='rounded-']:is([class*='bg-'][class*='-50'], [class*='bg-'][class*='-100'], [class*='bg-[#e'], [class*='bg-[#f']) {
     --nxi-from: #f0faec;
     --nxi-to: #d3efc9;
@@ -15,13 +14,4 @@
 
 :is(span, div)[class*='rounded-'] > .nxi-colour:only-child {
     transform: scale(1.25);
-}
-
-.nxi-badge {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 4rem;
-    height: 4rem;
 }

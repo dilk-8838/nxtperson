@@ -373,91 +373,42 @@
         </div>
     </section>
 
-    {{-- 5. PHILOSOPHY & CORE VALUES (ASYMMETRIC 5/7 DUAL BAND) --}}
+    {{-- 5. PHILOSOPHY & CORE VALUES --}}
     <section id="values" class="py-16 sm:py-20 bg-[#f8fafc] border-b border-slate-200">
         <div class="agri-container">
-            @if(config('icons.style') === 'illustrated')
-                @include('pages.partials.about-values-illustrated')
-            @else
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-                {{-- Left 5 cols: People, Profit & Planet --}}
-                <div class="lg:col-span-5 space-y-6">
-                    <div class="space-y-2">
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('l3.about_story.tbl_eyebrow') }}</p>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
-                            {{ __('extra.about.philosophy_heading') }}
-                        </h2>
-                        <p class="text-sm text-slate-600 leading-relaxed">
-                            {{ __('extra.about.philosophy_lead') }}
-                        </p>
-                    </div>
-
-                    <ol class="divide-y divide-slate-200 border-y border-slate-200">
-                        <li class="py-5 flex gap-4">
-                            <span class="h-10 w-10 rounded-xl bg-[#eaf4e8] text-[#007a51] flex items-center justify-center shrink-0"><x-icon name="users" class="w-5 h-5" /></span>
-                            <div class="space-y-1">
-                                <h3 class="text-base font-extrabold text-[#0c365b]">{{ __('extra.about.pillar_people_t') }}</h3>
-                                <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.pillar_people_d') }}</p>
-                            </div>
-                        </li>
-                        <li class="py-5 flex gap-4">
-                            <span class="h-10 w-10 rounded-xl bg-[#eaf4e8] text-[#2563eb] flex items-center justify-center shrink-0"><x-icon name="bar-chart" class="w-5 h-5" /></span>
-                            <div class="space-y-1">
-                                <h3 class="text-base font-extrabold text-[#0c365b]">{{ __('extra.about.pillar_profit_t') }}</h3>
-                                <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.pillar_profit_d') }}</p>
-                            </div>
-                        </li>
-                        <li class="py-5 flex gap-4">
-                            <span class="h-10 w-10 rounded-xl bg-[#eaf4e8] text-[#14532d] flex items-center justify-center shrink-0"><x-icon name="globe" class="w-5 h-5" /></span>
-                            <div class="space-y-1">
-                                <h3 class="text-base font-extrabold text-[#0c365b]">{{ __('extra.about.pillar_planet_t') }}</h3>
-                                <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.pillar_planet_d') }}</p>
-                            </div>
-                        </li>
-                    </ol>
-
-                    <blockquote class="border-l-4 border-[#15803d] pl-4 text-sm italic text-slate-700 leading-relaxed">
-                        {{ __('extra.about.philosophy_quote') }}
-                    </blockquote>
-                </div>
-
-                {{-- Right 7 cols: Core Values 2x2 Hairline Matrix --}}
-                <div class="lg:col-span-7 space-y-6">
-                    <div class="space-y-2">
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#0c365b]">{{ __('extra.about.values_eyebrow') }}</p>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
-                            {{ __('extra.about.values_heading') }}
-                        </h2>
-                        <p class="text-sm text-slate-600">
-                            {{ __('extra.about.values_lead') }}
-                        </p>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 bg-white border border-slate-200 rounded-xl overflow-hidden divide-y sm:divide-y-0">
-                        <div class="p-6 sm:p-7 sm:border-r sm:border-b border-slate-200 space-y-2.5">
-                            <x-icon name="shield-check" class="w-5 h-5 text-[#15803d]" />
-                            <h3 class="text-lg font-extrabold text-[#0c365b]">{{ __('extra.about.val_integrity_t') }}</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.val_integrity_d') }}</p>
-                        </div>
-                        <div class="p-6 sm:p-7 sm:border-b border-slate-200 space-y-2.5">
-                            <x-icon name="search" class="w-5 h-5 text-[#2563eb]" />
-                            <h3 class="text-lg font-extrabold text-[#0c365b]">{{ __('extra.about.val_transparency_t') }}</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.val_transparency_d') }}</p>
-                        </div>
-                        <div class="p-6 sm:p-7 sm:border-r border-slate-200 space-y-2.5">
-                            <x-icon name="leaf" class="w-5 h-5 text-[#15803d]" />
-                            <h3 class="text-lg font-extrabold text-[#0c365b]">{{ __('extra.about.val_sustainability_t') }}</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.val_sustainability_d') }}</p>
-                        </div>
-                        <div class="p-6 sm:p-7 space-y-2.5">
-                            <x-icon name="lightbulb" class="w-5 h-5 text-[#b0511a]" />
-                            <h3 class="text-lg font-extrabold text-[#0c365b]">{{ __('extra.about.val_innovation_t') }}</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.val_innovation_d') }}</p>
-                        </div>
-                    </div>
-                </div>
+            <div class="max-w-3xl space-y-2">
+                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('l3.about_story.tbl_eyebrow') }}</p>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">{{ __('extra.about.philosophy_heading') }}</h2>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">{{ __('extra.about.philosophy_lead') }}</p>
             </div>
-            @endif
+
+            <ul class="mt-8 grid grid-cols-1 md:grid-cols-3 border-y border-slate-200 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                @foreach(['people' => 'users', 'profit' => 'bar-chart', 'planet' => 'globe'] as $pillar => $icon)
+                    <li class="py-6 md:py-8 md:px-8 md:first:pl-0 md:last:pr-0 space-y-2.5">
+                        <x-icon :name="$icon" class="nxi-plain w-6 h-6 text-[#007a51]" />
+                        <h3 class="text-lg font-extrabold text-[#0c365b]">{{ __("extra.about.pillar_{$pillar}_t") }}</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">{{ __("extra.about.pillar_{$pillar}_d") }}</p>
+                    </li>
+                @endforeach
+            </ul>
+
+            <div class="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+                <div class="lg:col-span-4 space-y-2">
+                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('extra.about.values_eyebrow') }}</p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">{{ __('extra.about.values_heading') }}</h2>
+                    <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.values_lead') }}</p>
+                    <blockquote class="!mt-6 border-l-2 border-[#007a51] pl-4 text-sm italic text-slate-700 leading-relaxed">{{ __('extra.about.philosophy_quote') }}</blockquote>
+                </div>
+
+                <dl class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-px bg-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+                    @foreach(['integrity' => 'shield-check', 'transparency' => 'handshake', 'sustainability' => 'leaf', 'innovation' => 'lightbulb'] as $value => $icon)
+                        <div class="bg-white p-6 sm:p-7 space-y-2">
+                            <dt class="flex items-center gap-2.5 text-lg font-extrabold text-[#0c365b]"><x-icon :name="$icon" class="nxi-plain w-5 h-5 text-[#007a51]" />{{ __("extra.about.val_{$value}_t") }}</dt>
+                            <dd class="text-sm text-slate-600 leading-relaxed">{{ __("extra.about.val_{$value}_d") }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </div>
         </div>
     </section>
 
