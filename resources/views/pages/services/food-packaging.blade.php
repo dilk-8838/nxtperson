@@ -63,8 +63,13 @@
         </div>
     </section>
 
+    <x-section-bar :items="[
+        'product-range' => __('sections.range'),
+        'industries' => __('sections.industries'),
+    ]" />
+
     <!-- 2. Four Product Categories -->
-    <section class="py-14 sm:py-16 bg-[#efe4d2]/45 border-b border-[#e5d5bc]">
+    <section id="product-range" class="py-14 sm:py-16 bg-[#efe4d2]/45 border-b border-[#e5d5bc]">
         <div class="agri-container">
             <div class="max-w-3xl mb-10">
                 <span class="text-xs font-bold uppercase tracking-wider text-[#292524] bg-white border border-[#d4bc99] px-3 py-1 rounded-full">
@@ -155,7 +160,7 @@
     </section>
 
     <!-- 3. Materials, Applications & Industries Served -->
-    <section class="py-14 sm:py-16 bg-white">
+    <section id="industries" class="py-14 sm:py-16 bg-white">
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <div class="lg:col-span-7 space-y-5">

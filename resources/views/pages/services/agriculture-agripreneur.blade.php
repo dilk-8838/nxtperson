@@ -116,6 +116,13 @@
     </section>
 
     {{-- SECTION 3: PROCESS-BASED VALUE CHAIN (REPLACES REPETITIVE 3x2 CARD GRID) --}}
+    <x-section-bar :items="[
+        'stage-intake' => __('sections.sourcing'),
+        'stage-quality' => __('sections.grading'),
+        'stage-audit' => __('sections.audit'),
+        'stage-market' => __('sections.linkages'),
+    ]" />
+
     <section class="py-16 sm:py-20 bg-[#fafcf7]">
         <div class="agri-container space-y-14">
 

@@ -27,6 +27,13 @@
         <x-illustrations.agriculture-landscape class="w-full h-12 sm:h-16 object-cover" />
     </div>
 
+    <x-section-bar :items="[
+        'agriculture-access' => __('sections.services'),
+        'solutions-section' => __('sections.solutions'),
+        'how-it-works' => __('sections.how'),
+        'ecosystem-section' => __('sections.ecosystem'),
+    ]" />
+
     <!-- 2. Stakeholder-Specific Service Access & Complete Capabilities Grid -->
     <section id="agriculture-access" class="py-14 sm:py-16 bg-[#eaf4e8]/65 border-b border-[#d4e4d0]">
         <div class="agri-container">

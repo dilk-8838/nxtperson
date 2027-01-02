@@ -49,8 +49,15 @@
         </div>
     @endif
 
+    <x-section-bar :items="[
+        'why-us' => __('sections.why_us'),
+        'tracks' => __('sections.tracks'),
+        'internships' => __('sections.internships'),
+        'apply' => __('sections.apply'),
+    ]" />
+
     <!-- Working Culture Split (Alternating Editorial Composition) -->
-    <section class="py-16 sm:py-22 bg-white border-b border-slate-200">
+    <section id="why-us" class="py-16 sm:py-22 bg-white border-b border-slate-200">
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
                 <div class="lg:col-span-6 space-y-5">
@@ -141,7 +148,7 @@
     </section>
 
     <!-- Early Careers & Application Process -->
-    <section class="py-14 sm:py-18 bg-[#071f37] text-white">
+    <section id="internships" class="py-14 sm:py-18 bg-[#071f37] text-white">
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-5 space-y-3">

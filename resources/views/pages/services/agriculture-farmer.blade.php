@@ -129,22 +129,16 @@
         </div>
     </section>
 
-    <nav aria-label="Farmer tools navigation" class="sticky top-0 z-20 bg-[#fafcf7]/95 backdrop-blur-sm border-b border-[#d4e4d0]">
-        <div class="agri-container">
-            <ul class="flex items-center justify-center-safe gap-5 overflow-x-auto py-3 text-xs sm:text-sm font-semibold text-[#3f5a47] whitespace-nowrap">
-                <li><a href="#lifecycle-services" class="hover:text-[#14532d] transition-colors">9 Core Services</a></li>
-                <li><a href="#farmer-services-suite" class="hover:text-[#14532d] transition-colors">Weather Snapshot</a></li>
-                @if(config('app.demo_mode', false))
-                <li><a href="#ai-diagnostic-demo" class="hover:text-[#14532d] transition-colors">Crop Diagnostic</a></li>
-                @endif
-                <li><a href="#mandi-section" class="hover:text-[#14532d] transition-colors">Mandi Prices</a></li>
-                <li><a href="#know-your-soil-section" class="hover:text-[#14532d] transition-colors">Soil Testing</a></li>
-                <li><a href="#satellite-section" class="hover:text-[#14532d] transition-colors">Satellite Health</a></li>
-                <li><a href="#crops-section" class="hover:text-[#14532d] transition-colors">Gujarat Crops</a></li>
-                <li><a href="#inputs-directory" class="hover:text-[#14532d] transition-colors">Inputs &amp; Dealers</a></li>
-            </ul>
-        </div>
-    </nav>
+    <x-section-bar :items="array_filter([
+        'lifecycle-services' => __('sections.nine_services'),
+        'farmer-services-suite' => __('sections.weather'),
+        'ai-diagnostic-demo' => config('app.demo_mode', false) ? __('sections.diagnostic') : null,
+        'mandi-section' => __('sections.mandi'),
+        'know-your-soil-section' => __('sections.soil'),
+        'satellite-section' => __('sections.satellite'),
+        'crops-section' => __('sections.crops'),
+        'inputs-directory' => __('sections.inputs'),
+    ])" />
 
     {{-- SECTION 3: TASK-GROUPED LIFECYCLE SWIMLANES (REPLACES FLAT 3x3 CARD GRID) --}}
     <section id="lifecycle-services" class="py-16 sm:py-20 bg-white border-b border-[#d4e4d0]">

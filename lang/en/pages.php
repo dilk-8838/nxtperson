@@ -5,7 +5,6 @@ return [
         'title' => 'About Us - NxTPerson Private Limited',
         'meta_description' => 'About NxTPerson Private Limited: Technology for Progress. Innovation for Impact. Sustainability for the Future. Operating across IT, Agriculture, and Food Packaging.',
         'breadcrumb_current' => 'About Us',
-        'nav_aria' => 'About page sections',
         'nav_overview' => 'Overview',
         'nav_origin' => 'Origin Story',
         'nav_vision' => 'Vision & Mission',

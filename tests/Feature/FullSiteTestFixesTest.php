@@ -193,6 +193,18 @@ class FullSiteTestFixesTest extends TestCase
         }
     }
 
+    public function test_every_link_in_a_section_bar_has_exactly_one_target(): void
+    {
+        foreach (['/about', '/careers', '/download-app', '/partner-network', '/products/food-packaging', '/products/it', '/services/agriculture', '/services/agriculture/agripreneur', '/services/agriculture/farmer', '/services/food-packaging', '/services/it-technology', '/solutions'] as $page) {
+            $html = $this->get($page)->assertOk()->getContent();
+            $this->assertSame(1, preg_match('/<ul data-nxt-elastic-x.*?<\/ul>/s', $html, $bar), $page);
+            preg_match_all('/href="#([^"]+)"/', $bar[0], $links);
+            foreach ($links[1] as $id) {
+                $this->assertSame(1, substr_count($html, 'id="'.$id.'"'), $page.' #'.$id);
+            }
+        }
+    }
+
     public function test_only_buyers_get_links_to_the_buyer_dashboard(): void
     {
         foreach (['farmer', 'supplier', 'admin', 'buyer'] as $role) {

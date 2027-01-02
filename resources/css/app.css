@@ -101,6 +101,15 @@ body {
         height: auto;
     }
 
+    /* Leaves room for the section bar when a link jumps to a part of the page */
+    main [id] {
+        scroll-margin-top: 4rem;
+    }
+
+    main section[id] {
+        scroll-margin-top: 2.75rem;
+    }
+
     /* Safari lets a long selected option spill out and widen the page */
     select {
         contain: paint;

@@ -198,6 +198,13 @@
         </div>
     </section>
 
+    <x-section-bar :items="[
+        'download-options' => __('sections.ways'),
+        'app-features' => __('sections.features'),
+        'how-to-install' => __('sections.install'),
+        'faq' => __('sections.faq'),
+    ]" />
+
     {{-- SECTION B: DOWNLOAD OPTIONS --}}
     <section id="download-options" class="py-16 sm:py-24 bg-stone-50/70 border-b border-stone-200">
         <div class="agri-container">
@@ -644,7 +651,7 @@
     </section>
 
     {{-- SECTION F: FAQ SECTION --}}
-    <section class="py-16 sm:py-24 bg-white">
+    <section id="faq" class="py-16 sm:py-24 bg-white">
         <div class="agri-container max-w-3xl">
             <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
                 <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200 inline-block mb-3">

@@ -55,6 +55,13 @@
     </section>
 
     <!-- SECTION 2: FOUR OFFICIAL CLIENT PRODUCT CATEGORIES -->
+    <x-section-bar :items="[
+        'bagasse' => __('sections.bagasse'),
+        'paper' => __('sections.paper'),
+        'aluminium' => __('sections.foil'),
+        'plastic' => __('sections.disposables'),
+    ]" />
+
     <section class="py-16 sm:py-20 bg-[#fff8ee]">
         <div class="agri-container space-y-12">
 

@@ -56,6 +56,13 @@
     </section>
 
     <!-- SECTION 2: THE FOUR IT PRODUCT CATEGORIES -->
+    <x-section-bar :items="[
+        'cctv' => __('sections.cctv'),
+        'pos' => __('sections.pos'),
+        'firewall' => __('sections.firewall'),
+        'led' => __('sections.led'),
+    ]" />
+
     <section class="py-16 sm:py-20 bg-[#f8fbff]">
         <div class="agri-container">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">

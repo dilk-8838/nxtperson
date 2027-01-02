@@ -6,7 +6,6 @@ return [
         'title' => 'અમારા વિશે - NxTPerson Private Limited',
         'meta_description' => 'NxTPerson Private Limited વિશે: પ્રગતિ માટે ટેકનોલોજી. પ્રભાવ માટે નવીનતા. ભવિષ્ય માટે ટકાઉપણું. IT, કૃષિ અને ફૂડ પેકેજિંગમાં કાર્યરત.',
         'breadcrumb_current' => 'અમારા વિશે',
-        'nav_aria' => 'અમારા વિશે પૃષ્ઠના વિભાગો',
         'nav_overview' => 'ઝાંખી',
         'nav_origin' => 'શરૂઆતની વાર્તા',
         'nav_vision' => 'દૃષ્ટિ અને મિશન',

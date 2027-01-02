@@ -92,11 +92,18 @@
     </section>
 
     <!-- PART 4: THREE CORE PLATFORM LAYERS DETAILED BREAKDOWN -->
+    <x-section-bar :items="[
+        'layer-marketplace' => __('sections.marketplace'),
+        'layer-procurement' => __('sections.procurement'),
+        'layer-intelligence' => __('sections.intelligence'),
+        'farmer-services-section' => __('sections.farmer_tools'),
+    ]" />
+
     <section id="platform-layers" class="py-16 bg-slate-50 border-b border-slate-200/80">
         <div class="agri-container space-y-12">
             
             <!-- LAYER 1: MARKETPLACE LAYER -->
-            <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/90 shadow-xs">
+            <div id="layer-marketplace" class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/90 shadow-xs">
                 <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-8">
                     <div class="max-w-2xl space-y-4">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900">
@@ -177,7 +184,7 @@
             </div>
 
             <!-- LAYER 2: PROCUREMENT OPERATIONS LAYER -->
-            <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/90 shadow-xs">
+            <div id="layer-procurement" class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/90 shadow-xs">
                 <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-8">
                     <div class="max-w-2xl space-y-4">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">
@@ -260,7 +267,7 @@
             </div>
 
             <!-- LAYER 3: INTELLIGENCE LAYER -->
-            <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/90 shadow-xs">
+            <div id="layer-intelligence" class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/90 shadow-xs">
                 <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-8">
                     <div class="max-w-2xl space-y-4">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-900">

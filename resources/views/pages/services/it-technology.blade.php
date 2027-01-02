@@ -65,8 +65,14 @@
         </div>
     </section>
 
+    <x-section-bar :items="[
+        'services' => __('sections.services'),
+        'hardware-systems' => __('sections.hardware'),
+        'target-sectors' => __('sections.sectors'),
+    ]" />
+
     <!-- 2. Service Capabilities -->
-    <section class="py-14 sm:py-16 bg-[#eff6ff]/70 border-b border-[#d8e4f5]">
+    <section id="services" class="py-14 sm:py-16 bg-[#eff6ff]/70 border-b border-[#d8e4f5]">
         <div class="agri-container">
             <div class="max-w-3xl mb-10">
                 <span class="text-xs font-bold uppercase tracking-wider text-[#102a56] bg-white border border-[#b6cceb] px-3 py-1 rounded-full">
@@ -145,7 +151,7 @@
     </section>
 
     <!-- 3. Enterprise Software & Hardware Products -->
-    <section class="py-14 sm:py-16 bg-white border-b border-slate-200">
+    <section id="hardware-systems" class="py-14 sm:py-16 bg-white border-b border-slate-200">
         <div class="agri-container">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div class="max-w-2xl">
