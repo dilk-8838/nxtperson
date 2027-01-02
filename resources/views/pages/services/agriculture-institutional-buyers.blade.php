@@ -66,7 +66,7 @@
     {{-- SECTION 2: CHRONOLOGICAL 8-STEP LIFECYCLE RIBBON --}}
     <nav aria-label="Procurement lifecycle steps" class="bg-white border-b border-[#d4e4d0]">
         <div class="agri-container py-4">
-            <ol class="flex items-center gap-2 overflow-x-auto text-xs font-semibold whitespace-nowrap pb-1">
+            <ol class="flex items-center justify-center-safe gap-2 overflow-x-auto text-xs font-semibold whitespace-nowrap pb-1">
                 <li><button type="button" data-jump-panel="panel-01" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#eff6ff] text-[#0c365b] border border-[#bfdbfe] hover:bg-[#dbeafe] cursor-pointer"><x-icon name="users" class="nxi-plain w-3.5 h-3.5 inline-block mr-1.5" />Source</button></li>
                 <li aria-hidden="true" class="text-slate-300">→</li>
                 <li><button type="button" data-jump-panel="panel-02" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><x-icon name="file-text" class="nxi-plain w-3.5 h-3.5 inline-block mr-1.5" />RFQ</button></li>

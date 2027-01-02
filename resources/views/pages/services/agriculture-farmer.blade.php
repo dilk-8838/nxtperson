@@ -131,7 +131,7 @@
 
     <nav aria-label="Farmer tools navigation" class="sticky top-0 z-20 bg-[#fafcf7]/95 backdrop-blur-sm border-b border-[#d4e4d0]">
         <div class="agri-container">
-            <ul class="flex items-center gap-5 overflow-x-auto py-3 text-xs sm:text-sm font-semibold text-[#3f5a47] whitespace-nowrap">
+            <ul class="flex items-center justify-center-safe gap-5 overflow-x-auto py-3 text-xs sm:text-sm font-semibold text-[#3f5a47] whitespace-nowrap">
                 <li><a href="#lifecycle-services" class="hover:text-[#14532d] transition-colors">9 Core Services</a></li>
                 <li><a href="#farmer-services-suite" class="hover:text-[#14532d] transition-colors">Weather Snapshot</a></li>
                 @if(config('app.demo_mode', false))

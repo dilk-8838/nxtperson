@@ -76,7 +76,7 @@
 
         {{-- COMPACT SECTION JUMP RAIL --}}
         <nav aria-label="Soil testing sections" class="my-6 bg-white border border-[#d4e4d0] rounded-xl px-4 py-3">
-            <ul class="flex items-center gap-6 overflow-x-auto text-xs sm:text-sm font-semibold text-[#3f5a47] whitespace-nowrap">
+            <ul class="flex items-center justify-center-safe gap-6 overflow-x-auto text-xs sm:text-sm font-semibold text-[#3f5a47] whitespace-nowrap">
                 <li><a href="#lifecycle-section" class="hover:text-[#14532d] transition-colors">How Testing Works</a></li>
                 <li><a href="#packages-section" class="hover:text-[#14532d] transition-colors">Testing Packages</a></li>
                 <li><a href="#requests-section" class="hover:text-[#14532d] transition-colors">Your Requests ({{ $myRequests->count() }})</a></li>

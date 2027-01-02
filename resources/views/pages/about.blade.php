@@ -33,7 +33,7 @@
     {{-- STICKY HORIZONTAL ANCHOR RAIL --}}
     <nav aria-label="{{ __('pages.about.nav_aria') }}" class="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-slate-200">
         <div class="agri-container">
-            <ul data-nxt-elastic-x class="nxt-elastic-x flex items-center gap-6 overflow-x-auto py-3.5 text-xs sm:text-sm font-semibold text-slate-600 whitespace-nowrap">
+            <ul data-nxt-elastic-x class="nxt-elastic-x flex items-center justify-center-safe gap-6 overflow-x-auto py-3.5 text-xs sm:text-sm font-semibold text-slate-600 whitespace-nowrap">
                 <li><a href="#overview" class="hover:text-[#0c365b] transition-colors">{{ __('pages.about.nav_overview') }}</a></li>
                 <li><a href="#origin" class="hover:text-[#0c365b] transition-colors">{{ __('pages.about.nav_origin') }}</a></li>
                 <li><a href="#vision" class="hover:text-[#0c365b] transition-colors">{{ __('pages.about.nav_vision') }}</a></li>
