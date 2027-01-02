@@ -11,6 +11,7 @@ From the project folder, with the same settings (`.env` or `$env:` values) as th
     npx vite build --config frontend-agritech/vite.config.js
     php -S localhost:8001 -t public frontend-agritech/server.php
 
+On Windows, double-click `start.bat` instead of the second command; it uses the practice database.
 Open http://localhost:8001. The normal website stays on http://localhost:8000. Run the first command again after
 changing the look of either version.
 
