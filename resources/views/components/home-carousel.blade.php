@@ -90,7 +90,7 @@
     <div class="relative w-full h-full">
         @foreach($slides as $index => $slide)
             @php $isFirst = $index === 0; @endphp
-            <article class="hero-slide absolute inset-0 w-full h-full transition-opacity duration-500 ease-out {{ $isFirst ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none' }}"
+            <div class="hero-slide absolute inset-0 w-full h-full transition-opacity duration-500 ease-out {{ $isFirst ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none' }}"
                      role="tabpanel"
                      id="hero-slide-{{ $slide['id'] }}"
                      aria-labelledby="hero-tab-{{ $slide['id'] }}"
@@ -137,21 +137,21 @@
                         <div class="flex flex-wrap items-center gap-3 pt-2">
                             <a href="{{ $slide['primary_url'] }}"
                                tabindex="{{ $isFirst ? '0' : '-1' }}"
-                               class="hero-cta min-h-[48px] inline-flex items-center justify-center px-6 sm:px-7 py-3 rounded-xl text-white font-bold text-sm sm:text-base shadow-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 {{ $slide['btn_class'] }}">
+                               class="hero-cta min-h-[48px] inline-flex items-center justify-center px-6 sm:px-7 py-3 rounded-xl text-white font-bold text-sm sm:text-base shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 {{ $slide['btn_class'] }}">
                                 {{ $slide['primary_label'] }}
                             </a>
 
                             @if($slide['secondary_label'] && $slide['secondary_url'])
                                 <a href="{{ $slide['secondary_url'] }}"
                                    tabindex="{{ $isFirst ? '0' : '-1' }}"
-                                   class="hero-cta min-h-[48px] inline-flex items-center justify-center px-6 sm:px-7 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/40 backdrop-blur-xs font-bold text-sm sm:text-base transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 focus-visible:ring-white">
+                                   class="hero-cta min-h-[48px] inline-flex items-center justify-center px-6 sm:px-7 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/40 backdrop-blur-xs font-bold text-sm sm:text-base transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 focus-visible:ring-white">
                                     {{ $slide['secondary_label'] }}
                                 </a>
                             @endif
                         </div>
                     </div>
                 </div>
-            </article>
+            </div>
         @endforeach
     </div>
 

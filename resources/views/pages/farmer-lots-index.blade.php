@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">My Produce Lots</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Grading Tracker</p>
+    <p class="text-[12px] text-slate-500 truncate">Grading Tracker</p>
 @endsection
 
 @section('dashboard-content')
@@ -31,7 +31,7 @@
                 <div class="text-2xl sm:text-3xl font-black text-stone-900 mt-1">
                     {{ $stats['total_lots'] }}
                 </div>
-                <span class="text-[11px] text-stone-500 mt-1 block">Registered in farmer account</span>
+                <span class="text-[12px] text-stone-500 mt-1 block">Registered in farmer account</span>
             </div>
 
             <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-2xs">
@@ -39,7 +39,7 @@
                 <div class="text-2xl sm:text-3xl font-black text-emerald-700 mt-1">
                     {{ $stats['active_listings'] }}
                 </div>
-                <span class="text-[11px] text-emerald-800 font-medium mt-1 block">Open for buyer procurement</span>
+                <span class="text-[12px] text-emerald-800 font-medium mt-1 block">Open for buyer procurement</span>
             </div>
 
             <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-2xs">
@@ -47,7 +47,7 @@
                 <div class="text-2xl sm:text-3xl font-black text-amber-700 mt-1">
                     {{ $stats['under_review'] }}
                 </div>
-                <span class="text-[11px] text-stone-500 mt-1 block">In agronomist review queue</span>
+                <span class="text-[12px] text-stone-500 mt-1 block">In agronomist review queue</span>
             </div>
 
             <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-2xs">
@@ -55,7 +55,7 @@
                 <div class="text-2xl sm:text-3xl font-black text-stone-900 mt-1">
                     {{ number_format((float)($stats['total_procured_kg'] / 1000), 1) }} <span class="text-base font-normal text-stone-500">Tonnes</span>
                 </div>
-                <span class="text-[11px] text-stone-500 mt-1 block">Physical intake confirmed</span>
+                <span class="text-[12px] text-stone-500 mt-1 block">Physical intake confirmed</span>
             </div>
         </div>
 
@@ -134,7 +134,7 @@
                         <div class="flex items-center gap-3 shrink-0 self-end md:self-center">
                             @if($lot->approved_procurement_price_per_kg)
                                 <div class="text-right">
-                                    <span class="text-[10px] text-stone-500 block uppercase font-bold">Approved Rate</span>
+                                    <span class="text-[12px] text-stone-500 block uppercase font-bold">Approved Rate</span>
                                     <strong class="text-sm font-black text-emerald-800">₹{{ number_format((float)$lot->approved_procurement_price_per_kg, 2) }}/kg</strong>
                                 </div>
                             @endif

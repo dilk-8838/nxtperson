@@ -31,7 +31,7 @@
         <label for="buyer-org-switcher" class="sr-only">Switch Buyer Organization</label>
         <select id="buyer-org-switcher"
                 onchange="if (this.value) window.location.href = this.value;"
-                class="w-full rounded-lg border border-[#d6d9de] bg-white px-2 py-1.5 text-[11.5px] font-semibold text-[#0c365b] shadow-[0_1px_1px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+                class="w-full rounded-lg border border-[#d6d9de] bg-white px-2 py-1.5 text-[12px] font-semibold text-[#0c365b] shadow-[0_1px_1px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
             @foreach($authorizedOrganizations as $orgOpt)
                 <option value="{{ route('buyer.dashboard', ['org' => $orgOpt->id, 'tab' => $activeTab]) }}"
                         @selected($organization && (int) $orgOpt->id === (int) $organization->id)>
@@ -41,16 +41,16 @@
         </select>
     @elseif($organization)
         <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $organization->name }}">{{ $organization->name }}</p>
-        <p class="text-[10.5px] text-slate-500 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
+        <p class="text-[12px] text-slate-500 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
     @else
         <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $buyer->name }}</p>
-        <p class="text-[10.5px] text-slate-500 truncate">Individual Buyer Account</p>
+        <p class="text-[12px] text-slate-500 truncate">Individual Buyer Account</p>
     @endif
 @endsection
 
 @section('sidebar-extra')
     <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
-        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-500">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[12px] font-semibold uppercase tracking-[0.07em] text-slate-500">
             Procurement Centre
         </p>
         @foreach($buyerTabs as $bt)
@@ -59,7 +59,7 @@
                title="{{ $bt['label'] }}"
                @if($isTabActive) aria-current="page" @endif
                @class([
-                   'group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30',
+                   'group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30',
                    'bg-white text-[#0c365b] font-semibold shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#e3e5e8]' => $isTabActive,
                    'text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]' => ! $isTabActive,
                ])>
@@ -105,7 +105,7 @@
                @class([
                    'inline-flex items-center gap-1.5 px-3 py-2 text-[12px] whitespace-nowrap border-b-2 transition-colors shrink-0',
                    'border-[#0c365b] text-[#0c365b] font-semibold' => $isTabActive,
-                   'border-transparent text-slate-500 font-medium hover:text-[#0c365b] hover:border-slate-300' => ! $isTabActive,
+                   'border-transparent text-slate-600 font-medium hover:text-[#0c365b] hover:border-slate-300' => ! $isTabActive,
                ])>
                 <x-icon :name="$bt['icon']" class="w-3.5 h-3.5 shrink-0" />
                 <span>{{ $bt['label'] }}</span>
@@ -136,19 +136,19 @@
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <a href="{{ $tabRoute('procurement') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-[#0c365b]/30 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mReq['calculation'] ?? '' }}">
-                <span class="text-[11px] font-medium text-slate-500">Active Requirements</span>
+                <span class="text-[12px] font-medium text-slate-500">Active Requirements</span>
                 <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mReq['value'] ?? 0 }}</span>
             </a>
             <a href="{{ $tabRoute('procurement') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-emerald-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mQuotes['calculation'] ?? '' }}">
-                <span class="text-[11px] font-medium text-slate-500">Received Quotations</span>
+                <span class="text-[12px] font-medium text-slate-500">Received Quotations</span>
                 <span class="text-[14px] font-bold text-emerald-700 tabular-nums">{{ $mQuotes['value'] ?? 0 }}</span>
             </a>
             <a href="{{ $tabRoute('deliveries') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-amber-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mGrns['calculation'] ?? '' }}">
-                <span class="text-[11px] font-medium text-slate-500">Pending GRNs</span>
+                <span class="text-[12px] font-medium text-slate-500">Pending GRNs</span>
                 <span class="text-[14px] font-bold text-amber-700 tabular-nums">{{ $mGrns['value'] ?? 0 }}</span>
             </a>
             <a href="{{ $tabRoute('commercial') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-rose-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mDisp['calculation'] ?? '' }}">
-                <span class="text-[11px] font-medium text-slate-500">Open Disputes</span>
+                <span class="text-[12px] font-medium text-slate-500">Open Disputes</span>
                 <span class="text-[14px] font-bold text-rose-700 tabular-nums">{{ $mDisp['value'] ?? 0 }}</span>
             </a>
         </div>
@@ -170,7 +170,7 @@
                                     @php $offset += $pct; @endphp
                                 @endforeach
                             </svg>
-                            <div class="flex flex-wrap items-center gap-4 text-[11.5px]">
+                            <div class="flex flex-wrap items-center gap-4 text-[12px]">
                                 @foreach($poDist as $seg)
                                     <div class="flex items-center gap-2">
                                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ $seg['color'] }}"></span>
@@ -192,9 +192,9 @@
                         <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#f9fafb]">
                             <div class="min-w-0">
                                 <p class="text-[12px] font-semibold text-[#0c365b] truncate">GRN {{ $grn->grn_number }}</p>
-                                <p class="text-[11px] text-slate-500 truncate">PO {{ $grn->purchaseOrder?->po_number ?? '—' }}</p>
+                                <p class="text-[12px] text-slate-500 truncate">PO {{ $grn->purchaseOrder?->po_number ?? '—' }}</p>
                             </div>
-                            <a href="{{ route('grns.show', $grn->id) }}" class="text-[11.5px] font-semibold text-[#0c365b] hover:underline shrink-0">Review</a>
+                            <a href="{{ route('grns.show', $grn->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline shrink-0">Review</a>
                         </div>
                     @endforeach
                 </x-dashboard.task-queue>
@@ -223,7 +223,7 @@
                                 <span class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $po->po_number }}</span>
                                 <x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($po->status))" :status="$po->status" :dot="false" />
                             </div>
-                            <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-500">
+                            <div class="flex items-center justify-between gap-2 text-[12px] text-slate-500">
                                 <span class="truncate">{{ $po->item_description }}</span>
                                 <span class="shrink-0">{{ $po->updated_at?->diffForHumans() }}</span>
                             </div>
@@ -235,7 +235,7 @@
                 <section class="bg-white border border-[#e3e5e8] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.03)] p-4 space-y-3">
                     <div>
                         <h2 class="text-[13px] font-semibold text-[#0c365b]">Consignment Tracking</h2>
-                        <p class="text-[11px] text-slate-500">Look up an order or reservation reference number.</p>
+                        <p class="text-[12px] text-slate-500">Look up an order or reservation reference number.</p>
                     </div>
                     <form method="GET" action="{{ route('buyer.dashboard') }}" class="flex gap-2">
                         <input type="hidden" name="tab" value="overview">
@@ -248,7 +248,7 @@
                         <button type="submit" class="h-8 px-3 rounded-lg bg-[#0c365b] text-white text-[12px] font-semibold hover:bg-[#092946] cursor-pointer shrink-0">Track</button>
                     </form>
                     @if(isset($trackedOrder) && $trackedOrder)
-                        <div class="rounded-lg bg-[#f8f9fb] border border-[#e3e5e8] p-3 text-[11.5px] space-y-1">
+                        <div class="rounded-lg bg-[#f8f9fb] border border-[#e3e5e8] p-3 text-[12px] space-y-1">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-mono font-semibold text-[#0c365b]">{{ $trackedOrder->po_number ?? '' }}</span>
                                 <x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst((string) ($trackedOrder->status ?? 'pending')))" :status="$trackedOrder->status ?? 'default'" :dot="false" />
@@ -259,13 +259,13 @@
                             @endif
                         </div>
                     @elseif(request('track_id'))
-                        <p class="text-[11px] text-slate-500">No matching order or reservation found for "{{ request('track_id') }}".</p>
+                        <p class="text-[12px] text-slate-500">No matching order or reservation found for "{{ request('track_id') }}".</p>
                     @endif
                 </section>
 
-                <div class="bg-[#f8f9fb] border border-[#e3e5e8] rounded-xl px-4 py-3 text-[11px] text-slate-500 leading-relaxed space-y-2">
+                <div class="bg-[#f8f9fb] border border-[#e3e5e8] rounded-xl px-4 py-3 text-[12px] text-slate-500 leading-relaxed space-y-2">
                     <p><strong class="text-slate-700">Procurement Summary (NOT CA APPROVED):</strong></p>
-                    <dl class="space-y-1 text-[11.5px]">
+                    <dl class="space-y-1 text-[12px]">
                         <div class="flex justify-between gap-2">
                             <dt>Total Committed Cost</dt>
                             <dd class="font-semibold text-[#0c365b] tabular-nums">₹{{ number_format((float) ($totalCost ?? 0), 2) }}</dd>
@@ -301,7 +301,7 @@
                 <section class="bg-white border border-[#e3e5e8] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.03)] p-4 space-y-3">
                     <div>
                         <h2 class="text-[13px] font-semibold text-[#0c365b]">Schedule a Meeting</h2>
-                        <p class="text-[11px] text-slate-500">Coordinate supplier or FPO sourcing calls.</p>
+                        <p class="text-[12px] text-slate-500">Coordinate supplier or FPO sourcing calls.</p>
                     </div>
                     <form method="POST" action="{{ route('buyer.meetings.store') }}" class="space-y-2 text-[12px]">
                         @csrf
@@ -330,7 +330,7 @@
                     @if(isset($meetings) && $meetings->isNotEmpty())
                         <div class="divide-y divide-[#f0f1f3] pt-1">
                             @foreach($meetings->take(3) as $meeting)
-                                <div class="py-1.5 flex items-center justify-between gap-2 text-[11px]">
+                                <div class="py-1.5 flex items-center justify-between gap-2 text-[12px]">
                                     <span class="truncate font-medium text-slate-700">{{ $meeting->title }}</span>
                                     <span class="text-slate-500 shrink-0">{{ $meeting->scheduled_at?->format('d M') }}</span>
                                     @if($meeting->status === \App\Models\BuyerMeeting::STATUS_CANCELLED)
@@ -354,7 +354,7 @@
         <x-dashboard.data-table title="Procurement Requirements" :headers="['Req #', 'Title', 'Target Qty', 'Status']" empty-title="No requirements posted" empty-message="Post a procurement requirement to invite supplier quotations.">
             @foreach($dashboard['paginatedRequirements'] as $req)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $req->requirement_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-[#0c365b]">{{ $req->requirement_number }}</td>
                     <td class="px-4 py-2.5 font-medium text-slate-800">{{ $req->title }}</td>
                     <td class="px-4 py-2.5 tabular-nums text-slate-600">{{ $req->target_quantity }} {{ $req->unit }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($req->status))" :status="$req->status" /></td>
@@ -365,7 +365,7 @@
         <x-dashboard.data-table title="Requests for Quotation (RFQs)" :headers="['RFQ #', 'Title', 'Quotations', 'Status']" empty-title="No RFQs created" empty-message="RFQs issued to suppliers will appear here.">
             @foreach($dashboard['paginatedRfqs'] as $rfq)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $rfq->rfq_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-[#0c365b]">{{ $rfq->rfq_number }}</td>
                     <td class="px-4 py-2.5 font-medium text-slate-800">{{ $rfq->title }}</td>
                     <td class="px-4 py-2.5 tabular-nums text-slate-600">{{ $rfq->quotations_count }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($rfq->status))" :status="$rfq->status" /></td>
@@ -376,8 +376,8 @@
         <x-dashboard.data-table title="Produce Lot Reservations" :headers="['Reservation #', 'Lot #', 'Quantity (kg)', 'Status']" empty-title="No reservations yet" empty-message="Lots you reserve from the marketplace will appear here.">
             @foreach($dashboard['paginatedReservations'] as $res)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $res->reservation_number }}</td>
-                    <td class="px-4 py-2.5 font-mono text-[11px] text-slate-600">{{ $res->lot?->lot_number ?? '—' }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-[#0c365b]">{{ $res->reservation_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-slate-600">{{ $res->lot?->lot_number ?? '—' }}</td>
                     <td class="px-4 py-2.5 tabular-nums text-slate-700">{{ number_format((float) $res->quantity_kg, 2) }} kg</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="ucfirst($res->status)" :status="$res->status" /></td>
                 </tr>
@@ -411,11 +411,11 @@
             </x-slot:toolbar>
             @foreach($orders as $po)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold text-[#0c365b]">{{ $po->po_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] font-semibold text-[#0c365b]">{{ $po->po_number }}</td>
                     <td class="px-4 py-2.5 text-slate-700">{{ $po->item_description }}</td>
                     <td class="px-4 py-2.5 tabular-nums text-slate-600">{{ $po->quantity }} {{ $po->unit }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($po->status))" :status="$po->status" /></td>
-                    <td class="px-4 py-2.5 text-[11px] text-slate-500">{{ $po->updated_at?->format('d M Y') }}</td>
+                    <td class="px-4 py-2.5 text-[12px] text-slate-500">{{ $po->updated_at?->format('d M Y') }}</td>
                 </tr>
             @endforeach
             @if($orders->hasPages())
@@ -428,7 +428,7 @@
         <x-dashboard.data-table title="Incoming Shipments" :headers="['Shipment #', 'PO #', 'Destination', 'Status', 'Action']" empty-title="No shipments yet" empty-message="Consignments dispatched against your purchase orders will appear here.">
             @foreach($dashboard['paginatedShipments'] as $ship)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $ship->shipment_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-[#0c365b]">{{ $ship->shipment_number }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->purchaseOrder?->po_number ?? '—' }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->warehouse?->name ?? 'Direct' }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($ship->status))" :status="$ship->status" /></td>
@@ -440,7 +440,7 @@
         <x-dashboard.data-table title="Goods Receipt Notes (GRNs)" :headers="['GRN #', 'PO #', 'Physical Status', 'Commercial Status', 'Action']" empty-title="No GRNs yet" empty-message="Goods receipt notes for your deliveries will appear here.">
             @foreach($dashboard['paginatedGrns'] as $grn)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $grn->grn_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-[#0c365b]">{{ $grn->grn_number }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $grn->purchaseOrder?->po_number ?? '—' }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="ucfirst($grn->status)" :status="$grn->status" /></td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="ucfirst($grn->commercial_status)" :status="$grn->commercial_status" /></td>
@@ -459,9 +459,9 @@
             </x-slot:toolbar>
             @foreach($dashboard['paginatedInvoices'] as $inv)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $inv->invoice_number ?? ('#' . $inv->id) }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-[#0c365b]">{{ $inv->invoice_number ?? ('#' . $inv->id) }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="ucfirst($inv->status ?? 'issued')" :status="$inv->status ?? 'issued'" /></td>
-                    <td class="px-4 py-2.5 text-[11px] text-slate-500">{{ $inv->created_at?->format('d M Y') }}</td>
+                    <td class="px-4 py-2.5 text-[12px] text-slate-500">{{ $inv->created_at?->format('d M Y') }}</td>
                 </tr>
             @endforeach
         </x-dashboard.data-table>
@@ -469,7 +469,7 @@
         <x-dashboard.data-table title="Disputes" :headers="['Dispute #', 'PO #', 'Status', 'Level']" empty-title="No disputes" empty-message="No disputes have been raised on your purchase orders." empty-icon="shield-check">
             @foreach($dashboard['paginatedDisputes'] as $d)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $d->dispute_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-[#0c365b]">{{ $d->dispute_number }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $d->purchaseOrder?->po_number ?? '—' }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($d->status))" :status="$d->status" /></td>
                     <td class="px-4 py-2.5 text-slate-600">Level {{ $d->current_level }}</td>
@@ -491,12 +491,12 @@
                             <form action="{{ route('enterprise.buyer-orgs.members.status', [$organization->id, $member->id]) }}" method="POST" class="inline">
                                 @csrf
                                 <input type="hidden" name="status" value="{{ $member->status === 'active' ? 'inactive' : 'active' }}">
-                                <button type="submit" class="text-[11.5px] font-semibold {{ $member->status === 'active' ? 'text-rose-700' : 'text-emerald-700' }} hover:underline cursor-pointer">
+                                <button type="submit" class="text-[12px] font-semibold {{ $member->status === 'active' ? 'text-rose-700' : 'text-emerald-700' }} hover:underline cursor-pointer">
                                     {{ $member->status === 'active' ? 'Deactivate' : 'Reactivate' }}
                                 </button>
                             </form>
                         @else
-                            <span class="text-[11px] text-slate-500">{{ $member->is_primary_contact ? 'Primary contact' : 'Read-only' }}</span>
+                            <span class="text-[12px] text-slate-500">{{ $member->is_primary_contact ? 'Primary contact' : 'Read-only' }}</span>
                         @endif
                     </td>
                 </tr>

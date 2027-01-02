@@ -25,9 +25,6 @@
 
         <!-- Page Header -->
         <div class="mb-8">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-3">
-                <span><x-icon name="satellite" class="w-4 h-4 inline-block" /></span> Telemetric Agro-Weather Network
-            </div>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
                 Gujarat Ground Weather Stations
             </h1>
@@ -50,12 +47,12 @@
             @endphp
 
             @foreach($stations as $s)
-                <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs hover:border-emerald-300 transition-all">
+                <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs hover:border-emerald-300 transition">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-[11px] font-mono font-bold text-stone-500 uppercase tracking-wider bg-stone-100 px-2 py-0.5 rounded">
+                        <span class="text-[12px] font-mono font-bold text-stone-500 uppercase tracking-wider bg-stone-100 px-2 py-0.5 rounded">
                             {{ $s['id'] }}
                         </span>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-bold border border-emerald-200">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[12px] font-bold border border-emerald-200">
                             <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                             {{ $s['status'] }}
                         </span>
@@ -70,24 +67,24 @@
 
                     <div class="grid grid-cols-2 gap-2 text-xs bg-stone-50 p-3 rounded-2xl mb-4">
                         <div>
-                            <span class="text-stone-500 block text-[10px] uppercase font-bold">Ambient Temp</span>
+                            <span class="text-stone-500 block text-[12px] uppercase font-bold">Ambient Temp</span>
                             <span class="text-base font-extrabold text-stone-900">{{ $s['temp'] }}</span>
                         </div>
                         <div>
-                            <span class="text-stone-500 block text-[10px] uppercase font-bold">Relative Humidity</span>
+                            <span class="text-stone-500 block text-[12px] uppercase font-bold">Relative Humidity</span>
                             <span class="text-base font-extrabold text-stone-900">{{ $s['humidity'] }}</span>
                         </div>
                         <div>
-                            <span class="text-stone-500 block text-[10px] uppercase font-bold">Wind Vector</span>
+                            <span class="text-stone-500 block text-[12px] uppercase font-bold">Wind Vector</span>
                             <span class="text-stone-700 font-bold">{{ $s['wind'] }}</span>
                         </div>
                         <div>
-                            <span class="text-stone-500 block text-[10px] uppercase font-bold">Soil Temp (10cm)</span>
+                            <span class="text-stone-500 block text-[12px] uppercase font-bold">Soil Temp (10cm)</span>
                             <span class="text-stone-700 font-bold">{{ $s['soil_temp'] }}</span>
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between text-[11px] text-stone-500">
+                    <div class="flex items-center justify-between text-[12px] text-stone-500">
                         <span>Transmission: {{ $s['signal'] }}</span>
                         <span class="text-emerald-700 font-medium">Updated 3m ago</span>
                     </div>

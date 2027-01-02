@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Notification Audit</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Delivery History</p>
+    <p class="text-[12px] text-slate-500 truncate">Delivery History</p>
 @endsection
 
 @section('dashboard-content')
@@ -27,24 +27,24 @@
         <!-- Metric Badges -->
         <div class="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                <div class="text-[11px] font-semibold text-stone-500 uppercase tracking-wide">Total Dispatched</div>
+                <div class="text-[12px] font-semibold text-stone-500 uppercase tracking-wide">Total Dispatched</div>
                 <div class="text-2xl font-extrabold text-stone-900 mt-1">{{ $notifications->total() }}</div>
-                <div class="text-[11px] text-emerald-700 mt-0.5 font-medium">Database & Live Queue</div>
+                <div class="text-[12px] text-emerald-700 mt-0.5 font-medium">Database & Live Queue</div>
             </div>
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                <div class="text-[11px] font-semibold text-stone-500 uppercase tracking-wide">Delivery Channel</div>
+                <div class="text-[12px] font-semibold text-stone-500 uppercase tracking-wide">Delivery Channel</div>
                 <div class="text-2xl font-extrabold text-emerald-800 mt-1">Multi-Channel</div>
-                <div class="text-[11px] text-stone-500 mt-0.5 font-medium">WebSocket & Live Polling</div>
+                <div class="text-[12px] text-stone-500 mt-0.5 font-medium">WebSocket & Live Polling</div>
             </div>
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                <div class="text-[11px] font-semibold text-stone-500 uppercase tracking-wide">Privacy Standard</div>
+                <div class="text-[12px] font-semibold text-stone-500 uppercase tracking-wide">Privacy Standard</div>
                 <div class="text-2xl font-extrabold text-stone-900 mt-1">Scrubbed</div>
-                <div class="text-[11px] text-stone-500 mt-0.5 font-medium">Zero farmer PII exposed</div>
+                <div class="text-[12px] text-stone-500 mt-0.5 font-medium">Zero farmer PII exposed</div>
             </div>
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                <div class="text-[11px] font-semibold text-stone-500 uppercase tracking-wide">Idempotency</div>
+                <div class="text-[12px] font-semibold text-stone-500 uppercase tracking-wide">Idempotency</div>
                 <div class="text-2xl font-extrabold text-emerald-800 mt-1">Deduplicated</div>
-                <div class="text-[11px] text-stone-500 mt-0.5 font-medium">Unique event per lot/buyer</div>
+                <div class="text-[12px] text-stone-500 mt-0.5 font-medium">Unique event per lot/buyer</div>
             </div>
         </div>
 
@@ -57,7 +57,7 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-stone-100/70 text-stone-600 uppercase tracking-wider text-[10px] font-bold border-b border-stone-200">
+                    <thead class="bg-stone-100/70 text-stone-600 uppercase tracking-wider text-[12px] font-bold border-b border-stone-200">
                         <tr>
                             <th class="py-3 px-4">Timestamp</th>
                             <th class="py-3 px-4">Recipient Buyer</th>
@@ -77,16 +77,16 @@
                             <tr class="hover:bg-stone-50/70 transition-colors">
                                 <td class="py-3.5 px-4 font-mono text-stone-500">
                                     {{ \Carbon\Carbon::parse($notif->created_at)->format('M d, Y') }}
-                                    <span class="text-[11px] text-stone-500 block">{{ \Carbon\Carbon::parse($notif->created_at)->format('H:i:s') }}</span>
+                                    <span class="text-[12px] text-stone-500 block">{{ \Carbon\Carbon::parse($notif->created_at)->format('H:i:s') }}</span>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <strong class="text-stone-900 block">{{ $buyer->name ?? 'User #' . $notif->notifiable_id }}</strong>
-                                    <span class="text-stone-500 text-[11px]">{{ $buyer->email ?? 'buyer@nxtperson.com' }}</span>
+                                    <span class="text-stone-500 text-[12px]">{{ $buyer->email ?? 'buyer@nxtperson.com' }}</span>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <span class="font-bold text-stone-900">{{ $payload['crop_name'] ?? 'Produce' }}</span>
                                     <span class="text-stone-600">({{ $payload['variety'] ?? 'Variety' }})</span>
-                                    <span class="text-[11px] text-stone-500 block font-mono">Lot #{{ $payload['lot_number'] ?? 'N/A' }} • {{ $payload['district'] ?? 'Gujarat' }}</span>
+                                    <span class="text-[12px] text-stone-500 block font-mono">Lot #{{ $payload['lot_number'] ?? 'N/A' }} • {{ $payload['district'] ?? 'Gujarat' }}</span>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     @php
@@ -98,21 +98,21 @@
                                             default => 'bg-stone-100 text-stone-700 border-stone-300'
                                         };
                                     @endphp
-                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $gradeColor }}">
+                                    <span class="px-2 py-0.5 rounded-full text-[12px] font-bold border {{ $gradeColor }}">
                                         Grade {{ $grade }}
                                     </span>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <div class="font-bold text-stone-900">{{ number_format($payload['available_quantity_kg'] ?? 0, 1) }} kg</div>
-                                    <div class="text-[11px] text-emerald-800 font-semibold">₹{{ number_format($payload['buyer_sale_price_per_kg'] ?? 0, 2) }}/kg</div>
+                                    <div class="text-[12px] text-emerald-800 font-semibold">₹{{ number_format($payload['buyer_sale_price_per_kg'] ?? 0, 2) }}/kg</div>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     @if($notif->read_at)
-                                        <span class="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                                        <span class="inline-flex items-center gap-1 text-[12px] text-emerald-700 font-medium">
                                             <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span> Read {{ \Carbon\Carbon::parse($notif->read_at)->diffForHumans() }}
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center gap-1 text-[11px] text-amber-700 font-semibold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                                        <span class="inline-flex items-center gap-1 text-[12px] text-amber-700 font-semibold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
                                             ● Unread
                                         </span>
                                     @endif

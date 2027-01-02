@@ -18,7 +18,7 @@
                 <p class="text-emerald-100/90 text-xs sm:text-sm max-w-xl">
                     {{ __('messages.farmer_app.welcome_subtitle') }}
                 </p>
-                <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] sm:text-xs">
+                <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
                     <span class="bg-white/12 px-2.5 py-1 rounded-lg font-medium inline-flex items-center gap-1">
                         <x-icon name="map-pin" class="w-3.5 h-3.5 text-[#86efac]" />
                         <span>{{ $profile->village ?? '—' }}, {{ $profile->district ?? $user->district ?? 'Gujarat' }}</span>
@@ -46,11 +46,11 @@
                     $wIsSample = is_array($weather) ? !empty($weather['is_sample']) : !empty($weather->is_sample);
                 @endphp
                 <a href="{{ route('weather.index') }}" class="bg-[#0d3b20] hover:bg-[#0a2e19] border border-white/15 rounded-xl p-3.5 sm:p-4 min-w-[220px] transition-colors shrink-0 block">
-                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <div class="flex items-center justify-between gap-2 text-[12px]">
                         <span class="font-semibold text-emerald-200">{{ $wZone }}</span>
                         <span class="inline-flex items-center gap-1">
                             @if($wIsSample)
-                                <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 text-[9px] font-bold uppercase">Sample</span>
+                                <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 text-[12px] font-bold uppercase">Sample</span>
                             @endif
                             <span class="text-[#86efac] font-bold">{{ $wSpray }}</span>
                         </span>
@@ -59,10 +59,10 @@
                         <x-icon name="cloud-sun" class="w-7 h-7 text-[#86efac] shrink-0" />
                         <div>
                             <div class="text-xl font-extrabold tabular-nums leading-none">{{ $wTemp }}</div>
-                            <div class="text-[11px] text-emerald-100/85 mt-1">{{ $wCond }}</div>
+                            <div class="text-[12px] text-emerald-100/85 mt-1">{{ $wCond }}</div>
                         </div>
                     </div>
-                    <div class="mt-2.5 pt-2 border-t border-white/10 text-[10px] text-emerald-200 flex items-center justify-between tabular-nums">
+                    <div class="mt-2.5 pt-2 border-t border-white/10 text-[12px] text-emerald-200 flex items-center justify-between tabular-nums">
                         <span>Humidity: {{ $wHum }}</span>
                         <span class="font-semibold">Forecast →</span>
                     </div>
@@ -70,7 +70,7 @@
             @else
                 <a href="{{ route('weather.index') }}" class="bg-[#0d3b20] border border-white/15 rounded-xl p-3.5 min-w-[200px] text-xs text-emerald-100 hover:bg-[#0a2e19] transition-colors shrink-0 block">
                     <span class="font-bold text-white block">Weather Telemetry</span>
-                    <span class="text-[11px] text-emerald-200/80 block mt-0.5">Unavailable right now</span>
+                    <span class="text-[12px] text-emerald-200/80 block mt-0.5">Unavailable right now</span>
                 </a>
             @endif
         </div>
@@ -148,7 +148,7 @@
                     </div>
                     <div>
                         <span class="text-xs sm:text-sm font-bold text-slate-900 block leading-tight">{{ $crop->localized_name }}</span>
-                        <span class="text-[10px] text-slate-500 tabular-nums">{{ $crop->mandi_price ?: 'APMC Benchmark' }}</span>
+                        <span class="text-[12px] text-slate-500 tabular-nums">{{ $crop->mandi_price ?: 'APMC Benchmark' }}</span>
                     </div>
                 </a>
             @endforeach
@@ -177,9 +177,9 @@
                     <a href="{{ route('farmer.lots.show', $lot->id) }}" class="py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-[#fafcf7] px-2 -mx-2 rounded-lg transition-colors">
                         <div class="min-w-0">
                             <div class="text-sm font-bold text-[#0c365b] truncate">{{ $lot->variety }} <span class="text-xs font-normal text-slate-500">· {{ $lot->crop?->localized_name ?? ucfirst($lot->crop_slug) }}</span></div>
-                            <div class="text-[11px] text-slate-500 font-mono tabular-nums">{{ $lot->lot_number }} · {{ number_format((float) ($lot->available_quantity_kg ?? $lot->quantity_in_kg ?? 0), 1) }} kg</div>
+                            <div class="text-[12px] text-slate-500 font-mono tabular-nums">{{ $lot->lot_number }} · {{ number_format((float) ($lot->available_quantity_kg ?? $lot->quantity_in_kg ?? 0), 1) }} kg</div>
                         </div>
-                        <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#eaf4e8] text-[#14532d] border border-[#b6d1b0] capitalize shrink-0">
+                        <span class="px-2.5 py-0.5 rounded text-[12px] font-bold bg-[#eaf4e8] text-[#14532d] border border-[#b6d1b0] capitalize shrink-0">
                             {{ str_replace('_', ' ', (string) ($lot->status ?? 'active')) }}
                         </span>
                     </a>
@@ -213,23 +213,23 @@
                     @forelse($mandiPrices as $price)
                         <div class="py-3 flex items-center justify-between gap-3">
                             <div class="min-w-0">
-                                <div class="text-[10px] font-bold text-[#15803d] uppercase tracking-wider flex items-center gap-1.5">
+                                <div class="text-[12px] font-bold text-[#15803d] uppercase tracking-wider flex items-center gap-1.5">
                                     <span>{{ $price->yard_name }} · {{ $price->district }}</span>
                                     @if(!empty($price->is_sample))
-                                        <span class="px-1 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold uppercase">Sample</span>
+                                        <span class="px-1 py-0.5 rounded bg-amber-100 text-amber-800 text-[12px] font-bold uppercase">Sample</span>
                                     @endif
                                 </div>
                                 <div class="text-sm font-extrabold text-slate-900 truncate">{{ $price->commodity_name }}</div>
-                                <div class="text-[11px] text-slate-500 tabular-nums">Range: ₹{{ number_format((float) $price->min_price) }} – ₹{{ number_format((float) $price->max_price) }}</div>
+                                <div class="text-[12px] text-slate-500 tabular-nums">Range: ₹{{ number_format((float) $price->min_price) }} – ₹{{ number_format((float) $price->max_price) }}</div>
                             </div>
                             <div class="text-right shrink-0">
                                 <div class="text-base font-extrabold text-[#14532d] tabular-nums">₹{{ number_format((float) $price->modal_price) }}</div>
                                 @if(!empty($price->trend_percentage))
-                                    <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded tabular-nums {{ str_starts_with((string) $price->trend_percentage, '+') ? 'bg-[#eaf4e8] text-[#14532d]' : 'bg-rose-100 text-rose-800' }}">
+                                    <span class="inline-block text-[12px] font-bold px-1.5 py-0.5 rounded tabular-nums {{ str_starts_with((string) $price->trend_percentage, '+') ? 'bg-[#eaf4e8] text-[#14532d]' : 'bg-rose-100 text-rose-800' }}">
                                         {{ $price->trend_percentage }}
                                     </span>
                                 @else
-                                    <span class="text-[10px] text-slate-500">—</span>
+                                    <span class="text-[12px] text-slate-500">—</span>
                                 @endif
                             </div>
                         </div>
@@ -244,7 +244,7 @@
                     <h2 class="text-sm sm:text-base font-extrabold text-[#14532d] flex items-center gap-2">
                         <x-icon name="tractor" class="w-4 h-4 text-[#15803d]" />
                         <span>Enrolled Farm Plots ({{ $plots->count() }})</span>
-                        <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold uppercase">Sample</span>
+                        <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[12px] font-bold uppercase">Sample</span>
                     </h2>
                     <a href="{{ route('farmer.my-farm') }}" class="text-xs font-bold text-[#14532d] hover:underline">View Farm →</a>
                 </div>
@@ -258,10 +258,10 @@
                                 </div>
                                 <div class="min-w-0">
                                     <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">{{ $plot->farm_name }}</h3>
-                                    <p class="text-[11px] text-slate-500 truncate">{{ $plot->crop_name }} · {{ (float) $plot->area_acres }} Acres{{ $plot->crop_stage ? " ({$plot->crop_stage})" : '' }}</p>
+                                    <p class="text-[12px] text-slate-500 truncate">{{ $plot->crop_name }} · {{ (float) $plot->area_acres }} Acres{{ $plot->crop_stage ? " ({$plot->crop_stage})" : '' }}</p>
                                 </div>
                             </div>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#eaf4e8] text-[#14532d] shrink-0">{{ $plot->health_status }}</span>
+                            <span class="text-[12px] font-bold px-2 py-0.5 rounded bg-[#eaf4e8] text-[#14532d] shrink-0">{{ $plot->health_status }}</span>
                         </article>
                     @empty
                         <p class="col-span-full py-4 text-center text-xs text-slate-500">No farm plots enrolled yet.</p>
@@ -284,14 +284,14 @@
                 <div class="divide-y divide-[#d4e4d0] border-y border-[#d4e4d0]">
                     @forelse($recentDiscussions->take(3) as $post)
                         <article class="py-3 space-y-1.5">
-                            <div class="flex items-center justify-between gap-2 text-[11px]">
+                            <div class="flex items-center justify-between gap-2 text-[12px]">
                                 <span class="font-bold text-slate-800 truncate">{{ $post->user->name ?? 'Kisan Member' }}</span>
                                 <span class="text-slate-500 shrink-0">{{ $post->created_at->diffForHumans() }}</span>
                             </div>
                             <a href="{{ route('farmer.charcha.show', $post) }}" class="block text-xs sm:text-sm font-bold text-[#0c365b] hover:text-[#15803d] line-clamp-2">
                                 {{ $post->title ?: $post->content }}
                             </a>
-                            <div class="flex items-center gap-4 text-[11px] text-slate-500 tabular-nums">
+                            <div class="flex items-center gap-4 text-[12px] text-slate-500 tabular-nums">
                                 <span class="inline-flex items-center gap-1"><x-icon name="star" class="w-3.5 h-3.5 text-amber-700" />{{ $post->likes_count }} {{ __('messages.farmer_app.like') }}</span>
                                 <span class="inline-flex items-center gap-1"><x-icon name="chat" class="w-3.5 h-3.5" />{{ $post->comments_count }} {{ __('messages.farmer_app.comment') }}</span>
                             </div>
@@ -312,10 +312,10 @@
                         <article class="border border-[#d4e4d0] rounded-lg p-3 flex flex-col justify-between bg-[#fafcf7]">
                             <div>
                                 @if($product->brand_name)
-                                <span class="text-[9px] font-bold text-[#14532d] uppercase tracking-wider bg-[#eaf4e8] px-1.5 py-0.5 rounded">{{ $product->brand_name }}</span>
+                                <span class="text-[12px] font-bold text-[#14532d] uppercase tracking-wider bg-[#eaf4e8] px-1.5 py-0.5 rounded">{{ $product->brand_name }}</span>
                                 @endif
                                 <h3 class="text-xs font-bold text-slate-900 mt-1 line-clamp-2">{{ $product->name }}</h3>
-                                <div class="text-[10px] text-slate-500 mt-0.5">{{ $product->package_size ?? '1 Unit' }}</div>
+                                <div class="text-[12px] text-slate-500 mt-0.5">{{ $product->package_size ?? '1 Unit' }}</div>
                             </div>
                             <div class="mt-3 pt-2 border-t border-[#d4e4d0] flex items-center justify-between gap-2">
                                 @if($product->hasAuthoritativePrice())
@@ -325,8 +325,8 @@
                                         <button type="submit" aria-label="Add {{ $product->name }} to cart" class="min-w-[34px] min-h-[34px] px-2 rounded-lg bg-[#14532d] text-white hover:bg-[#0d3b20] text-xs font-bold cursor-pointer">+</button>
                                     </form>
                                 @else
-                                    <span class="text-[11px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
-                                    <a href="{{ route('contact.index', ['product' => $product->name]) }}" class="px-2 py-1 rounded-lg bg-stone-100 text-slate-800 hover:bg-stone-200 text-[10px] font-bold">{{ __('messages.farmer_app.product_enquiry') }}</a>
+                                    <span class="text-[12px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
+                                    <a href="{{ route('contact.index', ['product' => $product->name]) }}" class="px-2 py-1 rounded-lg bg-stone-100 text-slate-800 hover:bg-stone-200 text-[12px] font-bold">{{ __('messages.farmer_app.product_enquiry') }}</a>
                                 @endif
                             </div>
                         </article>
@@ -346,10 +346,10 @@
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">{{ $store->business_name }}</h3>
                                     @if($isFarmerDemo)
-                                        <span class="text-[9px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">Demo Partner</span>
+                                        <span class="text-[12px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">Demo Partner</span>
                                     @endif
                                 </div>
-                                <p class="text-[11px] text-slate-500 mt-0.5 truncate">{{ $store->address }}</p>
+                                <p class="text-[12px] text-slate-500 mt-0.5 truncate">{{ $store->address }}</p>
                             </div>
                             <a href="{{ route('farmer.shop.store', $store) }}" class="shrink-0 px-3 py-1.5 rounded-lg bg-[#eaf4e8] hover:bg-[#d4e4d0] text-[#14532d] text-xs font-bold transition-colors">
                                 {{ __('messages.farmer_app.view_store') }}

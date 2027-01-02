@@ -5,7 +5,7 @@
 @section('sidebar-context')
     @if($organization)
         <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $organization->name }}">{{ $organization->name }}</p>
-        <p class="text-[10.5px] text-slate-500 truncate">Gate &amp; Yard Operations</p>
+        <p class="text-[12px] text-slate-500 truncate">Gate &amp; Yard Operations</p>
     @endif
 @endsection
 
@@ -41,34 +41,34 @@
     {{-- 6-Stage Live Pipeline Strip --}}
     <section aria-label="Gate pipeline metrics" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div class="bg-white rounded-xl border border-[#e3e5e8] p-3.5">
-            <span class="text-[10.5px] uppercase tracking-wider text-slate-500 font-bold block">Entries Today</span>
+            <span class="text-[12px] uppercase tracking-wider text-slate-500 font-bold block">Entries Today</span>
             <span class="text-2xl font-extrabold text-[#0c365b] tabular-nums mt-0.5 block">{{ number_format($stats['entries_today']) }}</span>
-            <span class="text-[10.5px] text-slate-500 tabular-nums">Total: {{ number_format($stats['total_entries']) }}</span>
+            <span class="text-[12px] text-slate-500 tabular-nums">Total: {{ number_format($stats['total_entries']) }}</span>
         </div>
         <div class="bg-white rounded-xl border border-[#e3e5e8] p-3.5">
-            <span class="text-[10.5px] uppercase tracking-wider text-sky-700 font-bold block">Vehicles Inside</span>
+            <span class="text-[12px] uppercase tracking-wider text-sky-700 font-bold block">Vehicles Inside</span>
             <span class="text-2xl font-extrabold text-sky-800 tabular-nums mt-0.5 block">{{ number_format($stats['vehicles_inside']) }}</span>
-            <span class="text-[10.5px] text-slate-500">Active on yard</span>
+            <span class="text-[12px] text-slate-500">Active on yard</span>
         </div>
         <div class="bg-white rounded-xl border border-[#e3e5e8] p-3.5">
-            <span class="text-[10.5px] uppercase tracking-wider text-amber-700 font-bold block">Needs Weighment</span>
+            <span class="text-[12px] uppercase tracking-wider text-amber-700 font-bold block">Needs Weighment</span>
             <span class="text-2xl font-extrabold text-amber-800 tabular-nums mt-0.5 block">{{ number_format($stats['awaiting_weightment']) }}</span>
-            <span class="text-[10.5px] text-slate-500">At weighbridge</span>
+            <span class="text-[12px] text-slate-500">At weighbridge</span>
         </div>
         <div class="bg-white rounded-xl border border-[#e3e5e8] p-3.5">
-            <span class="text-[10.5px] uppercase tracking-wider text-amber-800 font-bold block">Needs Approval</span>
+            <span class="text-[12px] uppercase tracking-wider text-amber-800 font-bold block">Needs Approval</span>
             <span class="text-2xl font-extrabold text-amber-900 tabular-nums mt-0.5 block">{{ number_format($stats['awaiting_approval']) }}</span>
-            <span class="text-[10.5px] text-slate-500">Lab tests done</span>
+            <span class="text-[12px] text-slate-500">Lab tests done</span>
         </div>
         <div class="bg-white rounded-xl border border-[#e3e5e8] p-3.5">
-            <span class="text-[10.5px] uppercase tracking-wider text-[#15803d] font-bold block">Accepted</span>
+            <span class="text-[12px] uppercase tracking-wider text-[#15803d] font-bold block">Accepted</span>
             <span class="text-2xl font-extrabold text-[#14532d] tabular-nums mt-0.5 block">{{ number_format($stats['accepted_deliveries']) }}</span>
-            <span class="text-[10.5px] text-slate-500 tabular-nums">Rejected: {{ number_format($stats['rejected_deliveries']) }}</span>
+            <span class="text-[12px] text-slate-500 tabular-nums">Rejected: {{ number_format($stats['rejected_deliveries']) }}</span>
         </div>
         <div class="bg-white rounded-xl border border-[#e3e5e8] p-3.5">
-            <span class="text-[10.5px] uppercase tracking-wider text-teal-700 font-bold block">Awaiting Exit</span>
+            <span class="text-[12px] uppercase tracking-wider text-teal-700 font-bold block">Awaiting Exit</span>
             <span class="text-2xl font-extrabold text-teal-800 tabular-nums mt-0.5 block">{{ number_format($stats['awaiting_exit']) }}</span>
-            <span class="text-[10.5px] text-slate-500">Pending gate pass</span>
+            <span class="text-[12px] text-slate-500">Pending gate pass</span>
         </div>
     </section>
 
@@ -140,7 +140,7 @@
         <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <caption class="sr-only">FPO gate entries and weighment register</caption>
-                <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[10px] tracking-wider font-bold border-b border-[#e3e5e8]">
+                <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[12px] tracking-wider font-bold border-b border-[#e3e5e8]">
                     <tr>
                         <th scope="col" class="py-3 px-4">Entry Ref</th>
                         <th scope="col" class="py-3 px-4">Date &amp; Time</th>
@@ -158,40 +158,40 @@
                         <tr class="hover:bg-[#f6f7f9] transition-colors">
                             <td class="py-3 px-4 font-mono font-bold text-[#14532d]">
                                 <a href="{{ route('fpo.gate-entries.show', $entry->id) }}" class="hover:underline">{{ $entry->entry_number }}</a>
-                                <span class="block text-[10px] font-sans font-normal text-slate-500">{{ $entry->gate_point }}</span>
+                                <span class="block text-[12px] font-sans font-normal text-slate-500">{{ $entry->gate_point }}</span>
                             </td>
                             <td class="py-3 px-4 text-slate-700 tabular-nums whitespace-nowrap">
                                 <div>{{ $entry->entry_date_time->format('d M Y') }}</div>
-                                <div class="text-[10px] text-slate-500">{{ $entry->entry_date_time->format('H:i A') }}</div>
+                                <div class="text-[12px] text-slate-500">{{ $entry->entry_date_time->format('H:i A') }}</div>
                             </td>
                             <td class="py-3 px-4">
                                 <div class="font-semibold text-slate-900">{{ $entry->delivering_party_name }}</div>
-                                <div class="text-[10px] text-slate-500 capitalize">{{ str_replace('_', ' ', $entry->delivering_party_type) }}</div>
+                                <div class="text-[12px] text-slate-500 capitalize">{{ str_replace('_', ' ', $entry->delivering_party_type) }}</div>
                             </td>
                             <td class="py-3 px-4">
                                 @if($entry->vehicle_number)
-                                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[11px] border border-slate-200">{{ $entry->vehicle_number }}</span>
+                                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[12px] border border-slate-200">{{ $entry->vehicle_number }}</span>
                                 @else
                                     <span class="text-slate-500 italic">Walk-in</span>
                                 @endif
                             </td>
                             <td class="py-3 px-4 font-medium text-slate-800">
                                 <div>{{ $entry->crop_name }}</div>
-                                @if($entry->variety)<div class="text-[10px] text-slate-500">{{ $entry->variety }}</div>@endif
+                                @if($entry->variety)<div class="text-[12px] text-slate-500">{{ $entry->variety }}</div>@endif
                             </td>
                             <td class="py-3 px-4 text-right font-mono tabular-nums text-slate-700">{{ number_format((float)$entry->declared_quantity, 1) }} {{ $entry->declared_unit }}</td>
                             <td class="py-3 px-4 text-right font-mono tabular-nums">
                                 @if($entry->acceptedWeightment)
                                     <span class="text-[#0c365b] font-bold">{{ number_format((float)$entry->acceptedWeightment->net_weight, 1) }} {{ $entry->acceptedWeightment->unit }}</span>
                                     @if($entry->acceptedWeightment->discrepancy_flag)
-                                        <span class="block text-[10px] text-rose-700 font-sans font-bold">Discrepancy</span>
+                                        <span class="block text-[12px] text-rose-700 font-sans font-bold">Discrepancy</span>
                                     @endif
                                 @else
                                     <span class="text-slate-500 italic">Pending</span>
                                 @endif
                             </td>
                             <td class="py-3 px-4">
-                                <span class="px-2 py-0.5 rounded text-[10.5px] font-bold border {{ $entry->getStatusBadgeClass() }}">
+                                <span class="px-2 py-0.5 rounded text-[12px] font-bold border {{ $entry->getStatusBadgeClass() }}">
                                     {{ $entry->getStatusLabel() }}
                                 </span>
                             </td>
@@ -221,15 +221,15 @@
                         <div>
                             <a href="{{ route('fpo.gate-entries.show', $entry->id) }}" class="font-mono text-xs font-bold text-[#14532d] hover:underline">{{ $entry->entry_number }}</a>
                             <h3 class="text-sm font-bold text-slate-900">{{ $entry->delivering_party_name }}</h3>
-                            <p class="text-[11px] text-slate-500">{{ $entry->crop_name }} · {{ $entry->entry_date_time->format('d M Y, H:i') }}</p>
+                            <p class="text-[12px] text-slate-500">{{ $entry->crop_name }} · {{ $entry->entry_date_time->format('d M Y, H:i') }}</p>
                         </div>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold border shrink-0 {{ $entry->getStatusBadgeClass() }}">
+                        <span class="px-2 py-0.5 rounded text-[12px] font-bold border shrink-0 {{ $entry->getStatusBadgeClass() }}">
                             {{ $entry->getStatusLabel() }}
                         </span>
                     </div>
                     <dl class="grid grid-cols-2 gap-2 text-xs bg-[#f8f9fb] rounded-lg p-2.5 border border-[#e3e5e8]">
-                        <div><dt class="text-[10px] text-slate-500">Declared</dt><dd class="font-mono font-bold tabular-nums">{{ number_format((float)$entry->declared_quantity, 1) }} {{ $entry->declared_unit }}</dd></div>
-                        <div><dt class="text-[10px] text-slate-500">Measured Net</dt><dd class="font-mono font-bold tabular-nums text-[#0c365b]">{{ $entry->acceptedWeightment ? number_format((float)$entry->acceptedWeightment->net_weight, 1).' '.$entry->acceptedWeightment->unit : 'Pending' }}</dd></div>
+                        <div><dt class="text-[12px] text-slate-500">Declared</dt><dd class="font-mono font-bold tabular-nums">{{ number_format((float)$entry->declared_quantity, 1) }} {{ $entry->declared_unit }}</dd></div>
+                        <div><dt class="text-[12px] text-slate-500">Measured Net</dt><dd class="font-mono font-bold tabular-nums text-[#0c365b]">{{ $entry->acceptedWeightment ? number_format((float)$entry->acceptedWeightment->net_weight, 1).' '.$entry->acceptedWeightment->unit : 'Pending' }}</dd></div>
                     </dl>
                     <div class="flex items-center justify-end gap-3 text-xs font-bold">
                         <a href="{{ route('fpo.reports.show', $entry->id) }}" class="text-slate-600 hover:underline">Report</a>

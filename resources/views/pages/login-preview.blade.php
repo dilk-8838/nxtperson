@@ -11,7 +11,6 @@
                 <img src="{{ asset('images/generated/hero-collaboration.webp') }}" alt="" width="1344" height="756" loading="eager" decoding="async" class="absolute inset-0 w-full h-full object-cover object-center opacity-35" aria-hidden="true">
                 <div class="absolute inset-0 bg-gradient-to-t from-[#071f37] via-[#071f37]/75 to-[#0c365b]/60" aria-hidden="true"></div>
                 <div class="relative z-10">
-                    <span class="inline-block px-3 py-1 rounded-full bg-[#00875a]/30 border border-[#00875a]/60 text-[#dcfce7] text-[11px] font-bold uppercase tracking-wider">{{ __('pages.login.panel_badge') }}</span>
                     <h2 class="text-2xl font-extrabold text-white mt-4 leading-snug">{{ __('pages.login.panel_heading') }}</h2>
                     <p class="text-sm text-slate-200/90 mt-3 leading-relaxed">{{ __('pages.login.panel_desc') }}</p>
                 </div>
@@ -117,12 +116,12 @@
                         <label class="block text-xs font-semibold text-stone-700 uppercase tracking-wider">
                             Simulated Demonstration OTP
                         </label>
-                        <span class="text-[11px] text-emerald-700 font-semibold">Demo Code: 123456</span>
+                        <span class="text-[12px] text-emerald-700 font-semibold">Demo Code: 123456</span>
                     </div>
                     <input aria-label="Simulated Demonstration OTP" type="text" name="otp" value="123456" maxlength="6" class="w-full rounded-xl border border-stone-300 bg-stone-50 py-2.5 px-4 text-center text-lg font-mono font-bold tracking-widest text-emerald-900 focus:bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-hidden" placeholder="123456">
                 </div>
 
-                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
                     <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span>
                     <span>Verify Simulated OTP & Access Farmer Portal</span>
                 </button>
@@ -169,7 +168,7 @@
 
                 @if(!empty(config('app.preview_admin_key')) && !session('preview_admin_authorized'))
                 <details class="mt-4 pt-3 border-t border-stone-200 text-left">
-                    <summary class="text-[11px] font-semibold text-stone-500 cursor-pointer hover:text-stone-700">
+                    <summary class="text-[12px] font-semibold text-stone-500 cursor-pointer hover:text-stone-700">
                         Authorized Demonstrator Access (Unlock Admin Persona)
                     </summary>
                     <form action="{{ route('demo.admin-unlock') }}" method="POST" class="mt-2.5 flex gap-2">

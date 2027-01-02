@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Produce Procurement</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Quality &amp; Inventory Hub</p>
+    <p class="text-[12px] text-slate-500 truncate">Quality &amp; Inventory Hub</p>
 @endsection
 
 @section('dashboard-content')
@@ -35,7 +35,7 @@
                 <div class="text-2xl sm:text-3xl font-black text-amber-700 mt-1">
                     {{ $stats['pending_review_count'] }}
                 </div>
-                <span class="text-[11px] text-stone-500 mt-1 block">Requires agronomist audit</span>
+                <span class="text-[12px] text-stone-500 mt-1 block">Requires agronomist audit</span>
             </div>
 
             <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-2xs">
@@ -43,7 +43,7 @@
                 <div class="text-2xl sm:text-3xl font-black text-blue-700 mt-1">
                     {{ $stats['approved_for_procurement_count'] }}
                 </div>
-                <span class="text-[11px] text-stone-500 mt-1 block">Price approved, ready for confirmation</span>
+                <span class="text-[12px] text-stone-500 mt-1 block">Price approved, ready for confirmation</span>
             </div>
 
             <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-2xs">
@@ -51,7 +51,7 @@
                 <div class="text-2xl sm:text-3xl font-black text-teal-700 mt-1">
                     {{ $stats['purchase_confirmed_count'] }}
                 </div>
-                <span class="text-[11px] text-stone-500 mt-1 block">Ready for stock publication</span>
+                <span class="text-[12px] text-stone-500 mt-1 block">Ready for stock publication</span>
             </div>
 
             <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-2xs">
@@ -59,7 +59,7 @@
                 <div class="text-2xl sm:text-3xl font-black text-emerald-700 mt-1">
                     {{ number_format((float)($stats['total_stock_kg'] / 1000), 1) }} <span class="text-base font-normal text-stone-500">Tonnes</span>
                 </div>
-                <span class="text-[11px] text-emerald-800 font-medium mt-1 block">Active on Buyer Marketplace</span>
+                <span class="text-[12px] text-emerald-800 font-medium mt-1 block">Active on Buyer Marketplace</span>
             </div>
         </div>
 
@@ -96,7 +96,7 @@
             <!-- Table -->
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-stone-100/70 text-stone-600 uppercase tracking-wider text-[10px] font-bold border-b border-stone-200">
+                    <thead class="bg-stone-100/70 text-stone-600 uppercase tracking-wider text-[12px] font-bold border-b border-stone-200">
                         <tr>
                             <th class="py-3 px-4">Lot & Crop</th>
                             <th class="py-3 px-4">Farmer Details</th>
@@ -124,7 +124,7 @@
                                             <strong class="font-extrabold text-stone-900 block text-xs">
                                                 {{ $lot->variety }}
                                             </strong>
-                                            <span class="text-[11px] text-stone-500 font-mono">{{ $lot->lot_number }}</span>
+                                            <span class="text-[12px] text-stone-500 font-mono">{{ $lot->lot_number }}</span>
                                         </div>
                                     </div>
                                 </td>
@@ -132,23 +132,23 @@
                                 <!-- Farmer Details -->
                                 <td class="py-3.5 px-4">
                                     <strong class="font-bold text-stone-900 block">{{ $lot->farmer->name ?? 'Demo Farmer' }}</strong>
-                                    <span class="text-[11px] text-stone-500">{{ $lot->farmer->phone ?? 'N/A' }} • {{ $lot->district }}</span>
+                                    <span class="text-[12px] text-stone-500">{{ $lot->farmer->phone ?? 'N/A' }} • {{ $lot->district }}</span>
                                 </td>
 
                                 <!-- Declared Quantity -->
                                 <td class="py-3.5 px-4 font-medium text-stone-800">
                                     <strong>{{ number_format((float)$lot->quantity, 1) }} {{ ucfirst($lot->unit) }}</strong>
-                                    <span class="text-[11px] text-stone-500 block">({{ number_format((float)$lot->quantity_in_kg, 1) }} kg)</span>
+                                    <span class="text-[12px] text-stone-500 block">({{ number_format((float)$lot->quantity_in_kg, 1) }} kg)</span>
                                 </td>
 
                                 <!-- Grade -->
                                 <td class="py-3.5 px-4">
                                     @if($lot->approved_grade)
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-black {{ $lot->getGradeBadgeClass() }}">
+                                        <span class="px-2 py-0.5 rounded text-[12px] font-black {{ $lot->getGradeBadgeClass() }}">
                                             Grade {{ $lot->approved_grade }}
                                         </span>
                                     @else
-                                        <span class="text-stone-500 italic text-[11px]">Pending</span>
+                                        <span class="text-stone-500 italic text-[12px]">Pending</span>
                                     @endif
                                 </td>
 
@@ -157,16 +157,16 @@
                                     @if($lot->approved_procurement_price_per_kg)
                                         <strong class="text-emerald-800 font-black">₹{{ number_format((float)$lot->approved_procurement_price_per_kg, 2) }}/kg</strong>
                                         @if($lot->buyer_sale_price_per_kg)
-                                            <span class="text-[10px] text-stone-500 block">Sale: ₹{{ number_format((float)$lot->buyer_sale_price_per_kg, 2) }}/kg</span>
+                                            <span class="text-[12px] text-stone-500 block">Sale: ₹{{ number_format((float)$lot->buyer_sale_price_per_kg, 2) }}/kg</span>
                                         @endif
                                     @else
-                                        <span class="text-stone-500 text-[11px]">Unapproved</span>
+                                        <span class="text-stone-500 text-[12px]">Unapproved</span>
                                     @endif
                                 </td>
 
                                 <!-- Status -->
                                 <td class="py-3.5 px-4">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $lot->getStatusBadgeClass() }}">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold border {{ $lot->getStatusBadgeClass() }}">
                                         {{ $lot->getStatusLabel() }}
                                     </span>
                                 </td>

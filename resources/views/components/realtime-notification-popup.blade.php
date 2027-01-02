@@ -6,16 +6,16 @@
 
 <!-- Floating Live Real-Time Multi-Role Notification Toast -->
 <div id="realtime-toast" 
-     class="fixed bottom-5 right-5 z-50 max-w-md w-[calc(100vw-2.5rem)] sm:w-full bg-white rounded-2xl shadow-2xl border-2 border-[#00875a] p-4 transform translate-y-32 opacity-0 pointer-events-none transition-all duration-300 ease-out"
+     class="fixed bottom-5 right-5 z-50 max-w-md w-[calc(100vw-2.5rem)] sm:w-full bg-white rounded-2xl shadow-2xl border-2 border-[#00875a] p-4 transform translate-y-32 opacity-0 pointer-events-none transition duration-300 ease-out"
      role="alert" 
      aria-live="assertive">
     
     <div class="flex items-start gap-3">
         <!-- Thumbnail / Icon Container -->
         <div id="toast-icon-wrapper" class="relative shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-stone-100 border border-stone-200 flex items-center justify-center text-2xl">
-            <img id="toast-produce-img" src="" alt="Produce Photo" class="hidden w-full h-full object-cover">
+            <img id="toast-produce-img" alt="Produce Photo" class="hidden w-full h-full object-cover">
             <span id="toast-fallback-icon" class="flex items-center justify-center"><x-icon name="bell" class="w-7 h-7 text-emerald-700" /></span>
-            <span id="toast-grade-badge" class="hidden absolute bottom-0 inset-x-0 text-center text-[9px] font-bold py-0.5 text-white bg-emerald-700 uppercase tracking-wider">
+            <span id="toast-grade-badge" class="hidden absolute bottom-0 inset-x-0 text-center text-[12px] font-bold py-0.5 text-white bg-emerald-700 uppercase tracking-wider">
                 Good
             </span>
         </div>
@@ -23,7 +23,7 @@
         <!-- Content Area -->
         <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between gap-1 mb-1">
-                <span id="toast-tag" class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                <span id="toast-tag" class="inline-flex items-center gap-1 text-[12px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
                     <span id="toast-tag-text">New Live Alert</span>
                 </span>
@@ -32,30 +32,30 @@
                 </button>
             </div>
 
-            <h4 id="toast-title" class="text-sm font-bold text-stone-900 truncate">
+            <p id="toast-title" class="text-sm font-bold text-stone-900 truncate">
                 Notification Title
-            </h4>
+            </p>
             
             <p id="toast-desc" class="text-xs text-stone-600 line-clamp-2 mt-0.5 leading-relaxed">
-                Notification description details...
+                Notification description details…
             </p>
 
             <!-- Pricing & Quantity Badges (shown for produce stock / reservations) -->
             <div id="toast-meta-badges" class="hidden flex-wrap items-center gap-2 mt-2 text-xs">
-                <div id="toast-quantity-badge" class="bg-stone-100 px-2 py-0.5 rounded-md font-semibold text-stone-800 text-[11px] inline-flex items-center gap-1">
+                <div id="toast-quantity-badge" class="bg-stone-100 px-2 py-0.5 rounded-md font-semibold text-stone-800 text-[12px] inline-flex items-center gap-1">
                     <x-icon name="box" class="w-3.5 h-3.5 text-stone-500" /> <span id="toast-quantity">0 kg</span>
                 </div>
-                <div id="toast-price-badge" class="bg-emerald-50 text-emerald-900 px-2 py-0.5 rounded-md font-bold border border-emerald-200 text-[11px] inline-flex items-center gap-1">
+                <div id="toast-price-badge" class="bg-emerald-50 text-emerald-900 px-2 py-0.5 rounded-md font-bold border border-emerald-200 text-[12px] inline-flex items-center gap-1">
                     <x-icon name="tag" class="w-3.5 h-3.5 text-emerald-700" /> ₹<span id="toast-price">0</span>/kg
                 </div>
-                <div id="toast-district-badge" class="text-[11px] text-stone-500 font-medium inline-flex items-center gap-1">
+                <div id="toast-district-badge" class="text-[12px] text-stone-500 font-medium inline-flex items-center gap-1">
                     <x-icon name="map-pin" class="w-3.5 h-3.5 text-stone-500" /> <span id="toast-district">Gujarat</span>
                 </div>
             </div>
 
             <!-- Action Button -->
             <div class="mt-3 flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
-                <span id="toast-action-subtext" class="text-[10px] text-stone-500 font-medium">Click to review update</span>
+                <span id="toast-action-subtext" class="text-[12px] text-stone-500 font-medium">Click to review update</span>
                 <a id="toast-view-link" href="#" class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0c365b] hover:bg-[#071f37] text-white rounded-lg text-xs font-bold shadow-xs transition-colors">
                     <span id="toast-view-text">View Details</span>
                     <span>→</span>
@@ -223,7 +223,7 @@
                 let unreadIndicator = notif.is_read ? '' : '<span class="unread-dot w-2 h-2 rounded-full bg-[#00875a] shrink-0 mt-1"></span>';
 
                 let markReadButton = notif.is_read ? '' : `
-                    <button type="button" class="item-mark-read-btn text-[10px] text-slate-500 hover:text-slate-700 p-0.5 rounded cursor-pointer" title="Mark read" data-id="${escapeHtml(String(notif.id ?? ''))}">
+                    <button type="button" class="item-mark-read-btn text-[12px] text-slate-500 hover:text-slate-700 p-0.5 rounded cursor-pointer" title="Mark read" data-id="${escapeHtml(String(notif.id ?? ''))}">
                         <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     </button>
                 `;
@@ -240,10 +240,10 @@
                                 ${markReadButton}
                             </div>
                         </div>
-                        <p class="text-[11px] text-slate-600 line-clamp-2 mt-0.5 leading-snug">
+                        <p class="text-[12px] text-slate-600 line-clamp-2 mt-0.5 leading-snug">
                             ${escapeHtml(notif.message)}
                         </p>
-                        <span class="text-[10px] text-slate-500 mt-1 block font-mono">
+                        <span class="text-[12px] text-slate-500 mt-1 block font-mono">
                             ${escapeHtml(notif.time_ago || '')}
                         </span>
                     </div>
@@ -306,7 +306,7 @@
             if (notif.grade) {
                 toastGrade.textContent = notif.grade;
                 toastGrade.classList.remove('hidden');
-                toastGrade.className = 'absolute bottom-0 inset-x-0 text-center text-[9px] font-bold py-0.5 text-white uppercase tracking-wider ' +
+                toastGrade.className = 'absolute bottom-0 inset-x-0 text-center text-[12px] font-bold py-0.5 text-white uppercase tracking-wider ' +
                     (notif.grade === 'Good' ? 'bg-emerald-600' : (notif.grade === 'Intermediate' ? 'bg-amber-600' : 'bg-red-600'));
             } else {
                 toastGrade.classList.add('hidden');

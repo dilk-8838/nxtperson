@@ -136,3 +136,10 @@
   5. Distributor verification migration (`2026_12_23_000001`) rollout on dev/review DBs (`OBS-001`).
   6. Remaining non-CA owner items: `pending`/`rejected` supplier/FPO recovery eligibility, `pending` users on open RFQs, demo routes unregistered vs 403 in prod, Hindi/Gujarati native review.
 - **Consolidated Reports:** `TASK-K27B-REPORT.md`, `MASTER-BATCH-3-K23-K27.md`, `MASTER-BATCH-2-K20-K22.md`, `MASTER-BATCH-1-K17-K19.md`, `PROJECT-METRICS-VERIFIED.md`, `TASK-K16B-REPORT.md`.
+## 2 January 2027: K38 follow-ups and K39
+
+- K38-BARS, K38-FOOTER, K38-LOGOS: shared section bar on twelve pages, registered office (Anand) in the footer, Zoho and GSFC logos.
+- K39-AGRITECH: farming-first look in `frontend-agritech/`, not switched on. Its README explains how to open it beside the normal website.
+- K39-POLISH: both looks reviewed with a design and accessibility toolkit. No text under 12 px, labels that repeated the heading removed, skip link, correct heading order, larger tap areas, logged-in admin menu no longer overlaps at 1280 px, lighter pictures and logos.
+- Kept on purpose: status labels (draft, demonstration, roadmap dates) and the Technology / Agritech / Packaging names on the About page (client feedback K4).
+

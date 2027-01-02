@@ -25,10 +25,6 @@
         <div class="agri-container relative">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div class="lg:col-span-6 space-y-5 theme-fade-up">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#102a56] text-[#bfdbfe] border border-[#06b6d4]/40 text-xs font-bold uppercase tracking-wider">
-                        <x-icon name="code" class="w-4 h-4 text-[#06b6d4]" />
-                        <span>{{ __('pages.it_technology.badge') }}</span>
-                    </div>
 
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.14]">
                         {{ __('messages.pages_public.it_h1_1') }}
@@ -75,9 +71,6 @@
     <section id="services" class="py-14 sm:py-16 bg-[#eff6ff]/70 border-b border-[#d8e4f5]">
         <div class="agri-container">
             <div class="max-w-3xl mb-10">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#102a56] bg-white border border-[#b6cceb] px-3 py-1 rounded-full">
-                    {{ __('pages.it_technology.cap_badge') }}
-                </span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-[#102a56] tracking-tight mt-3">
                     {{ __('pages.it_technology.cap_heading') }}
                 </h2>
@@ -155,9 +148,6 @@
         <div class="agri-container">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div class="max-w-2xl">
-                    <span class="text-xs font-bold uppercase tracking-wider text-blue-900 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
-                        {{ __('pages.it_technology.prod_badge') }}
-                    </span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight mt-3">
                         {{ __('pages.it_technology.prod_heading') }}
                     </h2>

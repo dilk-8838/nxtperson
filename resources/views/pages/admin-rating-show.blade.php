@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Review #{{ $rating->id }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ ucfirst(str_replace('_', ' ', $rating->status)) }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ ucfirst(str_replace('_', ' ', $rating->status)) }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -30,7 +30,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <!-- Reviewer Info -->
             <div class="bg-white p-5 rounded-3xl border border-stone-200/90 shadow-xs space-y-2">
-                <span class="text-[10px] uppercase font-bold text-stone-500 tracking-wider block">Reviewing Party</span>
+                <span class="text-[12px] uppercase font-bold text-stone-500 tracking-wider block">Reviewing Party</span>
                 <div class="font-extrabold text-stone-900 text-base">{{ $rating->reviewer?->name ?? 'Verified Buyer' }}</div>
                 <div class="text-xs text-stone-500">Role: <strong class="capitalize text-stone-700">{{ $rating->reviewer?->role }}</strong></div>
                 <div class="text-xs text-stone-500">Contact: {{ $rating->reviewer?->phone ?? '—' }} &bull; {{ $rating->reviewer?->district }}</div>
@@ -38,15 +38,15 @@
 
             <!-- Target Entity Info -->
             <div class="bg-white p-5 rounded-3xl border border-stone-200/90 shadow-xs space-y-2">
-                <span class="text-[10px] uppercase font-bold text-stone-500 tracking-wider block">Target Entity Being Rated</span>
+                <span class="text-[12px] uppercase font-bold text-stone-500 tracking-wider block">Target Entity Being Rated</span>
                 <div class="font-extrabold text-stone-900 text-base">{{ $rating->getTargetDisplayName() }}</div>
                 <div class="text-xs text-stone-500">Category: <strong class="capitalize text-stone-700">{{ str_replace('_', ' ', $rating->getTargetEntityCategory()) }}</strong></div>
-                <div class="text-xs text-stone-500">Type: <span class="font-mono text-[11px]">{{ class_basename($rating->target_type) }} #{{ $rating->target_id }}</span></div>
+                <div class="text-xs text-stone-500">Type: <span class="font-mono text-[12px]">{{ class_basename($rating->target_type) }} #{{ $rating->target_id }}</span></div>
             </div>
 
             <!-- Originating Transaction Info -->
             <div class="bg-white p-5 rounded-3xl border border-stone-200/90 shadow-xs space-y-2">
-                <span class="text-[10px] uppercase font-bold text-stone-500 tracking-wider block">Completed Transaction Reference</span>
+                <span class="text-[12px] uppercase font-bold text-stone-500 tracking-wider block">Completed Transaction Reference</span>
                 <div class="font-extrabold text-emerald-900 text-base">
                     <a href="{{ route('orders.show', $rating->transaction_id) }}" class="hover:underline">
                         Order #{{ $rating->transaction?->po_number ?? $rating->transaction_id }} &rarr;
@@ -142,12 +142,12 @@
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-white text-xs"><x-icon name="camera" class="w-4 h-4 inline-block" /> Video Evidence</div>
                                     @endif
-                                    <span class="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] px-1.5 py-0.5 rounded font-mono">Open ↗</span>
+                                    <span class="absolute bottom-1 right-1 bg-black/70 text-white text-[12px] px-1.5 py-0.5 rounded font-mono">Open ↗</span>
                                 </a>
-                                <div class="text-[10px] text-stone-500 truncate" title="{{ $ev->original_filename }}">
+                                <div class="text-[12px] text-stone-500 truncate" title="{{ $ev->original_filename }}">
                                     {{ $ev->original_filename }}
                                 </div>
-                                <div class="text-[9px] text-stone-500">
+                                <div class="text-[12px] text-stone-500">
                                     {{ number_format($ev->file_size / 1024, 1) }} KB &bull; {{ $ev->mime_type }}
                                 </div>
                             </div>
@@ -163,7 +163,7 @@
                         <span class="font-extrabold text-emerald-950 flex items-center gap-1.5">
                             <span><x-icon name="chat" class="w-4 h-4 inline-block" /></span> Official Right of Reply from {{ $rating->response->responder?->name ?? 'Rated Party' }}
                         </span>
-                        <span class="text-stone-500 font-mono text-[10px]">
+                        <span class="text-stone-500 font-mono text-[12px]">
                             {{ $rating->response->created_at->format('d M Y, h:i A') }}
                         </span>
                     </div>
@@ -186,7 +186,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-200/60">
                             <div>
                                 <span class="text-xs font-bold text-stone-900 block">Dispute #{{ $dispute->id }}: {{ $dispute->reason }}</span>
-                                <span class="text-[11px] text-stone-500">Initiated by {{ $dispute->initiator?->name }} on {{ $dispute->created_at->format('d M Y, h:i A') }}</span>
+                                <span class="text-[12px] text-stone-500">Initiated by {{ $dispute->initiator?->name }} on {{ $dispute->created_at->format('d M Y, h:i A') }}</span>
                             </div>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ $dispute->status === 'open' ? 'bg-rose-600 text-white' : 'bg-stone-200 text-stone-800' }}">
                                 {{ ucfirst(str_replace('_', ' ', $dispute->status)) }}
@@ -199,7 +199,7 @@
 
                         @if($dispute->counter_evidence_path)
                             <div class="pt-2">
-                                <span class="text-[10px] uppercase font-bold text-stone-500 block mb-1">Counter Evidence Attached:</span>
+                                <span class="text-[12px] uppercase font-bold text-stone-500 block mb-1">Counter Evidence Attached:</span>
                                 <a href="{{ $dispute->counter_evidence_url }}" target="_blank" class="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-bold hover:underline">
                                     <span><x-icon name="file-text" class="w-4 h-4 inline-block" /></span> View Uploaded Counter Evidence &rarr;
                                 </a>
@@ -213,7 +213,7 @@
                                 <form action="{{ route('admin.ratings.disputes.resolve', $dispute->id) }}" method="POST" class="space-y-3">
                                     @csrf
                                     <div>
-                                        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Resolution Decision <span class="text-red-500">*</span></label>
+                                        <label class="block text-[12px] font-semibold text-stone-600 mb-1">Resolution Decision <span class="text-red-500">*</span></label>
                                         <select aria-label="Resolution Decision" name="decision" required class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800">
                                             <option value="" disabled selected>— Select Official Outcome —</option>
                                             <option value="resolved_reviewer">Uphold Review (Resolved in Reviewer's Favor — Verified Evidence Stands)</option>
@@ -222,7 +222,7 @@
                                     </div>
 
                                     <div>
-                                        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Resolution Notes &amp; Findings <span class="text-red-500">*</span></label>
+                                        <label class="block text-[12px] font-semibold text-stone-600 mb-1">Resolution Notes &amp; Findings <span class="text-red-500">*</span></label>
                                         <textarea aria-label="Resolution Notes &amp; Findings" name="resolution_notes" rows="2" required placeholder="Explain findings based on photos, weighbridge records, and delivery logs..."
                                             class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2 px-3 text-stone-800"></textarea>
                                     </div>
@@ -238,7 +238,7 @@
                             <div class="p-3 rounded-xl bg-stone-100 text-xs space-y-1">
                                 <span class="font-bold text-stone-800 block">Decision Recorded by {{ $dispute->resolver?->name ?? 'Admin' }}:</span>
                                 <p class="text-stone-600 italic">{{ $dispute->resolution_notes }}</p>
-                                <span class="text-[10px] text-stone-500 block">{{ $dispute->resolved_at?->format('d M Y, h:i A') }}</span>
+                                <span class="text-[12px] text-stone-500 block">{{ $dispute->resolved_at?->format('d M Y, h:i A') }}</span>
                             </div>
                         @endif
                     </div>
@@ -259,7 +259,7 @@
                 @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Action to Take <span class="text-red-500">*</span></label>
+                        <label class="block text-[12px] font-semibold text-stone-600 mb-1">Action to Take <span class="text-red-500">*</span></label>
                         <select aria-label="Action to Take" name="action" required class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2.5 px-3 text-stone-800">
                             <option value="approve" {{ $rating->status === 'published' ? 'disabled' : '' }}>Approve &amp; Publish (Include in Public Reputation)</option>
                             <option value="hide" {{ $rating->status === 'under_review' ? 'disabled' : '' }}>Hide for Investigation (Exclude from Public Reputation)</option>
@@ -269,7 +269,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Moderation Audit Reason / Notes</label>
+                        <label class="block text-[12px] font-semibold text-stone-600 mb-1">Moderation Audit Reason / Notes</label>
                         <input aria-label="Moderation Audit Reason / Notes" type="text" name="notes" placeholder="e.g. Verified genuine weighbridge mismatch photograph"
                             class="w-full text-xs rounded-xl bg-stone-50 border border-stone-300 py-2.5 px-3 text-stone-800">
                     </div>
@@ -302,7 +302,7 @@
                                     <p class="text-stone-600 mt-1 italic">{{ $log->notes }}</p>
                                 @endif
                             </div>
-                            <span class="text-[10px] text-stone-500 shrink-0 text-right">
+                            <span class="text-[12px] text-stone-500 shrink-0 text-right">
                                 {{ $log->admin?->name ?? 'Admin' }}<br>
                                 {{ $log->created_at->format('d M Y, h:i A') }}
                             </span>

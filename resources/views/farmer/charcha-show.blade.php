@@ -76,7 +76,7 @@
             <form action="{{ route('farmer.charcha.like', $post) }}" method="POST">
                 @csrf
                 <button type="submit" 
-                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-bold transition-all {{ $isLiked ? 'text-red-600 bg-red-50/50 border-red-200' : 'text-stone-700' }}">
+                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-bold transition {{ $isLiked ? 'text-red-600 bg-red-50/50 border-red-200' : 'text-stone-700' }}">
                     <span><x-icon name="star" class="w-4 h-4 inline-block {{ $isLiked ? 'text-amber-700' : '' }}" /></span>
                     <span>{{ $post->likes_count }}</span>
                     <span>{{ __('messages.farmer_app.like') }}</span>
@@ -110,10 +110,10 @@
                                 <span class="text-xs font-extrabold text-emerald-950 block">
                                     {{ $expert->expert_title ?? __('messages.farmer_app.expert_badge') }}
                                 </span>
-                                <span class="text-[10px] text-emerald-700 font-medium">Official NxtPerson Agronomy Team</span>
+                                <span class="text-[12px] text-emerald-700 font-medium">Official NxtPerson Agronomy Team</span>
                             </div>
                         </div>
-                        <span class="text-[10px] text-stone-500">{{ $expert->created_at->diffForHumans() }}</span>
+                        <span class="text-[12px] text-stone-500">{{ $expert->created_at->diffForHumans() }}</span>
                     </div>
                     <p class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line pl-10">
                         {{ $expert->content }}
@@ -140,12 +140,12 @@
                             </div>
                             <span class="text-xs font-bold text-slate-900">{{ $comment->user->name ?? 'Farmer' }}</span>
                             @if($comment->is_expert_response)
-                                <span class="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded-full">
+                                <span class="text-[12px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded-full">
                                     Expert
                                 </span>
                             @endif
                         </div>
-                        <span class="text-[10px] text-stone-500">{{ $comment->created_at->diffForHumans() }}</span>
+                        <span class="text-[12px] text-stone-500">{{ $comment->created_at->diffForHumans() }}</span>
                     </div>
                     <p class="text-xs sm:text-sm text-stone-700 leading-relaxed pl-9 whitespace-pre-line">
                         {{ $comment->content }}

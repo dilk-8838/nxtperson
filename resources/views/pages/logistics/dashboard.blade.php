@@ -29,7 +29,7 @@
         <label for="log-org-switcher" class="sr-only">Switch Logistics Organization</label>
         <select id="log-org-switcher"
                 onchange="if (this.value) window.location.href = this.value;"
-                class="w-full rounded-lg border border-[#d6d9de] bg-white px-2 py-1.5 text-[11.5px] font-semibold text-[#0c365b] shadow-[0_1px_1px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+                class="w-full rounded-lg border border-[#d6d9de] bg-white px-2 py-1.5 text-[12px] font-semibold text-[#0c365b] shadow-[0_1px_1px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
             @foreach($authorizedOrganizations as $orgOption)
                 <option value="{{ route('logistics.dashboard', ['org' => $orgOption->id, 'tab' => $activeTab]) }}"
                         @selected((int) $orgOption->id === (int) $organization->id)>
@@ -39,13 +39,13 @@
         </select>
     @else
         <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $organization->name }}">{{ $organization->name }}</p>
-        <p class="text-[10.5px] text-slate-500 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
+        <p class="text-[12px] text-slate-500 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
     @endif
 @endsection
 
 @section('sidebar-extra')
     <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
-        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-500">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[12px] font-semibold uppercase tracking-[0.07em] text-slate-500">
             Transport Centre
         </p>
         @foreach($logisticsTabs as $lt)
@@ -54,7 +54,7 @@
                title="{{ $lt['label'] }}"
                @if($isTabActive) aria-current="page" @endif
                @class([
-                   'group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30',
+                   'group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30',
                    'bg-white text-[#0c365b] font-semibold shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#e3e5e8]' => $isTabActive,
                    'text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]' => ! $isTabActive,
                ])>
@@ -162,19 +162,19 @@
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <a href="{{ route('logistics.dashboard', ['tab' => 'shipments', 'status' => 'dispatch_authorized', 'org' => $organization->id]) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-[#0c365b]/30 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mAwaiting['calculation'] ?? '' }} (links to Dispatch Authorized)">
-                <span class="text-[11px] font-medium text-slate-500">Awaiting Dispatch</span>
+                <span class="text-[12px] font-medium text-slate-500">Awaiting Dispatch</span>
                 <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mAwaiting['value'] ?? 0 }}</span>
             </a>
             <a href="{{ route('logistics.dashboard', ['tab' => 'deliveries', 'status' => 'missing_evidence', 'org' => $organization->id]) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-amber-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mEvidence['calculation'] ?? '' }}">
-                <span class="text-[11px] font-medium text-slate-500">Pending Evidence</span>
+                <span class="text-[12px] font-medium text-slate-500">Pending Evidence</span>
                 <span class="text-[14px] font-bold text-amber-700 tabular-nums">{{ $mEvidence['value'] ?? 0 }}</span>
             </a>
             <a href="{{ $tabRoute('exceptions') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-rose-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mCancelled['calculation'] ?? '' }}">
-                <span class="text-[11px] font-medium text-slate-500">Cancelled</span>
+                <span class="text-[12px] font-medium text-slate-500">Cancelled</span>
                 <span class="text-[14px] font-bold text-rose-700 tabular-nums">{{ $mCancelled['value'] ?? 0 }}</span>
             </a>
             <a href="{{ $tabRoute('team') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-[#0c365b]/30 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mStaff['calculation'] ?? '' }}">
-                <span class="text-[11px] font-medium text-slate-500">Active Team Members</span>
+                <span class="text-[12px] font-medium text-slate-500">Active Team Members</span>
                 <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mStaff['value'] ?? 0 }}</span>
             </a>
         </div>
@@ -196,7 +196,7 @@
                                     @php $offset += $pct; @endphp
                                 @endforeach
                             </svg>
-                            <div class="flex flex-wrap items-center gap-4 text-[11.5px]">
+                            <div class="flex flex-wrap items-center gap-4 text-[12px]">
                                 @foreach($statusDist as $seg)
                                     <div class="flex items-center gap-2">
                                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ $seg['color'] }}"></span>
@@ -219,14 +219,14 @@
                         <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#f9fafb]">
                             <div class="min-w-0">
                                 <p class="text-[12px] font-semibold text-[#0c365b] truncate">Shipment {{ $ship->shipment_number }}</p>
-                                <p class="text-[11px] text-slate-500 truncate">
+                                <p class="text-[12px] text-slate-500 truncate">
                                     PO {{ $ship->purchaseOrder?->po_number ?? '—' }}
                                     • {{ $ship->status === 'cancelled' ? 'Cancelled consignment' : 'Missing delivery evidence' }}
                                 </p>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($ship->status))" :status="$ship->status" />
-                                <a href="{{ route('shipments.show', $ship->id) }}" class="text-[11.5px] font-semibold text-[#0c365b] hover:underline">Open</a>
+                                <a href="{{ route('shipments.show', $ship->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">Open</a>
                             </div>
                         </div>
                     @endforeach
@@ -260,7 +260,7 @@
                                 <a href="{{ route('shipments.show', $ship->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline truncate">{{ $ship->shipment_number }}</a>
                                 <x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($ship->status))" :status="$ship->status" :dot="false" />
                             </div>
-                            <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-500">
+                            <div class="flex items-center justify-between gap-2 text-[12px] text-slate-500">
                                 <span class="truncate">{{ $ship->warehouse?->code ?? 'Direct' }} {{ $ship->vehicle_number ? '• ' . $ship->vehicle_number : '' }}</span>
                                 <span class="shrink-0">{{ $ship->updated_at?->diffForHumans() }}</span>
                             </div>
@@ -286,7 +286,7 @@
                     </dl>
                 </section>
 
-                <div class="bg-[#f8f9fb] border border-[#e3e5e8] rounded-xl px-4 py-3 text-[11px] text-slate-500 leading-relaxed space-y-1.5">
+                <div class="bg-[#f8f9fb] border border-[#e3e5e8] rounded-xl px-4 py-3 text-[12px] text-slate-500 leading-relaxed space-y-1.5">
                     <p><strong class="text-slate-700">Tracking Scope:</strong> Milestones reflect recorded status events only. Live GPS, fleet/driver models, and route planning require separate owner approval.</p>
                     <p><strong class="text-slate-700">Financial Scope:</strong> Freight billing, commissions, and revenue KPIs are excluded (<span class="font-semibold">NOT CA APPROVED</span>).</p>
                 </div>
@@ -330,12 +330,12 @@
             </x-slot:toolbar>
             @foreach($paginatedShipments as $ship)
                 <tr class="hover:bg-[#f6f7f9] transition-colors">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold text-[#0c365b]">{{ $ship->shipment_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] font-semibold text-[#0c365b]">{{ $ship->shipment_number }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->purchaseOrder?->po_number ?? '—' }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->warehouse?->name ?? 'Direct Delivery' }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->vehicle_number ?: '—' }} <span class="text-slate-500">{{ $ship->driver_name ? '• ' . $ship->driver_name : '' }}</span></td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($ship->status))" :status="$ship->status" /></td>
-                    <td class="px-4 py-2.5 text-[11px] text-slate-500 whitespace-nowrap">{{ $ship->updated_at?->format('d M Y, H:i') }}</td>
+                    <td class="px-4 py-2.5 text-[12px] text-slate-500 whitespace-nowrap">{{ $ship->updated_at?->format('d M Y, H:i') }}</td>
                     <td class="px-4 py-2.5"><a href="{{ route('shipments.show', $ship->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">Track / View</a></td>
                 </tr>
             @endforeach
@@ -380,9 +380,9 @@
             </x-slot:toolbar>
             @foreach($paginatedDeliveries as $ship)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold text-[#0c365b]">{{ $ship->shipment_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] font-semibold text-[#0c365b]">{{ $ship->shipment_number }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->warehouse?->name ?? 'Direct' }}</td>
-                    <td class="px-4 py-2.5 font-mono text-[11px] text-slate-600">{{ $ship->goodsReceiptNote?->grn_number ?? '—' }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-slate-600">{{ $ship->goodsReceiptNote?->grn_number ?? '—' }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($ship->status))" :status="$ship->status" /></td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="$ship->delivery_evidence_path ? 'Attached' : 'Missing'" :status="$ship->delivery_evidence_path ? 'active' : 'warning'" /></td>
                     <td class="px-4 py-2.5"><a href="{{ route('shipments.show', $ship->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">Manage</a></td>
@@ -412,7 +412,7 @@
             empty-icon="shield-check">
             @foreach($paginatedExceptions as $ship)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold text-[#0c365b]">{{ $ship->shipment_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] font-semibold text-[#0c365b]">{{ $ship->shipment_number }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->purchaseOrder?->po_number ?? '—' }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->warehouse?->name ?? 'Direct' }}</td>
                     <td class="px-4 py-2.5 text-slate-700">{{ $ship->status === 'cancelled' ? 'Cancelled consignment' : 'Delivery evidence missing' }}</td>
@@ -478,7 +478,7 @@
                                     <input type="hidden" name="status" value="inactive">
                                     <button type="submit"
                                             onclick="return confirm('Deactivate this team member? Historical attribution remains preserved.');"
-                                            class="text-[11.5px] font-semibold text-rose-700 hover:underline cursor-pointer">
+                                            class="text-[12px] font-semibold text-rose-700 hover:underline cursor-pointer">
                                         Deactivate
                                     </button>
                                 </form>
@@ -486,15 +486,15 @@
                                 <form action="{{ route('enterprise.logistics-orgs.members.status', [$organization->id, $member->id]) }}" method="POST" class="inline">
                                     @csrf
                                     <input type="hidden" name="status" value="active">
-                                    <button type="submit" class="text-[11.5px] font-semibold text-emerald-700 hover:underline cursor-pointer">
+                                    <button type="submit" class="text-[12px] font-semibold text-emerald-700 hover:underline cursor-pointer">
                                         Reactivate
                                     </button>
                                 </form>
                             @endif
                         @elseif($member->is_primary_contact)
-                            <span class="text-[11px] font-medium text-slate-500">Primary contact</span>
+                            <span class="text-[12px] font-medium text-slate-500">Primary contact</span>
                         @else
-                            <span class="text-[11px] text-slate-500">Read-only</span>
+                            <span class="text-[12px] text-slate-500">Read-only</span>
                         @endif
                     </td>
                 </tr>

@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $organization?->name ?? 'Exceptions' }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Audit Register</p>
+    <p class="text-[12px] text-slate-500 truncate">Audit Register</p>
 @endsection
 
 @section('dashboard-content')
@@ -82,10 +82,10 @@
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#e3e5e8] pb-3">
                         <div class="flex items-center gap-2.5">
                             <span class="font-mono font-bold text-rose-700 text-sm">#{{ $exc->exception_number }}</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $exc->getSeverityBadgeClass() }}">
+                            <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold border {{ $exc->getSeverityBadgeClass() }}">
                                 {{ strtoupper($exc->severity) }}
                             </span>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $exc->getStatusBadgeClass() }}">
+                            <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold border {{ $exc->getStatusBadgeClass() }}">
                                 {{ ucfirst($exc->status) }}
                             </span>
                             <span class="text-xs text-slate-500 font-medium">Type: {{ str_replace('_', ' ', $exc->exception_type) }}</span>
@@ -127,7 +127,7 @@
                         <div class="p-4 rounded-xl bg-[#f8f9fb] border border-[#e3e5e8] space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="text-xs uppercase font-bold text-slate-700 tracking-wider">Execute Documented Resolution</h4>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-950/60 text-amber-900 border border-amber-300/50">
+                                <span class="px-2 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider bg-amber-950/60 text-amber-900 border border-amber-300/50">
                                     Pending Independent Resolution
                                 </span>
                             </div>
@@ -140,12 +140,12 @@
                                     @csrf
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Action Taken <span class="text-rose-700">*</span></label>
+                                            <label class="block text-[12px] font-semibold text-slate-700 mb-1">Action Taken <span class="text-rose-700">*</span></label>
                                             <input aria-label="Action Taken" type="text" name="resolution_action" required placeholder="e.g. Approved tolerance variance after supervisor re-inspection..."
                                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                                         </div>
                                         <div>
-                                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Resolution Reason & Justification <span class="text-rose-700">*</span></label>
+                                            <label class="block text-[12px] font-semibold text-slate-700 mb-1">Resolution Reason & Justification <span class="text-rose-700">*</span></label>
                                             <input aria-label="Resolution Reason & Justification" type="text" name="resolution_reason" required placeholder="e.g. Moisture shrinkage within seasonal allowance..."
                                                 class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                                         </div>

@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">{{ $entry->entry_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Official Report</p>
+    <p class="text-[12px] text-slate-500 truncate">Official Report</p>
 @endsection
 
 @section('dashboard-content')
@@ -33,7 +33,7 @@
                     </div>
                     <div class="text-sm font-bold text-slate-800 mt-1">{{ $entry->fpoOrganization->name }}</div>
                     <div class="text-xs text-slate-600">{{ $entry->fpoOrganization->registered_address ?? 'APMC Compound' }}, {{ $entry->fpoOrganization->district }}, Gujarat</div>
-                    <div class="text-[11px] text-slate-500">Registration # {{ $entry->fpoOrganization->registration_number ?? '—' }} &bull; Phone: {{ $entry->fpoOrganization->contact_phone ?? 'N/A' }}</div>
+                    <div class="text-[12px] text-slate-500">Registration # {{ $entry->fpoOrganization->registration_number ?? '—' }} &bull; Phone: {{ $entry->fpoOrganization->contact_phone ?? 'N/A' }}</div>
                 </div>
                 <div class="sm:text-right">
                     <span class="inline-block px-3 py-1 rounded bg-slate-100 border border-slate-300 font-mono font-bold text-xs text-slate-800">
@@ -41,27 +41,27 @@
                     </span>
                     <div class="font-mono font-bold text-base text-slate-900 mt-2">{{ $entry->entry_number }}</div>
                     <div class="text-xs text-slate-500">Report ID: {{ $reportNumber }}</div>
-                    <div class="text-[11px] text-slate-500">Generated: {{ $generatedAt->format('d M Y, h:i A') }}</div>
+                    <div class="text-[12px] text-slate-500">Generated: {{ $generatedAt->format('d M Y, h:i A') }}</div>
                 </div>
             </div>
 
             {{-- 2 & 3. Gate Entry, Date & Time, Gate Point --}}
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
                 <div>
-                    <span class="text-slate-500 block text-[10px] uppercase font-bold">Gate Entry Number</span>
+                    <span class="text-slate-500 block text-[12px] uppercase font-bold">Gate Entry Number</span>
                     <span class="font-mono font-bold text-slate-900 text-sm">{{ $entry->entry_number }}</span>
                 </div>
                 <div>
-                    <span class="text-slate-500 block text-[10px] uppercase font-bold">Entry Date & Time</span>
+                    <span class="text-slate-500 block text-[12px] uppercase font-bold">Entry Date & Time</span>
                     <span class="font-bold text-slate-900">{{ $entry->entry_date_time->format('d/m/Y h:i A') }}</span>
                 </div>
                 <div>
-                    <span class="text-slate-500 block text-[10px] uppercase font-bold">Gate Point</span>
+                    <span class="text-slate-500 block text-[12px] uppercase font-bold">Gate Point</span>
                     <span class="font-bold text-slate-900">{{ $entry->gate_point }}</span>
                 </div>
                 <div>
-                    <span class="text-slate-500 block text-[10px] uppercase font-bold">Lifecycle Status</span>
-                    <span class="font-bold text-emerald-800 uppercase text-[11px]">{{ $entry->getStatusLabel() }}</span>
+                    <span class="text-slate-500 block text-[12px] uppercase font-bold">Lifecycle Status</span>
+                    <span class="font-bold text-emerald-800 uppercase text-[12px]">{{ $entry->getStatusLabel() }}</span>
                 </div>
             </div>
 
@@ -95,7 +95,7 @@
                 <h3 class="text-xs uppercase font-bold text-slate-700 tracking-wider">Produce Line Items & Declared Quantities</h3>
                 <div class="border border-slate-200 rounded-xl overflow-hidden">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-bold border-b border-slate-200">
+                        <thead class="bg-slate-100 text-slate-600 uppercase text-[12px] font-bold border-b border-slate-200">
                             <tr>
                                 <th class="py-2.5 px-3">Item #</th>
                                 <th class="py-2.5 px-3">Crop / Produce</th>
@@ -115,7 +115,7 @@
                                     <td class="py-2.5 px-3 font-mono font-bold text-emerald-800">
                                         {{ $item->measured_net_quantity ? number_format((float)$item->measured_net_quantity, 1).' kg' : '—' }}
                                     </td>
-                                    <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600">
+                                    <td class="py-2.5 px-3 font-mono text-[12px] text-slate-600">
                                         @if($entry->sourceProduceLot)
                                             Lot #{{ $entry->sourceProduceLot->lot_number }}
                                         @elseif($entry->purchaseOrder)
@@ -136,7 +136,7 @@
                 <h3 class="text-xs uppercase font-bold text-slate-700 tracking-wider">Weightment Measurements & Reconciled Net</h3>
                 <div class="border border-slate-200 rounded-xl overflow-hidden">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-bold border-b border-slate-200">
+                        <thead class="bg-slate-100 text-slate-600 uppercase text-[12px] font-bold border-b border-slate-200">
                             <tr>
                                 <th class="py-2.5 px-3">Slip #</th>
                                 <th class="py-2.5 px-3">Gross Weight</th>
@@ -161,13 +161,13 @@
                                         @if($wm->discrepancy_flag)
                                             <span class="text-rose-700 font-bold"><x-icon name="info" class="w-4 h-4 inline-block" /> {{ $wm->discrepancy_percentage }}% variance</span>
                                             @if($wm->discrepancy_resolved)
-                                                <span class="block text-[10px] text-emerald-700">Resolved: {{ $wm->discrepancy_resolution_notes }}</span>
+                                                <span class="block text-[12px] text-emerald-700">Resolved: {{ $wm->discrepancy_resolution_notes }}</span>
                                             @endif
                                         @else
                                             <span class="text-emerald-700"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> In Tolerance</span>
                                         @endif
                                     </td>
-                                    <td class="py-2.5 px-3 font-bold text-[11px] {{ $wm->is_accepted ? 'text-emerald-800' : 'text-slate-500' }}">
+                                    <td class="py-2.5 px-3 font-bold text-[12px] {{ $wm->is_accepted ? 'text-emerald-800' : 'text-slate-500' }}">
                                         {{ $wm->is_accepted ? 'Accepted' : 'Superseded' }}
                                     </td>
                                 </tr>
@@ -189,7 +189,7 @@
                 @endphp
                 <div class="border border-slate-200 rounded-xl overflow-hidden">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-bold border-b border-slate-200">
+                        <thead class="bg-slate-100 text-slate-600 uppercase text-[12px] font-bold border-b border-slate-200">
                             <tr>
                                 <th class="py-2.5 px-3">Test Ref</th>
                                 <th class="py-2.5 px-3">Parameter Name</th>
@@ -209,7 +209,7 @@
                                     <td class="py-2.5 px-3 text-slate-500">
                                         {{ $test->max_acceptable_value ? 'Max '.$test->max_acceptable_value.' '.$test->unit : 'Standard' }}
                                     </td>
-                                    <td class="py-2.5 px-3 font-bold uppercase text-[11px] {{ $test->outcome === 'pass' ? 'text-emerald-700' : ($test->outcome === 'fail' ? 'text-rose-700' : 'text-amber-700') }}">
+                                    <td class="py-2.5 px-3 font-bold uppercase text-[12px] {{ $test->outcome === 'pass' ? 'text-emerald-700' : ($test->outcome === 'fail' ? 'text-rose-700' : 'text-amber-700') }}">
                                         {{ $test->outcome }}
                                     </td>
                                     <td class="py-2.5 px-3">{{ $test->tester_name }}</td>
@@ -232,21 +232,21 @@
                     <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div>
-                                <span class="text-slate-500 block text-[10px] uppercase font-bold">Decision:</span>
+                                <span class="text-slate-500 block text-[12px] uppercase font-bold">Decision:</span>
                                 <span class="font-bold text-sm uppercase {{ $entry->latestApproval->decision === 'approved' ? 'text-emerald-700' : 'text-rose-700' }}">
                                     {{ $entry->latestApproval->decision }}
                                 </span>
                             </div>
                             <div>
-                                <span class="text-slate-500 block text-[10px] uppercase font-bold">Assigned Commercial Grade:</span>
+                                <span class="text-slate-500 block text-[12px] uppercase font-bold">Assigned Commercial Grade:</span>
                                 <span class="font-bold text-sm text-slate-900">{{ $entry->latestApproval->assigned_grade ?? 'Good' }}</span>
                             </div>
                             <div>
-                                <span class="text-slate-500 block text-[10px] uppercase font-bold">Accepted Quantity:</span>
+                                <span class="text-slate-500 block text-[12px] uppercase font-bold">Accepted Quantity:</span>
                                 <span class="font-mono font-bold text-sm text-emerald-700">{{ number_format((float)$entry->latestApproval->accepted_quantity, 1) }} kg</span>
                             </div>
                             <div>
-                                <span class="text-slate-500 block text-[10px] uppercase font-bold">Rejected Quantity:</span>
+                                <span class="text-slate-500 block text-[12px] uppercase font-bold">Rejected Quantity:</span>
                                 <span class="font-mono font-bold text-sm text-rose-700">{{ number_format((float)$entry->latestApproval->rejected_quantity, 1) }} kg</span>
                             </div>
                         </div>
@@ -260,7 +260,7 @@
                             <div class="text-slate-500">Timestamp: {{ $entry->latestApproval->decision_at->format('d M Y, h:i A') }}</div>
                         </div>
 
-                        <div class="p-2.5 rounded bg-white border border-slate-200 font-mono text-[11px] text-slate-600">
+                        <div class="p-2.5 rounded bg-white border border-slate-200 font-mono text-[12px] text-slate-600">
                             <strong>Signature Attestation:</strong> {{ $entry->latestApproval->signature_attestation }}
                         </div>
                     </div>
@@ -308,7 +308,7 @@
                 <h3 class="text-xs uppercase font-bold text-slate-700 tracking-wider">Audit Log & Exceptions Record</h3>
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
                     @forelse($entry->auditLogs as $log)
-                        <div class="flex items-center justify-between text-[11px] text-slate-600 border-b border-slate-200 pb-1">
+                        <div class="flex items-center justify-between text-[12px] text-slate-600 border-b border-slate-200 pb-1">
                             <span><strong class="text-slate-800 capitalize">{{ str_replace('_', ' ', $log->action) }}</strong>: {{ $log->reason }}</span>
                             <span class="text-slate-500 font-mono">{{ $log->actor_name }} &bull; {{ $log->created_at->format('d/m H:i') }}</span>
                         </div>
@@ -322,11 +322,11 @@
             <div class="border-t-2 border-slate-900 pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-slate-500">
                 <div>
                     <div>NxtPerson Agritech Quality Procurement System</div>
-                    <div class="text-[10px]">Tamper-evident system record &bull; Report ID: {{ $reportNumber }}</div>
+                    <div class="text-[12px]">Tamper-evident system record &bull; Report ID: {{ $reportNumber }}</div>
                 </div>
                 <div class="text-right">
                     <div>Authorized Quality Signature Attested</div>
-                    <div class="text-[10px]">Printed from NxtPerson Agritech Portal at {{ $generatedAt->toDayDateTimeString() }}</div>
+                    <div class="text-[12px]">Printed from NxtPerson Agritech Portal at {{ $generatedAt->toDayDateTimeString() }}</div>
                 </div>
             </div>
 

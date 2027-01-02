@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">{{ $invoice->invoice_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ $invoice->getStatusLabel() }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ $invoice->getStatusLabel() }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -18,7 +18,7 @@
 <div class="space-y-5">
 
     {{-- Breadcrumb --}}
-    <nav class="flex items-center gap-2 text-[11.5px] text-slate-500" aria-label="Breadcrumb">
+    <nav class="flex items-center gap-2 text-[12px] text-slate-500" aria-label="Breadcrumb">
         <a href="{{ route('home') }}" class="hover:text-[#0c365b] transition-colors">Home</a>
         <span>/</span>
         <a href="{{ route('orders.index') }}" class="hover:text-[#0c365b] transition-colors">Orders</a>
@@ -36,7 +36,7 @@
                     <h1 class="text-xl sm:text-2xl font-bold text-[#0c365b] tracking-tight">
                         Invoice #{{ $invoice->invoice_number }}
                     </h1>
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $invoice->getStatusBadgeClass() }}">
+                    <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold border {{ $invoice->getStatusBadgeClass() }}">
                         {{ $invoice->getStatusLabel() }}
                     </span>
                 </div>
@@ -64,7 +64,7 @@
             {{-- Trading Counterparty Information --}}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 text-xs text-stone-700">
                 <div class="p-5 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-2">
-                    <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Seller / Vendor Details</span>
+                    <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Seller / Vendor Details</span>
                     <strong class="text-sm font-black text-stone-900 block">{{ $invoice->getSellerDisplayName() }}</strong>
                     <div class="text-stone-600">Channel Role: <span class="capitalize font-semibold">{{ $invoice->seller_type }}</span></div>
                     @if($invoice->sellerUser)
@@ -74,7 +74,7 @@
                 </div>
 
                 <div class="p-5 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-2">
-                    <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Billed To (Buyer)</span>
+                    <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Billed To (Buyer)</span>
                     <strong class="text-sm font-black text-stone-900 block">{{ $invoice->buyer?->name ?? 'Verified Buyer' }}</strong>
                     <div class="text-stone-600">Contact: {{ $invoice->buyer?->phone ?? '—' }} &bull; {{ $invoice->buyer?->email ?? '' }}</div>
                     <div class="text-stone-600">Delivery District: {{ $invoice->purchaseOrder?->delivery_district ?? 'Gujarat' }}</div>
@@ -97,7 +97,7 @@
                         <tr class="border-b border-stone-100">
                             <td class="py-4 px-4">
                                 <strong class="text-stone-900 font-bold block">{{ $invoice->item_description }}</strong>
-                                <span class="text-[11px] text-stone-500">Order Ref #{{ $invoice->purchaseOrder?->po_number }}</span>
+                                <span class="text-[12px] text-stone-500">Order Ref #{{ $invoice->purchaseOrder?->po_number }}</span>
                             </td>
                             <td class="py-4 px-4 text-center font-semibold text-stone-800">
                                 {{ number_format((float)$invoice->quantity, 2) }} {{ $invoice->unit }}
@@ -197,7 +197,7 @@
                                         </td>
                                         <td class="py-4 px-4 text-stone-700">
                                             <strong class="block">{{ $payment->getMethodLabel() }}</strong>
-                                            <span class="text-[10px] text-stone-500 font-mono">Ref: {{ $payment->transaction_reference }}</span>
+                                            <span class="text-[12px] text-stone-500 font-mono">Ref: {{ $payment->transaction_reference }}</span>
                                         </td>
                                         <td class="py-4 px-4 text-right font-black text-stone-900">
                                             ₹{{ number_format((float)$payment->amount, 2) }}
@@ -206,18 +206,18 @@
                                             {{ $payment->payment_date?->format('d M Y') ?? '—' }}
                                         </td>
                                         <td class="py-4 px-4 text-center">
-                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $payment->getStatusBadgeClass() }}">
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[12px] font-bold border {{ $payment->getStatusBadgeClass() }}">
                                                 {{ $payment->getStatusLabel() }}
                                             </span>
                                             @if($payment->rejection_reason)
-                                                <span class="text-[10px] text-rose-700 block mt-1" title="{{ $payment->rejection_reason }}">
+                                                <span class="text-[12px] text-rose-700 block mt-1" title="{{ $payment->rejection_reason }}">
                                                     Reason: {{ Str::limit($payment->rejection_reason, 20) }}
                                                 </span>
                                             @endif
                                         </td>
                                         <td class="py-4 px-4 text-right space-y-1">
                                             @if($payment->proof_document_path)
-                                                <a href="{{ route('payments.proof', $payment->id) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline">
+                                                <a href="{{ route('payments.proof', $payment->id) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[12px] font-bold text-emerald-700 hover:underline">
                                                     <x-icon name="file-text" class="w-3 h-3" />
                                                     <span>View Proof</span>
                                                 </a>
@@ -230,7 +230,7 @@
                                                     <form action="{{ route('payments.verify', $payment->id) }}" method="POST" data-confirm="Verify and settle payment #{{ $payment->payment_number }} of ₹{{ number_format((float)$payment->amount, 2) }}?" onsubmit="return confirm(this.dataset.confirm)">
                                                         @csrf
                                                         <input type="hidden" name="decision" value="verify">
-                                                        <button type="submit" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-[10px] transition">
+                                                        <button type="submit" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-[12px] transition">
                                                             Verify
                                                         </button>
                                                     </form>
@@ -239,7 +239,7 @@
                                                         @csrf
                                                         <input type="hidden" name="decision" value="reject">
                                                         <input type="hidden" name="rejection_reason" value="Payment reference could not be verified in bank records.">
-                                                        <button type="submit" class="px-2.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded-lg text-[10px] transition">
+                                                        <button type="submit" class="px-2.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded-lg text-[12px] transition">
                                                             Reject
                                                         </button>
                                                     </form>
@@ -250,22 +250,22 @@
                                             @if($payment->status === 'verified' && (float) $payment->amount > 0)
                                                 @can('initiateRefundRequest', [\App\Models\InvoiceAdjustment::class, $payment])
                                                     <details class="mt-2 text-left">
-                                                        <summary class="cursor-pointer text-[10px] font-bold text-amber-700 hover:underline">Request Refund / Reversal</summary>
+                                                        <summary class="cursor-pointer text-[12px] font-bold text-amber-700 hover:underline">Request Refund / Reversal</summary>
                                                         <form action="{{ route('payments.refund-requests.store', $payment->id) }}" method="POST" enctype="multipart/form-data" class="mt-1.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
                                                             @csrf
-                                                            <select aria-label="Transaction type" name="transaction_type" class="w-full rounded-lg border border-amber-300 px-2 py-1 text-[10px] bg-white">
+                                                            <select aria-label="Transaction type" name="transaction_type" class="w-full rounded-lg border border-amber-300 px-2 py-1 text-[12px] bg-white">
                                                                 <option value="refund">Refund Request</option>
                                                                 <option value="reversal">Reversal Request</option>
                                                             </select>
-                                                            <input aria-label="Amount (₹)" type="number" step="0.01" min="0.01" max="{{ (float) $payment->amount }}" name="amount" required placeholder="Amount (₹)" class="w-full rounded-lg border border-amber-300 px-2 py-1 text-[10px] bg-white">
-                                                            <input aria-label="Audit reason" type="text" name="reason" required placeholder="Audit reason" class="w-full rounded-lg border border-amber-300 px-2 py-1 text-[10px] bg-white">
-                                                            <input aria-label="Evidence" type="file" name="evidence" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-[10px]">
-                                                            <button type="submit" class="w-full py-1 rounded-lg bg-amber-700 text-white text-[10px] font-bold">Submit Refund Request</button>
+                                                            <input aria-label="Amount (₹)" type="number" step="0.01" min="0.01" max="{{ (float) $payment->amount }}" name="amount" required placeholder="Amount (₹)" class="w-full rounded-lg border border-amber-300 px-2 py-1 text-[12px] bg-white">
+                                                            <input aria-label="Audit reason" type="text" name="reason" required placeholder="Audit reason" class="w-full rounded-lg border border-amber-300 px-2 py-1 text-[12px] bg-white">
+                                                            <input aria-label="Evidence" type="file" name="evidence" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-[12px]">
+                                                            <button type="submit" class="w-full py-1 rounded-lg bg-amber-700 text-white text-[12px] font-bold">Submit Refund Request</button>
                                                         </form>
                                                     </details>
                                                 @endcan
                                                 @foreach($payment->refundRequests as $rfr)
-                                                    <div class="mt-1.5 p-2 rounded-lg bg-stone-50 border border-stone-200 text-[10px] text-left space-y-1">
+                                                    <div class="mt-1.5 p-2 rounded-lg bg-stone-50 border border-stone-200 text-[12px] text-left space-y-1">
                                                         <div class="font-bold">#{{ $rfr->request_number }} ({{ strtoupper($rfr->status) }} &bull; {{ $rfr->approval_tier }}) &mdash; ₹{{ number_format($rfr->amount_paise / 100, 2) }}</div>
                                                         @can('approveRefundRequest', $rfr)
                                                             <div class="flex gap-1">
@@ -326,12 +326,12 @@
                                 <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <span class="font-bold text-stone-900">#{{ $adj->adjustment_number }} ({{ ucfirst(str_replace('_', ' ', $adj->adjustment_type)) }})</span>
-                                        <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold {{ $adj->status === 'applied' ? 'bg-emerald-100 text-emerald-800' : ($adj->status === 'voided' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800') }}">
+                                        <span class="ml-2 px-2 py-0.5 rounded-full text-[12px] font-bold {{ $adj->status === 'applied' ? 'bg-emerald-100 text-emerald-800' : ($adj->status === 'voided' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800') }}">
                                             {{ strtoupper($adj->status) }}
                                         </span>
                                         <span class="text-stone-600 ml-2">{{ $adj->reason }}</span>
                                         @if($adj->ca_sop_approved)
-                                            <span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">CA-SOP Approved</span>
+                                            <span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[12px] font-bold">CA-SOP Approved</span>
                                         @endif
                                     </div>
                                     <div class="flex items-center gap-2">
@@ -342,12 +342,12 @@
                                             @can('approveAdjustment', $adj)
                                                 <form action="{{ route('invoices.adjustments.approve', $adj->id) }}" method="POST">
                                                     @csrf
-                                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-[#00875a] text-white text-[10px] font-bold">Approve</button>
+                                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-[#00875a] text-white text-[12px] font-bold">Approve</button>
                                                 </form>
                                                 <form action="{{ route('invoices.adjustments.reject', $adj->id) }}" method="POST" class="flex items-center gap-1">
                                                     @csrf
-                                                    <input aria-label="Reject reason" type="text" name="rejection_reason" required placeholder="Reject reason" class="w-28 rounded-lg border border-rose-300 px-2 py-1 text-[10px] bg-white">
-                                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold">Reject</button>
+                                                    <input aria-label="Reject reason" type="text" name="rejection_reason" required placeholder="Reject reason" class="w-28 rounded-lg border border-rose-300 px-2 py-1 text-[12px] bg-white">
+                                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[12px] font-bold">Reject</button>
                                                 </form>
                                             @endcan
                                         @endif
@@ -423,7 +423,7 @@
                             <x-icon name="credit-card" class="w-5 h-5 text-emerald-700" />
                             <div>
                                 <h3 class="text-sm font-bold text-stone-900">Record Offline Payment</h3>
-                                <p class="text-[11px] text-stone-500">Submit transaction reference &amp; proof</p>
+                                <p class="text-[12px] text-stone-500">Submit transaction reference &amp; proof</p>
                             </div>
                         </div>
 
@@ -433,7 +433,7 @@
                             <div>
                                 <label for="amount" class="block font-bold text-stone-700 mb-1">Payment Amount (₹)</label>
                                 <input type="number" step="0.01" min="0.01" max="{{ $balanceDue }}" name="amount" id="amount" value="{{ old('amount', $balanceDue) }}" required class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
-                                <span class="text-[10px] text-stone-500">Outstanding: ₹{{ number_format($balanceDue, 2) }}</span>
+                                <span class="text-[12px] text-stone-500">Outstanding: ₹{{ number_format($balanceDue, 2) }}</span>
                             </div>
 
                             <div>

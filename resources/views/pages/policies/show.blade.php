@@ -22,10 +22,10 @@
             <div class="lg:col-span-8 space-y-6">
                 <header class="space-y-3 pb-6 border-b border-slate-200">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-100 text-[#0c365b]">
+                        <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider bg-slate-100 text-[#0c365b]">
                             {{ $policy['category_label'] }}
                         </span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider {{ $isPublished ? 'bg-[#e6f6ee] text-[#065f46]' : 'bg-amber-50 text-amber-900 border border-amber-200' }}">
+                        <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider {{ $isPublished ? 'bg-[#e6f6ee] text-[#065f46]' : 'bg-amber-50 text-amber-900 border border-amber-200' }}">
                             {{ $isPublished ? 'Approved' : 'Draft — Not Yet Effective' }}
                         </span>
                     </div>

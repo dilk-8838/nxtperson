@@ -17,10 +17,6 @@
 
     <section class="py-10 sm:py-14 bg-white border-b border-slate-200">
         <div class="agri-container max-w-4xl">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-[#0c365b] text-xs font-bold uppercase tracking-wider mb-3">
-                <x-icon name="shield-check" class="w-4 h-4" />
-                <span>Governance &amp; Legal Review</span>
-            </span>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
                 Policies &amp; Compliance Centre
             </h1>
@@ -47,7 +43,7 @@
                         @foreach($policies as $policy)
                             <a href="{{ route('policies.show', $policy['slug']) }}" class="p-5 rounded-2xl bg-white border border-slate-200 hover:border-[#0c365b] transition-colors flex flex-col justify-between space-y-3">
                                 <div class="space-y-2">
-                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-200">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-200">
                                         Draft — Pending Review
                                     </span>
                                     <h3 class="text-base font-bold text-[#0c365b] leading-snug">{{ $policy['title'] }}</h3>

@@ -154,7 +154,7 @@
                                 <div class="md:col-span-5 space-y-1">
                                     <div class="flex items-center gap-2">
                                         <x-verification-badge variant="verified" />
-                                        <span class="text-[11px] font-bold text-[#15803d]">{{ __('pages.distributors.active_contract') }}</span>
+                                        <span class="text-[12px] font-bold text-[#15803d]">{{ __('pages.distributors.active_contract') }}</span>
                                     </div>
                                     <h3 class="text-lg font-extrabold text-[#0c365b]">{{ $dist->business_name }}</h3>
                                     <p class="text-xs text-slate-600">{{ $dist->name }}</p>
@@ -191,7 +191,7 @@
                         <div class="hidden md:block overflow-x-auto">
                             <table class="w-full text-left text-xs text-slate-600">
                                 <caption class="sr-only">{{ __('pages.distributors.public_sub') }}</caption>
-                                <thead class="bg-[#fafcf7] text-slate-700 font-bold uppercase text-[10px] tracking-wider border-b border-[#d4e4d0]">
+                                <thead class="bg-[#fafcf7] text-slate-700 font-bold uppercase text-[12px] tracking-wider border-b border-[#d4e4d0]">
                                     <tr>
                                         <th scope="col" class="py-3 px-5">{{ __('pages.distributors.col_business') }}</th>
                                         <th scope="col" class="py-3 px-4">{{ __('pages.distributors.col_address') }}</th>
@@ -208,11 +208,11 @@
                                         <tr class="hover:bg-[#fafcf7] transition-colors">
                                             <td class="py-3.5 px-5">
                                                 <div class="text-sm font-bold text-[#0c365b]">{{ $dist->business_name }}</div>
-                                                <div class="text-[11px] text-slate-500">{{ $dist->name }}</div>
+                                                <div class="text-[12px] text-slate-500">{{ $dist->name }}</div>
                                             </td>
                                             <td class="py-3.5 px-4 max-w-xs">
                                                 {{ $dist->address }}, {{ $dist->city ?: $dist->taluka }}, {{ $dist->district }}{{ $dist->state ? ', '.$dist->state : '' }}
-                                                <span class="block font-mono tabular-nums text-[11px] text-slate-500">{{ __('l3.dist_pin') }} {{ $dist->pincode }}</span>
+                                                <span class="block font-mono tabular-nums text-[12px] text-slate-500">{{ __('l3.dist_pin') }} {{ $dist->pincode }}</span>
                                             </td>
                                             <td class="py-3.5 px-4 whitespace-nowrap">
                                                 <x-verification-badge variant="public" />
@@ -239,7 +239,7 @@
                                 <article class="p-4 space-y-2.5">
                                     <div class="flex items-start justify-between gap-2">
                                         <x-verification-badge variant="public" />
-                                        <span class="text-[11px] font-mono tabular-nums text-slate-500">{{ $dist->pincode }}</span>
+                                        <span class="text-[12px] font-mono tabular-nums text-slate-500">{{ $dist->pincode }}</span>
                                     </div>
                                     <div>
                                         <h3 class="text-base font-bold text-[#0c365b]">{{ $dist->business_name }}</h3>

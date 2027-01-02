@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Admin Console</p>
-    <p class="text-[10.5px] text-slate-600 truncate">Platform Oversight</p>
+    <p class="text-[12px] text-slate-600 truncate">Platform Oversight</p>
 @endsection
 
 @section('dashboard-content')
@@ -38,29 +38,29 @@
 
     {{-- Mobile/Tablet sub-navigation strip (desktop uses sidebar) --}}
     <nav aria-label="Admin Sections" class="lg:hidden flex items-center gap-1.5 overflow-x-auto pb-1">
-        <a href="{{ route('admin.suppliers') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
+        <a href="{{ route('admin.suppliers') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[12px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
             Suppliers
-            @if(($stats['pending_suppliers_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] tabular-nums">{{ $stats['pending_suppliers_count'] }}</span>@endif
+            @if(($stats['pending_suppliers_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[12px] tabular-nums">{{ $stats['pending_suppliers_count'] }}</span>@endif
         </a>
-        <a href="{{ route('admin.fpos') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
+        <a href="{{ route('admin.fpos') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[12px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
             FPOs
-            @if(($stats['pending_fpos_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] tabular-nums">{{ $stats['pending_fpos_count'] }}</span>@endif
+            @if(($stats['pending_fpos_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[12px] tabular-nums">{{ $stats['pending_fpos_count'] }}</span>@endif
         </a>
-        <a href="{{ route('admin.buyers') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
+        <a href="{{ route('admin.buyers') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[12px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
             Buyers
-            @if(($stats['pending_buyers_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] tabular-nums">{{ $stats['pending_buyers_count'] }}</span>@endif
+            @if(($stats['pending_buyers_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[12px] tabular-nums">{{ $stats['pending_buyers_count'] }}</span>@endif
         </a>
-        <a href="{{ route('admin.farmers') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
+        <a href="{{ route('admin.farmers') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[12px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
             Farmers
-            @if(($stats['pending_farmers_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] tabular-nums">{{ $stats['pending_farmers_count'] }}</span>@endif
+            @if(($stats['pending_farmers_count'] ?? 0) > 0)<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[12px] tabular-nums">{{ $stats['pending_farmers_count'] }}</span>@endif
         </a>
-        <a href="{{ route('admin.users') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Users</a>
-        <a href="{{ route('admin.produce.index') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Quality &amp; Lots</a>
-        <a href="{{ route('admin.products') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Catalog</a>
-        <a href="{{ route('admin.gate-operations.index') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Gate Ops</a>
-        <a href="{{ route('admin.ratings.index') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Ratings</a>
-        <a href="{{ route('admin.distributors') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[11.5px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Distributors</a>
-        <a href="{{ route('policies.index') }}" class="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11.5px] font-semibold text-amber-900 whitespace-nowrap shrink-0">Policy Drafts</a>
+        <a href="{{ route('admin.users') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[12px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Users</a>
+        <a href="{{ route('admin.produce.index') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[12px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Quality &amp; Lots</a>
+        <a href="{{ route('admin.products') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[12px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Catalog</a>
+        <a href="{{ route('admin.gate-operations.index') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[12px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Gate Ops</a>
+        <a href="{{ route('admin.ratings.index') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[12px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Ratings</a>
+        <a href="{{ route('admin.distributors') }}" class="px-3 py-1.5 rounded-lg bg-white border border-[#d6d9de] text-[12px] font-semibold text-slate-700 whitespace-nowrap shrink-0">Distributors</a>
+        <a href="{{ route('policies.index') }}" class="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[12px] font-semibold text-amber-900 whitespace-nowrap shrink-0">Policy Drafts</a>
     </nav>
 
     {{-- TASK-FIRST PRIORITY: Pending Verification Queues --}}
@@ -76,9 +76,9 @@
                 <div class="bg-amber-50/90 border border-amber-300 rounded-xl p-4 flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <h2 class="font-semibold text-[13px] text-amber-950">Supplier Verification Queue</h2>
-                        <p class="text-[11.5px] text-amber-800 mt-0.5 tabular-nums">{{ $pendingSuppliers }} application(s) awaiting dealer license review.</p>
+                        <p class="text-[12px] text-amber-800 mt-0.5 tabular-nums">{{ $pendingSuppliers }} application(s) awaiting dealer license review.</p>
                     </div>
-                    <a href="{{ route('admin.suppliers', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold text-[11.5px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700/40">
+                    <a href="{{ route('admin.suppliers', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold text-[12px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700/40">
                         Review
                     </a>
                 </div>
@@ -87,9 +87,9 @@
                 <div class="bg-teal-50/90 border border-teal-300 rounded-xl p-4 flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <h2 class="font-semibold text-[13px] text-teal-950">FPO Verification Queue</h2>
-                        <p class="text-[11.5px] text-teal-800 mt-0.5 tabular-nums">{{ $pendingFpos }} application(s) awaiting CIN verification.</p>
+                        <p class="text-[12px] text-teal-800 mt-0.5 tabular-nums">{{ $pendingFpos }} application(s) awaiting CIN verification.</p>
                     </div>
-                    <a href="{{ route('admin.fpos', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold text-[11.5px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700/40">
+                    <a href="{{ route('admin.fpos', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold text-[12px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700/40">
                         Review
                     </a>
                 </div>
@@ -98,9 +98,9 @@
                 <div class="bg-blue-50/90 border border-blue-300 rounded-xl p-4 flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <h2 class="font-semibold text-[13px] text-blue-950">Buyer Verification Queue</h2>
-                        <p class="text-[11.5px] text-blue-800 mt-0.5 tabular-nums">{{ $pendingBuyers }} application(s) awaiting trade review.</p>
+                        <p class="text-[12px] text-blue-800 mt-0.5 tabular-nums">{{ $pendingBuyers }} application(s) awaiting trade review.</p>
                     </div>
-                    <a href="{{ route('admin.buyers', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold text-[11.5px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/40">
+                    <a href="{{ route('admin.buyers', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold text-[12px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/40">
                         Review
                     </a>
                 </div>
@@ -109,9 +109,9 @@
                 <div class="bg-emerald-50/90 border border-emerald-300 rounded-xl p-4 flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <h2 class="font-semibold text-[13px] text-emerald-950">Farmer Verification Queue</h2>
-                        <p class="text-[11.5px] text-emerald-800 mt-0.5 tabular-nums">{{ $pendingFarmers }} application(s) waiting before they can trade.</p>
+                        <p class="text-[12px] text-emerald-800 mt-0.5 tabular-nums">{{ $pendingFarmers }} application(s) waiting before they can trade.</p>
                     </div>
-                    <a href="{{ route('admin.farmers', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold text-[11.5px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/40">
+                    <a href="{{ route('admin.farmers', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold text-[12px] shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/40">
                         Review
                     </a>
                 </div>
@@ -139,22 +139,22 @@
         empty-icon="microscope">
         @foreach($recentAdvisories as $adv)
             <tr class="hover:bg-[#f6f7f9]">
-                <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold whitespace-nowrap">
+                <td class="px-4 py-2.5 font-mono text-[12px] font-semibold whitespace-nowrap">
                     <a href="{{ route('advisory.show', $adv->ticket_number) }}" class="text-[#0c365b] hover:underline">{{ $adv->ticket_number }}</a>
-                    <div class="text-[10.5px] text-slate-600 font-normal tabular-nums">{{ $adv->created_at->format('d M, H:i') }}</div>
+                    <div class="text-[12px] text-slate-600 font-normal tabular-nums">{{ $adv->created_at->format('d M, H:i') }}</div>
                 </td>
                 <td class="px-4 py-2.5 whitespace-nowrap">
                     <div class="font-medium text-slate-900">{{ $adv->farmer_name }}</div>
-                    <div class="text-[10.5px] text-slate-500">{{ $adv->farmer_district }} ({{ $adv->farmer_phone }})</div>
+                    <div class="text-[12px] text-slate-500">{{ $adv->farmer_district }} ({{ $adv->farmer_phone }})</div>
                 </td>
                 <td class="px-4 py-2.5">
                     <div class="font-medium text-slate-800">{{ $adv->crop->en_name ?? 'Field Crop' }}</div>
-                    <div class="text-[11px] text-slate-500 max-w-xs truncate" title="{{ $adv->issue_description }}">{{ $adv->issue_description }}</div>
+                    <div class="text-[12px] text-slate-500 max-w-xs truncate" title="{{ $adv->issue_description }}">{{ $adv->issue_description }}</div>
                 </td>
                 <td class="px-4 py-2.5">
                     @if($adv->ai_diagnosis_title)
                         <div class="font-medium text-emerald-900">{{ $adv->ai_diagnosis_title }}</div>
-                        <div class="text-[10.5px] text-emerald-700 font-mono tabular-nums">{{ $adv->ai_confidence }}</div>
+                        <div class="text-[12px] text-emerald-700 font-mono tabular-nums">{{ $adv->ai_confidence }}</div>
                     @else
                         <span class="text-slate-600 italic">Processing</span>
                     @endif
@@ -166,7 +166,7 @@
                 </td>
                 <td class="px-4 py-2.5 text-right whitespace-nowrap">
                     <button type="button" onclick="openTriageModal('triage-modal-{{ $adv->id }}', this)"
-                            class="px-2.5 py-1 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[#0c365b] font-semibold text-[11.5px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
+                            class="px-2.5 py-1 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[#0c365b] font-semibold text-[12px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                         Update Status
                     </button>
                 </td>
@@ -204,7 +204,7 @@
                 <form action="{{ route('admin.advisories.status', $adv->id) }}" method="POST" class="space-y-3">
                     @csrf
                     <div>
-                        <label for="triage-status-{{ $adv->id }}" class="block text-[11.5px] font-semibold text-slate-700 mb-1">Update Status</label>
+                        <label for="triage-status-{{ $adv->id }}" class="block text-[12px] font-semibold text-slate-700 mb-1">Update Status</label>
                         <select id="triage-status-{{ $adv->id }}" name="status" class="w-full h-9 text-[12px] rounded-lg border border-[#d6d9de] bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                             <option value="ai_analyzed" @selected($adv->status === 'ai_analyzed')>AI Analyzed</option>
                             <option value="escalated" @selected($adv->status === 'escalated')>Escalated to University Agronomist</option>
@@ -212,7 +212,7 @@
                         </select>
                     </div>
                     <div>
-                        <label for="triage-notes-{{ $adv->id }}" class="block text-[11.5px] font-semibold text-slate-700 mb-1">Agronomist Recommendation / Response Notes</label>
+                        <label for="triage-notes-{{ $adv->id }}" class="block text-[12px] font-semibold text-slate-700 mb-1">Agronomist Recommendation / Response Notes</label>
                         <textarea id="triage-notes-{{ $adv->id }}" name="agronomist_notes" rows="3" placeholder="Enter expert guidance, chemical dosages, or irrigation instructions..." class="w-full text-[12px] rounded-lg border border-[#d6d9de] p-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">{{ $adv->agronomist_notes }}</textarea>
                     </div>
                     <div class="flex items-center justify-end gap-2 pt-2">

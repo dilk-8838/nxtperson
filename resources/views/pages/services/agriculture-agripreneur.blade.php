@@ -30,10 +30,6 @@
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div class="lg:col-span-7 space-y-5">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white text-[#14532d] border border-[#b6d1b0] text-xs font-bold tracking-wide uppercase">
-                        <x-icon name="users" class="w-4 h-4 text-[#15803d]" />
-                        <span>For Agripreneurs</span>
-                    </div>
 
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#14532d] tracking-tight leading-[1.12]">
                         Empowering FPOs, APMC Aggregators<br>
@@ -57,7 +53,7 @@
 
                 {{-- Right: 4-Stage Pipeline Jump Rail --}}
                 <nav aria-label="Aggregation pipeline stages" class="lg:col-span-5 bg-white border border-[#d4e4d0] rounded-xl p-5 sm:p-6">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#15803d] pb-3 border-b border-[#d4e4d0]">
+                    <p class="text-[12px] font-bold uppercase tracking-[0.14em] text-[#15803d] pb-3 border-b border-[#d4e4d0]">
                         4-Stage Aggregation Pipeline
                     </p>
                     <ol class="divide-y divide-[#d4e4d0] text-sm">
@@ -161,7 +157,6 @@
             <div id="stage-quality" class="space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                     <div>
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">Processing &amp; Standardization</p>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
                             From Raw Lot to Standardized Grade
                         </h2>
@@ -224,7 +219,7 @@
                     </p>
                 </div>
                 <div class="lg:col-span-5 bg-[#fafcf7] border border-[#d4e4d0] rounded-xl p-5 sm:p-6">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 pb-3 border-b border-[#d4e4d0]">
+                    <p class="text-[12px] font-bold uppercase tracking-wider text-slate-500 pb-3 border-b border-[#d4e4d0]">
                         Sample Traceability Record Structure
                     </p>
                     <dl class="divide-y divide-[#d4e4d0] text-xs sm:text-sm">

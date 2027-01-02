@@ -40,11 +40,11 @@
     <x-navbar />
 
     <!-- Compact Farmer-Specific Sub-Navigation Strip (tabs, district, cart) -->
-    <div class="bg-white border-b border-stone-200/90">
+    <section aria-label="Farmer tools" class="bg-white border-b border-stone-200/90">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between gap-3 h-11 overflow-x-auto">
                 <nav class="hidden lg:flex items-center gap-1 shrink-0" aria-label="Farmer Portal Tabs">
-                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider mr-1.5">Farmer</span>
+                    <span class="bg-emerald-100 text-emerald-800 text-[12px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider mr-1.5">Farmer</span>
                     <a href="{{ route('farmer.dashboard') }}"
                        @if(request()->routeIs('farmer.dashboard')) aria-current="page" @endif
                        class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request()->routeIs('farmer.dashboard') ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80' : 'text-stone-600 hover:text-emerald-700 hover:bg-stone-50' }}">
@@ -73,7 +73,7 @@
                 </nav>
 
                 <div class="flex items-center justify-between lg:justify-end gap-2 w-full lg:w-auto shrink-0">
-                    <span class="lg:hidden bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">Farmer Portal</span>
+                    <span class="lg:hidden bg-emerald-100 text-emerald-800 text-[12px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">Farmer Portal</span>
                     <div class="flex items-center gap-2 shrink-0">
                         <div class="inline-flex items-center gap-1 bg-stone-100 text-stone-700 text-xs font-semibold px-2.5 py-1 rounded-full border border-stone-200/70" title="Active Agronomic District">
                             <x-icon name="map-pin" class="w-3.5 h-3.5 text-emerald-700 shrink-0" />
@@ -85,14 +85,14 @@
                             <x-icon name="shopping-cart" class="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                             <span class="hidden sm:inline">{{ __('messages.farmer_app.cart') }}</span>
                             @if($cartCount > 0)
-                                <span class="px-1.5 py-0.5 bg-emerald-700 text-white text-[10px] font-extrabold rounded-full">{{ $cartCount }}</span>
+                                <span class="px-1.5 py-0.5 bg-emerald-700 text-white text-[12px] font-extrabold rounded-full">{{ $cartCount }}</span>
                             @endif
                         </a>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
     <!-- Flash Status Messages -->
     @if(session('success'))
@@ -163,19 +163,19 @@
             <!-- Tab 1: Home -->
             <a href="{{ route('farmer.dashboard') }}" 
                @if(request()->routeIs('farmer.dashboard')) aria-current="page" @endif
-               class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 {{ request()->routeIs('farmer.dashboard') ? 'text-emerald-700 font-bold bg-emerald-50/80 scale-105' : 'text-stone-500 hover:text-emerald-600' }}">
+               class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition duration-150 {{ request()->routeIs('farmer.dashboard') ? 'text-emerald-700 font-bold bg-emerald-50/80 scale-105' : 'text-stone-500 hover:text-emerald-600' }}">
                 <span class="text-xl leading-none"><x-icon name="home" class="w-5 h-5 inline-block" /></span>
-                <span class="text-[10px] tracking-tight mt-1 line-clamp-1">{{ __('messages.farmer_app.tab_home') }}</span>
+                <span class="text-[12px] tracking-tight mt-1 line-clamp-1">{{ __('messages.farmer_app.tab_home') }}</span>
             </a>
 
             <!-- Tab 2: Agri Shop -->
             <a href="{{ route('farmer.shop') }}" 
                @if(request()->routeIs('farmer.shop*')) aria-current="page" @endif
-               class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 relative {{ request()->routeIs('farmer.shop*') ? 'text-emerald-700 font-bold bg-emerald-50/80 scale-105' : 'text-stone-500 hover:text-emerald-600' }}">
+               class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition duration-150 relative {{ request()->routeIs('farmer.shop*') ? 'text-emerald-700 font-bold bg-emerald-50/80 scale-105' : 'text-stone-500 hover:text-emerald-600' }}">
                 <span class="text-xl leading-none"><x-icon name="store" class="w-5 h-5 inline-block" /></span>
-                <span class="text-[10px] tracking-tight mt-1 line-clamp-1">{{ __('messages.farmer_app.tab_shop') }}</span>
+                <span class="text-[12px] tracking-tight mt-1 line-clamp-1">{{ __('messages.farmer_app.tab_shop') }}</span>
                 @if($cartCount > 0)
-                    <span class="absolute top-0.5 right-2 w-3.5 h-3.5 bg-emerald-700 text-white text-[9px] font-extrabold rounded-full flex items-center justify-center">
+                    <span class="absolute top-0.5 right-2 w-3.5 h-3.5 bg-emerald-700 text-white text-[12px] font-extrabold rounded-full flex items-center justify-center">
                         {{ $cartCount }}
                     </span>
                 @endif
@@ -184,25 +184,25 @@
             <!-- Tab 3: Krishi Charcha -->
             <a href="{{ route('farmer.charcha') }}" 
                @if(request()->routeIs('farmer.charcha*')) aria-current="page" @endif
-               class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 {{ request()->routeIs('farmer.charcha*') ? 'text-emerald-700 font-bold bg-emerald-50/80 scale-105' : 'text-stone-500 hover:text-emerald-600' }}">
+               class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition duration-150 {{ request()->routeIs('farmer.charcha*') ? 'text-emerald-700 font-bold bg-emerald-50/80 scale-105' : 'text-stone-500 hover:text-emerald-600' }}">
                 <span class="text-xl leading-none"><x-icon name="chat" class="w-5 h-5 inline-block" /></span>
-                <span class="text-[10px] tracking-tight mt-1 line-clamp-1">{{ __('messages.farmer_app.tab_charcha') }}</span>
+                <span class="text-[12px] tracking-tight mt-1 line-clamp-1">{{ __('messages.farmer_app.tab_charcha') }}</span>
             </a>
 
             <!-- Tab 4: Crop Info -->
             <a href="{{ route('farmer.crop-info') }}" 
                @if(request()->routeIs('farmer.crop-info*')) aria-current="page" @endif
-               class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 {{ request()->routeIs('farmer.crop-info*') ? 'text-emerald-700 font-bold bg-emerald-50/80 scale-105' : 'text-stone-500 hover:text-emerald-600' }}">
+               class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition duration-150 {{ request()->routeIs('farmer.crop-info*') ? 'text-emerald-700 font-bold bg-emerald-50/80 scale-105' : 'text-stone-500 hover:text-emerald-600' }}">
                 <span class="text-xl leading-none"><x-icon name="crop" class="w-5 h-5 inline-block" /></span>
-                <span class="text-[10px] tracking-tight mt-1 line-clamp-1">{{ __('messages.farmer_app.tab_crop_info') }}</span>
+                <span class="text-[12px] tracking-tight mt-1 line-clamp-1">{{ __('messages.farmer_app.tab_crop_info') }}</span>
             </a>
 
             <!-- Tab 5: My Farm -->
             <a href="{{ route('farmer.my-farm') }}" 
                @if(request()->routeIs('farmer.my-farm*')) aria-current="page" @endif
-               class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 {{ request()->routeIs('farmer.my-farm*') ? 'text-emerald-700 font-bold bg-emerald-50/80 scale-105' : 'text-stone-500 hover:text-emerald-600' }}">
+               class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition duration-150 {{ request()->routeIs('farmer.my-farm*') ? 'text-emerald-700 font-bold bg-emerald-50/80 scale-105' : 'text-stone-500 hover:text-emerald-600' }}">
                 <span class="text-xl leading-none"><x-icon name="tractor" class="w-5 h-5 inline-block" /></span>
-                <span class="text-[10px] tracking-tight mt-1 line-clamp-1">{{ __('messages.farmer_app.tab_my_farm') }}</span>
+                <span class="text-[12px] tracking-tight mt-1 line-clamp-1">{{ __('messages.farmer_app.tab_my_farm') }}</span>
             </a>
 
         </div>

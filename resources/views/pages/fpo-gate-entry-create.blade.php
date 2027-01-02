@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $organization->name }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">New Gate Entry</p>
+    <p class="text-[12px] text-slate-500 truncate">New Gate Entry</p>
 @endsection
 
 @section('dashboard-content')
@@ -136,7 +136,7 @@
                                     </option>
                                 @endforeach
                             </select>
-                            <span class="text-[10px] text-slate-500 mt-1 block">Only displays member farmer lots belonging to this FPO.</span>
+                            <span class="text-[12px] text-slate-500 mt-1 block">Only displays member farmer lots belonging to this FPO.</span>
                         </div>
 
                         <div>

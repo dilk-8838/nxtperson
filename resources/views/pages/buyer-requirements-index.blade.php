@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Requirements</p>
-    <p class="text-[10.5px] text-slate-500 truncate tabular-nums">{{ number_format($stats['open']) }} open</p>
+    <p class="text-[12px] text-slate-500 truncate tabular-nums">{{ number_format($stats['open']) }} open</p>
 @endsection
 
 @section('dashboard-content')
@@ -43,7 +43,7 @@
             <tr class="hover:bg-[#f6f7f9] transition-colors">
                 <td class="px-4 py-2.5">
                     <div class="font-semibold text-[#0c365b]">{{ $req->title }}</div>
-                    <div class="text-[11px] text-slate-500 font-mono">#{{ $req->requirement_number }} &bull; {{ $req->item_name }}</div>
+                    <div class="text-[12px] text-slate-500 font-mono">#{{ $req->requirement_number }} &bull; {{ $req->item_name }}</div>
                 </td>
                 <td class="px-4 py-2.5 whitespace-nowrap">
                     <x-dashboard.status-badge :label="$req->type === 'produce' ? 'Farm Produce' : 'Agri Input'" :status="$req->type === 'produce' ? 'active' : 'info'" :dot="false" />
@@ -60,7 +60,7 @@
                 </td>
                 <td class="px-4 py-2.5 text-slate-700 font-medium">{{ $req->delivery_district }}</td>
                 <td class="px-4 py-2.5 whitespace-nowrap">
-                    <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold border {{ $req->getStatusBadgeClass() }}">
+                    <span class="px-2 py-0.5 rounded-full text-[12px] font-semibold border {{ $req->getStatusBadgeClass() }}">
                         {{ ucfirst(str_replace('_', ' ', $req->status)) }}
                     </span>
                 </td>

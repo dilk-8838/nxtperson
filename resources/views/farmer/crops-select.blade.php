@@ -9,9 +9,6 @@
     <div class="bg-[#14532d] rounded-2xl p-6 sm:p-8 text-white border border-[#166534] relative overflow-hidden mb-6">
         <div class="absolute -right-8 -bottom-8 w-48 h-48 bg-emerald-600/20 rounded-full blur-2xl"></div>
         <div class="relative z-10">
-            <div class="inline-flex items-center gap-2 bg-emerald-700/60 backdrop-blur-xs text-emerald-200 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
-                <span><x-icon name="leaf" class="w-4 h-4 inline-block" /></span> Personalization Hub
-            </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
                 {{ __('messages.farmer_app.select_crops_title') }}
             </h1>
@@ -60,7 +57,7 @@
                 @php
                     $isSelected = in_array($crop->slug, $selectedCrops, true);
                 @endphp
-                <label class="crop-card cursor-pointer group relative rounded-2xl p-4 border transition-all duration-200 flex flex-col justify-between select-none
+                <label class="crop-card cursor-pointer group relative rounded-2xl p-4 border transition duration-200 flex flex-col justify-between select-none
                               {{ $isSelected ? 'bg-emerald-50/70 border-emerald-500 ring-2 ring-emerald-500/80 shadow-xs' : 'bg-white border-stone-200 hover:border-emerald-300 hover:shadow-xs' }}"
                        data-crop-slug="{{ $crop->slug }}"
                        data-search-terms="{{ strtolower($crop->en_name . ' ' . $crop->hi_name . ' ' . $crop->gu_name . ' ' . $crop->category) }}">
@@ -74,11 +71,11 @@
 
                     <!-- Top Bar: Season Tag & Check Indicator -->
                     <div class="flex items-center justify-between gap-1 w-full">
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider {{ $isSelected ? 'bg-emerald-200/70 text-emerald-900' : 'bg-stone-100 text-stone-600' }}">
+                        <span class="text-[12px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider {{ $isSelected ? 'bg-emerald-200/70 text-emerald-900' : 'bg-stone-100 text-stone-600' }}">
                             {{ $crop->season ?? 'Kharif' }}
                         </span>
 
-                        <div class="check-indicator w-5 h-5 rounded-full border flex items-center justify-center transition-all {{ $isSelected ? 'bg-emerald-700 border-emerald-600 text-white' : 'border-stone-300 bg-white text-transparent group-hover:border-emerald-400' }}">
+                        <div class="check-indicator w-5 h-5 rounded-full border flex items-center justify-center transition {{ $isSelected ? 'bg-emerald-700 border-emerald-600 text-white' : 'border-stone-300 bg-white text-transparent group-hover:border-emerald-400' }}">
                             <svg class="w-3 h-3 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                             </svg>
@@ -100,7 +97,7 @@
 
                     <!-- Bottom: APMC Benchmark Rate Preview -->
                     <div class="mt-1 pt-2 border-t border-stone-100 text-center">
-                        <span class="text-[11px] font-semibold text-emerald-800">
+                        <span class="text-[12px] font-semibold text-emerald-800">
                             {{ $crop->mandi_price ?: 'APMC Benchmark' }}
                         </span>
                     </div>
@@ -116,7 +113,7 @@
                     Cancel
                 </a>
                 <button type="submit" 
-                        class="flex-1 sm:flex-initial px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                        class="flex-1 sm:flex-initial px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2">
                     <span><x-icon name="check-circle" class="w-4 h-4 inline-block" /></span>
                     <span>{{ __('messages.farmer_app.save_preferences') }}</span>
                     <span class="bg-emerald-800/80 px-2 py-0.5 rounded-full text-xs font-extrabold" id="submitCountBadge">

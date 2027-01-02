@@ -65,7 +65,7 @@
 
             {{-- Right: Dedicated APMC Benchmark Panel --}}
             <aside class="lg:col-span-4 bg-[#fafcf7] rounded-xl border border-[#d4e4d0] p-5 space-y-3">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">APMC Market Yard Rate</p>
+                <p class="text-[12px] font-bold uppercase tracking-wider text-slate-500">APMC Market Yard Rate</p>
                 <div class="flex flex-wrap items-baseline gap-2.5">
                     <span class="text-3xl font-extrabold text-[#14532d] tabular-nums">{{ $crop->mandi_price ?: 'Price not added yet' }}</span>
                     <span class="text-xs font-bold text-[#14532d] bg-[#eaf4e8] border border-[#b6d1b0] px-2 py-0.5 rounded tabular-nums">
@@ -114,7 +114,7 @@
                         <dd class="font-semibold text-slate-800 text-right">Saurashtra, Anand, Deesa*</dd>
                     </div>
                 </dl>
-                <p class="text-[11px] text-slate-500">
+                <p class="text-[12px] text-slate-500">
                     * General Gujarat reference note; confirm plot-specific recommendations with soil testing and local extension officers.
                 </p>
             </section>

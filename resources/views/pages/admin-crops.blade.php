@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Crops &amp; Prices</p>
-    <p class="text-[10.5px] text-slate-600 truncate">Website content</p>
+    <p class="text-[12px] text-slate-600 truncate">Website content</p>
 @endsection
 
 @section('dashboard-content')
@@ -29,10 +29,10 @@
                 <img src="{{ $crop->imageUrl() }}" alt="" width="64" height="48" loading="lazy" class="w-16 h-12 rounded-lg object-cover bg-slate-100 shrink-0">
                 <div class="min-w-0 flex-1 basis-40">
                     <p class="text-sm font-bold text-slate-900">{{ $crop->en_name }}
-                        @unless($crop->is_active)<span class="ml-1 px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px]">Hidden</span>@endunless
+                        @unless($crop->is_active)<span class="ml-1 px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[12px]">Hidden</span>@endunless
                     </p>
                     <p class="text-xs text-slate-600">{{ $crop->category }} · {{ $crop->season }}</p>
-                    <p class="text-[11px] text-slate-600">{{ $crop->mandi_price ?: 'No price yet' }}{{ $crop->mandi_trend ? ' ('.$crop->mandi_trend.')' : '' }}{{ $crop->price_updated_at ? ', updated '.$crop->price_updated_at->timezone('Asia/Kolkata')->format('d M Y') : '' }}</p>
+                    <p class="text-[12px] text-slate-600">{{ $crop->mandi_price ?: 'No price yet' }}{{ $crop->mandi_trend ? ' ('.$crop->mandi_trend.')' : '' }}{{ $crop->price_updated_at ? ', updated '.$crop->price_updated_at->timezone('Asia/Kolkata')->format('d M Y') : '' }}</p>
                 </div>
                 <form action="{{ route('admin.crops.price', $crop) }}" method="POST" class="flex flex-wrap items-center gap-2">
                     @csrf

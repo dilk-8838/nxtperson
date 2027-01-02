@@ -136,16 +136,16 @@
                 @else
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                         @foreach($v['items'] as $item)
-                            <article class="rounded-2xl border shadow-2xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden {{ $vTheme['card'] }}">
+                            <article class="rounded-2xl border shadow-2xs hover:shadow-md transition flex flex-col justify-between overflow-hidden {{ $vTheme['card'] }}">
                                 <div class="h-1 {{ $vTheme['topBar'] }}" aria-hidden="true"></div>
                                 <div class="p-5 space-y-2.5 flex-1">
-                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $vTheme['badge'] }}">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[12px] font-bold border {{ $vTheme['badge'] }}">
                                         {{ $item['category'] }}
                                     </span>
                                     <h3 class="text-base font-extrabold leading-snug {{ $vTheme['title'] }}">{{ $item['name'] }}</h3>
                                     <p class="text-xs leading-relaxed {{ $vTheme['sub'] }}">{{ $item['description'] }}</p>
                                     @if(!empty($item['spec']) || !empty($item['brand']))
-                                        <p class="text-[11px] font-medium pt-1 {{ $vTheme['sub'] }}">
+                                        <p class="text-[12px] font-medium pt-1 {{ $vTheme['sub'] }}">
                                             @if(!empty($item['brand']))<span>Brand: {{ $item['brand'] }}</span>@endif
                                             @if(!empty($item['brand']) && !empty($item['spec'])) <span>•</span> @endif
                                             @if(!empty($item['spec']))<span>Pack: {{ $item['spec'] }}</span>@endif

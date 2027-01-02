@@ -169,7 +169,7 @@
                             <p class="text-xs text-amber-900">
                                 {{ $advisory->agronomist_notes ?? 'Review in progress. Assigned field officer notified.' }}
                             </p>
-                            <span class="inline-block text-[11px] font-mono text-amber-800 font-semibold">
+                            <span class="inline-block text-[12px] font-mono text-amber-800 font-semibold">
                                 {{ config('app.demo_mode', false) ? 'Triage SLA: Demonstration response active.' : 'Triage SLA: Agronomist review active.' }}
                             </span>
                         </div>

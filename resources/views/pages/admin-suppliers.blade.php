@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Supplier Organizations</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Verification Queue</p>
+    <p class="text-[12px] text-slate-500 truncate">Verification Queue</p>
 @endsection
 
 @section('dashboard-content')
@@ -26,26 +26,26 @@
         <!-- Status Filter Tabs -->
         <div class="bg-white rounded-2xl p-2 border border-slate-200/90 shadow-xs flex flex-wrap gap-2">
             <a href="{{ route('admin.suppliers') }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ !request('status') ? 'bg-[#0c365b] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition {{ !request('status') ? 'bg-[#0c365b] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 All Suppliers ({{ $statusCounts['all'] ?? 0 }})
             </a>
             <a href="{{ route('admin.suppliers', ['status' => 'pending']) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 {{ request('status') === 'pending' ? 'bg-amber-700 text-white shadow-xs' : 'text-amber-700 bg-amber-50 hover:bg-amber-100' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 {{ request('status') === 'pending' ? 'bg-amber-700 text-white shadow-xs' : 'text-amber-700 bg-amber-50 hover:bg-amber-100' }}">
                 <span><x-icon name="clock" class="w-4 h-4 inline-block" /> Pending Review</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ request('status') === 'pending' ? 'bg-white text-amber-700' : 'bg-amber-200 text-amber-900' }}">
+                <span class="px-1.5 py-0.2 rounded-full text-[12px] {{ request('status') === 'pending' ? 'bg-white text-amber-700' : 'bg-amber-200 text-amber-900' }}">
                     {{ $statusCounts['pending'] ?? 0 }}
                 </span>
             </a>
             <a href="{{ route('admin.suppliers', ['status' => 'approved']) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ request('status') === 'approved' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition {{ request('status') === 'approved' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Approved ({{ $statusCounts['approved'] ?? 0 }})
             </a>
             <a href="{{ route('admin.suppliers', ['status' => 'rejected']) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ request('status') === 'rejected' ? 'bg-red-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition {{ request('status') === 'rejected' ? 'bg-red-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Rejected ({{ $statusCounts['rejected'] ?? 0 }})
             </a>
             <a href="{{ route('admin.suppliers', ['status' => 'suspended']) }}" 
-               class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ request('status') === 'suspended' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+               class="px-3.5 py-2 rounded-xl text-xs font-bold transition {{ request('status') === 'suspended' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Suspended ({{ $statusCounts['suspended'] ?? 0 }})
             </a>
         </div>
@@ -71,7 +71,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-bold">
+                        <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[12px] font-bold">
                             <th class="py-3 px-4">Organization Name</th>
                             <th class="py-3 px-4">Category</th>
                             <th class="py-3 px-4">Representative / Phone</th>
@@ -87,24 +87,24 @@
                             <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="py-3.5 px-4 font-bold text-slate-900">
                                     <div class="text-sm text-[#0c365b]">{{ $supplier->name }}</div>
-                                    <div class="text-[11px] text-slate-500 font-normal line-clamp-1">{{ $supplier->operating_address }}</div>
+                                    <div class="text-[12px] text-slate-500 font-normal line-clamp-1">{{ $supplier->operating_address }}</div>
                                 </td>
                                 <td class="py-3.5 px-4 font-semibold capitalize text-slate-700">
                                     {{ str_replace('_', ' ', $supplier->category) }}
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-700">
                                     <div class="font-bold">{{ $supplier->authorized_representative_name }}</div>
-                                    <div class="text-[11px] text-slate-500">{{ $supplier->contact_phone }}</div>
+                                    <div class="text-[12px] text-slate-500">{{ $supplier->contact_phone }}</div>
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-600">
                                     {{ $supplier->district }}
                                 </td>
-                                <td class="py-3.5 px-4 font-mono text-[11px] text-slate-700">
+                                <td class="py-3.5 px-4 font-mono text-[12px] text-slate-700">
                                     <div>{{ $supplier->license_number ?? '—' }}</div>
                                     <div class="text-slate-500">{{ $supplier->gst_number ?? '' }}</div>
                                     @if($supplier->document_path)
                                         <div class="mt-1">
-                                            <a href="{{ route('admin.verification-documents.show', ['type' => 'supplier', 'id' => $supplier->id]) }}" target="_blank" class="inline-flex items-center gap-1 text-[10px] text-blue-700 hover:underline font-bold">
+                                            <a href="{{ route('admin.verification-documents.show', ['type' => 'supplier', 'id' => $supplier->id]) }}" target="_blank" class="inline-flex items-center gap-1 text-[12px] text-blue-700 hover:underline font-bold">
                                                 <x-icon name="file-text" class="w-3 h-3" />
                                                 <span>View Doc</span>
                                             </a>
@@ -113,16 +113,16 @@
                                 </td>
                                 <td class="py-3.5 px-4">
                                     @if($supplier->verification_status === 'approved')
-                                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Approved</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[12px]">Approved</span>
                                     @elseif($supplier->verification_status === 'pending')
-                                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px] animate-pulse">Pending Review</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[12px] animate-pulse">Pending Review</span>
                                     @elseif($supplier->verification_status === 'rejected')
-                                        <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-bold text-[10px]">Rejected</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-bold text-[12px]">Rejected</span>
                                     @else
-                                        <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px] capitalize">{{ $supplier->verification_status }}</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[12px] capitalize">{{ $supplier->verification_status }}</span>
                                     @endif
                                 </td>
-                                <td class="py-3.5 px-4 text-slate-500 text-[11px]">
+                                <td class="py-3.5 px-4 text-slate-500 text-[12px]">
                                     {{ $supplier->created_at->format('M d, Y') }}
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
@@ -131,7 +131,7 @@
                                             <form action="{{ route('admin.suppliers.review', $supplier->id) }}" method="POST">
                                                 @csrf
                                                 <input type="hidden" name="action" value="approve">
-                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] cursor-pointer">
+                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[12px] cursor-pointer">
                                                     Approve
                                                 </button>
                                             </form>
@@ -141,7 +141,7 @@
                                             <form action="{{ route('admin.suppliers.review', $supplier->id) }}" method="POST" onsubmit="return confirm('Reject this supplier application?');">
                                                 @csrf
                                                 <input type="hidden" name="action" value="reject">
-                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 font-bold text-[11px] cursor-pointer">
+                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 font-bold text-[12px] cursor-pointer">
                                                     Reject
                                                 </button>
                                             </form>
@@ -149,7 +149,7 @@
                                             <form action="{{ route('admin.suppliers.review', $supplier->id) }}" method="POST" onsubmit="return confirm('Suspend this approved supplier?');">
                                                 @csrf
                                                 <input type="hidden" name="action" value="suspend">
-                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px] cursor-pointer">
+                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[12px] cursor-pointer">
                                                     Suspend
                                                 </button>
                                             </form>

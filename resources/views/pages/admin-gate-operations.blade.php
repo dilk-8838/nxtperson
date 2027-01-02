@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Gate Operations</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Multi-FPO Oversight</p>
+    <p class="text-[12px] text-slate-500 truncate">Multi-FPO Oversight</p>
 @endsection
 
 @section('dashboard-content')
@@ -26,39 +26,39 @@
         {{-- Cross-Org Operational KPI Metrics --}}
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] p-4">
-                <span class="text-[11px] uppercase tracking-wider text-slate-500 font-bold block">Active FPOs</span>
+                <span class="text-[12px] uppercase tracking-wider text-slate-500 font-bold block">Active FPOs</span>
                 <span class="text-2xl font-extrabold text-[#0c365b] mt-1 block">{{ number_format($stats['total_fpos']) }}</span>
-                <span class="text-[11px] text-slate-500 mt-0.5 block">Cooperative centers</span>
+                <span class="text-[12px] text-slate-500 mt-0.5 block">Cooperative centers</span>
             </div>
 
             <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] p-4">
-                <span class="text-[11px] uppercase tracking-wider text-emerald-700 font-bold block">Total Gate Entries</span>
+                <span class="text-[12px] uppercase tracking-wider text-emerald-700 font-bold block">Total Gate Entries</span>
                 <span class="text-2xl font-extrabold text-emerald-800 mt-1 block">{{ number_format($stats['total_gate_entries']) }}</span>
-                <span class="text-[11px] text-slate-500 mt-0.5 block">{{ $stats['entries_today'] }} registered today</span>
+                <span class="text-[12px] text-slate-500 mt-0.5 block">{{ $stats['entries_today'] }} registered today</span>
             </div>
 
             <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] p-4">
-                <span class="text-[11px] uppercase tracking-wider text-rose-700 font-bold block">Open Discrepancies</span>
+                <span class="text-[12px] uppercase tracking-wider text-rose-700 font-bold block">Open Discrepancies</span>
                 <span class="text-2xl font-extrabold text-rose-800 mt-1 block">{{ number_format($stats['open_weight_discrepancies']) }}</span>
-                <span class="text-[11px] text-slate-500 mt-0.5 block">Weighbridge variance alerts</span>
+                <span class="text-[12px] text-slate-500 mt-0.5 block">Weighbridge variance alerts</span>
             </div>
 
             <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] p-4">
-                <span class="text-[11px] uppercase tracking-wider text-amber-700 font-bold block">Pending Approvals</span>
+                <span class="text-[12px] uppercase tracking-wider text-amber-700 font-bold block">Pending Approvals</span>
                 <span class="text-2xl font-extrabold text-yellow-300 mt-1 block">{{ number_format($stats['pending_approvals']) }}</span>
-                <span class="text-[11px] text-slate-500 mt-0.5 block">{{ $stats['pending_samples'] }} awaiting testing</span>
+                <span class="text-[12px] text-slate-500 mt-0.5 block">{{ $stats['pending_samples'] }} awaiting testing</span>
             </div>
 
             <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] p-4">
-                <span class="text-[11px] uppercase tracking-wider text-sky-700 font-bold block">Posted Postings</span>
+                <span class="text-[12px] uppercase tracking-wider text-sky-700 font-bold block">Posted Postings</span>
                 <span class="text-2xl font-extrabold text-sky-800 mt-1 block">{{ number_format($stats['posted_inventory_count']) }}</span>
-                <span class="text-[11px] text-slate-500 mt-0.5 block">{{ $stats['reversed_postings_count'] }} reversed corrections</span>
+                <span class="text-[12px] text-slate-500 mt-0.5 block">{{ $stats['reversed_postings_count'] }} reversed corrections</span>
             </div>
 
             <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] p-4">
-                <span class="text-[11px] uppercase tracking-wider text-purple-700 font-bold block">Open Exceptions</span>
+                <span class="text-[12px] uppercase tracking-wider text-purple-700 font-bold block">Open Exceptions</span>
                 <span class="text-2xl font-extrabold text-purple-300 mt-1 block">{{ number_format($stats['total_open_exceptions']) }}</span>
-                <span class="text-[11px] text-slate-500 mt-0.5 block">{{ $stats['rejected_deliveries'] }} rejected lots</span>
+                <span class="text-[12px] text-slate-500 mt-0.5 block">{{ $stats['rejected_deliveries'] }} rejected lots</span>
             </div>
         </div>
 
@@ -104,7 +104,7 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[10px] tracking-wider font-semibold border-b border-[#e3e5e8]">
+                    <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[12px] tracking-wider font-semibold border-b border-[#e3e5e8]">
                         <tr>
                             <th class="py-3 px-4">Entry Ref</th>
                             <th class="py-3 px-4">FPO Organization</th>
@@ -126,7 +126,7 @@
                                 </td>
                                 <td class="py-3 px-4 text-slate-800">
                                     <div class="font-semibold">{{ $entry->fpoOrganization->name }}</div>
-                                    <div class="text-[10px] text-slate-500">{{ $entry->gate_point }}</div>
+                                    <div class="text-[12px] text-slate-500">{{ $entry->gate_point }}</div>
                                 </td>
                                 <td class="py-3 px-4 text-slate-700">
                                     {{ $entry->entry_date_time->format('d/m/Y H:i') }}
@@ -147,15 +147,15 @@
                                     {{ $entry->acceptedWeightment ? number_format((float)$entry->acceptedWeightment->net_weight, 1).' '.$entry->acceptedWeightment->unit : 'Pending' }}
                                 </td>
                                 <td class="py-3 px-4">
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $entry->getStatusBadgeClass() }}">
+                                    <span class="px-2 py-0.5 rounded-full text-[12px] font-bold border {{ $entry->getStatusBadgeClass() }}">
                                         {{ $entry->getStatusLabel() }}
                                     </span>
                                 </td>
                                 <td class="py-3 px-4 text-right space-x-1.5">
-                                    <a href="{{ route('fpo.gate-entries.show', $entry->id) }}" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-600 text-slate-800 font-semibold text-[11px]">
+                                    <a href="{{ route('fpo.gate-entries.show', $entry->id) }}" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-600 text-slate-800 font-semibold text-[12px]">
                                         Inspect
                                     </a>
-                                    <a href="{{ route('fpo.reports.show', $entry->id) }}" class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold text-[11px]">
+                                    <a href="{{ route('fpo.reports.show', $entry->id) }}" class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold text-[12px]">
                                         Report
                                     </a>
                                 </td>
@@ -192,13 +192,13 @@
                             <div class="flex items-center gap-2">
                                 <span class="font-semibold text-emerald-700">{{ $log->fpoOrganization->name }}:</span>
                                 <span class="capitalize font-bold text-[#0c365b]">{{ str_replace('_', ' ', $log->action) }}</span>
-                                <span class="text-slate-500 font-mono text-[10px]">[{{ $log->entity_type }} #{{ $log->entity_id }}]</span>
+                                <span class="text-slate-500 font-mono text-[12px]">[{{ $log->entity_type }} #{{ $log->entity_id }}]</span>
                             </div>
-                            <div class="text-[11px] text-slate-700 mt-0.5">{{ $log->reason }}</div>
+                            <div class="text-[12px] text-slate-700 mt-0.5">{{ $log->reason }}</div>
                         </div>
-                        <div class="text-right text-[11px] text-slate-500 whitespace-nowrap">
+                        <div class="text-right text-[12px] text-slate-500 whitespace-nowrap">
                             <div>{{ $log->actor_name }} ({{ $log->actor_role }})</div>
-                            <div class="text-[10px] text-slate-500">{{ $log->created_at->format('d M Y, H:i:s') }}</div>
+                            <div class="text-[12px] text-slate-500">{{ $log->created_at->format('d M Y, H:i:s') }}</div>
                         </div>
                     </div>
                 @endforeach

@@ -18,9 +18,6 @@
         {{-- Hero Header --}}
         <div class="rounded-3xl bg-gradient-to-r from-[#0c365b] via-[#071f37] to-[#051627] text-white p-6 sm:p-10 shadow-md relative overflow-hidden">
             <div class="relative z-10 max-w-3xl">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#00875a]/20 text-[#34d399] border border-[#00875a]/40 mb-3">
-                    <x-icon name="check-circle" class="w-4 h-4 inline-block" /> Verified Enterprise Agricultural Sellers
-                </span>
                 <h1 class="text-2xl sm:text-4xl font-black tracking-tight">
                     Commercial Supplier Directory
                 </h1>
@@ -93,7 +90,7 @@
                     <div class="space-y-4">
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 mb-2">
+                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 mb-2">
                                     {{ $categories[$supplier->category] ?? ucfirst(str_replace('_', ' ', $supplier->category)) }}
                                 </span>
                                 <h3 class="text-base font-bold text-stone-900 group-hover:text-emerald-700 transition">

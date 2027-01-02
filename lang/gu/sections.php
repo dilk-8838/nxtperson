@@ -2,6 +2,7 @@
 
 // Labels of the section bar (<x-section-bar>) on long pages.
 return [
+    'skip' => 'મુખ્ય સામગ્રી પર જાઓ',
     'aria' => 'પૃષ્ઠના વિભાગો',
     'services' => 'સેવાઓ',
     'hardware' => 'હાર્ડવેર',

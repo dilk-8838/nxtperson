@@ -31,7 +31,7 @@
                         Live Copernicus Sentinel-2 10-meter radiometry stream active. Reflectance bands 2, 3, 4, and 8 processed for chlorophyll vegetative index.
                     @else
                         Displaying high-resolution orbital satellite imagery from ESRI World Imagery with ground-verified parcel boundaries for Gujarat farms. 
-                        Live multispectral API layers require configuring: <code class="px-1.5 py-0.5 rounded bg-white text-slate-800 font-mono text-[11px]">{{ implode(', ', $missingConfig) }}</code>.
+                        Live multispectral API layers require configuring: <code class="px-1.5 py-0.5 rounded bg-white text-slate-800 font-mono text-[12px]">{{ implode(', ', $missingConfig) }}</code>.
                     @endif
                 </p>
             </div>
@@ -95,7 +95,7 @@
                     <div id="satellite-map" class="cadastral-map w-full rounded-2xl overflow-hidden relative z-0 border border-slate-200" style="min-height: 480px; height: 480px; background-color: #0c1a2e;"></div>
 
                     <!-- Map Footer Info -->
-                    <div class="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                    <div class="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[12px] text-slate-500">
                         @if($selectedParcel)
                             <span>Center: {{ $selectedParcel->center_latitude }}, {{ $selectedParcel->center_longitude }}</span>
                             <span>Imagery Date: {{ $selectedParcel->imagery_date?->format('M d, Y') ?? 'N/A' }} (Cloud: {{ $selectedParcel->cloud_coverage_percentage ?? 0 }}%)</span>
@@ -113,7 +113,7 @@
                     @if($selectedParcel)
                     <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
                         <div>
-                            <span class="text-[11px] font-mono font-bold text-[#007a51] uppercase">Cadastral Record</span>
+                            <span class="text-[12px] font-mono font-bold text-[#007a51] uppercase">Cadastral Record</span>
                             <h2 class="text-xl font-black text-[#0c365b]">{{ $selectedParcel->farm_name }}</h2>
                         </div>
                         <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
@@ -126,32 +126,32 @@
                         <!-- Parcel Identifier & Area -->
                         <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                             <div>
-                                <span class="text-slate-500 block text-[10px] font-bold uppercase">Parcel Code</span>
+                                <span class="text-slate-500 block text-[12px] font-bold uppercase">Parcel Code</span>
                                 <span class="font-mono font-bold text-[#0c365b] text-sm">{{ $selectedParcel->parcel_code }}</span>
                             </div>
                             <div>
-                                <span class="text-slate-500 block text-[10px] font-bold uppercase">Total Surveyed Area</span>
+                                <span class="text-slate-500 block text-[12px] font-bold uppercase">Total Surveyed Area</span>
                                 <span class="font-bold text-slate-800 text-sm">
                                     {{ $selectedParcel->area_acres }} Acres 
-                                    <span class="text-[10px] text-slate-500 font-normal">({{ number_format($selectedParcel->area_acres * 0.404686, 2) }} Ha)</span>
+                                    <span class="text-[12px] text-slate-500 font-normal">({{ number_format($selectedParcel->area_acres * 0.404686, 2) }} Ha)</span>
                                 </span>
                             </div>
                         </div>
 
                         <!-- Location & Administrative Boundaries -->
                         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                            <span class="text-slate-500 block text-[10px] font-bold uppercase">Geographic Location</span>
+                            <span class="text-slate-500 block text-[12px] font-bold uppercase">Geographic Location</span>
                             <p class="font-semibold text-slate-800">
                                 Village: {{ $selectedParcel->village }}, Taluka: {{ $selectedParcel->taluka }}, District: {{ $selectedParcel->district }}, Gujarat
                             </p>
-                            <p class="text-[10px] text-slate-500 font-mono">
+                            <p class="text-[12px] text-slate-500 font-mono">
                                 Coordinates: Lat {{ $selectedParcel->center_latitude }}° N, Lon {{ $selectedParcel->center_longitude }}° E
                             </p>
                         </div>
 
                         <!-- Soil & Irrigation Information -->
                         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                            <span class="text-slate-500 block text-[10px] font-bold uppercase">Soil & Agronomic Profile</span>
+                            <span class="text-slate-500 block text-[12px] font-bold uppercase">Soil & Agronomic Profile</span>
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-600">Soil Texture / Type:</span>
                                 <span class="font-bold text-slate-800">{{ $selectedParcel->soil_type }}</span>
@@ -164,7 +164,7 @@
 
                         <!-- Crop & Phenological Stage -->
                         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                            <span class="text-slate-500 block text-[10px] font-bold uppercase">Enrolled Crop</span>
+                            <span class="text-slate-500 block text-[12px] font-bold uppercase">Enrolled Crop</span>
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-600">Cultivated Crop:</span>
                                 <span class="font-bold text-slate-900">{{ $selectedParcel->crop_name }}</span>
@@ -178,19 +178,19 @@
                         <!-- Spectral Radiometry Indices -->
                         <div class="p-3.5 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-2">
                             <div class="flex items-center justify-between">
-                                <span class="text-purple-900 font-bold uppercase text-[10px]">Sentinel-2 Multispectral Index</span>
-                                <span class="text-[10px] text-purple-700">10m Ground Resolution</span>
+                                <span class="text-purple-900 font-bold uppercase text-[12px]">Sentinel-2 Multispectral Index</span>
+                                <span class="text-[12px] text-purple-700">10m Ground Resolution</span>
                             </div>
                             <div class="grid grid-cols-2 gap-2 text-center">
                                 <div class="bg-white p-2.5 rounded-xl border border-purple-100 shadow-2xs">
-                                    <span class="text-[10px] text-slate-500 block">Mean NDVI (Canopy Vigor)</span>
+                                    <span class="text-[12px] text-slate-500 block">Mean NDVI (Canopy Vigor)</span>
                                     <span class="text-lg font-black text-emerald-700 font-mono">{{ $selectedParcel->ndvi_mean ?? '0.680' }}</span>
-                                    <span class="text-[9px] text-slate-500 block">Healthy Canopy (>0.50)</span>
+                                    <span class="text-[12px] text-slate-500 block">Healthy Canopy (>0.50)</span>
                                 </div>
                                 <div class="bg-white p-2.5 rounded-xl border border-purple-100 shadow-2xs">
-                                    <span class="text-[10px] text-slate-500 block">NDWI (Water Content)</span>
+                                    <span class="text-[12px] text-slate-500 block">NDWI (Water Content)</span>
                                     <span class="text-lg font-black text-blue-700 font-mono">{{ $selectedParcel->ndwi_mean ?? '0.410' }}</span>
-                                    <span class="text-[9px] text-slate-500 block">Moisture Adequate</span>
+                                    <span class="text-[12px] text-slate-500 block">Moisture Adequate</span>
                                 </div>
                             </div>
                         </div>
@@ -349,8 +349,8 @@
         centerMarker.bindPopup(`
             <div class="text-xs p-1">
                 <strong class="text-[#0c365b] block font-bold">{{ $selectedParcel?->farm_name ?? 'Enrolled Parcel' }}</strong>
-                <span class="text-slate-600 block text-[11px]">{{ $selectedParcel?->crop_name ?? '' }} • {{ $selectedParcel?->area_acres ?? '' }} Acres</span>
-                <span class="text-[10px] text-slate-500 font-mono">Lat ${centerLat.toFixed(6)}, Lon ${centerLon.toFixed(6)}</span>
+                <span class="text-slate-600 block text-[12px]">{{ $selectedParcel?->crop_name ?? '' }} • {{ $selectedParcel?->area_acres ?? '' }} Acres</span>
+                <span class="text-[12px] text-slate-500 font-mono">Lat ${centerLat.toFixed(6)}, Lon ${centerLon.toFixed(6)}</span>
             </div>
         `);
 
@@ -384,7 +384,7 @@
                 </span>
                 <div>
                     <h3 class="text-base font-extrabold text-[#0c365b]">Request Satellite Land Mapping</h3>
-                    <p class="text-[11px] text-slate-500">Add a new plot to your farm map</p>
+                    <p class="text-[12px] text-slate-500">Add a new plot to your farm map</p>
                 </div>
             </div>
             <button type="button" onclick="document.getElementById('enrol-modal').classList.add('hidden')" class="text-slate-500 hover:text-slate-700 text-lg font-bold cursor-pointer">&times;</button>

@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $order->po_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ $order->getStatusLabel() }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ $order->getStatusLabel() }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -48,7 +48,7 @@
 
     {{-- Interactive Fulfilment Lifecycle Progress Bar --}}
     <div class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs p-5">
-        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-5">Fulfilment Milestone Progress</h2>
+        <h2 class="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-5">Fulfilment Milestone Progress</h2>
             @php
                 $stages = [
                     'pending_confirmation' => 'Order Placed',
@@ -355,11 +355,11 @@
                                             {{ $rating->reviewer?->name ?? 'Verified Counterparty' }} rated
                                             <span class="text-emerald-700">{{ $rating->getTargetDisplayName() }}</span>
                                         </span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $rating->getStatusBadgeClass() }}">
+                                        <span class="px-2 py-0.5 rounded-full text-[12px] font-bold border {{ $rating->getStatusBadgeClass() }}">
                                             {{ ucfirst(str_replace('_', ' ', $rating->status)) }}
                                         </span>
                                     </div>
-                                    <span class="text-[11px] text-slate-500">
+                                    <span class="text-[12px] text-slate-500">
                                         {{ $rating->created_at->format('d M Y, h:i A') }} &bull; Verified Transaction
                                     </span>
                                 </div>
@@ -381,7 +381,7 @@
                             @if(!empty($rating->predefined_reasons))
                                 <div class="flex flex-wrap gap-1.5">
                                     @foreach($rating->predefined_reasons as $reason)
-                                        <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-medium bg-white text-slate-700 border border-[#d6d9de]">
+                                        <span class="px-2.5 py-0.5 rounded-lg text-[12px] font-medium bg-white text-slate-700 border border-[#d6d9de]">
                                             {{ $reason }}
                                         </span>
                                     @endforeach
@@ -397,14 +397,14 @@
                             {{-- Evidence Photos --}}
                             @if($rating->evidence->isNotEmpty())
                                 <div>
-                                    <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-2">
+                                    <span class="text-[12px] uppercase font-bold text-slate-500 tracking-wider block mb-2">
                                         Attached Evidence ({{ $rating->evidence->count() }}):
                                     </span>
                                     <div class="flex flex-wrap gap-2.5">
                                         @foreach($rating->evidence as $ev)
                                             <a href="{{ $ev->url }}" target="_blank" class="block w-16 h-16 rounded-xl overflow-hidden border border-[#d6d9de] hover:border-emerald-500 transition group relative">
                                                 <img src="{{ $ev->url }}" alt="Review evidence" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
-                                                <span class="absolute bottom-0 inset-x-0 bg-slate-900/80 text-white text-[8px] text-center py-0.5">View</span>
+                                                <span class="absolute bottom-0 inset-x-0 bg-slate-900/80 text-white text-[12px] text-center py-0.5">View</span>
                                             </a>
                                         @endforeach
                                     </div>
@@ -418,7 +418,7 @@
                                         <span class="font-bold text-emerald-800 flex items-center gap-1.5">
                                             <span><x-icon name="chat" class="w-4 h-4 inline-block" /></span> Official Response from {{ $rating->response->responder?->name ?? 'Rated Party' }}
                                         </span>
-                                        <span class="text-[10px] text-slate-500 font-mono">
+                                        <span class="text-[12px] text-slate-500 font-mono">
                                             {{ $rating->response->created_at->format('d M Y') }}
                                         </span>
                                     </div>
@@ -513,12 +513,12 @@
                         <div class="bg-[#f8f9fb] p-2 rounded-xl border border-[#e3e5e8] space-y-1">
                             <a href="{{ $dev->url }}" target="_blank" class="block aspect-square rounded-lg overflow-hidden bg-slate-900 group relative">
                                 <img src="{{ $dev->url }}" alt="Delivery evidence" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
-                                <span class="absolute bottom-1 right-1 bg-black/70 text-white text-[8px] px-1 py-0.5 rounded font-mono">View</span>
+                                <span class="absolute bottom-1 right-1 bg-black/70 text-white text-[12px] px-1 py-0.5 rounded font-mono">View</span>
                             </a>
-                            <span class="text-[10px] text-slate-700 block font-semibold capitalize truncate">
+                            <span class="text-[12px] text-slate-700 block font-semibold capitalize truncate">
                                 {{ str_replace('_', ' ', $dev->evidence_category) }}
                             </span>
-                            <span class="text-[9px] text-slate-500 block">
+                            <span class="text-[12px] text-slate-500 block">
                                 by {{ $dev->uploader?->name ?? 'Consignee' }}
                             </span>
                         </div>
@@ -737,7 +737,7 @@
                         <div class="min-w-0">
                             <strong class="text-slate-900">₹{{ number_format((float) $advance->amount, 2) }}</strong>
                             <span class="text-slate-500">· {{ $advance->payment_date?->format('d M Y') }} · Ref {{ $advance->transaction_reference ?? '—' }}</span>
-                            <span class="ml-1 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $advance->getStatusBadgeClass() }}">{{ $advance->getStatusLabel() }}</span>
+                            <span class="ml-1 inline-block px-2 py-0.5 rounded-full text-[12px] font-bold border {{ $advance->getStatusBadgeClass() }}">{{ $advance->getStatusLabel() }}</span>
                         </div>
                         <div class="flex items-center gap-2">
                             @if($advance->proof_document_path)

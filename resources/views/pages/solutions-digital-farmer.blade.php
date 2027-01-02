@@ -30,9 +30,6 @@
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-7 space-y-4">
-                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/70 px-3 py-1 rounded-full border border-emerald-200">
-                        Crop Advisory &amp; Digital Farmer Support
-                    </span>
                     <h1 class="text-3xl sm:text-5xl font-black text-stone-900 tracking-tight leading-tight">
                         AI Advisory & Digital Farmer Platform
                     </h1>
@@ -44,7 +41,7 @@
                     </p>
 
                     <div class="pt-2 flex flex-wrap gap-3">
-                        <a href="{{ route('advisory.index') }}" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition-all flex items-center gap-2">
+                        <a href="{{ route('advisory.index') }}" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
                             <span><x-icon name="leaf" class="w-4 h-4 inline-block" /></span>
                             <span>Open Crop Advisory Demo</span>
                         </a>
@@ -63,7 +60,7 @@
                     <div class="p-6 rounded-3xl bg-stone-100 border border-stone-200 shadow-md space-y-3">
                         <div class="flex items-center justify-between pb-3 border-b border-stone-200 text-xs">
                             <span class="font-bold text-stone-800">Platform Features In This Demo</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Operational</span>
+                            <span class="text-[12px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Operational</span>
                         </div>
                         <div class="space-y-2 text-xs">
                             <div class="p-3 rounded-xl bg-white border border-stone-200">
@@ -93,9 +90,6 @@
     <section class="py-16 bg-stone-50 border-b border-stone-200/80">
         <div class="agri-container">
             <div class="max-w-2xl mx-auto text-center mb-12">
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/70 px-3 py-1 rounded-full">
-                    Digital Capabilities
-                </span>
                 <h2 class="text-2xl sm:text-4xl font-extrabold text-stone-900 tracking-tight mt-3 mb-3">
                     Empowering Every Farmer with Decision Support
                 </h2>

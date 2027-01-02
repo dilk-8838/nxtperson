@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $organization->name }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Authorize Exit</p>
+    <p class="text-[12px] text-slate-500 truncate">Authorize Exit</p>
 @endsection
 
 @section('dashboard-content')

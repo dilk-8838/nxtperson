@@ -26,9 +26,6 @@
         <div class="bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 shadow-xs mb-8">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-                        <span><x-icon name="file-text" class="w-4 h-4 inline-block" /></span> Case Triage & Diagnosis Registry
-                    </div>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
                         Advisory History & Diagnoses
                     </h1>
@@ -46,7 +43,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs sm:text-sm">
                     <thead>
-                        <tr class="border-b border-stone-200 text-stone-500 uppercase tracking-wider font-bold text-[11px]">
+                        <tr class="border-b border-stone-200 text-stone-500 uppercase tracking-wider font-bold text-[12px]">
                             <th class="py-3 px-3">Ticket #</th>
                             <th class="py-3 px-3">Date</th>
                             <th class="py-3 px-3">Crop</th>
@@ -74,19 +71,19 @@
                                 </td>
                                 <td class="py-3.5 px-3 max-w-xs">
                                     <div class="font-bold text-emerald-800 truncate">{{ $adv->ai_diagnosis_title }}</div>
-                                    <div class="text-[11px] text-stone-500 truncate">{{ $adv->ai_recommended_solution }}</div>
+                                    <div class="text-[12px] text-stone-500 truncate">{{ $adv->ai_recommended_solution }}</div>
                                 </td>
                                 <td class="py-3.5 px-3 whitespace-nowrap">
                                     @if($adv->status === 'escalated')
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                                        <span class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
                                             <x-icon name="user" class="w-4 h-4 inline-block" /> Escalated
                                         </span>
                                     @elseif($adv->status === 'resolved')
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">
+                                        <span class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">
                                             <x-icon name="check-circle" class="w-4 h-4 inline-block" /> Resolved
                                         </span>
                                     @else
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-900 border border-blue-200">
+                                        <span class="px-2.5 py-1 rounded-full text-[12px] font-bold bg-blue-100 text-blue-900 border border-blue-200">
                                             <x-icon name="bolt" class="w-4 h-4 inline-block" /> AI Analyzed
                                         </span>
                                     @endif

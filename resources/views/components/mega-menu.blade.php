@@ -62,7 +62,7 @@
             : (isset($item['route']) ? route($item['route']) : '/');
     @endphp
     <a href="{{ $linkUrl }}" 
-       class="inline-flex items-center gap-1 px-2 py-1.5 text-[13px] font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 {{ $isActive ? 'text-emerald-900 bg-emerald-50/90 font-bold shadow-2xs' : 'text-stone-700 hover:text-emerald-800 hover:bg-stone-50' }}"
+       class="inline-flex items-center gap-1 px-1.5 2xl:px-2 py-1.5 text-[13px] font-semibold rounded-xl transition whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 {{ $isActive ? 'text-emerald-900 bg-emerald-50/90 font-bold shadow-2xs' : 'text-stone-700 hover:text-emerald-800 hover:bg-stone-50' }}"
        id="nav-link-{{ $itemId }}">
         <span>{{ $label }}</span>
     </a>
@@ -70,7 +70,7 @@
     <!-- Mega Menu Dropdown Item -->
     <div class="mega-menu-item static shrink-0" data-menu-id="{{ $itemId }}">
         <button type="button" 
-                class="mega-menu-trigger inline-flex items-center gap-1 px-2 py-1.5 text-[13px] font-semibold rounded-xl text-stone-700 hover:text-emerald-800 hover:bg-stone-50 transition-all cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 whitespace-nowrap shrink-0 {{ $isActive ? 'text-emerald-900 bg-emerald-50/90 font-bold' : '' }}" 
+                class="mega-menu-trigger inline-flex items-center gap-1 px-1.5 2xl:px-2 py-1.5 text-[13px] font-semibold rounded-xl text-stone-700 hover:text-emerald-800 hover:bg-stone-50 transition cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 whitespace-nowrap shrink-0 {{ $isActive ? 'text-emerald-900 bg-emerald-50/90 font-bold' : '' }}" 
                 id="menu-btn-{{ $itemId }}"
                 aria-expanded="false" 
                 aria-haspopup="true"
@@ -85,7 +85,7 @@
         <div id="mega-panel-{{ $itemId }}" 
              role="region"
              aria-labelledby="menu-btn-{{ $itemId }}"
-             class="mega-menu-panel absolute left-0 right-0 top-full w-full bg-white border border-stone-200/90 rounded-2xl sm:rounded-3xl shadow-2xl p-6 sm:p-7 mt-2 z-50 opacity-0 translate-y-1.5 invisible pointer-events-none transition-all duration-200 ease-out overflow-hidden before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
+             class="mega-menu-panel absolute left-0 right-0 top-full w-full bg-white border border-stone-200/90 rounded-2xl sm:rounded-3xl shadow-2xl p-6 sm:p-7 mt-2 z-50 opacity-0 translate-y-1.5 invisible pointer-events-none transition duration-200 ease-out overflow-hidden before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
             
             @php
                 $colCount = count($item['columns'] ?? []);
@@ -142,9 +142,9 @@
                                     <li role="none">
                                         <a href="{{ $url }}" 
                                            role="menuitem"
-                                           class="group/item flex items-start gap-2.5 p-2 rounded-xl transition-all {{ $isLinkActive ? 'bg-emerald-50 text-emerald-900 font-semibold' : 'hover:bg-emerald-50/80 text-stone-700 hover:text-emerald-900' }}">
+                                           class="group/item flex items-start gap-2.5 p-2 rounded-xl transition {{ $isLinkActive ? 'bg-emerald-50 text-emerald-900 font-semibold' : 'hover:bg-emerald-50/80 text-stone-700 hover:text-emerald-900' }}">
                                             @if(!empty($link['icon']))
-                                                <div class="h-8 w-8 rounded-lg bg-stone-100 group-hover/item:bg-emerald-100 group-hover/item:scale-105 flex items-center justify-center shrink-0 transition-all text-stone-600 group-hover/item:text-emerald-800">
+                                                <div class="h-8 w-8 rounded-lg bg-stone-100 group-hover/item:bg-emerald-100 group-hover/item:scale-105 flex items-center justify-center shrink-0 transition text-stone-600 group-hover/item:text-emerald-800">
                                                     <x-icon :name="$link['icon']" class="w-4 h-4" />
                                                 </div>
                                             @endif
@@ -154,13 +154,13 @@
                                                         {{ $linkLabel }}
                                                     </span>
                                                     @if(!empty($link['badge']) || !empty($link['badge_key']))
-                                                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                                                        <span class="text-[12px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
                                                             {{ (!empty($link['badge_key']) && \Illuminate\Support\Facades\Lang::has($link['badge_key'])) ? __($link['badge_key']) : ($link['badge'] ?? '') }}
                                                         </span>
                                                     @endif
                                                 </div>
                                                 @if($linkDesc !== '')
-                                                    <p class="text-[11px] text-stone-500 group-hover/item:text-stone-600 line-clamp-1 leading-snug mt-0.5">
+                                                    <p class="text-[12px] text-stone-500 group-hover/item:text-stone-600 line-clamp-1 leading-snug mt-0.5">
                                                         {{ $linkDesc }}
                                                     </p>
                                                 @endif
@@ -184,7 +184,7 @@
                                 <span class="h-6 w-6 rounded-lg bg-emerald-800/80 border border-emerald-700 flex items-center justify-center text-xs">
                                     <x-icon :name="$item['featured']['icon'] ?? 'leaf'" class="w-3.5 h-3.5 text-emerald-300" />
                                 </span>
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                                <span class="text-[12px] font-bold uppercase tracking-wider text-emerald-300">
                                     {{ __('extra.mega_ui.featured_focus') }}
                                 </span>
                             </div>
@@ -210,7 +210,7 @@
             </div>
 
             <!-- Bottom Sub-bar inside Mega Menu -->
-            <div class="mt-5 pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
+            <div class="mt-5 pt-3 border-t border-stone-100 flex items-center justify-between text-[12px] text-stone-500">
                 <span class="flex items-center gap-1.5">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                     <span>{{ __('extra.mega_ui.bottom_status') }}</span>

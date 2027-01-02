@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Administrators</p>
-    <p class="text-[10.5px] text-slate-600 truncate">Who runs this website</p>
+    <p class="text-[12px] text-slate-600 truncate">Who runs this website</p>
 @endsection
 
 @section('dashboard-content')
@@ -40,14 +40,14 @@
                     <div class="min-w-0">
                         <p class="text-sm font-bold text-slate-900 flex flex-wrap items-center gap-2">
                             <span>{{ $admin->name }}</span>
-                            @if($admin->isMainAdmin())<span class="px-2 py-0.5 rounded-full bg-[#0c365b] text-white text-[10px]">Main admin</span>@endif
-                            @if($admin->isTechnicalAdmin())<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px]">Technical admin</span>@endif
+                            @if($admin->isMainAdmin())<span class="px-2 py-0.5 rounded-full bg-[#0c365b] text-white text-[12px]">Main admin</span>@endif
+                            @if($admin->isTechnicalAdmin())<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[12px]">Technical admin</span>@endif
                             @if($admin->isActive())
-                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">Active</span>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[12px]">Active</span>
                             @elseif($admin->isAwaitingSetup())
-                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px]">Password not set yet</span>
+                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[12px]">Password not set yet</span>
                             @else
-                                <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px]">Suspended</span>
+                                <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[12px]">Suspended</span>
                             @endif
                         </p>
                         <p class="text-xs text-slate-600 break-all">{{ $admin->email }}{{ $admin->phone ? ' · '.$admin->phone : '' }}</p>
@@ -87,7 +87,7 @@
                     <span><strong>Technical admin.</strong> For repairs: sees everything but cannot approve money.</span>
                 </label>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white text-sm font-bold cursor-pointer">Add and create link</button>
-                <p class="text-[11px] text-slate-600">They choose their own password with the link.</p>
+                <p class="text-[12px] text-slate-600">They choose their own password with the link.</p>
             </form>
         @endif
     </div>
@@ -98,7 +98,7 @@
             @forelse($actions as $action)
                 <li class="px-4 py-3 text-xs flex flex-wrap justify-between gap-x-4 gap-y-1">
                     <span class="text-slate-800">
-                        @if(str_starts_with($action->action, \App\Models\AdminActionLog::ALONE))<span class="mr-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Approved alone</span>@endif
+                        @if(str_starts_with($action->action, \App\Models\AdminActionLog::ALONE))<span class="mr-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[12px] font-bold">Approved alone</span>@endif
                         {{ $action->details }}
                     </span>
                     <span class="text-slate-600">{{ $action->actor->name }}, {{ $action->created_at->timezone('Asia/Kolkata')->format('d M Y, h:i A') }}</span>

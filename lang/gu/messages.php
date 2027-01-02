@@ -32,7 +32,7 @@ return [
         'farmer' => 'ખેડૂત',
         'sell_produce' => 'પાક વેચો',
         'buy_produce' => 'પાક ખરીદો',
-        'login' => 'ખેડૂત લૉગિન',
+        'login' => 'NxTPersonમાં લોગિન કરો',
     ],
 
     // Crops (8 mandatory crops)

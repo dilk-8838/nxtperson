@@ -27,7 +27,6 @@
         <section aria-label="Search and filter products" class="bg-white rounded-xl border border-[#d4e4d0] p-5 sm:p-6 space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">{{ __('pages.products.eyebrow') }}</p>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-[#14532d] tracking-tight mt-1">
                         {{ __('pages.products.heading') }}
                     </h1>
@@ -73,13 +72,13 @@
                     <span class="font-bold text-slate-600 mr-1">{{ __('pages.products.target_crop') }}</span>
                     <a href="{{ route('products.index', array_diff_key(request()->query(), ['crop' => ''])) }}"
                        @if(!request('crop')) aria-current="true" @endif
-                       class="px-2.5 py-1 rounded border text-[11px] font-semibold {{ !request('crop') ? 'border-[#15803d] bg-[#eaf4e8] text-[#14532d] font-bold' : 'border-[#d4e4d0] text-slate-600' }}">
+                       class="px-2.5 py-1 rounded border text-[12px] font-semibold {{ !request('crop') ? 'border-[#15803d] bg-[#eaf4e8] text-[#14532d] font-bold' : 'border-[#d4e4d0] text-slate-600' }}">
                         {{ __('pages.products.any_crop') }}
                     </a>
                     @foreach($crops as $cr)
                         <a href="{{ route('products.index', array_merge(request()->query(), ['crop' => $cr->slug])) }}"
                            @if(request('crop') === $cr->slug) aria-current="true" @endif
-                           class="px-2.5 py-1 rounded border text-[11px] font-semibold transition-colors {{ request('crop') === $cr->slug ? 'border-[#15803d] bg-[#eaf4e8] text-[#14532d] font-bold' : 'border-[#d4e4d0] text-slate-600 hover:border-[#15803d]' }}">
+                           class="px-2.5 py-1 rounded border text-[12px] font-semibold transition-colors {{ request('crop') === $cr->slug ? 'border-[#15803d] bg-[#eaf4e8] text-[#14532d] font-bold' : 'border-[#d4e4d0] text-slate-600 hover:border-[#15803d]' }}">
                             {{ $cr->en_name }}
                         </a>
                     @endforeach
@@ -112,7 +111,7 @@
                         <div class="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-900/35 to-transparent"></div>
                         <div class="relative z-10 text-white">
                             <div class="font-bold text-xs leading-tight">{{ $cat->name }}</div>
-                            <span class="text-[10px] text-[#86efac] font-semibold">Browse inputs</span>
+                            <span class="text-[12px] text-[#86efac] font-semibold">Browse inputs</span>
                         </div>
                     </a>
                 @endforeach
@@ -127,16 +126,16 @@
                         <div class="space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#eaf4e8] text-[#14532d] border border-[#b6d1b0]">
+                                    <span class="text-[12px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#eaf4e8] text-[#14532d] border border-[#b6d1b0]">
                                         {{ $prod->category ? $prod->category->name : 'Agri Input' }}
                                     </span>
                                     @if($prod->is_featured)
-                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200 inline-flex items-center gap-1">
+                                        <span class="text-[12px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200 inline-flex items-center gap-1">
                                             <x-icon name="star" class="w-3 h-3" /> Featured
                                         </span>
                                     @endif
                                 </div>
-                                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                                <span class="text-[12px] font-semibold text-slate-500 uppercase tracking-wider">
                                     {{ $prod->manufacturer ? $prod->manufacturer->name : 'Manufacturer' }}
                                 </span>
                             </div>
@@ -157,7 +156,7 @@
                             </p>
 
                             @if(!empty($prod->target_crops))
-                                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                <div class="flex flex-wrap items-center gap-1.5 text-[12px]">
                                     <span class="font-bold text-slate-500">Crops:</span>
                                     @foreach($prod->target_crops as $tc)
                                         <span class="px-2 py-0.5 rounded bg-[#fafcf7] border border-[#d4e4d0] text-slate-700 capitalize font-medium">{{ $tc }}</span>
@@ -168,11 +167,11 @@
 
                         <div class="pt-3.5 border-t border-[#d4e4d0] flex flex-wrap items-center justify-between gap-3 text-xs">
                             <div class="space-y-0.5">
-                                <span class="text-[10px] text-slate-500 uppercase font-bold block">{{ __('pages.products.price_guide') }}</span>
+                                <span class="text-[12px] text-slate-500 uppercase font-bold block">{{ __('pages.products.price_guide') }}</span>
                                 <span class="text-sm font-extrabold text-[#14532d] tabular-nums">{{ $prod->price_guide ?? __('pages.products.inquire_dealer') }}</span>
                             </div>
                             <div class="flex items-center gap-3">
-                                <span class="text-[11px] text-slate-600 inline-flex items-center gap-1 tabular-nums">
+                                <span class="text-[12px] text-slate-600 inline-flex items-center gap-1 tabular-nums">
                                     <x-icon name="map-pin" class="w-3.5 h-3.5 text-[#15803d]" />
                                     {{ __('pages.products.stockists', ['count' => $prod->distributors->count()]) }}
                                 </span>

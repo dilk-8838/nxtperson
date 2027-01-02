@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $shipment->shipment_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ str_replace('_', ' ', ucfirst($shipment->status)) }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ str_replace('_', ' ', ucfirst($shipment->status)) }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -59,7 +59,7 @@
                 <form action="{{ route('shipments.evidence.store', $shipment->id) }}" method="POST" enctype="multipart/form-data" class="space-y-3 text-[12px]">
                     @csrf
                     <div>
-                        <label for="shipment-evidence-file" class="block text-[11px] font-medium text-slate-700 mb-1">Upload Evidence (PDF, JPG, PNG up to 5MB)</label>
+                        <label for="shipment-evidence-file" class="block text-[12px] font-medium text-slate-700 mb-1">Upload Evidence (PDF, JPG, PNG up to 5MB)</label>
                         <input id="shipment-evidence-file" type="file" name="delivery_evidence" required accept=".pdf,.jpg,.jpeg,.png" class="w-full text-[12px] text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#eaf1f8] file:text-[#0c365b] file:font-semibold file:cursor-pointer">
                     </div>
                     <button type="submit" class="h-9 px-4 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold cursor-pointer">Upload Shipment Evidence</button>
@@ -70,7 +70,7 @@
         <section class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs p-4 sm:p-5 space-y-3 flex flex-col justify-between">
             <div>
                 <h2 class="text-[13px] font-semibold text-[#0c365b]">Gate Arrival &amp; Receipt Actions</h2>
-                <p class="text-[11.5px] text-slate-500 mt-0.5">Milestones reflect recorded status events only (no live GPS telemetry).</p>
+                <p class="text-[12px] text-slate-500 mt-0.5">Milestones reflect recorded status events only (no live GPS telemetry).</p>
             </div>
             @if($shipment->goodsReceiptNote)
                 <div class="pt-2">

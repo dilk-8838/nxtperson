@@ -37,10 +37,6 @@
         {{-- COMPACT WORKBENCH HEADER --}}
         <header class="mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#d4e4d0] pb-6">
             <div class="space-y-2 max-w-2xl">
-                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d] inline-flex items-center gap-1.5">
-                    <x-icon name="microscope" class="w-4 h-4" />
-                    <span>Neural Agronomic Diagnostic Engine</span>
-                </p>
                 <h1 class="text-2xl sm:text-4xl font-extrabold text-[#14532d] tracking-tight">
                     Submit Crop Symptoms for AI Diagnosis
                 </h1>
@@ -144,7 +140,7 @@
                                 <span class="block text-xs sm:text-sm font-bold text-slate-800" id="upload-label" aria-live="polite">
                                     Select or attach field photo from your phone or device
                                 </span>
-                                <span class="block text-[11px] text-slate-500 mt-1">
+                                <span class="block text-[12px] text-slate-500 mt-1">
                                     Press Enter or Space when focused to browse files
                                 </span>
                             </label>
@@ -211,22 +207,21 @@
                     <div class="divide-y divide-[#d4e4d0] border-y border-[#d4e4d0]">
                         <button type="button" onclick="setPreset('cotton', 'bollworm', 'Observed green bolls dropping with tiny entry holes and pinkish larvae inside flowers in Gondal taluka.')" class="w-full text-left py-3 hover:bg-[#fafcf7] transition-colors text-xs cursor-pointer px-2 -mx-2 rounded">
                             <strong class="font-bold text-[#0c365b] block">Cotton Pink Bollworm</strong>
-                            <span class="text-[11px] text-slate-500">Saurashtra cotton belt case</span>
+                            <span class="text-[12px] text-slate-500">Saurashtra cotton belt case</span>
                         </button>
                         <button type="button" onclick="setPreset('potato', 'blight', 'Water-soaked brown necrotic patches spreading on lower potato foliage after heavy morning fog in Deesa.')" class="w-full text-left py-3 hover:bg-[#fafcf7] transition-colors text-xs cursor-pointer px-2 -mx-2 rounded">
                             <strong class="font-bold text-[#0c365b] block">Potato Late Blight</strong>
-                            <span class="text-[11px] text-slate-500">Banaskantha cold-fog case</span>
+                            <span class="text-[12px] text-slate-500">Banaskantha cold-fog case</span>
                         </button>
                         <button type="button" onclick="setPreset('banana', 'blight', 'Sigatoka leaf streaks with yellow halo turning necrotic across Grand Naine banana lower fronds.')" class="w-full text-left py-3 hover:bg-[#fafcf7] transition-colors text-xs cursor-pointer px-2 -mx-2 rounded">
                             <strong class="font-bold text-[#0c365b] block">Banana Black Sigatoka</strong>
-                            <span class="text-[11px] text-slate-500">Anand Charotar basin case</span>
+                            <span class="text-[12px] text-slate-500">Anand Charotar basin case</span>
                         </button>
                     </div>
                 </div>
                 @endif
 
                 <div class="bg-[#14532d] text-white rounded-xl p-5 space-y-3">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#86efac]">Human Agronomist Review</p>
                     <h2 class="text-base font-extrabold text-white">Need Agronomic Guidance?</h2>
                     <p class="text-xs text-emerald-100/90 leading-relaxed">
                         Every ticket can be escalated to our panel of agronomists and crop protection specialists for verification.
@@ -240,7 +235,7 @@
                 <div class="p-4 rounded-xl bg-white border border-[#d4e4d0] flex items-center justify-between gap-3">
                     <div>
                         <div class="font-bold text-[#0c365b] text-xs">Advisory History</div>
-                        <div class="text-[11px] text-slate-500">Browse past tickets &amp; resolutions</div>
+                        <div class="text-[12px] text-slate-500">Browse past tickets &amp; resolutions</div>
                     </div>
                     <a href="{{ route('advisory.history') }}" class="px-3.5 py-2 rounded-lg bg-[#fafcf7] border border-[#b6d1b0] hover:bg-[#eaf4e8] text-[#14532d] font-bold text-xs shrink-0">
                         View Records

@@ -67,7 +67,7 @@
                         <!-- Profile Completion Progress Bar -->
                         <div class="mt-3 flex items-center gap-3 max-w-md">
                             <div class="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200">
-                                <div class="bg-gradient-to-r from-[#0c365b] to-[#00875a] h-full rounded-full transition-all duration-500" style="width: {{ $profile->completionPercentage() }}%;"></div>
+                                <div class="bg-gradient-to-r from-[#0c365b] to-[#00875a] h-full rounded-full transition duration-500" style="width: {{ $profile->completionPercentage() }}%;"></div>
                             </div>
                             <span class="text-xs font-bold text-[#007a51] shrink-0">{{ $profile->completionPercentage() }}% Profile Completed</span>
                         </div>
@@ -92,35 +92,35 @@
 
             <!-- Quick Service Shortcuts Bar -->
             <div class="mt-6 pt-6 border-t border-stone-100 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
-                <a href="{{ route('farmer.lots.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all text-left group">
+                <a href="{{ route('farmer.lots.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition text-left group">
                     <span class="text-xl block mb-1"><x-icon name="file-text" class="w-5 h-5 inline-block" /></span>
                     <span class="text-xs font-bold text-stone-900 group-hover:text-emerald-800 block">My Produce Lots</span>
-                    <span class="text-[10px] text-stone-500">Edit &amp; withdraw stock</span>
+                    <span class="text-[12px] text-stone-500">Edit &amp; withdraw stock</span>
                 </a>
-                <a href="{{ route('rfqs.seller') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all text-left group">
+                <a href="{{ route('rfqs.seller') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition text-left group">
                     <span class="text-xl block mb-1"><x-icon name="scale" class="w-5 h-5 inline-block" /></span>
                     <span class="text-xs font-bold text-stone-900 group-hover:text-emerald-800 block">RFQ Quotes</span>
-                    <span class="text-[10px] text-stone-500">Buyer quote requests</span>
+                    <span class="text-[12px] text-stone-500">Buyer quote requests</span>
                 </a>
-                <a href="{{ route('orders.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all text-left group">
+                <a href="{{ route('orders.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition text-left group">
                     <span class="text-xl block mb-1"><x-icon name="box" class="w-5 h-5 inline-block" /></span>
                     <span class="text-xs font-bold text-stone-900 group-hover:text-emerald-800 block">Purchase Orders</span>
-                    <span class="text-[10px] text-stone-500">Dispatches &amp; payments</span>
+                    <span class="text-[12px] text-stone-500">Dispatches &amp; payments</span>
                 </a>
-                <a href="{{ route('advisory.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all text-left group">
+                <a href="{{ route('advisory.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition text-left group">
                     <span class="text-xl block mb-1"><x-icon name="leaf" class="w-5 h-5 inline-block" /></span>
                     <span class="text-xs font-bold text-stone-900 group-hover:text-emerald-800 block">AI Diagnostics</span>
-                    <span class="text-[10px] text-stone-500">Scan leaf symptoms</span>
+                    <span class="text-[12px] text-stone-500">Scan leaf symptoms</span>
                 </a>
-                <a href="{{ route('weather.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all text-left group">
+                <a href="{{ route('weather.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition text-left group">
                     <span class="text-xl block mb-1"><x-icon name="cloud-sun" class="w-5 h-5 inline-block" /></span>
                     <span class="text-xs font-bold text-stone-900 group-hover:text-emerald-800 block">Spray Forecast</span>
-                    <span class="text-[10px] text-stone-500">Hyperlocal window</span>
+                    <span class="text-[12px] text-stone-500">Hyperlocal window</span>
                 </a>
-                <a href="{{ route('mandi.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition-all text-left group">
+                <a href="{{ route('mandi.index') }}" class="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50 border border-stone-200/60 hover:border-emerald-300 transition text-left group">
                     <span class="text-xl block mb-1"><x-icon name="trending-up" class="w-5 h-5 inline-block" /></span>
                     <span class="text-xs font-bold text-stone-900 group-hover:text-emerald-800 block">APMC Prices</span>
-                    <span class="text-[10px] text-stone-500">Benchmark rates</span>
+                    <span class="text-[12px] text-stone-500">Benchmark rates</span>
                 </a>
             </div>
         </div>
@@ -139,14 +139,14 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         @forelse($plots as $plot)
-                            <div class="bg-white rounded-3xl border border-stone-200/80 p-5 shadow-xs hover:border-emerald-300 transition-all">
+                            <div class="bg-white rounded-3xl border border-stone-200/80 p-5 shadow-xs hover:border-emerald-300 transition">
                                 <div class="flex items-center justify-between mb-2">
                                     <x-icon name="crop" class="w-6 h-6" />
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-100 text-emerald-800 border-emerald-300">{{ $plot->health_status }}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[12px] font-bold border bg-emerald-100 text-emerald-800 border-emerald-300">{{ $plot->health_status }}</span>
                                 </div>
                                 <h3 class="font-bold text-stone-900 text-sm mb-0.5">{{ $plot->farm_name }}</h3>
                                 <p class="text-xs text-emerald-800 font-semibold mb-2">{{ $plot->crop_name }} • {{ (float) $plot->area_acres }} Acres</p>
-                                <div class="space-y-1 text-[11px] text-stone-600 border-t border-stone-100 pt-2">
+                                <div class="space-y-1 text-[12px] text-stone-600 border-t border-stone-100 pt-2">
                                     <div><strong>Location:</strong> {{ $plot->village ?? '—' }}</div>
                                     <div><strong>Soil:</strong> {{ $plot->soil_type ?? '—' }}</div>
                                     <div><strong>Stage:</strong> {{ $plot->crop_stage ?? '—' }}</div>
@@ -212,15 +212,15 @@
                                             </td>
                                             <td class="py-3">
                                                 @if($adv->status === 'escalated')
-                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                                                    <span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
                                                         <x-icon name="user" class="w-4 h-4 inline-block" /> Escalated
                                                     </span>
                                                 @elseif($adv->status === 'resolved')
-                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">
+                                                    <span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">
                                                         <x-icon name="check-circle" class="w-4 h-4 inline-block" /> Resolved
                                                     </span>
                                                 @else
-                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-900 border border-blue-200">
+                                                    <span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-blue-100 text-blue-900 border border-blue-200">
                                                         <x-icon name="bolt" class="w-4 h-4 inline-block" /> AI Analyzed
                                                     </span>
                                                 @endif
@@ -249,7 +249,7 @@
                             <h2 class="text-base font-bold text-stone-900">{{ $user->district ?? 'Rajkot' }} Agro-Climate</h2>
                         </div>
                         @if($weather)
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                        <span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-emerald-100 text-emerald-800">
                             {{ $weather['spray_window'] ?? 'Optimal Spray' }}
                         </span>
                         @endif
@@ -263,19 +263,19 @@
 
                     <div class="grid grid-cols-2 gap-2 text-xs bg-stone-50 p-3 rounded-2xl mb-4">
                         <div>
-                            <span class="text-[10px] text-stone-500 uppercase font-bold block">Humidity</span>
+                            <span class="text-[12px] text-stone-500 uppercase font-bold block">Humidity</span>
                             <span class="font-bold text-stone-800">{{ $weather['humidity'] }}%</span>
                         </div>
                         <div>
-                            <span class="text-[10px] text-stone-500 uppercase font-bold block">Wind</span>
+                            <span class="text-[12px] text-stone-500 uppercase font-bold block">Wind</span>
                             <span class="font-bold text-stone-800">{{ $weather['wind_speed'] }} km/h ({{ $weather['wind_direction'] ?? 'NW' }})</span>
                         </div>
                         <div>
-                            <span class="text-[10px] text-stone-500 uppercase font-bold block">Rain Chance</span>
+                            <span class="text-[12px] text-stone-500 uppercase font-bold block">Rain Chance</span>
                             <span class="font-bold text-stone-800">{{ $weather['rainfall_probability'] }}%</span>
                         </div>
                         <div>
-                            <span class="text-[10px] text-stone-500 uppercase font-bold block">Soil Moisture</span>
+                            <span class="text-[12px] text-stone-500 uppercase font-bold block">Soil Moisture</span>
                             <span class="font-bold text-stone-800">{{ $weather['soil_moisture'] ?? 'N/A' }}</span>
                         </div>
                     </div>
@@ -297,7 +297,7 @@
                             <span class="text-xl"><x-icon name="handshake" class="w-5 h-5 inline-block" /></span>
                             <h2 class="text-base font-bold text-stone-900">FPO Affiliation</h2>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800">
+                        <span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-teal-100 text-teal-800">
                             Cooperative Member
                         </span>
                     </div>
@@ -307,8 +307,8 @@
                             @foreach($fpos as $fpo)
                                 <div class="p-3.5 rounded-2xl bg-teal-50/50 border border-teal-200 text-xs space-y-1">
                                     <div class="font-bold text-[#0c365b]">{{ $fpo->name }}</div>
-                                    <div class="text-[11px] text-teal-800">{{ $fpo->organization_type }} • {{ $fpo->district }}</div>
-                                    <div class="text-[11px] text-slate-500 pt-1 flex items-center justify-between border-t border-teal-100 mt-2">
+                                    <div class="text-[12px] text-teal-800">{{ $fpo->organization_type }} • {{ $fpo->district }}</div>
+                                    <div class="text-[12px] text-slate-500 pt-1 flex items-center justify-between border-t border-teal-100 mt-2">
                                         <span>Code: <strong>{{ $fpo->pivot->member_code ?? '—' }}</strong></span>
                                         <span>Shares: <strong>{{ $fpo->pivot->share_units ?? 0 }} Units</strong></span>
                                     </div>
@@ -318,7 +318,7 @@
                     @else
                         <div class="text-center py-4 text-xs text-slate-500 bg-slate-50 rounded-2xl border border-slate-100">
                             <p class="font-bold text-slate-700">No FPO Linked Yet</p>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Join a local Farmer Producer Co. to pool harvests and access wholesale seed pricing.</p>
+                            <p class="text-[12px] text-slate-500 mt-0.5">Join a local Farmer Producer Co. to pool harvests and access wholesale seed pricing.</p>
                             <a href="{{ route('solutions.digital-farmer') }}" class="inline-block mt-2 text-xs font-bold text-[#007a51] hover:underline">Explore FPOs →</a>
                         </div>
                     @endif
@@ -339,12 +339,12 @@
                             <div class="flex items-center justify-between p-2.5 rounded-2xl bg-stone-50 border border-stone-200/60">
                                 <div>
                                     <div class="font-bold text-stone-900 text-xs">{{ $m->commodity_name }}</div>
-                                    <div class="text-[11px] text-stone-500">Yard: {{ $m->yard_name }}</div>
+                                    <div class="text-[12px] text-stone-500">Yard: {{ $m->yard_name }}</div>
                                 </div>
                                 <div class="text-right">
                                     <div class="font-extrabold text-emerald-800 text-sm">₹{{ number_format($m->modal_price) }}</div>
                                     @if(! empty($m->trend_percentage))
-                                        <div class="text-[10px] text-emerald-700 font-bold">{{ $m->trend_percentage }}</div>
+                                        <div class="text-[12px] text-emerald-700 font-bold">{{ $m->trend_percentage }}</div>
                                     @endif
                                 </div>
                             </div>

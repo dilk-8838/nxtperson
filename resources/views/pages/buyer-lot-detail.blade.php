@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $lot->lot_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ $lot->crop->en_name ?? ucfirst($lot->crop_slug) }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ $lot->crop->en_name ?? ucfirst($lot->crop_slug) }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -105,16 +105,16 @@
                         <!-- Grading Specifications -->
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs bg-stone-50 p-3 rounded-2xl border border-stone-200">
                             <div>
-                                <span class="text-[10px] text-stone-500 uppercase block font-bold">Grading Engine</span>
-                                <strong class="text-stone-900 text-[11px]">{{ $assessment->engine_version }}</strong>
+                                <span class="text-[12px] text-stone-500 uppercase block font-bold">Grading Engine</span>
+                                <strong class="text-stone-900 text-[12px]">{{ $assessment->engine_version }}</strong>
                             </div>
                             <div>
-                                <span class="text-[10px] text-stone-500 uppercase block font-bold">Farming Method</span>
-                                <strong class="text-stone-900 text-[11px] capitalize">{{ $lot->farming_method }}</strong>
+                                <span class="text-[12px] text-stone-500 uppercase block font-bold">Farming Method</span>
+                                <strong class="text-stone-900 text-[12px] capitalize">{{ $lot->farming_method }}</strong>
                             </div>
                             <div>
-                                <span class="text-[10px] text-stone-500 uppercase block font-bold">Harvest Date</span>
-                                <strong class="text-stone-900 text-[11px]">{{ $lot->harvest_date->format('M d, Y') }}</strong>
+                                <span class="text-[12px] text-stone-500 uppercase block font-bold">Harvest Date</span>
+                                <strong class="text-stone-900 text-[12px]">{{ $lot->harvest_date->format('M d, Y') }}</strong>
                             </div>
                         </div>
                     @endif
@@ -137,7 +137,7 @@
             <div class="lg:col-span-1 space-y-6">
                 <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-stone-200/80 sticky top-24">
                     <div class="pb-4 border-b border-stone-100 mb-5">
-                        <span class="text-[10px] font-mono text-stone-500 block">{{ $lot->lot_number }}</span>
+                        <span class="text-[12px] font-mono text-stone-500 block">{{ $lot->lot_number }}</span>
                         <h2 class="text-xl font-extrabold text-stone-900 mt-0.5">
                             {{ $lot->variety }}
                         </h2>
@@ -148,12 +148,12 @@
 
                     <!-- Price Block -->
                     <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 mb-5">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">Verified Buyer Rate</span>
+                        <span class="text-[12px] font-bold uppercase tracking-wider text-emerald-800 block">Verified Buyer Rate</span>
                         <div class="flex items-baseline gap-1 mt-1">
                             <span class="text-3xl font-black text-emerald-950">₹{{ number_format((float)($lot->buyer_sale_price_per_kg ?: 0), 2) }}</span>
                             <span class="text-xs text-emerald-800 font-semibold">/ kg</span>
                         </div>
-                        <span class="text-[11px] text-emerald-700 mt-1 block">
+                        <span class="text-[12px] text-emerald-700 mt-1 block">
                             (₹{{ number_format((float)($lot->buyer_sale_price_per_kg ?: 0) * 100, 2) }} / Quintal)
                         </span>
                     </div>
@@ -164,7 +164,7 @@
                             <span class="text-stone-500">Available Stock:</span>
                             <strong class="text-stone-900 font-black text-sm">{{ number_format((float)$lot->available_quantity_kg, 1) }} kg</strong>
                         </div>
-                        <div class="flex justify-between items-center text-[11px] text-stone-500">
+                        <div class="flex justify-between items-center text-[12px] text-stone-500">
                             <span>Equivalent:</span>
                             <span>{{ number_format((float)$lot->available_quantity_kg / 100, 1) }} Quintals</span>
                         </div>
@@ -183,7 +183,7 @@
                                        min="1" max="{{ (float)$lot->available_quantity_kg }}" required 
                                        class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2.5 px-3.5 text-sm font-bold text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
                                        oninput="calculateTotal(this.value, {{ (float)($lot->buyer_sale_price_per_kg ?: 0) }})">
-                                <span class="text-[11px] text-stone-500 mt-1 block">Max available: {{ number_format((float)$lot->available_quantity_kg, 1) }} kg</span>
+                                <span class="text-[12px] text-stone-500 mt-1 block">Max available: {{ number_format((float)$lot->available_quantity_kg, 1) }} kg</span>
                             </div>
 
                             <!-- Live Total Estimation -->
@@ -201,12 +201,12 @@
                                 <textarea name="notes" id="notes" rows="2" placeholder="Destination depot, preferred dispatch date, or quality tolerances..." class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">{{ old('notes') }}</textarea>
                             </div>
 
-                            <button type="submit" class="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-2xl shadow-md shadow-emerald-900/15 transition-all text-sm flex items-center justify-center gap-2 hover:shadow-lg">
+                            <button type="submit" class="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-2xl shadow-md shadow-emerald-900/15 transition text-sm flex items-center justify-center gap-2 hover:shadow-lg">
                                 <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>
                                 <span>Confirm Produce Reservation</span>
                             </button>
 
-                            <p class="text-[10px] text-stone-500 text-center leading-snug">
+                            <p class="text-[12px] text-stone-500 text-center leading-snug">
                                 Concurrency-protected transaction. Quantity is atomically reserved upon confirmation.
                             </p>
                         </form>
@@ -224,7 +224,7 @@
                                         Send Inquiry
                                     </button>
                                 </div>
-                                <span class="text-[10px] text-stone-500 block">Notifies the producer securely without disclosing private phone numbers.</span>
+                                <span class="text-[12px] text-stone-500 block">Notifies the producer securely without disclosing private phone numbers.</span>
                             </form>
                         </div>
                     @else
@@ -238,11 +238,11 @@
                                 <span class="font-bold text-stone-800 flex items-center gap-1.5">
                                     <span><x-icon name="user" class="w-4 h-4 inline-block" /></span> Producer Overall Reputation
                                 </span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 inline-flex items-center">
+                                <span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-emerald-100 text-emerald-800 inline-flex items-center">
                                     {{ number_format($farmerReputation['average_rating'], 1) }}<x-icon name="star" class="w-3 h-3 inline-block ml-0.5 text-amber-700" />
                                 </span>
                             </div>
-                            <p class="text-[11px] text-stone-500">
+                            <p class="text-[12px] text-stone-500">
                                 Historical average across all completed produce transactions by this farmer ({{ $farmerReputation['total_reviews'] }} verified reviews).
                             </p>
                             <div class="flex text-amber-400 text-xs gap-0.5">

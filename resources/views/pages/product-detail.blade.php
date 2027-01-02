@@ -59,14 +59,14 @@
 
                     <dl class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#d4e4d0] border border-[#d4e4d0] rounded-lg bg-[#fafcf7] overflow-hidden">
                         <div class="p-4">
-                            <dt class="text-[10px] uppercase font-bold text-[#14532d] tracking-wider">Price Benchmark</dt>
+                            <dt class="text-[12px] uppercase font-bold text-[#14532d] tracking-wider">Price Benchmark</dt>
                             <dd class="text-lg font-extrabold text-[#14532d] tabular-nums mt-0.5">{{ $product->price_guide ?? 'Inquire with Dealer' }}</dd>
-                            <dd class="text-[11px] text-slate-600 mt-0.5">Subject to local taxes &amp; transport</dd>
+                            <dd class="text-[12px] text-slate-600 mt-0.5">Subject to local taxes &amp; transport</dd>
                         </div>
                         <div class="p-4">
-                            <dt class="text-[10px] uppercase font-bold text-[#14532d] tracking-wider">Listed Availability</dt>
+                            <dt class="text-[12px] uppercase font-bold text-[#14532d] tracking-wider">Listed Availability</dt>
                             <dd class="text-lg font-extrabold text-[#14532d] tabular-nums mt-0.5">{{ $product->distributors->count() }} Stockists</dd>
-                            <dd class="text-[11px] text-slate-600 mt-0.5">Gujarat dealer directory</dd>
+                            <dd class="text-[12px] text-slate-600 mt-0.5">Gujarat dealer directory</dd>
                         </div>
                     </dl>
 
@@ -118,7 +118,7 @@
                                     </span>
                                     <div class="flex-1 min-w-0">
                                         <div class="font-bold text-[#0c365b] text-sm">{{ $crop->en_name }}</div>
-                                        <div class="text-[11px] text-slate-500 truncate">{{ $crop->season }} · Rate: {{ $crop->mandi_price }}</div>
+                                        <div class="text-[12px] text-slate-500 truncate">{{ $crop->season }} · Rate: {{ $crop->mandi_price }}</div>
                                     </div>
                                     <x-icon name="arrow-right" class="w-4 h-4 text-[#15803d]" />
                                 </a>
@@ -136,9 +136,9 @@
                             <x-icon name="map-pin" class="w-4 h-4 text-[#15803d]" />
                             <span>Authorized Dealers (Demo)</span>
                         </h2>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#eaf4e8] text-[#14532d]">Directory</span>
+                        <span class="px-2 py-0.5 rounded text-[12px] font-bold bg-[#eaf4e8] text-[#14532d]">Directory</span>
                     </div>
-                    <p class="text-[11px] text-slate-600">
+                    <p class="text-[12px] text-slate-600">
                         Verify contract and NxtPerson verification status in the <a href="{{ route('distributors.index') }}" class="font-bold text-[#14532d] underline">Distributor Directory</a>.
                     </p>
 
@@ -146,7 +146,7 @@
                         @forelse($product->distributors as $dist)
                             <div class="py-3.5 space-y-2">
                                 <div class="font-bold text-[#0c365b] text-sm">{{ $dist->business_name }}</div>
-                                <div class="text-[11px] text-slate-600">
+                                <div class="text-[12px] text-slate-600">
                                     {{ $dist->address }}<br>
                                     {{ $dist->district }} · PIN <strong class="font-mono tabular-nums text-[#14532d]">{{ $dist->pincode }}</strong>
                                 </div>
@@ -177,7 +177,7 @@
 
                 @if($product->manufacturer)
                     <div class="bg-[#0c365b] text-white rounded-xl p-5 space-y-2">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#86efac]">Manufacturer Profile</span>
+                        <span class="text-[12px] font-bold uppercase tracking-wider text-[#86efac]">Manufacturer Profile</span>
                         <h3 class="text-base font-extrabold">{{ $product->manufacturer->name }}</h3>
                         <p class="text-xs text-slate-300">HQ: {{ $product->manufacturer->hq_location }}</p>
                         <p class="text-xs text-slate-200 leading-relaxed pt-1">{{ $product->manufacturer->description }}</p>

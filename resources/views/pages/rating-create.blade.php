@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Verified Rating</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Order #{{ $transaction->po_number ?? $transaction->id }}</p>
+    <p class="text-[12px] text-slate-500 truncate">Order #{{ $transaction->po_number ?? $transaction->id }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -54,11 +54,11 @@
                                 </span>
                                 <div>
                                     <span class="block">{{ $tgt['name'] }}</span>
-                                    <span class="text-[10px] font-normal text-stone-500 capitalize">{{ str_replace('_', ' ', $tgt['entity_category']) }}</span>
+                                    <span class="text-[12px] font-normal text-stone-500 capitalize">{{ str_replace('_', ' ', $tgt['entity_category']) }}</span>
                                 </div>
                             </div>
                             @if($tgt['already_rated'])
-                                <span class="px-2 py-0.5 bg-stone-200 text-stone-600 rounded text-[10px]">Already Rated</span>
+                                <span class="px-2 py-0.5 bg-stone-200 text-stone-600 rounded text-[12px]">Already Rated</span>
                             @elseif($isSelected)
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
                             @endif
@@ -117,7 +117,7 @@
                             <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div class="max-w-md">
                                     <span class="text-xs font-bold text-stone-800 block">{{ $cat->name }}</span>
-                                    <span class="text-[11px] text-stone-500">{{ $cat->description }}</span>
+                                    <span class="text-[12px] text-stone-500">{{ $cat->description }}</span>
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
                                     @for($score = 1; $score <= 5; $score++)
@@ -175,7 +175,7 @@
                     <div>
                         <label class="block text-sm font-extrabold text-stone-900 flex items-center gap-2">
                             <span><x-icon name="camera" class="w-4 h-4 inline-block" /></span> Supporting Evidence Attachments
-                            <span id="evidence-mandatory-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 hidden">
+                            <span id="evidence-mandatory-badge" class="px-2 py-0.5 rounded text-[12px] font-bold bg-rose-100 text-rose-800 border border-rose-300 hidden">
                                 Mandatory for 1-2 Stars
                             </span>
                         </label>
@@ -202,7 +202,7 @@
                         <span class="text-xs font-bold text-emerald-800 hover:underline block">
                             Click to Browse or Take Photographs
                         </span>
-                        <span class="text-[11px] text-stone-500 block">
+                        <span class="text-[12px] text-stone-500 block">
                             Attach up to 5 files (Maximum 5MB per image, 15MB for video)
                         </span>
                     </label>

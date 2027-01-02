@@ -30,9 +30,6 @@
         <div class="agri-container relative">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <div class="lg:col-span-7 space-y-5">
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#86efac]">
-                        Two-Sided Agricultural Exchange
-                    </p>
                     <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.1]">
                         Integrated Digital Agricultural Marketplace
                     </h1>
@@ -58,7 +55,7 @@
                 {{-- Right: Clear Side-by-Side Exchange Status --}}
                 <div class="lg:col-span-5 bg-[#0d3b20] border border-[#22c55e]/30 rounded-xl p-5 sm:p-6 divide-y divide-white/15 text-sm">
                     <div class="pb-4 space-y-1">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#86efac]">
+                        <span class="text-[12px] font-bold uppercase tracking-wider text-[#86efac]">
                             @if(config('app.demo_mode', false) && ! app()->isProduction())
                                 Operational · Demonstration
                             @else
@@ -69,7 +66,7 @@
                         <p class="text-xs text-emerald-100/85">Browse seeds, fertilizers, crop protection, and irrigation equipment across Gujarat stockists.</p>
                     </div>
                     <div class="pt-4 space-y-1">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Institutional Offtake · 2027–2030</span>
+                        <span class="text-[12px] font-bold uppercase tracking-wider text-amber-300">Institutional Offtake · 2027–2030</span>
                         <h2 class="text-lg font-extrabold text-white">Produce Lots &amp; FPO Aggregation</h2>
                         <p class="text-xs text-emerald-100/85">Planned phased expansion connecting harvested lots to processors and export corridors.</p>
                     </div>
@@ -84,7 +81,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 <div class="lg:col-span-5 space-y-4">
                     @if(config('app.demo_mode', false) && ! app()->isProduction())
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#eaf4e8] text-[#14532d] border border-[#b6d1b0] text-[11px] font-bold">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#eaf4e8] text-[#14532d] border border-[#b6d1b0] text-[12px] font-bold">
                             <x-icon name="check-circle" class="w-3.5 h-3.5" />
                             <span>Operational in Current Demonstration</span>
                         </span>

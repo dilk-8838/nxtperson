@@ -9,9 +9,6 @@
         <img src="{{ asset('images/generated/hero-collaboration.webp') }}" alt="" width="1344" height="756" loading="eager" decoding="async" class="absolute inset-0 w-full h-full object-cover object-center opacity-25 pointer-events-none" aria-hidden="true">
         <div class="absolute inset-0 bg-gradient-to-r from-[#071f37] via-[#071f37]/88 to-[#0c365b]/60 pointer-events-none" aria-hidden="true"></div>
         <div class="agri-container max-w-4xl mx-auto px-4 sm:px-6 relative text-center">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00875a]/30 border border-[#00875a]/60 text-[#dcfce7] text-xs font-bold uppercase tracking-wider mb-3">
-                Secure Portal Onboarding
-            </span>
             <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
                 Join the NxtPerson Ecosystem
             </h1>
@@ -47,25 +44,25 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center" id="role-selector-container">
                     <button type="button" 
                             data-role="farmer"
-                            class="role-tab flex items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer {{ (old('role', $role) === 'farmer') ? 'bg-[#0c365b] text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/70' }}">
+                            class="role-tab flex items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm transition cursor-pointer {{ (old('role', $role) === 'farmer') ? 'bg-[#0c365b] text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/70' }}">
                         <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span>
                         <span>Farmer</span>
                     </button>
                     <button type="button" 
                             data-role="supplier"
-                            class="role-tab flex items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer {{ (old('role', $role) === 'supplier') ? 'bg-[#0c365b] text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/70' }}">
+                            class="role-tab flex items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm transition cursor-pointer {{ (old('role', $role) === 'supplier') ? 'bg-[#0c365b] text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/70' }}">
                         <span><x-icon name="building" class="w-4 h-4 inline-block" /></span>
                         <span>Supplier</span>
                     </button>
                     <button type="button" 
                             data-role="buyer"
-                            class="role-tab flex items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer {{ (old('role', $role) === 'buyer') ? 'bg-[#0c365b] text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/70' }}">
+                            class="role-tab flex items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm transition cursor-pointer {{ (old('role', $role) === 'buyer') ? 'bg-[#0c365b] text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/70' }}">
                         <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>
                         <span>Buyer</span>
                     </button>
                     <button type="button" 
                             data-role="fpo"
-                            class="role-tab flex items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer {{ (old('role', $role) === 'fpo') ? 'bg-[#0c365b] text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/70' }}">
+                            class="role-tab flex items-center justify-center gap-2 py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm transition cursor-pointer {{ (old('role', $role) === 'fpo') ? 'bg-[#0c365b] text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/70' }}">
                         <span><x-icon name="handshake" class="w-4 h-4 inline-block" /></span>
                         <span>FPO / Coop</span>
                     </button>
@@ -81,7 +78,7 @@
                 <div id="role-banner" class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-3">
                     <span id="role-banner-icon" class="text-2xl shrink-0"><x-icon name="crop" class="w-4 h-4 inline-block" /></span>
                     <div>
-                        <h4 id="role-banner-title" class="text-sm font-bold text-[#0c365b]">Individual Farmer Account</h4>
+                        <h2 id="role-banner-title" class="text-sm font-bold text-[#0c365b]">Individual Farmer Account</h2>
                         <p id="role-banner-desc" class="text-xs text-slate-600 mt-0.5">
                             Direct farm produce trading, real-time AI pest & disease diagnostics, APMC mandi telemetry, and satellite advisories.
                         </p>
@@ -100,27 +97,27 @@
                             <label for="name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                 Full Name / Authorized Representative <span class="text-red-500">*</span>
                             </label>
-                            <input type="text" name="name" id="name" value="{{ old('name') }}" required
+                            <input type="text" name="name" id="name" autocomplete="name" value="{{ old('name') }}" required
                                    placeholder="e.g. Ramesh Patel"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] focus:border-transparent outline-none transition-all">
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] focus:border-transparent outline-none transition">
                         </div>
 
                         <div>
                             <label for="phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                 Mobile Number (10 Digits) <span class="text-red-500">*</span>
                             </label>
-                            <input type="tel" name="phone" id="phone" value="{{ old('phone') }}" required
+                            <input type="tel" name="phone" id="phone" autocomplete="tel-national" inputmode="numeric" value="{{ old('phone') }}" required
                                    placeholder="e.g. 9876543210"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] focus:border-transparent outline-none transition-all">
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] focus:border-transparent outline-none transition">
                         </div>
 
                         <div>
                             <label for="email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                                 Email Address <span class="text-red-500">*</span>
                             </label>
-                            <input type="email" name="email" id="email" value="{{ old('email') }}" required
+                            <input type="email" name="email" id="email" autocomplete="email" spellcheck="false" value="{{ old('email') }}" required
                                    placeholder="e.g. ramesh@kisan.in"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] focus:border-transparent outline-none transition-all">
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] focus:border-transparent outline-none transition">
                         </div>
 
                         <div>
@@ -128,7 +125,7 @@
                                 District <span class="text-red-500">*</span>
                             </label>
                             <select name="district" id="district" required
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] focus:border-transparent outline-none transition-all bg-white">
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#00875a] focus:border-transparent outline-none transition bg-white">
                                 <option value="">Select District</option>
                                 @foreach(['Rajkot', 'Anand', 'Banaskantha', 'Surat', 'Mehsana', 'Junagadh', 'Ahmedabad', 'Kheda', 'Vadodara', 'Surendranagar', 'Bhavnagar', 'Amreli'] as $dst)
                                     <option value="{{ $dst }}" {{ old('district') === $dst ? 'selected' : '' }}>{{ $dst }}</option>
@@ -144,13 +141,13 @@
                                 <input type="password" name="password" id="password" required minlength="8"
                                        autocomplete="new-password" aria-describedby="register-pw-hint"
                                        placeholder="Minimum 8 characters"
-                                       class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 focus-visible:border-[#0c365b] transition-all">
+                                       class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 focus-visible:border-[#0c365b] transition">
                                 <button type="button" data-toggle-password="password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-[#0c365b] cursor-pointer rounded-r-xl">
                                     <span class="pw-show"><x-icon name="eye" class="w-4 h-4" /></span>
                                     <span class="pw-hide hidden"><x-icon name="eye-off" class="w-4 h-4" /></span>
                                 </button>
                             </div>
-                            <p id="register-pw-hint" class="text-[11px] text-slate-500 mt-1">Minimum 8 characters.</p>
+                            <p id="register-pw-hint" class="text-[12px] text-slate-500 mt-1">Minimum 8 characters.</p>
                         </div>
 
                         <div>
@@ -161,7 +158,7 @@
                                 <input type="password" name="password_confirmation" id="password_confirmation" required minlength="8"
                                        autocomplete="new-password"
                                        placeholder="Repeat password"
-                                       class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 focus-visible:border-[#0c365b] transition-all">
+                                       class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 focus-visible:border-[#0c365b] transition">
                                 <button type="button" data-toggle-password="password_confirmation" aria-label="Show confirm password" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-[#0c365b] cursor-pointer rounded-r-xl">
                                     <span class="pw-show"><x-icon name="eye" class="w-4 h-4" /></span>
                                     <span class="pw-hide hidden"><x-icon name="eye-off" class="w-4 h-4" /></span>
@@ -414,7 +411,7 @@
                 <div class="pt-4 border-t border-slate-200">
                     <button type="submit" 
                             id="submit-register-btn"
-                            class="w-full py-4 px-6 rounded-2xl bg-[#0c365b] hover:bg-[#071f37] text-white font-extrabold text-sm sm:text-base shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center justify-center gap-2">
+                            class="w-full py-4 px-6 rounded-2xl bg-[#0c365b] hover:bg-[#071f37] text-white font-extrabold text-sm sm:text-base shadow-lg hover:shadow-xl transition cursor-pointer flex items-center justify-center gap-2">
                         <span>Establish Account & Enter Dashboard</span>
                         <span>→</span>
                     </button>

@@ -126,7 +126,7 @@
         <div class="agri-container">
             <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight mb-8">Where NxTPerson Operates</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <a href="{{ route('services.it-technology') }}" class="group block rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-[#2563eb] hover:shadow-lg transition-all">
+                <a href="{{ route('services.it-technology') }}" class="group block rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-[#2563eb] hover:shadow-lg transition">
                     <div class="aspect-[16/10] overflow-hidden bg-[#071426]">
                         <img src="{{ asset('images/generated/hero-technology.webp') }}" alt="Enterprise IT infrastructure" width="1344" height="756" loading="lazy" decoding="async" class="w-full h-full object-cover object-right group-hover:scale-[1.03] transition-transform duration-500">
                     </div>
@@ -135,7 +135,7 @@
                         <p class="text-sm text-slate-600 leading-relaxed">Software consulting, ERP engineering, cloud hosting, and commercial hardware.</p>
                     </div>
                 </a>
-                <a href="{{ route('services.agriculture') }}" class="group block rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-[#15803d] hover:shadow-lg transition-all">
+                <a href="{{ route('services.agriculture') }}" class="group block rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-[#15803d] hover:shadow-lg transition">
                     <div class="aspect-[16/10] overflow-hidden bg-[#14532d]">
                         <img src="{{ asset('images/generated/hero-agriculture.webp') }}" alt="Indian agricultural landscape" width="1344" height="756" loading="lazy" decoding="async" class="w-full h-full object-cover object-right group-hover:scale-[1.03] transition-transform duration-500">
                     </div>
@@ -144,7 +144,7 @@
                         <p class="text-sm text-slate-600 leading-relaxed">Digital trade, soil testing requests, advisory workflows, and institutional procurement.</p>
                     </div>
                 </a>
-                <a href="{{ route('services.food-packaging') }}" class="group block rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-[#c65d21] hover:shadow-lg transition-all">
+                <a href="{{ route('services.food-packaging') }}" class="group block rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-[#c65d21] hover:shadow-lg transition">
                     <div class="aspect-[16/10] overflow-hidden bg-[#292524]">
                         <img src="{{ asset('images/generated/hero-packaging.webp') }}" alt="Commercial food packaging products" width="1344" height="756" loading="lazy" decoding="async" class="w-full h-full object-cover object-right group-hover:scale-[1.03] transition-transform duration-500">
                     </div>

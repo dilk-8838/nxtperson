@@ -19,7 +19,7 @@
 
         <header class="mb-6 space-y-2">
             @if($isSellDemo)
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-50 text-amber-900 border border-amber-200 text-[12px] font-bold">
                     Demonstration Engine v1.0 · Simulated Grading
                 </span>
             @endif
@@ -76,12 +76,12 @@
                                     </option>
                                 @endforeach
                             </select>
-                            @error('crop_slug')<p id="err-crop_slug" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                            @error('crop_slug')<p id="err-crop_slug" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                         </div>
                         <div>
                             <label for="variety" class="block text-xs font-bold text-slate-700 mb-1">Crop Variety <span class="text-rose-700">*</span></label>
                             <input type="text" name="variety" id="variety" value="{{ old('variety', $isSellDemo ? 'Shankar-6 Bt' : '') }}" required @error('variety') aria-invalid="true" aria-describedby="err-variety" @enderror placeholder="e.g. Shankar-6, Grand Naine, Kufri Jyoti" class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm focus:ring-2 focus:ring-[#15803d] focus:bg-white">
-                            @error('variety')<p id="err-variety" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                            @error('variety')<p id="err-variety" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                         </div>
                     </div>
                 </fieldset>
@@ -96,7 +96,7 @@
                         <div>
                             <label for="quantity" class="block text-xs font-bold text-slate-700 mb-1">Quantity <span class="text-rose-700">*</span></label>
                             <input type="number" step="0.01" name="quantity" id="quantity" value="{{ old('quantity', $isSellDemo ? '25' : '') }}" required min="0.1" @error('quantity') aria-invalid="true" aria-describedby="err-quantity" @enderror class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm tabular-nums focus:ring-2 focus:ring-[#15803d] focus:bg-white">
-                            @error('quantity')<p id="err-quantity" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                            @error('quantity')<p id="err-quantity" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                         </div>
                         <div>
                             <label for="unit" class="block text-xs font-bold text-slate-700 mb-1">Unit <span class="text-rose-700">*</span></label>
@@ -150,7 +150,7 @@
                         <div>
                             <label for="pincode" class="block text-xs font-bold text-slate-700 mb-1">6-Digit Pincode <span class="text-rose-700">*</span></label>
                             <input type="text" name="pincode" id="pincode" value="{{ old('pincode', $farmer->pincode ?? ($isSellDemo ? '360001' : '')) }}" required pattern="[0-9]{6}" maxlength="6" @error('pincode') aria-invalid="true" aria-describedby="err-pincode" @enderror class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-2.5 px-3 text-sm font-mono tabular-nums focus:ring-2 focus:ring-[#15803d] focus:bg-white">
-                            @error('pincode')<p id="err-pincode" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                            @error('pincode')<p id="err-pincode" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                         </div>
                     </div>
                 </fieldset>
@@ -169,7 +169,7 @@
                         <span class="block text-sm font-bold text-[#14532d]">Select photographs from your device</span>
                         <span id="images-status" aria-live="polite" class="block text-xs text-slate-500 mt-1">Press Enter or Space when focused to browse files</span>
                     </label>
-                    @error('images')<p class="text-[11px] text-rose-700">{{ $message }}</p>@enderror
+                    @error('images')<p class="text-[12px] text-rose-700">{{ $message }}</p>@enderror
                     <div id="image-preview-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 hidden pt-2"></div>
                 </fieldset>
 
@@ -226,7 +226,7 @@
                     img.alt = 'Selected produce photo ' + (index + 1) + ': ' + file.name;
                     img.className = 'w-full h-full object-cover';
                     const tag = document.createElement('span');
-                    tag.className = 'absolute bottom-1 right-1 bg-stone-900/80 text-white text-[9px] px-1.5 py-0.5 rounded font-mono';
+                    tag.className = 'absolute bottom-1 right-1 bg-stone-900/80 text-white text-[12px] px-1.5 py-0.5 rounded font-mono';
                     tag.textContent = '#' + (index + 1);
                     card.appendChild(img);
                     card.appendChild(tag);

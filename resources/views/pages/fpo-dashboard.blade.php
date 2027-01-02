@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $organization->name }}">{{ $organization->name }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -67,7 +67,7 @@
     <section aria-label="Live yard operations" class="bg-white border border-[#e3e5e8] rounded-xl p-4">
         <div class="flex items-center justify-between mb-3">
             <h2 class="text-[13px] font-bold text-[#0c365b]">Live Procurement &amp; Yard Modules</h2>
-            <span class="text-[11px] text-slate-500">Active operational workflows</span>
+            <span class="text-[12px] text-slate-500">Active operational workflows</span>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             <a href="{{ route('fpo.gate-entries.index') }}" class="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-[#d4e4d0] bg-[#fafcf7] hover:bg-[#eaf4e8] text-xs font-semibold text-[#14532d] transition-colors">
@@ -110,7 +110,7 @@
             <table class="w-full text-left text-xs border-collapse">
                 <caption class="sr-only">Farmer shareholder members linked to {{ $organization->name }}</caption>
                 <thead>
-                    <tr class="bg-[#f8f9fb] border-b border-[#e3e5e8] text-slate-500 uppercase tracking-wider text-[10px] font-bold">
+                    <tr class="bg-[#f8f9fb] border-b border-[#e3e5e8] text-slate-500 uppercase tracking-wider text-[12px] font-bold">
                         <th scope="col" class="py-3 px-4">Member / Farmer</th>
                         <th scope="col" class="py-3 px-4">Member Code</th>
                         <th scope="col" class="py-3 px-4">Village / District</th>
@@ -130,7 +130,7 @@
                         <tr class="hover:bg-[#f6f7f9] transition-colors">
                             <td class="py-3 px-4 font-bold text-slate-900">
                                 <div>{{ $farmer->name ?? 'Unknown Farmer' }}</div>
-                                <div class="text-[11px] text-slate-500 font-normal font-mono tabular-nums">{{ $farmer->phone ?? '' }}</div>
+                                <div class="text-[12px] text-slate-500 font-normal font-mono tabular-nums">{{ $farmer->phone ?? '' }}</div>
                             </td>
                             <td class="py-3 px-4 font-mono font-semibold text-slate-700">{{ $mem->member_code }}</td>
                             <td class="py-3 px-4 text-slate-600">{{ $profile->village ?? '—' }}, {{ $farmer->district ?? 'Gujarat' }}</td>
@@ -139,7 +139,7 @@
                                 @if(!empty($profile->crops_cultivated))
                                     <div class="flex flex-wrap gap-1">
                                         @foreach($profile->crops_cultivated as $c)
-                                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] capitalize">{{ $c }}</span>
+                                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[12px] capitalize">{{ $c }}</span>
                                         @endforeach
                                     </div>
                                 @else
@@ -154,7 +154,7 @@
                                 <form action="{{ route('fpo.members.status', $mem->id) }}" method="POST" class="inline">
                                     @csrf
                                     <input type="hidden" name="status" value="{{ $mem->status === 'active' ? 'inactive' : 'active' }}">
-                                    <button type="submit" class="text-[11.5px] font-semibold {{ $mem->status === 'active' ? 'text-amber-700 hover:text-amber-900' : 'text-emerald-700 hover:text-emerald-900' }} hover:underline cursor-pointer">
+                                    <button type="submit" class="text-[12px] font-semibold {{ $mem->status === 'active' ? 'text-amber-700 hover:text-amber-900' : 'text-emerald-700 hover:text-emerald-900' }} hover:underline cursor-pointer">
                                         {{ $mem->status === 'active' ? 'Deactivate' : 'Activate' }}
                                     </button>
                                 </form>
@@ -182,14 +182,14 @@
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">{{ $farmer->name ?? 'Unknown Farmer' }}</h3>
-                            <p class="text-[11px] font-mono text-slate-500">{{ $mem->member_code }} · {{ $farmer->phone ?? '' }}</p>
+                            <p class="text-[12px] font-mono text-slate-500">{{ $mem->member_code }} · {{ $farmer->phone ?? '' }}</p>
                         </div>
                         <x-dashboard.status-badge :label="ucfirst($mem->status)" :status="$mem->status" />
                     </div>
                     <dl class="grid grid-cols-3 gap-2 text-xs bg-[#f8f9fb] rounded-lg p-2.5 border border-[#e3e5e8]">
-                        <div><dt class="text-[10px] text-slate-500">Area</dt><dd class="font-bold text-[#0c365b] tabular-nums">{{ $profile->total_acreage ?? 0 }} Ac</dd></div>
-                        <div><dt class="text-[10px] text-slate-500">Shares</dt><dd class="font-bold text-slate-800 tabular-nums">{{ $mem->share_units }}</dd></div>
-                        <div><dt class="text-[10px] text-slate-500">Location</dt><dd class="font-medium text-slate-700 truncate">{{ $farmer->district ?? 'Gujarat' }}</dd></div>
+                        <div><dt class="text-[12px] text-slate-500">Area</dt><dd class="font-bold text-[#0c365b] tabular-nums">{{ $profile->total_acreage ?? 0 }} Ac</dd></div>
+                        <div><dt class="text-[12px] text-slate-500">Shares</dt><dd class="font-bold text-slate-800 tabular-nums">{{ $mem->share_units }}</dd></div>
+                        <div><dt class="text-[12px] text-slate-500">Location</dt><dd class="font-medium text-slate-700 truncate">{{ $farmer->district ?? 'Gujarat' }}</dd></div>
                     </dl>
                     <form action="{{ route('fpo.members.status', $mem->id) }}" method="POST" class="flex justify-end">
                         @csrf
@@ -265,7 +265,7 @@
                 <div>
                     <label for="farmer_identifier" class="block text-xs font-bold text-slate-700 mb-1">Farmer Phone, Email, or User ID <span class="text-rose-700">*</span></label>
                     <input type="text" name="farmer_identifier" id="farmer_identifier" required placeholder="e.g. 9876543210 or email" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#15803d]">
-                    <p class="text-[11px] text-slate-500 mt-1">Links an existing farmer profile without duplicating records.</p>
+                    <p class="text-[12px] text-slate-500 mt-1">Links an existing farmer profile without duplicating records.</p>
                 </div>
                 <div>
                     <label for="member_code" class="block text-xs font-bold text-slate-700 mb-1">Member Society Code</label>

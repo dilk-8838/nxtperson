@@ -62,7 +62,7 @@
                     <div class="bg-[#0d3b20]/95 border border-[#22c55e]/35 rounded-2xl p-6 sm:p-7 text-white shadow-xl space-y-5">
                         <div class="flex items-center justify-between pb-4 border-b border-emerald-800/80">
                             <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Official Mobile App</span>
+                                <span class="text-[12px] font-bold uppercase tracking-wider text-emerald-300">Official Mobile App</span>
                                 <h2 class="text-xl font-extrabold text-white">NxTPerson Kisan</h2>
                             </div>
                             <span class="px-2.5 py-1 rounded-md bg-[#00875a] text-white text-xs font-bold">Android &amp; PWA</span>
@@ -70,19 +70,19 @@
 
                         <ul class="space-y-3 text-xs sm:text-sm text-emerald-100">
                             <li class="flex items-center gap-3">
-                                <span class="h-5 w-5 rounded-full bg-[#00875a]/60 text-white flex items-center justify-center shrink-0 text-[11px]">✓</span>
+                                <span class="h-5 w-5 rounded-full bg-[#00875a]/60 text-white flex items-center justify-center shrink-0 text-[12px]">✓</span>
                                 <span>Real-time APMC Mandi rates across Gujarat</span>
                             </li>
                             <li class="flex items-center gap-3">
-                                <span class="h-5 w-5 rounded-full bg-[#00875a]/60 text-white flex items-center justify-center shrink-0 text-[11px]">✓</span>
+                                <span class="h-5 w-5 rounded-full bg-[#00875a]/60 text-white flex items-center justify-center shrink-0 text-[12px]">✓</span>
                                 <span>Scientific soil health reports &amp; fertilizer advice</span>
                             </li>
                             <li class="flex items-center gap-3">
-                                <span class="h-5 w-5 rounded-full bg-[#00875a]/60 text-white flex items-center justify-center shrink-0 text-[11px]">✓</span>
+                                <span class="h-5 w-5 rounded-full bg-[#00875a]/60 text-white flex items-center justify-center shrink-0 text-[12px]">✓</span>
                                 <span>Photo-based crop disease scanner &amp; agronomist help</span>
                             </li>
                             <li class="flex items-center gap-3">
-                                <span class="h-5 w-5 rounded-full bg-[#00875a]/60 text-white flex items-center justify-center shrink-0 text-[11px]">✓</span>
+                                <span class="h-5 w-5 rounded-full bg-[#00875a]/60 text-white flex items-center justify-center shrink-0 text-[12px]">✓</span>
                                 <span>Multilingual support: English, Hindi, Gujarati</span>
                             </li>
                         </ul>
@@ -103,27 +103,27 @@
             <dl class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 lg:divide-x divide-[#d4e4d0] py-5">
                 <div class="px-3 py-2 text-center">
                     <dd class="text-xl sm:text-2xl font-extrabold text-[#0c365b] tabular-nums">500+</dd>
-                    <dt class="text-[11px] font-semibold text-slate-600 mt-0.5">Active Registered Farmers</dt>
+                    <dt class="text-[12px] font-semibold text-slate-600 mt-0.5">Active Registered Farmers</dt>
                 </div>
                 <div class="px-3 py-2 text-center">
                     <dd class="text-xl sm:text-2xl font-extrabold text-[#15803d] tabular-nums">300 Hrs/Mo</dd>
-                    <dt class="text-[11px] font-semibold text-slate-600 mt-0.5">Advisory for Farmers</dt>
+                    <dt class="text-[12px] font-semibold text-slate-600 mt-0.5">Advisory for Farmers</dt>
                 </div>
                 <div class="px-3 py-2 text-center">
                     <dd class="text-xl sm:text-2xl font-extrabold text-[#0c365b] tabular-nums">3+</dd>
-                    <dt class="text-[11px] font-semibold text-slate-600 mt-0.5">App Languages</dt>
+                    <dt class="text-[12px] font-semibold text-slate-600 mt-0.5">App Languages</dt>
                 </div>
                 <div class="px-3 py-2 text-center">
                     <dd class="text-xl sm:text-2xl font-extrabold text-[#15803d] tabular-nums">5+</dd>
-                    <dt class="text-[11px] font-semibold text-slate-600 mt-0.5">Digitised Crop Chains</dt>
+                    <dt class="text-[12px] font-semibold text-slate-600 mt-0.5">Digitised Crop Chains</dt>
                 </div>
                 <div class="px-3 py-2 text-center">
                     <dd class="text-xl sm:text-2xl font-extrabold text-[#0c365b] tabular-nums">156</dd>
-                    <dt class="text-[11px] font-semibold text-slate-600 mt-0.5">One-Stop Centres</dt>
+                    <dt class="text-[12px] font-semibold text-slate-600 mt-0.5">One-Stop Centres</dt>
                 </div>
                 <div class="px-3 py-2 text-center">
                     <dd class="text-xl sm:text-2xl font-extrabold text-[#15803d] tabular-nums">50 Acre</dd>
-                    <dt class="text-[11px] font-semibold text-slate-600 mt-0.5">Estimated Acreage</dt>
+                    <dt class="text-[12px] font-semibold text-slate-600 mt-0.5">Estimated Acreage</dt>
                 </div>
             </dl>
         </div>
@@ -145,7 +145,6 @@
         <div class="agri-container space-y-12">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#d4e4d0] pb-6">
                 <div class="space-y-1.5 max-w-2xl">
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">Complete Support Lifecycle</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-[#14532d] tracking-tight">
                         The 9 Core Farmer Services
                     </h2>
@@ -162,7 +161,7 @@
             {{-- SWIMLANE 1: PLAN & PROTECT --}}
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
                 <div class="lg:col-span-3 space-y-1.5 lg:sticky lg:top-20">
-                    <span class="text-xs font-bold uppercase tracking-wider text-[#15803d] tabular-nums">Group 01 · Pre-Sowing</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#15803d] tabular-nums">Pre-Sowing</span>
                     <h3 class="text-xl font-extrabold text-[#14532d]">Plan &amp; Protect</h3>
                     <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                         Establish soil nutrition, digital farm boundaries, and local weather timing before inputs go into the ground.
@@ -228,7 +227,7 @@
             {{-- SWIMLANE 2: GROW & MANAGE --}}
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start pt-6 border-t border-[#d4e4d0]">
                 <div class="lg:col-span-3 space-y-1.5 lg:sticky lg:top-20">
-                    <span class="text-xs font-bold uppercase tracking-wider text-[#15803d] tabular-nums">Group 02 · In-Season</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#15803d] tabular-nums">In-Season</span>
                     <h3 class="text-xl font-extrabold text-[#14532d]">Grow &amp; Manage</h3>
                     <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                         Source verified inputs, escalate crop issues to advisors, and manage daily farm resources efficiently.
@@ -294,7 +293,7 @@
             {{-- SWIMLANE 3: INSURE, SUSTAIN & SELL --}}
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start pt-6 border-t border-[#d4e4d0]">
                 <div class="lg:col-span-3 space-y-1.5 lg:sticky lg:top-20">
-                    <span class="text-xs font-bold uppercase tracking-wider text-[#15803d] tabular-nums">Group 03 · Post-Harvest</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#15803d] tabular-nums">Post-Harvest</span>
                     <h3 class="text-xl font-extrabold text-[#14532d]">Insure, Sustain &amp; Sell</h3>
                     <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                         Protect investments against unforeseen loss, explore carbon programs, and discover transparent APMC pricing.

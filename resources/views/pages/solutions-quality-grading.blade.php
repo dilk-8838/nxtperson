@@ -30,9 +30,6 @@
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-7 space-y-4">
-                    <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100/70 px-3 py-1 rounded-full border border-amber-200">
-                        Quality Assurance &amp; Grading
-                    </span>
                     <h1 class="text-3xl sm:text-5xl font-black text-stone-900 tracking-tight leading-tight">
                         AI-Powered Quality Assurance & Farm-Gate Grading
                     </h1>
@@ -54,34 +51,34 @@
                     <div class="rounded-3xl border border-stone-200 bg-stone-100 p-6 shadow-md relative overflow-hidden">
                         <div class="flex items-center justify-between pb-3 mb-4 border-b border-stone-200">
                             <span class="text-xs font-bold text-stone-700 uppercase tracking-wider">Grading Conceptual Architecture</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Planned Prototype</span>
+                            <span class="text-[12px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Planned Prototype</span>
                         </div>
                         <div class="space-y-3 text-xs">
                             <div class="p-3 rounded-xl bg-white border border-stone-200 flex items-center gap-3">
                                 <span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="camera" class="w-5 h-5" /></span>
                                 <div>
-                                    <span class="text-stone-500 font-semibold block text-[11px]">Farm-Gate Image Acquisition</span>
+                                    <span class="text-stone-500 font-semibold block text-[12px]">Farm-Gate Image Acquisition</span>
                                     <span class="font-bold text-stone-900 block mt-0.5">High-resolution multi-angle camera scan of harvested lots</span>
                                 </div>
                             </div>
                             <div class="p-3 rounded-xl bg-white border border-stone-200 flex items-center gap-3">
                                 <span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="cpu" class="w-5 h-5" /></span>
                                 <div>
-                                    <span class="text-stone-500 font-semibold block text-[11px]">AI Neural Network Assessment</span>
+                                    <span class="text-stone-500 font-semibold block text-[12px]">AI Neural Network Assessment</span>
                                     <span class="font-bold text-stone-900 block mt-0.5">Size distribution, color uniformity, surface blemishes & moisture</span>
                                 </div>
                             </div>
                             <div class="p-3 rounded-xl bg-white border border-stone-200 flex items-center gap-3">
                                 <span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="layers" class="w-5 h-5" /></span>
                                 <div>
-                                    <span class="text-stone-500 font-semibold block text-[11px]">Instant Grade Classification</span>
+                                    <span class="text-stone-500 font-semibold block text-[12px]">Instant Grade Classification</span>
                                     <span class="font-bold text-stone-900 block mt-0.5">Tier A (Premium Retail/Export), Tier B (APMC/Standard), Tier C (Processing)</span>
                                 </div>
                             </div>
                             <div class="p-3 rounded-xl bg-white border border-stone-200 flex items-center gap-3">
                                 <span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="verified" class="w-5 h-5" /></span>
                                 <div>
-                                    <span class="text-stone-500 font-semibold block text-[11px]">QR-Code Traceability</span>
+                                    <span class="text-stone-500 font-semibold block text-[12px]">QR-Code Traceability</span>
                                     <span class="font-bold text-stone-900 block mt-0.5">Tamper-evident digital batch certificate linked to mandi pricing</span>
                                 </div>
                             </div>
@@ -96,9 +93,6 @@
     <section class="py-16 bg-stone-50 border-b border-stone-200/80">
         <div class="agri-container">
             <div class="max-w-3xl mx-auto text-center mb-12">
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/70 px-3 py-1 rounded-full">
-                    Value Chain Impact
-                </span>
                 <h2 class="text-2xl sm:text-4xl font-extrabold text-stone-900 tracking-tight mt-3 mb-3">
                     Why Farm-Gate Grading Changes Everything
                 </h2>
@@ -151,7 +145,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div class="p-6 rounded-2xl bg-stone-50 border border-stone-200">
                     <span class="text-2xl mb-3 block"><x-icon name="camera" class="w-6 h-6 inline-block" /></span>
-                    <h4 class="font-bold text-stone-900 text-sm mb-1">Optical Inspection</h4>
+                    <h3 class="font-bold text-stone-900 text-sm mb-1">Optical Inspection</h3>
                     <p class="text-xs text-stone-600 leading-relaxed">
                         Mobile app and portable camera integration analyzing color palettes, surface damage, and geometric dimensions.
                     </p>
@@ -159,7 +153,7 @@
 
                 <div class="p-6 rounded-2xl bg-stone-50 border border-stone-200">
                     <span class="text-2xl mb-3 block"><x-icon name="tag" class="w-6 h-6 inline-block" /></span>
-                    <h4 class="font-bold text-stone-900 text-sm mb-1">QR Batch Certification</h4>
+                    <h3 class="font-bold text-stone-900 text-sm mb-1">QR Batch Certification</h3>
                     <p class="text-xs text-stone-600 leading-relaxed">
                         Digital passports embedded on crates and bags carrying harvest date, farmer ID, moisture, and certified grade.
                     </p>
@@ -167,7 +161,7 @@
 
                 <div class="p-6 rounded-2xl bg-stone-50 border border-stone-200">
                     <span class="text-2xl mb-3 block"><x-icon name="scale" class="w-6 h-6 inline-block" /></span>
-                    <h4 class="font-bold text-stone-900 text-sm mb-1">Price Benchmarking</h4>
+                    <h3 class="font-bold text-stone-900 text-sm mb-1">Price Benchmarking</h3>
                     <p class="text-xs text-stone-600 leading-relaxed">
                         Dynamic linkage to APMC modal rates, ensuring grade premiums are reflected automatically in buyer offers.
                     </p>
@@ -175,7 +169,7 @@
 
                 <div class="p-6 rounded-2xl bg-stone-50 border border-stone-200">
                     <span class="text-2xl mb-3 block"><x-icon name="truck" class="w-6 h-6 inline-block" /></span>
-                    <h4 class="font-bold text-stone-900 text-sm mb-1">Cold Chain Routing</h4>
+                    <h3 class="font-bold text-stone-900 text-sm mb-1">Cold Chain Routing</h3>
                     <p class="text-xs text-stone-600 leading-relaxed">
                         Direct assignment to refrigerated logistics or local aggregation hubs based on post-harvest shelf-life projections.
                     </p>

@@ -124,7 +124,7 @@
                       required
                       placeholder="e.g. પાંદડા પીળા પડીને કિનારીથી સુકાઈ રહ્યા છે. નવી કળીઓ ખરી પડે છે..." 
                       class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500"></textarea>
-            <span class="text-[11px] text-stone-500">Accepted in Gujarati, Hindi or English.</span>
+            <span class="text-[12px] text-stone-500">Accepted in Gujarati, Hindi or English.</span>
         </div>
 
         <!-- Photo Upload -->
@@ -137,7 +137,7 @@
 
         <!-- Submit Button -->
         <div class="pt-3">
-            <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+            <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-extrabold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2">
                 <x-icon name="microscope" class="w-4 h-4 inline-block text-white" />
                 <span>Run Crop Diagnostic Assessment</span>
             </button>
@@ -157,20 +157,20 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-extrabold text-slate-900">{{ $ticket->ticket_number }}</span>
-                                <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.2 rounded-full uppercase">
+                                <span class="text-[12px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.2 rounded-full uppercase">
                                     {{ $ticket->crop_slug }}
                                 </span>
                             </div>
                             <h4 class="text-xs sm:text-sm font-bold text-emerald-900 mt-1">
                                 {{ $ticket->ai_diagnosis_title }}
                             </h4>
-                            <p class="text-[11px] text-stone-500 line-clamp-1 mt-0.5">
+                            <p class="text-[12px] text-stone-500 line-clamp-1 mt-0.5">
                                 {{ $ticket->issue_description }}
                             </p>
                         </div>
                         <div class="text-left sm:text-right flex-shrink-0">
-                            <span class="text-[10px] text-stone-500 block">{{ $ticket->created_at->format('M d, Y') }}</span>
-                            <span class="text-[11px] font-bold text-emerald-700"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Reviewed</span>
+                            <span class="text-[12px] text-stone-500 block">{{ $ticket->created_at->format('M d, Y') }}</span>
+                            <span class="text-[12px] font-bold text-emerald-700"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Reviewed</span>
                         </div>
                     </div>
                 @endforeach

@@ -6,7 +6,7 @@
             <div class="lg:col-span-2 space-y-4">
                 <div class="flex flex-wrap items-center gap-3">
                     <x-logo variant="light" size="lg" />
-                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#00875a]/20 text-[#34d399] border border-[#00875a]/40">
+                    <span class="text-[12px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#00875a]/20 text-[#34d399] border border-[#00875a]/40">
                         {{ __('site.footer.pill') }}
                     </span>
                 </div>
@@ -18,7 +18,7 @@
                         <span class="h-2 w-2 rounded-full bg-[#34d399]"></span>
                         <span>{{ __('site.footer.philosophy_title') }}</span>
                     </p>
-                    <p class="text-[11px] text-slate-300">
+                    <p class="text-[12px] text-slate-300">
                         {{ __('site.footer.philosophy_desc') }}
                     </p>
                 </div>
@@ -62,10 +62,10 @@
 
             <!-- 3 Core Business Verticals -->
             <div>
-                <h4 class="text-sm font-semibold uppercase tracking-wider text-stone-100 mb-4 flex items-center gap-2">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-100 mb-4 flex items-center gap-2">
                     <x-icon name="briefcase" class="w-4 h-4 text-emerald-400" />
                     <span>{{ __('site.footer.col_verticals') }}</span>
-                </h4>
+                </h2>
                 <ul class="space-y-2 text-sm text-stone-300">
                     <li><a href="{{ route('services.it-technology') }}" class="hover:text-emerald-400 transition-colors">{{ __('site.footer.link_it') }}</a></li>
                     <li><a href="{{ route('services.agriculture') }}" class="hover:text-emerald-400 transition-colors">{{ __('site.footer.link_agri') }}</a></li>
@@ -76,10 +76,10 @@
 
             <!-- Quick Company Links -->
             <div>
-                <h4 class="text-sm font-semibold uppercase tracking-wider text-stone-100 mb-4 flex items-center gap-2">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-100 mb-4 flex items-center gap-2">
                     <x-icon name="shield-check" class="w-4 h-4 text-emerald-400" />
                     <span>{{ __('site.footer.col_company') }}</span>
-                </h4>
+                </h2>
                 <ul class="space-y-2 text-sm text-stone-300">
                     <li><a href="{{ route('about') }}" class="hover:text-emerald-400 transition-colors">{{ __('site.footer.link_about', ['brand' => config('brand.short_name')]) }}</a></li>
                     <li><a href="{{ route('partner-network.partners') }}" class="hover:text-emerald-400 transition-colors">{{ __('site.footer.link_partners') }}</a></li>
@@ -94,10 +94,10 @@
 
             <!-- Registered & Head Office Details -->
             <div>
-                <h4 class="text-sm font-semibold uppercase tracking-wider text-stone-100 mb-4 flex items-center gap-2">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-100 mb-4 flex items-center gap-2">
                     <x-icon name="map-pin" class="w-4 h-4 text-emerald-400" />
                     <span>{{ __('site.footer.col_locations') }}</span>
-                </h4>
+                </h2>
                 <div class="space-y-3 text-xs text-stone-300 leading-relaxed">
                     <div class="pb-2 border-b border-slate-700/60">
                         <strong class="text-white block mb-0.5">{{ __('site.footer.head_office') }}</strong>
@@ -112,7 +112,7 @@
                         <a href="mailto:info@nxtperson.com" class="text-emerald-400 hover:underline">info@nxtperson.com</a>
                     </div>
                     <div class="pt-2">
-                        <a href="{{ route('download-app') }}" id="footer-download-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#ff7a00] to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs shadow-md transition-all w-full">
+                        <a href="{{ route('download-app') }}" id="footer-download-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#ff7a00] to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs shadow-md transition w-full">
                             <x-icon name="smartphone" class="w-4 h-4 text-white" />
                             <span>{{ __('site.footer.download_app') }}</span>
                         </a>
@@ -127,7 +127,7 @@
                 <x-icon name="shield-check" class="w-4 h-4 text-emerald-400" />
                 <a href="{{ route('policies.index') }}" class="hover:text-emerald-400 transition-colors">{{ __('site.footer.policies_title') }}</a>
             </div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-300">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-slate-300">
                 <a href="{{ route('policies.show', 'terms-and-conditions') }}" class="py-1 hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_terms') }}</a>
                 <a href="{{ route('policies.show', 'privacy-policy') }}" class="py-1 hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_privacy') }}</a>
                 <a href="{{ route('policies.show', 'cancellation-policy') }}" class="py-1 hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_cancellation') }}</a>

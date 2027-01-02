@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $organization->name }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Collective Lots</p>
+    <p class="text-[12px] text-slate-500 truncate">Collective Lots</p>
 @endsection
 
 @section('dashboard-content')
@@ -125,7 +125,7 @@
                                         <div class="text-xs text-slate-700 font-medium truncate max-w-xs mt-0.5">
                                             {{ $listing->title }}
                                         </div>
-                                        <span class="text-[11px] text-slate-500">
+                                        <span class="text-[12px] text-slate-500">
                                             {{ $listing->memberAggregations->count() }} member {{ Str::plural('farmer', $listing->memberAggregations->count()) }} pooled
                                         </span>
                                     </td>

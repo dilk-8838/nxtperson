@@ -30,9 +30,6 @@
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <div class="lg:col-span-8 space-y-4">
-                    <span class="inline-block text-xs font-bold uppercase tracking-wider text-[#14532d] bg-white border border-[#b6d1b0] px-3 py-1 rounded-md">
-                        Enterprise Procurement Suite
-                    </span>
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#14532d] tracking-tight leading-[1.12]">
                         One Platform.<br>
                         <span class="text-[#15803d]">Complete Procurement Control.</span>
@@ -95,7 +92,6 @@
                 {{-- Left Vertical Navigation Bar (7 Items) --}}
                 <div class="lg:col-span-4 bg-white rounded-xl p-4 sm:p-5 border border-[#d4e4d0] space-y-2 lg:sticky lg:top-20">
                     <div class="pb-3 px-2 border-b border-slate-100">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Procurement Capabilities</span>
                         <h2 class="text-base font-extrabold text-[#0c365b]">Select Workflow</h2>
                     </div>
 
@@ -171,7 +167,7 @@
                         </button>
                     </div>
 
-                    <p class="pt-3 px-2 border-t border-slate-100 text-[11px] text-slate-500">
+                    <p class="pt-3 px-2 border-t border-slate-100 text-[12px] text-slate-500">
                         Use arrow keys or click any capability to switch detail panel.
                     </p>
                 </div>
@@ -186,7 +182,7 @@
                                 <span class="h-10 w-10 rounded-lg bg-[#15803d] text-white flex items-center justify-center shrink-0"><x-icon name="truck" class="nxi-plain w-5 h-5" /></span>
                                 <div>
                                     <h2 class="text-base sm:text-lg font-extrabold text-white">Logistics &amp; Shipment Tracking</h2>
-                                    <span class="text-[11px] text-[#86efac] font-semibold">Supply Chain Visibility &amp; Coordination</span>
+                                    <span class="text-[12px] text-[#86efac] font-semibold">Supply Chain Visibility &amp; Coordination</span>
                                 </div>
                             </div>
                             <span class="px-3 py-1 rounded-md bg-white/10 text-[#86efac] border border-white/20 text-xs font-bold">
@@ -233,7 +229,7 @@
                                     </p>
                                 </div>
                                 <div class="md:col-span-6 p-5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0] space-y-2.5 text-xs text-slate-700">
-                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[11px]">Key Platform Features</strong>
+                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[12px]">Key Platform Features</strong>
                                     <ul class="space-y-2">
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>Geo-targeted supplier discovery across Gujarat and national crop clusters</span></li>
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>Filter by verified commodity stock, batch size, and audited status</span></li>
@@ -255,7 +251,7 @@
                                     </p>
                                 </div>
                                 <div class="md:col-span-6 p-5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0] space-y-2.5 text-xs text-slate-700">
-                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[11px]">Key Platform Features</strong>
+                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[12px]">Key Platform Features</strong>
                                     <ul class="space-y-2">
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>Structured RFQ creation with target moisture, foreign matter &amp; grain size</span></li>
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>Side-by-side bid comparison matrix for landed cost and delivery speed</span></li>
@@ -277,7 +273,7 @@
                                     </p>
                                 </div>
                                 <div class="md:col-span-6 p-5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0] space-y-2.5 text-xs text-slate-700">
-                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[11px]">Key Platform Features</strong>
+                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[12px]">Key Platform Features</strong>
                                     <ul class="space-y-2">
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>Multi-tiered internal approval workflows by order value thresholds</span></li>
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>Supplier acknowledgement and milestone commitment logging</span></li>
@@ -299,7 +295,7 @@
                                     </p>
                                 </div>
                                 <div class="md:col-span-6 p-5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0] space-y-2.5 text-xs text-slate-700">
-                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[11px]">Key Platform Features</strong>
+                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[12px]">Key Platform Features</strong>
                                     <ul class="space-y-2">
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>Digital weighbridge capture for gross, tare, and net weights</span></li>
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>Discrepancy tagging for moisture deduction or damaged bags</span></li>
@@ -321,7 +317,7 @@
                                     </p>
                                 </div>
                                 <div class="md:col-span-6 p-5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0] space-y-2.5 text-xs text-slate-700">
-                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[11px]">Key Platform Features</strong>
+                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[12px]">Key Platform Features</strong>
                                     <ul class="space-y-2">
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>Real-time stock balance across regional warehouses</span></li>
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>FIFO / FEFO stock rotation tracking to curb post-harvest loss</span></li>
@@ -343,7 +339,7 @@
                                     </p>
                                 </div>
                                 <div class="md:col-span-6 p-5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0] space-y-2.5 text-xs text-slate-700">
-                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[11px]">Key Platform Features</strong>
+                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[12px]">Key Platform Features</strong>
                                     <ul class="space-y-2">
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>3-way matching between Purchase Order, GRN, and Tax Invoice</span></li>
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>Quality penalty and freight charge adjustment tracking</span></li>
@@ -365,7 +361,7 @@
                                     </p>
                                 </div>
                                 <div class="md:col-span-6 p-5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0] space-y-2.5 text-xs text-slate-700">
-                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[11px]">Key Platform Features</strong>
+                                    <strong class="text-[#14532d] block font-bold uppercase tracking-wider text-[12px]">Key Platform Features</strong>
                                     <ul class="space-y-2">
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>Digital lab assay certificates attached to commodity batch IDs</span></li>
                                         <li class="flex gap-2"><span class="text-[#15803d] font-bold">✓</span><span>Grade cards classifying lots into Grade A, B, and C tiers</span></li>
@@ -395,7 +391,6 @@
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
                 <div class="lg:col-span-4 space-y-2">
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#2563eb]">Measurable Outcomes</p>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
                         The Value We Deliver to Institutional Buyers
                     </h2>

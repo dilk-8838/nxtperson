@@ -36,9 +36,6 @@
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-                    <span><x-icon name="building" class="w-4 h-4 inline-block" /></span> Agri Input Manufacturers Network
-                </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
                     {{ $typeTitles[$type] ?? 'Manufacturers Directory' }}
                 </h1>
@@ -82,7 +79,7 @@
             @endphp
 
             @foreach($brands as $b)
-                <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs hover:border-emerald-300 transition-all flex flex-col justify-between">
+                <div class="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-xs hover:border-emerald-300 transition flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <div class="h-12 w-12 rounded-2xl bg-stone-100 flex items-center justify-center text-2xl">
@@ -105,7 +102,7 @@
                     </div>
 
                     <div class="pt-4 border-t border-stone-100 flex items-center justify-between">
-                        <span class="text-[11px] font-medium text-emerald-700">{{ $b['dealers'] }}</span>
+                        <span class="text-[12px] font-medium text-emerald-700">{{ $b['dealers'] }}</span>
                         <a href="{{ route('distributors.index') }}" class="inline-flex items-center gap-1 text-xs font-bold text-stone-900 hover:text-emerald-700">
                             Find Dealers →
                         </a>

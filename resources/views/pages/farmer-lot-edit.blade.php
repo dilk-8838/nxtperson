@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $lot->lot_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ $lot->getStatusLabel() }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ $lot->getStatusLabel() }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -52,7 +52,7 @@
                             $committedKg = (float)$lot->reserved_quantity_kg + (float)$lot->sold_quantity_kg + (float)$lot->aggregated_quantity_kg;
                         @endphp
                         @if($committedKg > 0)
-                            <p class="text-[11px] text-amber-700 mt-1">
+                            <p class="text-[12px] text-amber-700 mt-1">
                                 Note: {{ number_format($committedKg, 1) }} kg is already committed or reserved and cannot be deducted.
                             </p>
                         @endif
@@ -144,7 +144,7 @@
                     <a href="{{ route('farmer.lots.show', $lot->id) }}" class="px-5 py-2.5 rounded-xl border border-stone-300 text-stone-700 font-bold text-xs hover:bg-stone-100">
                         Cancel
                     </a>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-xs shadow-md transition-all">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-xs shadow-md transition">
                         Save Changes
                     </button>
                 </div>

@@ -27,7 +27,7 @@
                     <div class="text-2xl font-black text-emerald-900 leading-none">
                         {{ number_format($reputation['average_rating'], 1) }}
                     </div>
-                    <span class="text-[10px] uppercase font-bold text-emerald-700 tracking-wider">
+                    <span class="text-[12px] uppercase font-bold text-emerald-700 tracking-wider">
                         Bayesian {{ number_format($reputation['bayesian_score'], 1) }}
                     </span>
                 </div>
@@ -41,7 +41,7 @@
                             @endif
                         @endfor
                     </div>
-                    <div class="text-[11px] text-stone-600 font-semibold mt-0.5">
+                    <div class="text-[12px] text-stone-600 font-semibold mt-0.5">
                         {{ $reputation['total_reviews'] }} verified {{ Str::plural('review', $reputation['total_reviews']) }}
                     </div>
                 </div>
@@ -68,9 +68,9 @@
                             {{ $star }} <x-icon name="star" class="w-3.5 h-3.5 text-amber-400" />
                         </span>
                         <div class="flex-1 h-2 rounded-full bg-stone-200 overflow-hidden">
-                            <div class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: {{ $pct }}%"></div>
+                            <div class="h-full bg-emerald-600 rounded-full transition duration-500" style="width: {{ $pct }}%"></div>
                         </div>
-                        <span class="w-12 text-right text-stone-500 font-mono text-[11px]">{{ $count }} ({{ $pct }}%)</span>
+                        <span class="w-12 text-right text-stone-500 font-mono text-[12px]">{{ $count }} ({{ $pct }}%)</span>
                     </div>
                 @endforeach
             </div>
@@ -110,7 +110,7 @@
                                         <div class="text-xs font-bold text-stone-900">
                                             {{ $rev['reviewer']['name'] ?? 'Verified Buyer' }}
                                         </div>
-                                        <div class="text-[11px] text-stone-500">
+                                        <div class="text-[12px] text-stone-500">
                                             {{ \Carbon\Carbon::parse($rev['created_at'])->format('d M Y') }} &bull; 
                                             <span class="text-emerald-700 font-semibold inline-flex items-center gap-1"><x-icon name="shield-check" class="w-3.5 h-3.5 text-emerald-700" /> Verified Transaction</span>
                                         </div>
@@ -131,7 +131,7 @@
                             @if(!empty($rev['predefined_reasons']))
                                 <div class="flex flex-wrap gap-1.5">
                                     @foreach($rev['predefined_reasons'] as $reason)
-                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-stone-100 text-stone-700 border border-stone-200">
+                                        <span class="px-2 py-0.5 rounded-md text-[12px] font-semibold bg-stone-100 text-stone-700 border border-stone-200">
                                             {{ $reason }}
                                         </span>
                                     @endforeach
@@ -147,7 +147,7 @@
                             <!-- Evidence Photos Gallery -->
                             @if(!empty($rev['evidence']))
                                 <div class="pt-2 border-t border-stone-100">
-                                    <span class="text-[10px] uppercase font-bold text-stone-500 tracking-wider block mb-1.5">
+                                    <span class="text-[12px] uppercase font-bold text-stone-500 tracking-wider block mb-1.5">
                                         Attached Evidence ({{ count($rev['evidence']) }}):
                                     </span>
                                     <div class="flex flex-wrap gap-2">
@@ -158,7 +158,7 @@
                                             @endphp
                                             <a href="{{ $evUrl }}" target="_blank" class="block w-16 h-16 rounded-xl overflow-hidden border border-stone-200 hover:border-emerald-600 transition shadow-xs group relative">
                                                 <img src="{{ $evUrl }}" alt="Review evidence" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
-                                                <span class="absolute bottom-0 inset-x-0 bg-stone-900/70 text-white text-[8px] text-center font-bold py-0.5">View</span>
+                                                <span class="absolute bottom-0 inset-x-0 bg-stone-900/70 text-white text-[12px] text-center font-bold py-0.5">View</span>
                                             </a>
                                         @endforeach
                                     </div>
@@ -168,13 +168,13 @@
                             <!-- Rated Party Right of Reply Response -->
                             @if(!empty($rev['response']))
                                 <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/70 text-xs space-y-1">
-                                    <div class="flex items-center gap-1.5 text-emerald-900 font-bold text-[11px]">
+                                    <div class="flex items-center gap-1.5 text-emerald-900 font-bold text-[12px]">
                                         <x-icon name="chat" class="w-3.5 h-3.5 text-emerald-700" /> Official Response from {{ $rev['response']['responder']['name'] ?? 'Seller' }}:
                                     </div>
                                     <p class="text-stone-700 text-xs italic pl-4 border-l-2 border-emerald-600 break-words">
                                         "{{ $rev['response']['response_text'] }}"
                                     </p>
-                                    <span class="text-[10px] text-stone-500 block text-right">
+                                    <span class="text-[12px] text-stone-500 block text-right">
                                         {{ \Carbon\Carbon::parse($rev['response']['created_at'])->format('d M Y') }}
                                     </span>
                                 </div>

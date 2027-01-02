@@ -80,6 +80,8 @@
 @endphp
 <body data-theme="{{ $__activeTheme }}" class="min-h-full flex flex-col theme-canvas selection:bg-emerald-100 selection:text-emerald-900 {{ $__showFarmerMobileDock ? 'pb-16 lg:pb-0' : '' }} overflow-x-hidden">
 
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-lg focus:bg-[#0c365b] focus:px-4 focus:py-3 focus:font-bold focus:text-white">{{ __('sections.skip') }}</a>
+
     <!-- Navbar Component -->
     @include('components.navbar')
 
@@ -106,7 +108,7 @@
     @endif
 
     <!-- Main Content Canvas -->
-    <main class="flex-grow">
+    <main id="main" tabindex="-1" class="flex-grow focus:outline-none">
         @yield('content')
     </main>
 
@@ -118,7 +120,7 @@
 
     @if($__showFarmerMobileDock)
     <!-- Mobile Bottom Navigation Dock (Farmer & Public contexts only — NAV-004) -->
-    <nav aria-label="{{ __('site.mobile_dock.aria_label') }}" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 py-1.5 px-3 flex justify-around items-center shadow-lg text-[10px] font-medium text-stone-600">
+    <nav aria-label="{{ __('site.mobile_dock.aria_label') }}" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 py-1.5 px-3 flex justify-around items-center shadow-lg text-[12px] font-medium text-stone-600">
         <a href="{{ route('home') }}" class="flex flex-col items-center gap-0.5 p-1 touch-target justify-center {{ request()->routeIs('home') ? 'text-emerald-800 font-bold' : 'hover:text-emerald-700' }}">
             <span class="text-lg"><x-icon name="crop" class="w-5 h-5 inline-block" /></span>
             <span>{{ __('site.mobile_dock.home') }}</span>

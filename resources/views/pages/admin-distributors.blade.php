@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Distributor Network</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Taluka Input Stockists</p>
+    <p class="text-[12px] text-slate-500 truncate">Taluka Input Stockists</p>
 @endsection
 
 @section('dashboard-content')
@@ -57,7 +57,7 @@
         <div class="bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 shadow-xs">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-stone-600">
-                    <thead class="bg-stone-50 text-stone-700 font-bold uppercase text-[10px] tracking-wider border-b border-stone-200">
+                    <thead class="bg-stone-50 text-stone-700 font-bold uppercase text-[12px] tracking-wider border-b border-stone-200">
                         <tr>
                             <th class="py-3 px-3">Business & License</th>
                             <th class="py-3 px-3">Location & Pincode</th>
@@ -72,31 +72,31 @@
                             <tr class="hover:bg-stone-50/80 transition-colors">
                                 <td class="py-3 px-3">
                                     <div class="font-bold text-stone-900 text-xs sm:text-sm">{{ $dist->business_name }}</div>
-                                    <div class="text-[11px] font-mono text-stone-500">{{ $dist->license_number }}</div>
+                                    <div class="text-[12px] font-mono text-stone-500">{{ $dist->license_number }}</div>
                                 </td>
                                 <td class="py-3 px-3">
                                     <div class="font-semibold text-stone-800">{{ $dist->district }} ({{ $dist->taluka }})</div>
-                                    <div class="text-[11px] text-stone-500 flex items-center gap-1">
+                                    <div class="text-[12px] text-stone-500 flex items-center gap-1">
                                         <span><x-icon name="mail" class="w-4 h-4 inline-block" /></span>
                                         <span class="font-mono font-bold text-emerald-800">{{ $dist->pincode }}</span>
                                     </div>
                                 </td>
                                 <td class="py-3 px-3 whitespace-nowrap">
                                     <div class="font-medium text-stone-800">{{ $dist->name }}</div>
-                                    <div class="text-[11px] text-stone-500 font-mono">{{ $dist->phone }}</div>
+                                    <div class="text-[12px] text-stone-500 font-mono">{{ $dist->phone }}</div>
                                 </td>
                                 <td class="py-3 px-3">
                                     <div class="flex flex-wrap gap-1 max-w-xs">
                                         @foreach($dist->authorized_categories ?? [] as $ac)
-                                            <span class="text-[9px] px-1.5 py-0.2 rounded bg-stone-100 text-stone-700 capitalize">{{ str_replace('-', ' ', $ac) }}</span>
+                                            <span class="text-[12px] px-1.5 py-0.2 rounded bg-stone-100 text-stone-700 capitalize">{{ str_replace('-', ' ', $ac) }}</span>
                                         @endforeach
                                     </div>
                                 </td>
                                 <td class="py-3 px-3 whitespace-nowrap">
                                     @if($dist->is_active)
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Active</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-emerald-100 text-emerald-800">Active</span>
                                     @else
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">Inactive</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-stone-100 text-stone-500">Inactive</span>
                                     @endif
                                 </td>
                                 <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">

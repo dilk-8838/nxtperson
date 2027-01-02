@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Purchase Orders</p>
-    <p class="text-[10.5px] text-slate-500 truncate tabular-nums">{{ number_format($stats['total']) }} total</p>
+    <p class="text-[12px] text-slate-500 truncate tabular-nums">{{ number_format($stats['total']) }} total</p>
 @endsection
 
 @section('dashboard-content')
@@ -55,7 +55,7 @@
                @class([
                    'px-3 py-2 text-[12px] whitespace-nowrap border-b-2 transition-colors shrink-0',
                    'border-[#0c365b] text-[#0c365b] font-semibold' => $isAct,
-                   'border-transparent text-slate-500 font-medium hover:text-[#0c365b]' => ! $isAct,
+                   'border-transparent text-slate-600 font-medium hover:text-[#0c365b]' => ! $isAct,
                ])>
                 {{ $stLabel }}
             </a>
@@ -72,19 +72,19 @@
         @foreach($orders as $order)
             <tr class="hover:bg-[#f6f7f9] transition-colors">
                 <td class="px-4 py-2.5">
-                    <a href="{{ route('orders.show', $order->id) }}" class="font-mono text-[11.5px] font-semibold text-[#0c365b] hover:underline block">
+                    <a href="{{ route('orders.show', $order->id) }}" class="font-mono text-[12px] font-semibold text-[#0c365b] hover:underline block">
                         #{{ $order->order_number }}
                     </a>
-                    <div class="text-[11.5px] text-slate-700 font-medium truncate max-w-xs">{{ $order->title }}</div>
-                    <span class="text-[10.5px] text-slate-500 tabular-nums">Ordered: {{ $order->created_at->format('d M Y') }}</span>
+                    <div class="text-[12px] text-slate-700 font-medium truncate max-w-xs">{{ $order->title }}</div>
+                    <span class="text-[12px] text-slate-500 tabular-nums">Ordered: {{ $order->created_at->format('d M Y') }}</span>
                 </td>
-                <td class="px-4 py-2.5 text-[11.5px]">
+                <td class="px-4 py-2.5 text-[12px]">
                     @if($user->isBuyer() || (int) $order->buyer_id === (int) $user->id)
                         <span class="font-medium text-slate-900 block">{{ $order->getSellerDisplayName() }}</span>
-                        <span class="text-[10.5px] text-slate-500 capitalize">Seller ({{ $order->seller_type }})</span>
+                        <span class="text-[12px] text-slate-500 capitalize">Seller ({{ $order->seller_type }})</span>
                     @else
                         <span class="font-medium text-slate-900 block">{{ $order->buyer?->name ?? 'Buyer' }}</span>
-                        <span class="text-[10.5px] text-slate-500">{{ $order->buyer?->district ?? 'Client' }}</span>
+                        <span class="text-[12px] text-slate-500">{{ $order->buyer?->district ?? 'Client' }}</span>
                     @endif
                 </td>
                 <td class="px-4 py-2.5 font-mono tabular-nums text-slate-700 whitespace-nowrap">
@@ -94,16 +94,16 @@
                     ₹{{ number_format((float) $order->total_amount, 2) }}
                 </td>
                 <td class="px-4 py-2.5 whitespace-nowrap">
-                    <span class="inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-semibold border {{ $order->getStatusBadgeClass() }}">
+                    <span class="inline-flex px-2 py-0.5 rounded-full text-[12px] font-semibold border {{ $order->getStatusBadgeClass() }}">
                         {{ $order->getStatusLabel() }}
                     </span>
                 </td>
                 <td class="px-4 py-2.5 whitespace-nowrap">
-                    <span class="inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-semibold border {{ $order->getPaymentStatusBadgeClass() }}">
+                    <span class="inline-flex px-2 py-0.5 rounded-full text-[12px] font-semibold border {{ $order->getPaymentStatusBadgeClass() }}">
                         {{ ucfirst(str_replace('_', ' ', $order->payment_status)) }}
                     </span>
                 </td>
-                <td class="px-4 py-2.5 text-[11.5px] text-slate-600 whitespace-nowrap tabular-nums">
+                <td class="px-4 py-2.5 text-[12px] text-slate-600 whitespace-nowrap tabular-nums">
                     {{ $order->target_delivery_date?->format('d M Y') ?? '—' }}
                 </td>
                 <td class="px-4 py-2.5 text-right whitespace-nowrap">

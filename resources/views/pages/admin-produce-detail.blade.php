@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $lot->lot_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ $lot->crop->en_name ?? ucfirst($lot->crop_slug) }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ $lot->crop->en_name ?? ucfirst($lot->crop_slug) }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -59,25 +59,25 @@
             <!-- Farmer & Lot Metadata Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-6 text-xs">
                 <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-[10px] text-stone-500 uppercase font-bold block">Origin Farmer</span>
+                    <span class="text-[12px] text-stone-500 uppercase font-bold block">Origin Farmer</span>
                     <strong class="text-sm font-black text-stone-900 block mt-0.5">{{ $lot->farmer->name ?? 'Demo Farmer' }}</strong>
                     <span class="text-stone-500">{{ $lot->farmer->phone ?? 'N/A' }}</span>
                 </div>
 
                 <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-[10px] text-stone-500 uppercase font-bold block">Location & PIN</span>
+                    <span class="text-[12px] text-stone-500 uppercase font-bold block">Location & PIN</span>
                     <strong class="text-sm font-black text-stone-900 block mt-0.5">{{ $lot->district }}, Gujarat</strong>
                     <span class="text-stone-500">{{ $lot->taluka ?? 'District Yard' }} • PIN {{ $lot->pincode }}</span>
                 </div>
 
                 <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-[10px] text-stone-500 uppercase font-bold block">Declared Batch</span>
+                    <span class="text-[12px] text-stone-500 uppercase font-bold block">Declared Batch</span>
                     <strong class="text-sm font-black text-stone-900 block mt-0.5">{{ number_format((float)$lot->quantity, 1) }} {{ ucfirst($lot->unit) }}</strong>
                     <span class="text-stone-500">Standardized: {{ number_format((float)$lot->quantity_in_kg, 1) }} kg</span>
                 </div>
 
                 <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-[10px] text-stone-500 uppercase font-bold block">Harvest Telemetry</span>
+                    <span class="text-[12px] text-stone-500 uppercase font-bold block">Harvest Telemetry</span>
                     <strong class="text-sm font-black text-stone-900 block mt-0.5">{{ $lot->harvest_date->format('M d, Y') }}</strong>
                     <span class="text-stone-500 capitalize">{{ $lot->farming_method }}</span>
                 </div>
@@ -93,7 +93,7 @@
                 @foreach($lot->images as $img)
                     <div class="relative group rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 aspect-square shadow-2xs">
                         <img src="{{ asset($img->image_path) }}" alt="Produce" class="w-full h-full object-cover">
-                        <div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 to-transparent text-[10px] text-white">
+                        <div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 to-transparent text-[12px] text-white">
                             {{ $img->original_name ?? 'Batch Photograph' }}
                         </div>
                     </div>
@@ -134,7 +134,7 @@
                             </ul>
                         </div>
 
-                        <div class="text-[11px] text-stone-500 bg-stone-50 p-3 rounded-xl border border-stone-200 space-y-1">
+                        <div class="text-[12px] text-stone-500 bg-stone-50 p-3 rounded-xl border border-stone-200 space-y-1">
                             <div>Confidence: <strong>{{ $latest->confidence_score }}</strong></div>
                             <div>Engine Version: <strong>{{ $latest->engine_version }}</strong></div>
                             <div>Physical Sorting Required: <strong>{{ $latest->manual_verification_required ? 'Yes' : 'No' }}</strong></div>
@@ -210,7 +210,7 @@
                         @csrf
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label for="approved_procurement_price_per_kg" class="block text-[11px] font-bold text-stone-700 mb-1">
+                                <label for="approved_procurement_price_per_kg" class="block text-[12px] font-bold text-stone-700 mb-1">
                                     Procurement Rate (₹/kg)
                                 </label>
                                 <input type="number" step="0.01" name="approved_procurement_price_per_kg" id="approved_procurement_price_per_kg" 
@@ -218,7 +218,7 @@
                                        required class="w-full bg-white border border-stone-300 rounded-xl py-2 px-3 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-blue-600">
                             </div>
                             <div>
-                                <label for="buyer_sale_price_per_kg" class="block text-[11px] font-bold text-stone-700 mb-1">
+                                <label for="buyer_sale_price_per_kg" class="block text-[12px] font-bold text-stone-700 mb-1">
                                     Buyer Sale Rate (₹/kg)
                                 </label>
                                 <input type="number" step="0.01" name="buyer_sale_price_per_kg" id="buyer_sale_price_per_kg" 
@@ -241,7 +241,7 @@
                     <form action="{{ route('admin.produce.confirm-purchase', $lot->id) }}" method="POST" class="space-y-3">
                         @csrf
                         <div>
-                            <label for="confirmed_quantity_kg" class="block text-[11px] font-bold text-stone-700 mb-1">
+                            <label for="confirmed_quantity_kg" class="block text-[12px] font-bold text-stone-700 mb-1">
                                 Confirmed Intake Quantity (kg)
                             </label>
                             <input type="number" step="0.01" name="confirmed_quantity_kg" id="confirmed_quantity_kg" 
@@ -260,14 +260,14 @@
                     <h4 class="text-xs font-bold text-emerald-950 uppercase tracking-wider mb-1 flex items-center gap-1.5">
                         <span>3️⃣</span> Step 3: Publish Stock & Dispatch Buyer Alerts
                     </h4>
-                    <p class="text-[11px] text-emerald-800 mb-3">
+                    <p class="text-[12px] text-emerald-800 mb-3">
                         Transitions lot to <strong>INVENTORY_AVAILABLE</strong> and dispatches real-time notifications to all eligible registered buyers.
                     </p>
 
                     <form action="{{ route('admin.produce.publish', $lot->id) }}" method="POST" class="space-y-3">
                         @csrf
                         <div>
-                            <label for="publish_sale_price" class="block text-[11px] font-bold text-stone-700 mb-1">
+                            <label for="publish_sale_price" class="block text-[12px] font-bold text-stone-700 mb-1">
                                 Final Buyer Marketplace Rate (₹/kg)
                             </label>
                             @php
@@ -279,7 +279,7 @@
                                    required class="w-full bg-white border border-stone-300 rounded-xl py-2 px-3 text-xs font-bold text-stone-900 focus:ring-2 focus:ring-emerald-600">
                         </div>
 
-                        <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-900/15 transition-all flex items-center justify-center gap-2 hover:shadow-lg">
+                        <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-900/15 transition flex items-center justify-center gap-2 hover:shadow-lg">
                             <span><x-icon name="satellite" class="w-4 h-4 inline-block" /></span>
                             <span>Publish Stock & Dispatch Real-Time Alerts</span>
                             <span>→</span>

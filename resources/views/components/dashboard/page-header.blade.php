@@ -11,7 +11,7 @@
 
 <header class="pb-1 flex flex-col gap-2">
     @if(!empty($breadcrumbs))
-        <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-1.5 text-[11px] font-medium text-slate-600">
+        <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-1.5 text-[12px] font-medium text-slate-600">
             @foreach($breadcrumbs as $crumb)
                 @if(!$loop->first)
                     <svg class="w-3 h-3 text-slate-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -35,7 +35,7 @@
                     <x-dashboard.status-badge :label="$status" :status="$statusTone" />
                 @endif
                 @if($roleLabel)
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide {{ $badgeClasses }}">{{ $roleLabel }}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[12px] font-semibold uppercase tracking-wide {{ $badgeClasses }}">{{ $roleLabel }}</span>
                 @endif
             </div>
             @if($context || $description)

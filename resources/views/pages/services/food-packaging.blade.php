@@ -24,10 +24,6 @@
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div class="lg:col-span-6 space-y-5 theme-fade-up">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#efe4d2] text-[#292524] border border-[#d4bc99] text-xs font-bold uppercase tracking-wider">
-                        <x-icon name="package" class="w-4 h-4 text-[#b0511a]" />
-                        <span>{{ __('pages.food_packaging.badge') }}</span>
-                    </div>
 
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#292524] tracking-tight leading-[1.14]">
                         {{ __('messages.pages_public.pack_h1_1') }}
@@ -72,9 +68,6 @@
     <section id="product-range" class="py-14 sm:py-16 bg-[#efe4d2]/45 border-b border-[#e5d5bc]">
         <div class="agri-container">
             <div class="max-w-3xl mb-10">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#292524] bg-white border border-[#d4bc99] px-3 py-1 rounded-full">
-                    {{ __('pages.food_packaging.cat_badge') }}
-                </span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-[#292524] tracking-tight mt-3">
                     {{ __('pages.food_packaging.cat_heading') }}
                 </h2>

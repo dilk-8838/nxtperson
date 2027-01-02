@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">{{ $requirement->requirement_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ ucfirst(str_replace('_', ' ', $requirement->status)) }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ ucfirst(str_replace('_', ' ', $requirement->status)) }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -36,25 +36,25 @@
             <!-- Specs Grid -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 py-6 border-b border-stone-100 text-xs">
                 <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Target Volume</span>
+                    <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Target Volume</span>
                     <strong class="text-base font-black text-stone-900 mt-1 block">
                         {{ number_format((float)$requirement->target_quantity, 1) }} {{ $requirement->unit }}
                     </strong>
                 </div>
                 <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Target Price</span>
+                    <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Target Price</span>
                     <strong class="text-base font-black text-stone-900 mt-1 block">
                         {{ $requirement->target_price_per_unit ? '₹'.number_format((float)$requirement->target_price_per_unit, 2).' / '.$requirement->unit : 'Negotiable' }}
                     </strong>
                 </div>
                 <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Delivery Location</span>
+                    <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Delivery Location</span>
                     <strong class="text-base font-black text-stone-900 mt-1 block">
                         {{ $requirement->delivery_district }}
                     </strong>
                 </div>
                 <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Desired Delivery Date</span>
+                    <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Desired Delivery Date</span>
                     <strong class="text-base font-black text-stone-900 mt-1 block">
                         {{ $requirement->desired_delivery_date ? $requirement->desired_delivery_date->format('M d, Y') : 'Immediate' }}
                     </strong>
@@ -106,12 +106,12 @@
                         <div class="p-4 rounded-2xl border border-stone-200 text-xs flex items-center justify-between hover:bg-stone-50 transition-colors">
                             <div>
                                 <div class="font-bold text-[#0c365b]">{{ $rfq->title }}</div>
-                                <div class="text-[11px] text-stone-500 font-mono">
+                                <div class="text-[12px] text-stone-500 font-mono">
                                     #{{ $rfq->rfq_number }} • Tendered {{ $rfq->created_at->format('M d, Y') }}
                                 </div>
                             </div>
                             <div class="flex items-center gap-3">
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $rfq->getStatusBadgeClass() }}">
+                                <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold border {{ $rfq->getStatusBadgeClass() }}">
                                     {{ ucfirst(str_replace('_', ' ', $rfq->status)) }}
                                 </span>
                                 <span class="text-stone-500">

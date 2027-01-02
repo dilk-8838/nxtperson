@@ -31,9 +31,6 @@
         <div class="agri-container relative">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div class="lg:col-span-7 space-y-4">
-                    <span class="inline-block text-xs font-bold uppercase tracking-wider text-[#bfdbfe] bg-[#102a56] border border-[#2563eb]/50 px-3.5 py-1 rounded-full">
-                        IT Products Portfolio
-                    </span>
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.14]">
                         Enterprise IT Products &amp; Infrastructure
                     </h1>
@@ -68,7 +65,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                 
                 <!-- 1. CCTV Surveillance -->
-                <div id="cctv" class="overflow-hidden rounded-3xl bg-white border border-[#d8e4f5] hover:border-[#2563eb] hover:shadow-xl transition-all flex flex-col">
+                <div id="cctv" class="overflow-hidden rounded-3xl bg-white border border-[#d8e4f5] hover:border-[#2563eb] hover:shadow-xl transition flex flex-col">
                     <div class="relative aspect-[4/3] bg-[#071426] overflow-hidden">
                         <img src="{{ file_exists(public_path('images/generated/tech-cctv.webp')) ? asset('images/generated/tech-cctv.webp') : asset('images/generated/hero-technology.webp') }}"
                              alt="Enterprise dome and bullet IP CCTV security cameras"
@@ -78,7 +75,7 @@
                         <span class="absolute top-4 left-4 text-xs font-bold uppercase tracking-wider text-[#eff6ff] bg-[#102a56]/90 border border-[#06b6d4]/40 px-3 py-1 rounded-full">Security &amp; Vision</span>
                     </div>
                     <div class="p-7 space-y-4 flex-1">
-                    <h3 class="text-2xl font-extrabold text-[#102a56]">CCTV Surveillance Systems</h3>
+                    <h2 class="text-2xl font-extrabold text-[#102a56]">CCTV Surveillance Systems</h2>
                     <p class="text-sm text-[#3c4f6b] leading-relaxed">
                         High-definition network IP cameras, commercial recording units, night-vision surveillance, and perimeter monitoring infrastructure. Designed for agricultural pack-houses, warehouses, retail facilities, and corporate environments.
                     </p>
@@ -92,7 +89,7 @@
                 </div>
 
                 <!-- 2. Enterprise POS -->
-                <div id="pos" class="overflow-hidden rounded-3xl bg-white border border-[#d8e4f5] hover:border-[#2563eb] hover:shadow-xl transition-all flex flex-col">
+                <div id="pos" class="overflow-hidden rounded-3xl bg-white border border-[#d8e4f5] hover:border-[#2563eb] hover:shadow-xl transition flex flex-col">
                     <div class="relative aspect-[4/3] bg-[#071426] overflow-hidden">
                         <img src="{{ file_exists(public_path('images/generated/tech-pos.webp')) ? asset('images/generated/tech-pos.webp') : asset('images/generated/hero-technology.webp') }}"
                              alt="Enterprise touchscreen point-of-sale billing terminal"
@@ -102,7 +99,7 @@
                         <span class="absolute top-4 left-4 text-xs font-bold uppercase tracking-wider text-[#eff6ff] bg-[#102a56]/90 border border-[#06b6d4]/40 px-3 py-1 rounded-full">Retail &amp; Commercial</span>
                     </div>
                     <div class="p-7 space-y-4 flex-1">
-                    <h3 class="text-2xl font-extrabold text-[#102a56]">Enterprise POS Solutions</h3>
+                    <h2 class="text-2xl font-extrabold text-[#102a56]">Enterprise POS Solutions</h2>
                     <p class="text-sm text-[#3c4f6b] leading-relaxed">
                         Commercial billing terminals, barcode scanners, thermal receipt printers, and integrated cash management peripherals. Configured for retail merchants, agricultural input outlets, and distribution centers.
                     </p>
@@ -116,7 +113,7 @@
                 </div>
 
                 <!-- 3. Firewall & Network Security -->
-                <div id="firewall" class="overflow-hidden rounded-3xl bg-white border border-[#d8e4f5] hover:border-[#2563eb] hover:shadow-xl transition-all flex flex-col">
+                <div id="firewall" class="overflow-hidden rounded-3xl bg-white border border-[#d8e4f5] hover:border-[#2563eb] hover:shadow-xl transition flex flex-col">
                     <div class="relative aspect-[4/3] bg-[#071426] overflow-hidden">
                         <img src="{{ file_exists(public_path('images/generated/tech-firewall.webp')) ? asset('images/generated/tech-firewall.webp') : asset('images/generated/hero-technology.webp') }}"
                              alt="Enterprise network security firewall and server infrastructure"
@@ -126,7 +123,7 @@
                         <span class="absolute top-4 left-4 text-xs font-bold uppercase tracking-wider text-[#eff6ff] bg-[#102a56]/90 border border-[#06b6d4]/40 px-3 py-1 rounded-full">Network Security</span>
                     </div>
                     <div class="p-7 space-y-4 flex-1">
-                    <h3 class="text-2xl font-extrabold text-[#102a56]">Firewall &amp; Network Security</h3>
+                    <h2 class="text-2xl font-extrabold text-[#102a56]">Firewall &amp; Network Security</h2>
                     <p class="text-sm text-[#3c4f6b] leading-relaxed">
                         Unified threat management appliances, secure branch network gateways, encrypted inter-branch connectivity, and traffic protection to safeguard corporate communications and enterprise networks.
                     </p>
@@ -140,7 +137,7 @@
                 </div>
 
                 <!-- 4. Commercial LED Screen -->
-                <div id="led" class="overflow-hidden rounded-3xl bg-white border border-[#d8e4f5] hover:border-[#2563eb] hover:shadow-xl transition-all flex flex-col">
+                <div id="led" class="overflow-hidden rounded-3xl bg-white border border-[#d8e4f5] hover:border-[#2563eb] hover:shadow-xl transition flex flex-col">
                     <div class="relative aspect-[4/3] bg-[#071426] overflow-hidden">
                         <img src="{{ file_exists(public_path('images/generated/tech-led.webp')) ? asset('images/generated/tech-led.webp') : asset('images/generated/hero-technology.webp') }}"
                              alt="Commercial LED display and digital signage infrastructure"
@@ -150,7 +147,7 @@
                         <span class="absolute top-4 left-4 text-xs font-bold uppercase tracking-wider text-[#eff6ff] bg-[#102a56]/90 border border-[#06b6d4]/40 px-3 py-1 rounded-full">Digital Signage</span>
                     </div>
                     <div class="p-7 space-y-4 flex-1">
-                    <h3 class="text-2xl font-extrabold text-[#102a56]">Commercial LED Screen &amp; Displays</h3>
+                    <h2 class="text-2xl font-extrabold text-[#102a56]">Commercial LED Screen &amp; Displays</h2>
                     <p class="text-sm text-[#3c4f6b] leading-relaxed">
                         Commercial display systems, indoor presentation video screens, high-visibility digital display boards, and interactive information kiosks for conference rooms, reception areas, and commercial establishments.
                     </p>

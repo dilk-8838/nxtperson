@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Enterprise Oversight</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Governance &amp; Recovery</p>
+    <p class="text-[12px] text-slate-500 truncate">Governance &amp; Recovery</p>
 @endsection
 
 @section('dashboard-content')
@@ -56,7 +56,7 @@
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
                         <div class="font-bold">#{{ $rec->request_number }} ({{ $rec->organization_type }} #{{ $rec->organization_id }}) — {{ strtoupper($rec->status) }}</div>
                         <div class="text-slate-600">{{ $rec->requester_name }} &bull; {{ $rec->requester_email }}</div>
-                        <div class="text-[11px] text-slate-600">
+                        <div class="text-[12px] text-slate-600">
                             Mode: <span class="font-semibold uppercase">{{ str_replace('_', ' ', $rec->recovery_mode ?? 'additional_owner') }}</span>
                             @if($rec->compromised_owner_email)
                                 &bull; Target Revoke: <span class="font-mono text-rose-700">{{ $rec->compromised_owner_email }}</span>

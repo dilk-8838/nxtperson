@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $listing->listing_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ ucfirst(str_replace('_', ' ', $listing->status)) }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ ucfirst(str_replace('_', ' ', $listing->status)) }}</p>
 @endsection
 
 @section('dashboard-content')

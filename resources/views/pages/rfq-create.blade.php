@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Issue RFQ</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Tender Creation</p>
+    <p class="text-[12px] text-slate-500 truncate">Tender Creation</p>
 @endsection
 
 @section('dashboard-content')
@@ -84,7 +84,7 @@
                         <option value="private" {{ old('bidding_mode', 'private') === 'private' ? 'selected' : '' }}>Private / Invitation-Only RFQ (only explicitly invited eligible sellers may respond)</option>
                         <option value="open" {{ old('bidding_mode') === 'open' ? 'selected' : '' }}>Open RFQ (all eligible, active, approved sellers matching this category may respond)</option>
                     </select>
-                    <p class="text-[11px] text-slate-600">Private is selected by default to protect tender confidentiality. Only active, approved organizations may submit organization-based quotations.</p>
+                    <p class="text-[12px] text-slate-600">Private is selected by default to protect tender confidentiality. Only active, approved organizations may submit organization-based quotations.</p>
                 </div>
 
                 <!-- Quantity & Target Price -->
@@ -155,7 +155,7 @@
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                         Invite Selected Certified Sellers (Optional)
                     </label>
-                    <p class="text-[11px] text-stone-500 mb-2">
+                    <p class="text-[12px] text-stone-500 mb-2">
                         Invited sellers receive automated notifications and immediate access to submit bids.
                     </p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-3 rounded-2xl border border-stone-200 bg-stone-50/50 text-xs">
@@ -164,7 +164,7 @@
                                 <input type="checkbox" name="invited_sellers[]" value="fpo:{{ $fpo->id }}" class="rounded text-[#0c365b] focus:ring-[#0c365b]">
                                 <div>
                                     <strong class="text-stone-900 block font-bold"><x-icon name="handshake" class="w-4 h-4 inline-block" /> {{ $fpo->name }}</strong>
-                                    <span class="text-[10px] text-stone-500">{{ $fpo->district }} • FPO Collective</span>
+                                    <span class="text-[12px] text-stone-500">{{ $fpo->district }} • FPO Collective</span>
                                 </div>
                             </label>
                         @endforeach
@@ -174,7 +174,7 @@
                                 <input type="checkbox" name="invited_sellers[]" value="supplier:{{ $sup->id }}" class="rounded text-[#0c365b] focus:ring-[#0c365b]">
                                 <div>
                                     <strong class="text-stone-900 block font-bold"><x-icon name="building" class="w-4 h-4 inline-block" /> {{ $sup->name }}</strong>
-                                    <span class="text-[10px] text-stone-500">{{ $sup->district }} • Input Supplier</span>
+                                    <span class="text-[12px] text-stone-500">{{ $sup->district }} • Input Supplier</span>
                                 </div>
                             </label>
                         @endforeach
@@ -184,7 +184,7 @@
                                 <input type="checkbox" name="invited_sellers[]" value="farmer:{{ $far->id }}" class="rounded text-[#0c365b] focus:ring-[#0c365b]">
                                 <div>
                                     <strong class="text-stone-900 block font-bold"><x-icon name="crop" class="w-4 h-4 inline-block" /> {{ $far->name }}</strong>
-                                    <span class="text-[10px] text-stone-500">{{ $far->district }} • Certified Producer</span>
+                                    <span class="text-[12px] text-stone-500">{{ $far->district }} • Certified Producer</span>
                                 </div>
                             </label>
                         @endforeach
@@ -195,7 +195,7 @@
                     <a href="{{ route('rfqs.index') }}" class="px-5 py-2.5 rounded-xl border border-stone-300 text-stone-700 font-bold text-xs hover:bg-stone-100">
                         Cancel
                     </a>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-xs shadow-md transition-all">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-xs shadow-md transition">
                         Publish RFQ Tender & Dispatch Invitations
                     </button>
                 </div>

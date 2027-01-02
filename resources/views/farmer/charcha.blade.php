@@ -19,7 +19,7 @@
             </p>
         </div>
         <a href="{{ route('farmer.charcha.create') }}" 
-           class="flex-shrink-0 px-4 py-2.5 bg-white text-emerald-900 hover:bg-emerald-50 active:scale-95 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center gap-1.5">
+           class="flex-shrink-0 px-4 py-2.5 bg-white text-emerald-900 hover:bg-emerald-50 active:scale-95 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center gap-1.5">
             <span class="text-base font-bold">+</span>
             <span>Ask Question</span>
         </a>
@@ -51,16 +51,16 @@
         <!-- Horizontal Crop Filter Tabs -->
         <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs font-bold">
             <a href="{{ route('farmer.charcha', array_merge(request()->query(), ['crop' => 'all'])) }}" 
-               class="flex-shrink-0 px-3 py-1.5 rounded-full transition-all {{ $selectedFilter === 'all' ? 'bg-emerald-700 text-white shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+               class="flex-shrink-0 px-3 py-1.5 rounded-full transition {{ $selectedFilter === 'all' ? 'bg-emerald-700 text-white shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                 <x-icon name="users" class="w-4 h-4 inline-block" /> All Discussions
             </a>
             <a href="{{ route('farmer.charcha', array_merge(request()->query(), ['crop' => 'my_crops'])) }}" 
-               class="flex-shrink-0 px-3 py-1.5 rounded-full transition-all flex items-center gap-1 {{ $selectedFilter === 'my_crops' ? 'bg-emerald-700 text-white shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+               class="flex-shrink-0 px-3 py-1.5 rounded-full transition flex items-center gap-1 {{ $selectedFilter === 'my_crops' ? 'bg-emerald-700 text-white shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                 <span><x-icon name="crop" class="w-4 h-4 inline-block" /></span> My Crops
             </a>
             @foreach($activeCrops as $c)
                 <a href="{{ route('farmer.charcha', array_merge(request()->query(), ['crop' => $c->slug])) }}" 
-                   class="flex-shrink-0 px-3 py-1.5 rounded-full transition-all flex items-center gap-1 {{ $selectedFilter === $c->slug ? 'bg-emerald-700 text-white shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+                   class="flex-shrink-0 px-3 py-1.5 rounded-full transition flex items-center gap-1 {{ $selectedFilter === $c->slug ? 'bg-emerald-700 text-white shadow-xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                     <x-icon :name="$c->icon ?? 'leaf'" class="w-3.5 h-3.5 inline-block" /> {{ $c->localized_name }}
                 </a>
             @endforeach
@@ -71,7 +71,7 @@
     <!-- Discussions Feed List -->
     <div class="space-y-3.5">
         @forelse($posts as $post)
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/80 shadow-xs hover:border-emerald-300 transition-all duration-150">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/80 shadow-xs hover:border-emerald-300 transition duration-150">
                 
                 <!-- Post Author Header -->
                 <div class="flex items-center justify-between gap-3 mb-3">
@@ -81,12 +81,12 @@
                         </div>
                         <div>
                             <div class="flex items-center gap-1.5">
-                                <h3 class="text-xs sm:text-sm font-bold text-slate-900">{{ $post->user->name ?? 'Farmer Member' }}</h3>
+                                <h2 class="text-xs sm:text-sm font-bold text-slate-900">{{ $post->user->name ?? 'Farmer Member' }}</h2>
                                 @if($post->is_pinned)
-                                    <span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.2 rounded"><x-icon name="map-pin" class="w-4 h-4 inline-block" /> Pinned</span>
+                                    <span class="text-[12px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.2 rounded"><x-icon name="map-pin" class="w-4 h-4 inline-block" /> Pinned</span>
                                 @endif
                             </div>
-                            <div class="text-[11px] text-stone-500 font-medium">
+                            <div class="text-[12px] text-stone-500 font-medium">
                                 <x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $post->user->farmerProfile->village ?? $post->user->district ?? 'Gujarat' }} • {{ $post->created_at->diffForHumans() }}
                             </div>
                         </div>
@@ -134,7 +134,7 @@
                         <div class="flex items-center gap-1.5 font-bold text-emerald-800 mb-1">
                             <span><x-icon name="building" class="w-4 h-4 inline-block" /></span>
                             <span>{{ $expertComment->expert_title ?? __('messages.farmer_app.expert_badge') }}</span>
-                            <span class="text-[10px] text-emerald-700/80 font-normal ml-auto">{{ $expertComment->created_at->diffForHumans() }}</span>
+                            <span class="text-[12px] text-emerald-700/80 font-normal ml-auto">{{ $expertComment->created_at->diffForHumans() }}</span>
                         </div>
                         <p class="leading-relaxed text-stone-800 line-clamp-2">
                             {{ $expertComment->content }}
@@ -178,9 +178,9 @@
         @empty
             <div class="bg-white rounded-2xl p-8 border border-stone-200 text-center">
                 <div class="text-4xl mb-2"><x-icon name="chat" class="w-4 h-4 inline-block" /></div>
-                <h3 class="text-sm sm:text-base font-bold text-slate-900">
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">
                     {{ __('messages.farmer_app.empty_charcha') }}
-                </h3>
+                </h2>
                 <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
                     Be the first in your district to ask an agronomic question or share field insights.
                 </p>

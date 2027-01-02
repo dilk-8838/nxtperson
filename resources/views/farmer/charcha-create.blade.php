@@ -95,7 +95,7 @@
                       required
                       placeholder="Describe what you notice on leaves, stems, or soil. Mention crop age, irrigation, and recent sprays..." 
                       class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500 leading-relaxed">{{ old('content') }}</textarea>
-            <span class="text-[11px] text-stone-500">You may write in Gujarati, Hindi or English.</span>
+            <span class="text-[12px] text-stone-500">You may write in Gujarati, Hindi or English.</span>
         </div>
 
         <!-- Photo Upload -->
@@ -105,7 +105,7 @@
             </label>
             <div class="border-2 border-dashed border-stone-300 rounded-2xl p-4 text-center hover:bg-stone-50 transition-colors">
                 <input aria-label="Upload Field Photos (Up to 4 images, max 4MB each)" type="file" name="photos[]" multiple accept="image/*" class="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
-                <p class="text-[11px] text-stone-500 mt-1">Clear photos of affected leaves or stems speed up agronomist diagnosis.</p>
+                <p class="text-[12px] text-stone-500 mt-1">Clear photos of affected leaves or stems speed up agronomist diagnosis.</p>
             </div>
         </div>
 
@@ -114,7 +114,7 @@
             <a href="{{ route('farmer.charcha') }}" class="px-4 py-2.5 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50 text-xs font-bold">
                 Cancel
             </a>
-            <button type="submit" class="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition-all">
+            <button type="submit" class="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition">
                 Publish Discussion
             </button>
         </div>

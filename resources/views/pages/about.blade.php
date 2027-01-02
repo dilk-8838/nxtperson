@@ -47,7 +47,6 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
                 <div class="lg:col-span-7 space-y-6">
                     <div class="space-y-3">
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('pages.about.profile_eyebrow') }}</p>
                         <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight leading-[1.14]">
                             {{ __('pages.about.profile_heading') }}
                         </h2>
@@ -135,14 +134,14 @@
                                                 aria-label="{{ $s['label'] }}"
                                                 data-about-dot="{{ $i }}"
                                                 class="about-dot min-w-[24px] min-h-[24px] inline-flex items-center justify-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                                            <span class="about-dot-bar block h-2 rounded-full transition-all {{ $i === 0 ? 'w-6 bg-white' : 'w-2 bg-white/55 hover:bg-white/85' }}"></span>
+                                            <span class="about-dot-bar block h-2 rounded-full transition {{ $i === 0 ? 'w-6 bg-white' : 'w-2 bg-white/55 hover:bg-white/85' }}"></span>
                                         </button>
                                     @endforeach
                                     <button type="button"
                                             id="about-slider-pause"
                                             aria-pressed="false"
                                             aria-label="Pause slide rotation"
-                                            class="min-h-[24px] px-2 ml-0.5 inline-flex items-center justify-center rounded-full bg-[#0c365b]/85 border border-white/25 text-white text-[10px] font-semibold tracking-wide hover:bg-[#0c365b] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                                            class="min-h-[24px] px-2 ml-0.5 inline-flex items-center justify-center rounded-full bg-[#0c365b]/85 border border-white/25 text-white text-[12px] font-semibold tracking-wide hover:bg-[#0c365b] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                                         Pause
                                     </button>
                                 </div>
@@ -228,7 +227,6 @@
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
                 <div class="lg:col-span-5 space-y-3">
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('l3.about_story.eyebrow') }}</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight leading-[1.15]">
                         {{ __('l3.about_story.heading') }}
                     </h2>
@@ -292,7 +290,6 @@
     <section id="verticals" class="py-16 sm:py-20 bg-white border-b border-slate-200">
         <div class="agri-container">
             <div class="max-w-2xl mb-12 space-y-2">
-                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('l3.about_story.vert_eyebrow') }}</p>
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
                     {{ __('l3.about_story.vert_heading') }}
                 </h2>
@@ -372,7 +369,6 @@
     <section id="values" class="py-16 sm:py-20 bg-white border-b border-slate-200">
         <div class="agri-container">
             <div class="max-w-3xl space-y-2">
-                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('l3.about_story.tbl_eyebrow') }}</p>
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">{{ __('extra.about.philosophy_heading') }}</h2>
                 <p class="text-sm sm:text-base text-slate-600 leading-relaxed">{{ __('extra.about.philosophy_lead') }}</p>
             </div>
@@ -389,7 +385,6 @@
 
             <div class="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
                 <div class="lg:col-span-4 space-y-2">
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('extra.about.values_eyebrow') }}</p>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">{{ __('extra.about.values_heading') }}</h2>
                     <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.values_lead') }}</p>
                     <blockquote class="!mt-6 border-l-2 border-[#007a51] pl-4 text-sm italic text-slate-700 leading-relaxed">{{ __('extra.about.philosophy_quote') }}</blockquote>
@@ -413,7 +408,6 @@
             {{-- Leadership Team --}}
             <div class="space-y-10">
                 <div class="max-w-2xl space-y-2">
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">{{ __('extra.about.leadership_eyebrow') }}</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight">
                         {{ __('extra.about.leadership_heading') }}
                     </h2>
@@ -548,7 +542,6 @@
             <div class="space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                     <div>
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#007a51]">Collaborative Reach</p>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">Partner Ecosystem</h2>
                     </div>
                     <p class="text-xs sm:text-sm text-slate-600 max-w-md">

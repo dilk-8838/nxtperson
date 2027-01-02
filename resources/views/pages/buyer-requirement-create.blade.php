@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">New Requirement</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Procurement Spec</p>
+    <p class="text-[12px] text-slate-500 truncate">Procurement Spec</p>
 @endsection
 
 @section('dashboard-content')
@@ -32,14 +32,14 @@
                             <input type="radio" name="type" value="produce" checked class="text-emerald-700 focus:ring-emerald-500">
                             <div>
                                 <strong class="text-xs font-bold text-stone-900 block"><x-icon name="crop" class="w-4 h-4 inline-block" /> Farm Produce (Crops)</strong>
-                                <span class="text-[11px] text-stone-500">Procure cotton, groundnut, grains, potatoes, etc.</span>
+                                <span class="text-[12px] text-stone-500">Procure cotton, groundnut, grains, potatoes, etc.</span>
                             </div>
                         </label>
                         <label class="flex items-center gap-3 p-4 rounded-2xl border border-stone-200 hover:border-blue-500 cursor-pointer has-[:checked]:border-[#0c365b] has-[:checked]:bg-blue-50/50">
                             <input type="radio" name="type" value="input" class="text-[#0c365b] focus:ring-[#0c365b]">
                             <div>
                                 <strong class="text-xs font-bold text-stone-900 block"><x-icon name="building" class="w-4 h-4 inline-block" /> Agricultural Inputs</strong>
-                                <span class="text-[11px] text-stone-500">Procure bulk seeds, fertilizers, or equipment</span>
+                                <span class="text-[12px] text-stone-500">Procure bulk seeds, fertilizers, or equipment</span>
                             </div>
                         </label>
                     </div>
@@ -166,7 +166,7 @@
                     <a href="{{ route('buyer.requirements.index') }}" class="px-5 py-2.5 rounded-xl border border-stone-300 text-stone-700 font-bold text-xs hover:bg-stone-100">
                         Cancel
                     </a>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-xs shadow-md transition-all">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-xs shadow-md transition">
                         Register Requirement
                     </button>
                 </div>

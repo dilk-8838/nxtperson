@@ -5,7 +5,7 @@
 @section('content')
 <div class="bg-[#f4f7fa] min-h-screen py-8 sm:py-10">
 <div class="agri-container max-w-5xl mx-auto px-4 sm:px-6 space-y-5">
-    <nav class="flex items-center gap-2 text-[11.5px] text-slate-600" aria-label="Breadcrumb">
+    <nav class="flex items-center gap-2 text-[12px] text-slate-600" aria-label="Breadcrumb">
         <a href="{{ route('home') }}" class="text-slate-700 hover:text-[#0c365b] transition-colors">Home</a>
         <span>/</span>
         <span class="text-slate-800 font-semibold">Profile &amp; Account Settings</span>
@@ -39,27 +39,27 @@
                         <h1 class="text-lg sm:text-xl font-bold text-[#0c365b] tracking-tight">
                             {{ $user->name }}
                         </h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider {{ $user->operationalBadgeClasses() }}">
+                        <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider {{ $user->operationalBadgeClasses() }}">
                             {{ $user->operationalRoleLabel() }}
                         </span>
 
                         @if($verificationStatus === 'verified' || $verificationStatus === 'approved')
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-emerald-100 text-emerald-800">
                                 <x-icon name="shield-check" class="w-3.5 h-3.5 text-emerald-700" />
                                 <span>Verified</span>
                             </span>
                         @elseif($verificationStatus === 'pending')
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-amber-100 text-amber-800">
                                 <x-icon name="clock" class="w-3.5 h-3.5 text-amber-700" />
                                 <span>Pending Verification</span>
                             </span>
                         @elseif($verificationStatus === 'rejected')
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-red-100 text-red-800">
                                 <x-icon name="alert-triangle" class="w-3.5 h-3.5 text-red-700" />
                                 <span>Verification Rejected</span>
                             </span>
                         @else
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800 capitalize">
+                            <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-slate-100 text-slate-800 capitalize">
                                 {{ $verificationStatus }}
                             </span>
                         @endif
@@ -179,19 +179,19 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="name" class="block text-xs font-bold text-slate-700 uppercase mb-1">Full Legal Name</label>
-                                <input type="text" name="name" id="name" value="{{ old('name', $user->name) }}" required
+                                <input type="text" name="name" id="name" autocomplete="name" value="{{ old('name', $user->name) }}" required
                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#00875a] outline-none">
                             </div>
 
                             <div>
                                 <label for="phone" class="block text-xs font-bold text-slate-700 uppercase mb-1">Phone Number (10 Digits)</label>
-                                <input type="tel" name="phone" id="phone" value="{{ old('phone', $user->phone) }}" required
+                                <input type="tel" name="phone" id="phone" autocomplete="tel-national" value="{{ old('phone', $user->phone) }}" required
                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#00875a] outline-none">
                             </div>
 
                             <div>
                                 <label for="email" class="block text-xs font-bold text-slate-700 uppercase mb-1">Email Address</label>
-                                <input type="email" name="email" id="email" value="{{ old('email', $user->email) }}" required
+                                <input type="email" name="email" id="email" autocomplete="email" value="{{ old('email', $user->email) }}" required
                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#00875a] outline-none">
                             </div>
 
@@ -393,7 +393,7 @@
                             <x-icon name="lock" class="w-4 h-4 text-slate-600" />
                             <span>Security & Password</span>
                         </h2>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Change your account access passphrase</p>
+                        <p class="text-[12px] text-slate-500 mt-0.5">Change your account access passphrase</p>
                     </div>
 
                     <form action="{{ route('profile.password') }}" method="POST" class="space-y-4">
@@ -426,7 +426,7 @@
 
                 <!-- Account Status & Session Card -->
                 <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm space-y-3 text-xs">
-                    <h3 class="font-bold text-[#0c365b] uppercase tracking-wider text-[11px]">Account Status</h3>
+                    <h3 class="font-bold text-[#0c365b] uppercase tracking-wider text-[12px]">Account Status</h3>
                     <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
                         <span class="text-slate-600">Access Status:</span>
                         <span class="font-bold text-emerald-700 uppercase">{{ $user->status ?? 'Active' }}</span>

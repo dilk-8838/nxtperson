@@ -23,7 +23,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Notifications</p>
-    <p class="text-[10.5px] text-slate-500 truncate tabular-nums">{{ $unreadCount }} unread</p>
+    <p class="text-[12px] text-slate-500 truncate tabular-nums">{{ $unreadCount }} unread</p>
 @endsection
 
 @section('dashboard-content')
@@ -54,7 +54,7 @@
            @class([
                'px-3 py-2 text-[12px] border-b-2 transition-colors whitespace-nowrap tabular-nums',
                'border-[#0c365b] text-[#0c365b] font-semibold' => $filter !== 'unread',
-               'border-transparent text-slate-500 font-medium hover:text-[#0c365b]' => $filter === 'unread',
+               'border-transparent text-slate-600 font-medium hover:text-[#0c365b]' => $filter === 'unread',
            ])>
             All ({{ $totalCount }})
         </a>
@@ -63,7 +63,7 @@
            @class([
                'px-3 py-2 text-[12px] border-b-2 transition-colors whitespace-nowrap tabular-nums',
                'border-[#0c365b] text-[#0c365b] font-semibold' => $filter === 'unread',
-               'border-transparent text-slate-500 font-medium hover:text-[#0c365b]' => $filter !== 'unread',
+               'border-transparent text-slate-600 font-medium hover:text-[#0c365b]' => $filter !== 'unread',
            ])>
             Unread ({{ $unreadCount }})
         </a>
@@ -97,19 +97,19 @@
                                 {{ $data['title'] ?? 'Agritech Notification' }}
                             </h2>
                             @if(!$notif->read_at)
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-700 text-white">Unread</span>
+                                <span class="px-2 py-0.5 rounded-full text-[12px] font-semibold bg-emerald-700 text-white">Unread</span>
                             @endif
                             @if(!empty($data['lot_number']))
-                                <span class="text-[10.5px] font-mono text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">{{ $data['lot_number'] }}</span>
+                                <span class="text-[12px] font-mono text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">{{ $data['lot_number'] }}</span>
                             @endif
                             @if(!empty($data['status_label']))
-                                <span class="text-[10.5px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">{{ $data['status_label'] }}</span>
+                                <span class="text-[12px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">{{ $data['status_label'] }}</span>
                             @endif
                         </div>
 
                         <p class="text-[12px] text-slate-600 mt-1 leading-relaxed">{{ $data['message'] ?? '' }}</p>
 
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 mt-1.5 tabular-nums">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-500 mt-1.5 tabular-nums">
                             @if(!empty($data['district']))
                                 <span>{{ $data['district'] }}</span>
                             @endif
@@ -131,7 +131,7 @@
                     @if(!$notif->read_at)
                         <form action="{{ route('notifications.read', $notif->id) }}" method="POST">
                             @csrf
-                            <button type="submit" class="h-8 px-3 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-slate-700 text-[11.5px] font-semibold cursor-pointer">
+                            <button type="submit" class="h-8 px-3 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-slate-700 text-[12px] font-semibold cursor-pointer">
                                 Mark as read
                             </button>
                         </form>
@@ -146,7 +146,7 @@
                         }
                     @endphp
                     @if($safeViewUrl)
-                        <a href="{{ $safeViewUrl }}" class="h-8 inline-flex items-center px-3 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white text-[11.5px] font-semibold">
+                        <a href="{{ $safeViewUrl }}" class="h-8 inline-flex items-center px-3 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white text-[12px] font-semibold">
                             {{ $data['action_label'] ?? 'View' }}
                         </a>
                     @endif

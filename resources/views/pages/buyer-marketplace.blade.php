@@ -10,9 +10,6 @@
         <section class="rounded-2xl bg-[#14532d] pattern-agri-contours text-white p-6 sm:p-8 border border-[#0d3b20]">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
                 <div class="lg:col-span-7 space-y-3">
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#86efac]">
-                        B2B Agricultural Trading Exchange
-                    </p>
                     <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
                         NxtPerson Agricultural Marketplace
                     </h1>
@@ -24,15 +21,15 @@
                 <dl class="lg:col-span-5 grid grid-cols-3 gap-3 text-center">
                     <div class="p-3 rounded-lg bg-[#0d3b20] border border-white/15">
                         <dd class="text-xl sm:text-2xl font-extrabold tabular-nums">{{ $stats['available_lots_count'] }}</dd>
-                        <dt class="text-[11px] text-emerald-200 mt-0.5">Farm Lots</dt>
+                        <dt class="text-[12px] text-emerald-200 mt-0.5">Farm Lots</dt>
                     </div>
                     <div class="p-3 rounded-lg bg-[#0d3b20] border border-white/15">
                         <dd class="text-xl sm:text-2xl font-extrabold tabular-nums">{{ $stats['supplier_products_count'] }}</dd>
-                        <dt class="text-[11px] text-emerald-200 mt-0.5">Input Products</dt>
+                        <dt class="text-[12px] text-emerald-200 mt-0.5">Input Products</dt>
                     </div>
                     <div class="p-3 rounded-lg bg-[#0d3b20] border border-white/15">
                         <dd class="text-xl sm:text-2xl font-extrabold tabular-nums">{{ $stats['fpo_bulk_lots_count'] }}</dd>
-                        <dt class="text-[11px] text-emerald-200 mt-0.5">FPO Pools</dt>
+                        <dt class="text-[12px] text-emerald-200 mt-0.5">FPO Pools</dt>
                     </div>
                 </dl>
             </div>
@@ -92,10 +89,10 @@
                             <x-icon name="search" class="w-4 h-4" />
                             <span>Search &amp; Filter</span>
                         </span>
-                        <a href="{{ route('buyer.marketplace', ['tab' => $currentTab]) }}" class="text-[#15803d] hover:underline font-bold normal-case">Reset</a>
                     </summary>
 
                     <form action="{{ route('buyer.marketplace') }}" method="GET" class="p-5 space-y-4">
+                        <a href="{{ route('buyer.marketplace', ['tab' => $currentTab]) }}" class="text-sm text-[#15803d] underline underline-offset-4 font-bold">Reset filters</a>
                         <input type="hidden" name="tab" value="{{ $currentTab }}">
 
                         <div>
@@ -158,11 +155,11 @@
                                 <fieldset class="space-y-1.5">
                                     <legend class="block text-xs font-bold text-slate-700">Harvest Window</legend>
                                     <div>
-                                        <label for="harvest_after" class="text-[10px] text-slate-500 block">From</label>
+                                        <label for="harvest_after" class="text-[12px] text-slate-500 block">From</label>
                                         <input id="harvest_after" type="date" name="harvest_after" value="{{ request('harvest_after') }}" class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-1 px-2 text-xs focus:ring-2 focus:ring-[#15803d]">
                                     </div>
                                     <div>
-                                        <label for="harvest_before" class="text-[10px] text-slate-500 block">To</label>
+                                        <label for="harvest_before" class="text-[12px] text-slate-500 block">To</label>
                                         <input id="harvest_before" type="date" name="harvest_before" value="{{ request('harvest_before') }}" class="w-full bg-[#fafcf7] border border-slate-300 rounded-lg py-1 px-2 text-xs focus:ring-2 focus:ring-[#15803d]">
                                     </div>
                                 </fieldset>
@@ -235,7 +232,7 @@
             </aside>
 
             {{-- MAIN CONTENT (DISTINCT LAYOUT PER TAB) --}}
-            <main class="lg:col-span-9">
+            <div class="lg:col-span-9">
 
                 {{-- TAB 1: FARM PRODUCE LOTS (2-COL SPEC CARDS) --}}
                 @if($currentTab === 'produce')
@@ -252,7 +249,7 @@
                                             </div>
                                         @endif
                                         @if($lot->approved_grade)
-                                            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[11px] font-bold {{ $lot->getGradeBadgeClass() }}">
+                                            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[12px] font-bold {{ $lot->getGradeBadgeClass() }}">
                                                 Grade {{ $lot->approved_grade }}
                                             </span>
                                         @endif
@@ -260,7 +257,7 @@
 
                                     <div class="sm:col-span-7 p-4 flex flex-col justify-between gap-3">
                                         <div>
-                                            <div class="text-[11px] text-slate-500 mb-0.5">
+                                            <div class="text-[12px] text-slate-500 mb-0.5">
                                                 {{ $lot->crop->en_name ?? ucfirst($lot->crop_slug) }} · <span class="capitalize">{{ $lot->farming_method }}</span>
                                             </div>
                                             <h2 class="text-base font-extrabold text-[#0c365b] leading-snug">{{ $lot->variety }}</h2>
@@ -269,11 +266,11 @@
 
                                         <dl class="grid grid-cols-2 gap-2 text-xs border-t border-slate-100 pt-2.5">
                                             <div>
-                                                <dt class="text-[10px] text-slate-500">Available</dt>
+                                                <dt class="text-[12px] text-slate-500">Available</dt>
                                                 <dd class="font-bold text-slate-900 tabular-nums">{{ number_format((float)$lot->available_quantity_kg, 1) }} kg</dd>
                                             </div>
                                             <div>
-                                                <dt class="text-[10px] text-slate-500">Buyer Rate</dt>
+                                                <dt class="text-[12px] text-slate-500">Buyer Rate</dt>
                                                 <dd class="font-extrabold text-[#14532d] tabular-nums">
                                                     @if((float) $lot->buyer_sale_price_per_kg > 0)
                                                         ₹{{ number_format((float) $lot->buyer_sale_price_per_kg, 2) }}/kg
@@ -287,7 +284,7 @@
                                 </div>
 
                                 <div class="px-4 py-3 bg-[#fafcf7] border-t border-[#d4e4d0] flex flex-wrap items-center justify-between gap-2 text-xs">
-                                    <span class="font-mono text-[11px] text-slate-500 tabular-nums">{{ $lot->lot_number }} · Harvest {{ $lot->harvest_date?->format('M d') ?? 'N/A' }}</span>
+                                    <span class="font-mono text-[12px] text-slate-500 tabular-nums">{{ $lot->lot_number }} · Harvest {{ $lot->harvest_date?->format('M d') ?? 'N/A' }}</span>
                                     <div class="flex items-center gap-2">
                                         <a href="{{ route('rfqs.create', ['produce_lot_id' => $lot->id]) }}" class="min-h-[36px] inline-flex items-center px-3 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold">
                                             RFQ
@@ -327,13 +324,13 @@
                                 </div>
 
                                 <div class="sm:col-span-6 space-y-1">
-                                    <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                                    <div class="flex flex-wrap items-center gap-2 text-[12px]">
                                         <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-bold">{{ $product->category?->name ?? 'Agri Input' }}</span>
                                         @if($product->brand_name)<span class="text-slate-600 font-semibold">{{ $product->brand_name }}</span>@endif
                                     </div>
                                     <h2 class="text-base font-extrabold text-[#0c365b]">{{ $product->name }}</h2>
                                     <p class="text-xs text-slate-600 line-clamp-2">{{ $product->description }}</p>
-                                    <p class="text-[11px] text-slate-500">
+                                    <p class="text-[12px] text-slate-500">
                                         Supplier: <strong class="text-slate-700">{{ $product->supplierOrganization?->name ?? 'Not specified' }}</strong>
                                         · MOQ <span class="tabular-nums">{{ number_format((float)$product->min_order_quantity) }} {{ $product->unit }}</span>
                                     </p>
@@ -342,7 +339,7 @@
                                 <div class="sm:col-span-4 flex flex-row sm:flex-col items-center sm:items-end justify-between gap-2">
                                     <div class="sm:text-right">
                                         <div class="text-lg font-extrabold text-[#14532d] tabular-nums">₹{{ number_format((float)$product->unit_price, 2) }}<span class="text-xs font-normal text-slate-500">/{{ $product->unit }}</span></div>
-                                        <div class="text-[11px] text-slate-500 tabular-nums">Stock: {{ number_format((float)$product->stock_quantity, 1) }} {{ $product->unit }}</div>
+                                        <div class="text-[12px] text-slate-500 tabular-nums">Stock: {{ number_format((float)$product->stock_quantity, 1) }} {{ $product->unit }}</div>
                                     </div>
                                     <div class="flex items-center gap-2">
                                         <a href="{{ route('rfqs.create', ['product_id' => $product->id]) }}" class="min-h-[36px] inline-flex items-center px-3 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold">
@@ -373,7 +370,7 @@
                         @forelse($collectiveListings as $cl)
                             <article class="bg-white rounded-xl border border-[#d4e4d0] p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
                                 <div class="md:col-span-6 space-y-1.5">
-                                    <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                                    <div class="flex flex-wrap items-center gap-2 text-[12px]">
                                         <span class="px-2 py-0.5 rounded bg-[#eaf4e8] text-[#14532d] border border-[#b6d1b0] font-bold">FPO Collective Pool</span>
                                         <span class="font-mono text-slate-500">#{{ $cl->listing_number }}</span>
                                     </div>
@@ -384,11 +381,11 @@
 
                                 <dl class="md:col-span-3 grid grid-cols-2 md:grid-cols-1 gap-2 text-xs md:border-x border-[#d4e4d0] md:px-4">
                                     <div>
-                                        <dt class="text-[10px] text-slate-500">Bulk Volume</dt>
+                                        <dt class="text-[12px] text-slate-500">Bulk Volume</dt>
                                         <dd class="text-base font-extrabold text-[#14532d] tabular-nums">{{ number_format((float)$cl->available_quantity_kg, 1) }} kg</dd>
                                     </div>
                                     <div>
-                                        <dt class="text-[10px] text-slate-500">Grade</dt>
+                                        <dt class="text-[12px] text-slate-500">Grade</dt>
                                         <dd class="font-bold text-slate-800">{{ $cl->approved_grade ?: 'Pending' }}</dd>
                                     </div>
                                 </dl>
@@ -413,7 +410,7 @@
                     @endif
                 @endif
 
-            </main>
+            </div>
         </div>
     </div>
 </div>

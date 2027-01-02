@@ -4,7 +4,7 @@
     <div class="flex items-center justify-between gap-2">
         <h2 class="text-[12.5px] font-semibold text-[#0c365b]">{{ $title }}</h2>
         @if($subtitle)
-            <span class="text-[11px] text-slate-500">{{ $subtitle }}</span>
+            <span class="text-[12px] text-slate-500">{{ $subtitle }}</span>
         @endif
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">

@@ -50,7 +50,7 @@
                         <div class="flex items-center gap-2">
                             <x-icon name="map-pin" class="w-4 h-4 text-stone-500 shrink-0" />
                             <div>
-                                <span class="text-[10px] text-stone-500 block uppercase font-semibold">Location</span>
+                                <span class="text-[12px] text-stone-500 block uppercase font-semibold">Location</span>
                                 <strong>{{ $supplierOrganization->district }}, {{ $supplierOrganization->state }}</strong>
                             </div>
                         </div>
@@ -58,7 +58,7 @@
                         <div class="flex items-center gap-2">
                             <x-icon name="user" class="w-4 h-4 text-stone-500 shrink-0" />
                             <div>
-                                <span class="text-[10px] text-stone-500 block uppercase font-semibold">Authorized Representative</span>
+                                <span class="text-[12px] text-stone-500 block uppercase font-semibold">Authorized Representative</span>
                                 <strong>{{ $supplierOrganization->authorized_representative_name }}</strong>
                             </div>
                         </div>
@@ -66,7 +66,7 @@
                         <div class="flex items-center gap-2">
                             <x-icon name="check-circle" class="w-4 h-4 text-emerald-700 shrink-0" />
                             <div>
-                                <span class="text-[10px] text-stone-500 block uppercase font-semibold">Compliance</span>
+                                <span class="text-[12px] text-stone-500 block uppercase font-semibold">Compliance</span>
                                 <strong>GST &amp; License Verified</strong>
                             </div>
                         </div>
@@ -106,7 +106,7 @@
                             <div class="space-y-3">
                                 <div class="flex items-start justify-between gap-2">
                                     <div>
-                                        <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">
+                                        <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">
                                             {{ $product->category->name ?? 'Agri Input' }}
                                         </span>
                                         <h3 class="text-sm font-bold text-stone-900 mt-0.5">
@@ -114,7 +114,7 @@
                                         </h3>
                                     </div>
                                     @if($product->brand_name)
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-stone-700 shrink-0">
+                                        <span class="px-2 py-0.5 rounded-full text-[12px] font-semibold bg-stone-100 text-stone-700 shrink-0">
                                             {{ $product->brand_name }}
                                         </span>
                                     @endif
@@ -126,17 +126,17 @@
 
                                 <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-xs">
                                     <div>
-                                        <span class="text-[10px] text-stone-500 block">Unit Price</span>
+                                        <span class="text-[12px] text-stone-500 block">Unit Price</span>
                                         <strong class="text-stone-900 font-bold">
                                             @if($product->unit_price)
-                                                ₹{{ number_format((float)$product->unit_price, 2) }} <span class="text-[10px] font-normal text-stone-500">/ {{ $product->unit ?? 'unit' }}</span>
+                                                ₹{{ number_format((float)$product->unit_price, 2) }} <span class="text-[12px] font-normal text-stone-500">/ {{ $product->unit ?? 'unit' }}</span>
                                             @else
                                                 Price on Enquiry
                                             @endif
                                         </strong>
                                     </div>
                                     <div class="text-right">
-                                        <span class="text-[10px] text-stone-500 block">Available Stock</span>
+                                        <span class="text-[12px] text-stone-500 block">Available Stock</span>
                                         <span class="font-semibold text-stone-700">{{ number_format((float)$product->stock_quantity, 0) }} {{ $product->unit ?? 'units' }}</span>
                                     </div>
                                 </div>
@@ -171,7 +171,7 @@
                         <x-icon name="mail" class="w-5 h-5 text-emerald-700" />
                         <div>
                             <h3 class="text-sm font-bold text-stone-900">Send Commercial Enquiry</h3>
-                            <p class="text-[11px] text-stone-500">Direct message to supplier team</p>
+                            <p class="text-[12px] text-stone-500">Direct message to supplier team</p>
                         </div>
                     </div>
 
@@ -197,7 +197,7 @@
                                 <label for="subject" class="block text-xs font-bold text-stone-700 mb-1">Subject</label>
                                 <input type="text" name="subject" id="subject" value="{{ old('subject') }}" required placeholder="e.g. Bulk order pricing for certified seeds" class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
                                 @error('subject')
-                                    <span class="text-[11px] text-rose-700 font-semibold">{{ $message }}</span>
+                                    <span class="text-[12px] text-rose-700 font-semibold">{{ $message }}</span>
                                 @enderror
                             </div>
 
@@ -218,7 +218,7 @@
                                 <label for="message" class="block text-xs font-bold text-stone-700 mb-1">Commercial Specifications / Message</label>
                                 <textarea name="message" id="message" rows="4" required placeholder="Specify delivery timeline, delivery district, test requirements, or terms..." class="w-full bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">{{ old('message') }}</textarea>
                                 @error('message')
-                                    <span class="text-[11px] text-rose-700 font-semibold">{{ $message }}</span>
+                                    <span class="text-[12px] text-rose-700 font-semibold">{{ $message }}</span>
                                 @enderror
                             </div>
 

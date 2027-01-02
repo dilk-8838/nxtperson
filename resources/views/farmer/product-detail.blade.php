@@ -64,7 +64,7 @@
                     @endif
                 </div>
                 @if(!empty($product->price_guide))
-                    <p class="text-[11px] text-stone-500 mt-1">{{ $product->price_guide }}</p>
+                    <p class="text-[12px] text-stone-500 mt-1">{{ $product->price_guide }}</p>
                 @endif
 
                 <div class="text-xs text-stone-500 mt-1">
@@ -97,22 +97,22 @@
                     @csrf
                     <div class="flex items-center gap-3">
                         <div class="w-24">
-                            <label class="block text-[10px] font-bold text-stone-500 uppercase mb-0.5">Quantity</label>
+                            <label class="block text-[12px] font-bold text-stone-500 uppercase mb-0.5">Quantity</label>
                             <input aria-label="Quantity" type="number" name="quantity" value="{{ $product->minimumOrderUnits() }}" min="{{ $product->minimumOrderUnits() }}" max="{{ max(50, $product->minimumOrderUnits()) }}" class="w-full px-3 py-2 border border-stone-200 rounded-xl text-center text-sm font-bold bg-stone-50">
                         </div>
-                        <button type="submit" class="flex-1 py-3 bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 mt-3.5">
+                        <button type="submit" class="flex-1 py-3 bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-extrabold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2 mt-3.5">
                             <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>
                             <span>{{ __('messages.farmer_app.add_to_cart') }}</span>
                         </button>
                     </div>
                     @if($product->minimumOrderUnits() > 1)
-                        <p class="text-[11px] font-semibold text-stone-600 mt-2">{{ __('messages.farmer_app.minimum_order_label', ['minimum' => $product->minimumOrderUnits()]) }}</p>
+                        <p class="text-[12px] font-semibold text-stone-600 mt-2">{{ __('messages.farmer_app.minimum_order_label', ['minimum' => $product->minimumOrderUnits()]) }}</p>
                     @endif
                 </form>
             @else
                 <div class="pt-4 border-t border-stone-200 space-y-2.5">
                     <p class="text-xs text-amber-800 font-semibold" role="note">{{ __('messages.farmer_app.price_unavailable') }}</p>
-                    <a href="{{ route('contact.index', ['product' => $product->name]) }}" class="w-full py-3 bg-[#0c365b] hover:bg-[#082640] text-white font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                    <a href="{{ route('contact.index', ['product' => $product->name]) }}" class="w-full py-3 bg-[#0c365b] hover:bg-[#082640] text-white font-extrabold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2">
                         <span>{{ __('messages.farmer_app.product_enquiry') }}</span>
                     </a>
                 </div>
@@ -164,7 +164,7 @@
                     <div class="border border-stone-200 rounded-2xl p-3 bg-stone-50/50 flex flex-col justify-between">
                         <div>
                             @if($rel->brand_name)
-                            <span class="text-[9px] font-bold text-emerald-800 uppercase bg-emerald-100 px-1.5 py-0.2 rounded">
+                            <span class="text-[12px] font-bold text-emerald-800 uppercase bg-emerald-100 px-1.5 py-0.2 rounded">
                                 {{ $rel->brand_name }}
                             </span>
                             @endif
@@ -178,9 +178,9 @@
                             @if($rel->hasAuthoritativePrice())
                                 <span class="text-xs font-extrabold text-emerald-800">₹{{ number_format((float) $rel->unit_price, 2) }}</span>
                             @else
-                                <span class="text-[10px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
+                                <span class="text-[12px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
                             @endif
-                            <a href="{{ route('farmer.shop.product', $rel) }}" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800">
+                            <a href="{{ route('farmer.shop.product', $rel) }}" class="text-[12px] font-bold text-emerald-700 hover:text-emerald-800">
                                 View →
                             </a>
                         </div>

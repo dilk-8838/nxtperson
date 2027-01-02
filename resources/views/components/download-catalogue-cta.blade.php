@@ -26,10 +26,6 @@
 <section class="bg-[#071f37] text-white border-b border-white/10 py-12 sm:py-14">
     <div class="agri-container flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="max-w-2xl space-y-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border {{ $accentStyles['badge'] }}">
-                <x-icon name="file-text" class="w-3.5 h-3.5" />
-                <span>{{ __('extra.catalogue.badge') }}</span>
-            </span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
                 {{ $heading }}
             </h2>

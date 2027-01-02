@@ -67,7 +67,7 @@
                              class="w-full aspect-[16/11] object-cover">
                         <figcaption class="px-4 py-3 bg-[#0d3b20] border-t border-white/15 flex items-center justify-between gap-2 text-xs">
                             <span class="font-bold text-white">Soil Classification &amp; Moisture Zones</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 whitespace-nowrap">On-Site Visit</span>
+                            <span class="text-[12px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 whitespace-nowrap">On-Site Visit</span>
                         </figcaption>
                     </figure>
                 </div>
@@ -86,7 +86,6 @@
         {{-- SECTION 1: CONNECTED 4-STEP LIFECYCLE TIMELINE --}}
         <section id="lifecycle-section" class="mb-12 bg-white rounded-xl border border-[#d4e4d0] p-6 sm:p-8">
             <div class="mb-8 space-y-1">
-                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">Process Timeline</p>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-[#14532d]">Soil Health Card Lifecycle</h2>
                 <p class="text-sm text-slate-600">From on-farm GPS sample collection to your digital Soil Health Card report.</p>
             </div>
@@ -127,7 +126,6 @@
         <section id="packages-section" class="mb-12">
             <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">Testing Options</p>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-[#14532d]">Soil Testing Packages</h2>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-600">Select the diagnostic tier matching your crop requirements.</p>
@@ -137,7 +135,7 @@
                 {{-- Standard NPK --}}
                 <article class="bg-white p-6 rounded-xl border border-[#d4e4d0] flex flex-col justify-between">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Basic Protocol</span>
+                        <span class="text-[12px] font-bold uppercase tracking-wider text-slate-500">Basic Protocol</span>
                         <h3 class="text-xl font-extrabold text-[#0c365b] mt-1">Standard NPK &amp; pH</h3>
                         <p class="my-4 border-y border-slate-100 py-3">
                             <span class="text-3xl font-extrabold text-slate-900 tabular-nums">₹350</span>
@@ -160,8 +158,8 @@
                 <article class="bg-white p-6 rounded-xl border-2 border-[#14532d] flex flex-col justify-between relative">
                     <div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#15803d]">Complete Panel</span>
-                            <span class="px-2.5 py-0.5 rounded bg-[#b0511a] text-white font-bold text-[10px] uppercase tracking-wider">Most Popular</span>
+                            <span class="text-[12px] font-bold uppercase tracking-wider text-[#15803d]">Complete Panel</span>
+                            <span class="px-2.5 py-0.5 rounded bg-[#b0511a] text-white font-bold text-[12px] uppercase tracking-wider">Most Popular</span>
                         </div>
                         <h3 class="text-xl font-extrabold text-[#14532d] mt-1">Comprehensive Micronutrient</h3>
                         <p class="my-4 border-y border-[#d4e4d0] py-3">
@@ -184,7 +182,7 @@
                 {{-- Salinity & Heavy Soil EC --}}
                 <article class="bg-white p-6 rounded-xl border border-[#d4e4d0] flex flex-col justify-between">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Specialized Soil</span>
+                        <span class="text-[12px] font-bold uppercase tracking-wider text-slate-500">Specialized Soil</span>
                         <h3 class="text-xl font-extrabold text-[#0c365b] mt-1">Salinity &amp; Heavy Soil EC</h3>
                         <p class="my-4 border-y border-slate-100 py-3">
                             <span class="text-3xl font-extrabold text-slate-900 tabular-nums">₹900</span>
@@ -247,13 +245,13 @@
                                 <td class="py-3.5 px-4 font-mono font-bold text-[#0c365b] tabular-nums">{{ $req->request_number }}</td>
                                 <td class="py-3.5 px-4 font-medium text-slate-800">
                                     {{ $req->farm_name }}
-                                    <span class="text-slate-500 text-[10px] block">{{ $req->district }}, Gujarat</span>
+                                    <span class="text-slate-500 text-[12px] block">{{ $req->district }}, Gujarat</span>
                                 </td>
                                 <td class="py-3.5 px-4 font-bold text-slate-700 tabular-nums">{{ $req->area_acres }} Acres</td>
                                 <td class="py-3.5 px-4 text-slate-700 font-medium capitalize">{{ str_replace('_', ' ', $req->testing_package) }}</td>
                                 <td class="py-3.5 px-4 text-slate-600 tabular-nums">{{ $req->preferred_date ? $req->preferred_date->format('M d, Y') : 'N/A' }}</td>
                                 <td class="py-3.5 px-4">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[12px] font-bold uppercase tracking-wider
                                         @if($req->status === 'report_available' || $req->status === 'completed') bg-[#eaf4e8] text-[#14532d]
                                         @elseif($req->status === 'testing_in_progress' || $req->status === 'sample_collection') bg-blue-100 text-blue-800
                                         @elseif($req->status === 'scheduled') bg-purple-100 text-purple-800
@@ -284,9 +282,9 @@
                             <div>
                                 <div class="font-mono text-xs font-bold text-[#0c365b] tabular-nums">{{ $req->request_number }}</div>
                                 <h3 class="text-sm font-bold text-slate-900">{{ $req->farm_name }}</h3>
-                                <p class="text-[11px] text-slate-500">{{ $req->district }}, Gujarat</p>
+                                <p class="text-[12px] text-slate-500">{{ $req->district }}, Gujarat</p>
                             </div>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider shrink-0
+                            <span class="px-2 py-0.5 rounded text-[12px] font-bold uppercase tracking-wider shrink-0
                                 @if($req->status === 'report_available' || $req->status === 'completed') bg-[#eaf4e8] text-[#14532d]
                                 @elseif($req->status === 'testing_in_progress' || $req->status === 'sample_collection') bg-blue-100 text-blue-800
                                 @elseif($req->status === 'scheduled') bg-purple-100 text-purple-800
@@ -296,15 +294,15 @@
                         </div>
                         <dl class="grid grid-cols-3 gap-2 text-xs border-y border-[#d4e4d0] py-2.5">
                             <div>
-                                <dt class="text-[10px] text-slate-500">Area</dt>
+                                <dt class="text-[12px] text-slate-500">Area</dt>
                                 <dd class="font-bold text-slate-800 tabular-nums">{{ $req->area_acres }} Ac</dd>
                             </div>
                             <div>
-                                <dt class="text-[10px] text-slate-500">Date</dt>
+                                <dt class="text-[12px] text-slate-500">Date</dt>
                                 <dd class="font-bold text-slate-800 tabular-nums">{{ $req->preferred_date ? $req->preferred_date->format('M d') : 'N/A' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-[10px] text-slate-500">Package</dt>
+                                <dt class="text-[12px] text-slate-500">Package</dt>
                                 <dd class="font-bold text-slate-800 capitalize truncate">{{ str_replace('_', ' ', $req->testing_package) }}</dd>
                             </div>
                         </dl>
@@ -332,7 +330,6 @@
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-[#d4e4d0] max-h-[90vh] flex flex-col overflow-hidden">
         <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#fafcf7]">
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#b0511a]">Farmer Sourcing Service</span>
                 <h2 id="booking-modal-title" class="text-lg sm:text-xl font-extrabold text-[#14532d] flex items-center gap-2">
                     <x-icon name="microscope" class="w-5 h-5 text-[#15803d]" />
                     <span>Book a Soil Testing Request</span>
@@ -356,19 +353,19 @@
                     <div>
                         <label for="input-farmer_name" class="block text-xs font-bold text-slate-700 mb-1">Farmer Name *</label>
                         <input id="input-farmer_name" type="text" name="farmer_name" value="{{ old('farmer_name', $farmer?->name ?? ($isSoilDemo ? 'Suresh Patel' : '')) }}" required @error('farmer_name') aria-invalid="true" aria-describedby="err-farmer_name" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
-                        @error('farmer_name')<p id="err-farmer_name" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                        @error('farmer_name')<p id="err-farmer_name" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="input-phone" class="block text-xs font-bold text-slate-700 mb-1">Contact Phone *</label>
                         <input id="input-phone" type="text" name="phone" value="{{ old('phone', $farmer?->phone ?? ($isSoilDemo ? '9876543210' : '')) }}" required @error('phone') aria-invalid="true" aria-describedby="err-phone" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900 tabular-nums">
-                        @error('phone')<p id="err-phone" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                        @error('phone')<p id="err-phone" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="input-email" class="block text-xs font-bold text-slate-700 mb-1">Email (Optional)</label>
                         <input id="input-email" type="email" name="email" value="{{ old('email', $farmer?->email ?? '') }}" @error('email') aria-invalid="true" aria-describedby="err-email" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
-                        @error('email')<p id="err-email" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                        @error('email')<p id="err-email" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="input-enrolled_parcel" class="block text-xs font-bold text-slate-700 mb-1">Enrolled Parcel (Optional)</label>
@@ -390,19 +387,19 @@
                     <div>
                         <label for="input-farm_name" class="block text-xs font-bold text-slate-700 mb-1">Farm / Land Name *</label>
                         <input type="text" id="input-farm_name" name="farm_name" value="{{ old('farm_name', $prefill['farm_name'] ?: ($isSoilDemo ? 'Patel Agro Farms (Gondal Cluster)' : '')) }}" required @error('farm_name') aria-invalid="true" aria-describedby="err-farm_name" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
-                        @error('farm_name')<p id="err-farm_name" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                        @error('farm_name')<p id="err-farm_name" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="input-area_acres" class="block text-xs font-bold text-slate-700 mb-1">Land Area (Acres) *</label>
                         <input type="number" step="0.01" id="input-area_acres" name="area_acres" value="{{ old('area_acres', $prefill['area_acres'] ?: ($isSoilDemo ? '4.2' : '')) }}" required @error('area_acres') aria-invalid="true" aria-describedby="err-area_acres" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900 tabular-nums">
-                        @error('area_acres')<p id="err-area_acres" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                        @error('area_acres')<p id="err-area_acres" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label for="input-district" class="block text-xs font-bold text-slate-700 mb-1">District *</label>
                         <input type="text" id="input-district" name="district" value="{{ old('district', $prefill['district'] ?: ($isSoilDemo ? 'Rajkot' : '')) }}" required @error('district') aria-invalid="true" aria-describedby="err-district" @enderror class="w-full text-xs font-medium px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
-                        @error('district')<p id="err-district" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                        @error('district')<p id="err-district" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="input-taluka" class="block text-xs font-bold text-slate-700 mb-1">Taluka</label>
@@ -426,12 +423,12 @@
                             <option value="soil_health_card">Government Soil Health Card Format (₹450)</option>
                             <option value="salinity_drainage">Salinity &amp; Heavy Soil EC (₹900)</option>
                         </select>
-                        @error('testing_package')<p id="err-testing_package" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                        @error('testing_package')<p id="err-testing_package" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="input-preferred_date" class="block text-xs font-bold text-slate-700 mb-1">Preferred Date *</label>
                         <input type="date" id="input-preferred_date" name="preferred_date" value="{{ old('preferred_date', now()->addDays(3)->toDateString()) }}" required min="{{ date('Y-m-d') }}" @error('preferred_date') aria-invalid="true" aria-describedby="err-preferred_date" @enderror class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">
-                        @error('preferred_date')<p id="err-preferred_date" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                        @error('preferred_date')<p id="err-preferred_date" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
                 <div>
@@ -441,12 +438,12 @@
                 <div>
                     <label for="input-notes" class="block text-xs font-bold text-slate-700 mb-1">Additional Information / Soil Issues</label>
                     <textarea id="input-notes" name="notes" rows="2" @error('notes') aria-invalid="true" aria-describedby="err-notes" @enderror placeholder="e.g. Noticed yellowing of upper leaves and salt encrustation along drainage furrows..." class="w-full text-xs font-medium px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#15803d] bg-[#fafcf7] text-slate-900">{{ old('notes') }}</textarea>
-                    @error('notes')<p id="err-notes" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                    @error('notes')<p id="err-notes" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label for="input-attachment" class="block text-xs font-bold text-slate-700 mb-1">Optional Field Photograph or Cadastral Sketch</label>
                     <input type="file" id="input-attachment" name="attachment" accept=".jpg,.jpeg,.png,.pdf" @error('attachment') aria-invalid="true" aria-describedby="err-attachment" @enderror class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#eaf4e8] file:text-[#14532d] hover:file:bg-[#d4e4d0]">
-                    @error('attachment')<p id="err-attachment" class="text-[11px] text-rose-700 mt-1">{{ $message }}</p>@enderror
+                    @error('attachment')<p id="err-attachment" class="text-[12px] text-rose-700 mt-1">{{ $message }}</p>@enderror
                 </div>
             </fieldset>
 

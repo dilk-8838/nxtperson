@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">{{ $rfq->rfq_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Prepare Quotation</p>
+    <p class="text-[12px] text-slate-500 truncate">Prepare Quotation</p>
 @endsection
 
 @section('dashboard-content')
@@ -27,31 +27,31 @@
 
     {{-- Buyer Request Summary Card --}}
     <div class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs p-5 space-y-3">
-        <h2 class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Buyer's RFQ Target Specifications</h2>
+        <h2 class="text-[12px] font-bold uppercase tracking-wider text-emerald-700">Buyer's RFQ Target Specifications</h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
             <div class="bg-[#f8f9fb] p-3 rounded-xl border border-[#e3e5e8]">
-                <span class="text-[10.5px] text-slate-500 block">Requested Quantity</span>
+                <span class="text-[12px] text-slate-500 block">Requested Quantity</span>
                 <span class="text-sm text-[#0c365b] font-bold tabular-nums">{{ number_format((float)$rfq->quantity, 1) }} {{ $rfq->unit }}</span>
             </div>
             <div class="bg-[#f8f9fb] p-3 rounded-xl border border-[#e3e5e8]">
-                <span class="text-[10.5px] text-slate-500 block">Target Unit Price</span>
+                <span class="text-[12px] text-slate-500 block">Target Unit Price</span>
                 <span class="text-sm text-[#0c365b] font-bold tabular-nums">
                     {{ $rfq->target_price_per_unit ? '₹'.number_format((float)$rfq->target_price_per_unit, 2).' / '.$rfq->unit : 'Open / Unspecified' }}
                 </span>
             </div>
             <div class="bg-[#f8f9fb] p-3 rounded-xl border border-[#e3e5e8]">
-                <span class="text-[10.5px] text-slate-500 block">Delivery Destination</span>
+                <span class="text-[12px] text-slate-500 block">Delivery Destination</span>
                 <span class="text-sm text-slate-800 font-semibold">{{ $rfq->delivery_district }}</span>
             </div>
             <div class="bg-[#f8f9fb] p-3 rounded-xl border border-[#e3e5e8]">
-                <span class="text-[10.5px] text-slate-500 block">Required By Date</span>
+                <span class="text-[12px] text-slate-500 block">Required By Date</span>
                 <span class="text-sm text-slate-800 font-semibold tabular-nums">{{ $rfq->target_delivery_date?->format('d M Y') ?? 'Flexible' }}</span>
             </div>
         </div>
 
         @if($rfq->specifications)
             <div class="pt-3 border-t border-slate-100">
-                <span class="text-[11px] font-medium text-slate-500 block">Buyer Quality &amp; Packaging Specifications:</span>
+                <span class="text-[12px] font-medium text-slate-500 block">Buyer Quality &amp; Packaging Specifications:</span>
                 <p class="text-xs text-slate-700 mt-1">{{ $rfq->specifications }}</p>
             </div>
         @endif
@@ -74,7 +74,7 @@
                         <option value="{{ $org->id }}" @selected((int) old('organization_id') === (int) $org->id)>{{ $org->name }}</option>
                     @endforeach
                 </select>
-                <p class="text-[11px] text-slate-600">Only active, approved organizations eligible for this RFQ are listed.</p>
+                <p class="text-[12px] text-slate-600">Only active, approved organizations eligible for this RFQ are listed.</p>
             </div>
         @elseif(isset($eligibleOrganizations) && $eligibleOrganizations->count() === 1)
             <input type="hidden" name="organization_id" value="{{ $eligibleOrganizations->first()->id }}">

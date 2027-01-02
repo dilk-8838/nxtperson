@@ -6,7 +6,7 @@
 <section class="relative bg-white text-slate-900 pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-20 overflow-hidden border-b border-slate-200">
     <!-- Panoramic Agricultural Field Backdrop (Direct Reference Implementation) -->
     <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        <img src="{{ asset('images/hero/hero_field_panoramic.jpg') }}" 
+        <img src="{{ asset('images/hero/hero_field_panoramic.jpg') }}" width="1376" height="768" 
              alt="Scenic Indian farmland with drone and solar IoT weather station" 
              class="w-full h-full object-cover object-[center_bottom] filter saturate-105 opacity-30 lg:opacity-40">
         <!-- Soft gradient mask ensuring left content readability and seamless bottom fade -->
@@ -50,20 +50,20 @@
                 <!-- Primary CTA Cluster (Reference Solid Navy Pill & White Outline Pill) -->
                 <div class="flex flex-wrap items-center gap-3 pt-2">
                     <a href="{{ route('farmer.sell.create') }}" 
-                       class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all group">
+                       class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition group">
                         <span>Start Trading</span>
                     </a>
                     
                     <a href="#marketplace-split" 
-                       class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-slate-50 text-[#0c365b] font-bold text-sm sm:text-base border border-slate-300 hover:border-[#0c365b] shadow-xs transition-all">
+                       class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-slate-50 text-[#0c365b] font-bold text-sm sm:text-base border border-slate-300 hover:border-[#0c365b] shadow-xs transition">
                         <span>Explore the Platform</span>
                     </a>
                 </div>
 
                 @if(config('app.demo_mode', false))
                 <!-- Transparency & Demonstration Tag -->
-                <div class="pt-3 flex items-center gap-2 text-[11px] text-slate-500">
-                    <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold uppercase tracking-wider text-[10px]">
+                <div class="pt-3 flex items-center gap-2 text-[12px] text-slate-500">
+                    <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold uppercase tracking-wider text-[12px]">
                         {{ __('messages.simulated_tag') }}
                     </span>
                     <span>Nxtperson Private Limited • Agricultural Ecosystem Overview</span>
@@ -75,7 +75,7 @@
             <div class="lg:col-span-7 relative flex flex-col md:flex-row items-center justify-center gap-6">
                 <!-- Farmer Image Showcase Frame with Ambient Shadow -->
                 <div class="relative w-full max-w-[340px] sm:max-w-[380px] lg:max-w-[320px] xl:max-w-[360px] aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl border-2 border-white/80 bg-slate-100 shrink-0">
-                    <img src="{{ asset('images/hero/hero_farmer_reference.jpg') }}" 
+                    <img src="{{ asset('images/hero/hero_farmer_reference.jpg') }}" width="1200" height="670" 
                          alt="Indian farmer in white kurta and turban smiling as he uses smartphone in farm field" 
                          style="width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: 58% 20% !important;"
                          class="absolute inset-0 w-full h-full">
@@ -88,10 +88,10 @@
                             </span>
                             <div>
                                 <p class="text-xs font-bold text-[#0c365b]">Empowering Indian Farmers</p>
-                                <p class="text-[10px] text-slate-500">Real-time market & crop advisory</p>
+                                <p class="text-[12px] text-slate-500">Real-time market & crop advisory</p>
                             </div>
                         </div>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#00875a] text-white">Live</span>
+                        <span class="px-2 py-0.5 rounded text-[12px] font-bold bg-[#00875a] text-white">Live</span>
                     </div>
                 </div>
 
@@ -126,7 +126,7 @@
                             <div class="h-16 w-16 rounded-full bg-white shadow-xl border-2 border-[#00875a] flex items-center justify-center p-2 relative z-20 hover:scale-105 transition-transform">
                                 <x-logo variant="icon-only" size="md" />
                             </div>
-                            <span class="text-[9px] font-black uppercase tracking-wider text-[#0c365b] mt-1 bg-white px-2 py-0.5 rounded-full border border-slate-200 shadow-2xs">
+                            <span class="text-[12px] font-black uppercase tracking-wider text-[#0c365b] mt-1 bg-white px-2 py-0.5 rounded-full border border-slate-200 shadow-2xs">
                                 Nxtperson Hub
                             </span>
                         </div>
@@ -137,7 +137,7 @@
                             <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#007a51] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Farmers">
                                 <x-icon name="leaf" class="w-4 h-4" />
                             </div>
-                            <span class="text-[9px] font-bold text-slate-800 mt-0.5">Farmers</span>
+                            <span class="text-[12px] font-bold text-slate-800 mt-0.5">Farmers</span>
                         </div>
 
                         <!-- 2. FPOs / Cooperatives (Top Right) -->
@@ -145,7 +145,7 @@
                             <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#007a51] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="FPOs / Cooperatives">
                                 <x-icon name="users" class="w-4 h-4" />
                             </div>
-                            <span class="text-[8px] font-bold text-slate-800 mt-0.5">FPOs/Coops</span>
+                            <span class="text-[12px] font-bold text-slate-800 mt-0.5">FPOs/Coops</span>
                         </div>
 
                         <!-- 3. Buyers / Industries (Right) -->
@@ -153,7 +153,7 @@
                             <div class="h-9 w-9 rounded-full bg-white border-2 border-[#0c365b] text-[#0c365b] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Buyers & Industries">
                                 <x-icon name="building" class="w-4 h-4" />
                             </div>
-                            <span class="text-[8px] font-bold text-slate-800 mt-0.5">Buyers</span>
+                            <span class="text-[12px] font-bold text-slate-800 mt-0.5">Buyers</span>
                         </div>
 
                         <!-- 4. Logistics Providers (Bottom Right) -->
@@ -161,7 +161,7 @@
                             <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#007a51] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Logistics Providers">
                                 <x-icon name="truck" class="w-4 h-4" />
                             </div>
-                            <span class="text-[8px] font-bold text-slate-800 mt-0.5">Logistics</span>
+                            <span class="text-[12px] font-bold text-slate-800 mt-0.5">Logistics</span>
                         </div>
 
                         <!-- 5. Financial Institutions (Bottom) -->
@@ -169,7 +169,7 @@
                             <div class="h-9 w-9 rounded-full bg-white border-2 border-[#0c365b] text-[#0c365b] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Financial Institutions">
                                 <x-icon name="landmark" class="w-4 h-4" />
                             </div>
-                            <span class="text-[9px] font-bold text-slate-800 mt-0.5">Finance</span>
+                            <span class="text-[12px] font-bold text-slate-800 mt-0.5">Finance</span>
                         </div>
 
                         <!-- 6. Warehousing & Storage (Bottom Left) -->
@@ -177,7 +177,7 @@
                             <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#007a51] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Warehousing & Storage">
                                 <x-icon name="box" class="w-4 h-4" />
                             </div>
-                            <span class="text-[8px] font-bold text-slate-800 mt-0.5">Storage</span>
+                            <span class="text-[12px] font-bold text-slate-800 mt-0.5">Storage</span>
                         </div>
 
                         <!-- 7. Input Suppliers (Left) -->
@@ -185,7 +185,7 @@
                             <div class="h-9 w-9 rounded-full bg-white border-2 border-[#0c365b] text-[#0c365b] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Input Suppliers">
                                 <x-icon name="store" class="w-4 h-4" />
                             </div>
-                            <span class="text-[8px] font-bold text-slate-800 mt-0.5">Suppliers</span>
+                            <span class="text-[12px] font-bold text-slate-800 mt-0.5">Suppliers</span>
                         </div>
 
                         <!-- 8. Government & Regulators (Top Left) -->
@@ -193,7 +193,7 @@
                             <div class="h-9 w-9 rounded-full bg-white border-2 border-[#00875a] text-[#007a51] shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" title="Government & Regulators">
                                 <x-icon name="landmark" class="w-4 h-4" />
                             </div>
-                            <span class="text-[8px] font-bold text-slate-800 mt-0.5">Regulators</span>
+                            <span class="text-[12px] font-bold text-slate-800 mt-0.5">Regulators</span>
                         </div>
                     </div>
                 </div>

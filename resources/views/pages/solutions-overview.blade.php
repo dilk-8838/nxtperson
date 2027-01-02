@@ -27,9 +27,6 @@
     <section class="py-12 sm:py-16 bg-white border-b border-slate-200/80">
         <div class="agri-container">
             <div class="max-w-3xl space-y-4">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#007a51] bg-emerald-50 px-3.5 py-1 rounded-full border border-emerald-200">
-                    Platform Architecture
-                </span>
                 <h1 class="text-3xl sm:text-5xl font-black text-[#0c365b] tracking-tight leading-tight">
                     Three Functional Layers of the Integrated Agri-Ecosystem
                 </h1>
@@ -37,7 +34,7 @@
                     NxTPerson Private Limited organizes its agricultural technology platform into three distinct, interconnected layers designed to connect farmers, FPOs, suppliers, and institutional buyers — from discovery to physical fulfillment and data-driven intelligence.
                 </p>
                 <div class="pt-2 flex flex-wrap gap-3">
-                    <a href="#platform-layers" class="px-6 py-3 rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2">
+                    <a href="#platform-layers" class="px-6 py-3 rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition flex items-center gap-2">
                         <span>Explore Three Platform Layers</span>
                         <span>&darr;</span>
                     </a>
@@ -55,7 +52,6 @@
     <section class="py-10 bg-[#0c365b] text-white border-b border-[#071f37]">
         <div class="agri-container">
             <div class="text-center max-w-2xl mx-auto mb-8">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">End-to-End Architectural Flow</span>
                 <h2 class="text-xl sm:text-2xl font-black mt-1">Interconnected Platform Synergy</h2>
                 <p class="text-xs text-slate-300 mt-1">Commercial sourcing drives operations, while continuous intelligence powers decisions across all layers.</p>
             </div>
@@ -106,10 +102,6 @@
             <div id="layer-marketplace" class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/90 shadow-xs">
                 <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-8">
                     <div class="max-w-2xl space-y-4">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900">
-                            <x-icon name="shopping-cart" class="w-4 h-4 text-blue-700" />
-                            <span>Platform Layer</span>
-                        </div>
                         <h2 class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight">
                             Marketplace Layer
                         </h2>
@@ -120,35 +112,35 @@
                         <!-- Core Capabilities Grid -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-xs flex items-center gap-2">
                                     <x-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
                                     <span>Product Discovery & Catalog</span>
-                                </h4>
-                                <p class="text-[11px] text-slate-500">Certified seeds, crop nutrition, protection, and agricultural equipment.</p>
+                                </h3>
+                                <p class="text-[12px] text-slate-500">Certified seeds, crop nutrition, protection, and agricultural equipment.</p>
                             </div>
 
                             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-xs flex items-center gap-2">
                                     <x-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
                                     <span>Supplier & Farmer Profiles</span>
-                                </h4>
-                                <p class="text-[11px] text-slate-500">Verified identity, cadastral acreage, verified ratings, and reputation scores.</p>
+                                </h3>
+                                <p class="text-[12px] text-slate-500">Verified identity, cadastral acreage, verified ratings, and reputation scores.</p>
                             </div>
 
                             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-xs flex items-center gap-2">
                                     <x-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
                                     <span>RFQ & Quotation Engine</span>
-                                </h4>
-                                <p class="text-[11px] text-slate-500">Transparent bulk requirement posting, commercial bidding, and price comparison.</p>
+                                </h3>
+                                <p class="text-[12px] text-slate-500">Transparent bulk requirement posting, commercial bidding, and price comparison.</p>
                             </div>
 
                             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-xs flex items-center gap-2">
                                     <x-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
                                     <span>Order Management & Reservations</span>
-                                </h4>
-                                <p class="text-[11px] text-slate-500">Produce lot reservation, stock lock-in, and purchase order generation.</p>
+                                </h3>
+                                <p class="text-[12px] text-slate-500">Produce lot reservation, stock lock-in, and purchase order generation.</p>
                             </div>
                         </div>
 
@@ -187,10 +179,6 @@
             <div id="layer-procurement" class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/90 shadow-xs">
                 <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-8">
                     <div class="max-w-2xl space-y-4">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">
-                            <x-icon name="truck" class="w-4 h-4 text-amber-700" />
-                            <span>Platform Layer</span>
-                        </div>
                         <h2 class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight">
                             Procurement Operations Layer
                         </h2>
@@ -201,35 +189,35 @@
                         <!-- Core Capabilities Grid -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-xs flex items-center gap-2">
                                     <x-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
                                     <span>Purchase Orders & Lifecycle</span>
-                                </h4>
-                                <p class="text-[11px] text-slate-500">Tracking from PO generation to weighbridge intake and final delivery confirmation.</p>
+                                </h3>
+                                <p class="text-[12px] text-slate-500">Tracking from PO generation to weighbridge intake and final delivery confirmation.</p>
                             </div>
 
                             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-xs flex items-center gap-2">
                                     <x-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
                                     <span>Farm-Gate Quality Inspection</span>
-                                </h4>
-                                <p class="text-[11px] text-slate-500">AI computer-vision optical assessment, defect analysis, and Grade-A/B/C certification.</p>
+                                </h3>
+                                <p class="text-[12px] text-slate-500">AI computer-vision optical assessment, defect analysis, and Grade-A/B/C certification.</p>
                             </div>
 
                             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-xs flex items-center gap-2">
                                     <x-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
                                     <span>FPO Gate Operations & Weighbridge</span>
-                                </h4>
-                                <p class="text-[11px] text-slate-500">Digital weighment slips, moisture testing, dock intake, and batch inventory posting.</p>
+                                </h3>
+                                <p class="text-[12px] text-slate-500">Digital weighment slips, moisture testing, dock intake, and batch inventory posting.</p>
                             </div>
 
                             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-xs flex items-center gap-2">
                                     <x-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
                                     <span>Logistics & Delivery Evidence</span>
-                                </h4>
-                                <p class="text-[11px] text-slate-500">Transporter assignment, vehicle GPS tracking, reefer temperature, and digital PODs.</p>
+                                </h3>
+                                <p class="text-[12px] text-slate-500">Transporter assignment, vehicle GPS tracking, reefer temperature, and digital PODs.</p>
                             </div>
                         </div>
 
@@ -270,10 +258,6 @@
             <div id="layer-intelligence" class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/90 shadow-xs">
                 <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-8">
                     <div class="max-w-2xl space-y-4">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-900">
-                            <x-icon name="satellite" class="w-4 h-4 text-purple-700" />
-                            <span>Platform Layer</span>
-                        </div>
                         <h2 class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight">
                             Intelligence Layer
                         </h2>
@@ -284,35 +268,35 @@
                         <!-- Core Capabilities Grid -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-xs flex items-center gap-2">
                                     <x-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
                                     <span>Satellite Land Mapping & NDVI</span>
-                                </h4>
-                                <p class="text-[11px] text-slate-500">Copernicus Sentinel-2 10m radiometry, cadastral boundaries, and biomass vigor monitoring.</p>
+                                </h3>
+                                <p class="text-[12px] text-slate-500">Copernicus Sentinel-2 10m radiometry, cadastral boundaries, and biomass vigor monitoring.</p>
                             </div>
 
                             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-xs flex items-center gap-2">
                                     <x-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
                                     <span>Soil Diagnostic Intelligence</span>
-                                </h4>
-                                <p class="text-[11px] text-slate-500">Core laboratory testing, NPK & micronutrient deficiencies, and tailored dosage recommendations.</p>
+                                </h3>
+                                <p class="text-[12px] text-slate-500">Core laboratory testing, NPK & micronutrient deficiencies, and tailored dosage recommendations.</p>
                             </div>
 
                             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-xs flex items-center gap-2">
                                     <x-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
                                     <span>AI Crop Health & Disease Scanner</span>
-                                </h4>
-                                <p class="text-[11px] text-slate-500">Instant photo diagnostics for foliar pathogens, vector pests, and agronomist escalation.</p>
+                                </h3>
+                                <p class="text-[12px] text-slate-500">Instant photo diagnostics for foliar pathogens, vector pests, and agronomist escalation.</p>
                             </div>
 
                             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-xs flex items-center gap-2">
                                     <x-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
                                     <span>Market Price Forecasting</span>
-                                </h4>
-                                <p class="text-[11px] text-slate-500">APMC historical price trend analytics and predictive harvest realization benchmarks.</p>
+                                </h3>
+                                <p class="text-[12px] text-slate-500">APMC historical price trend analytics and predictive harvest realization benchmarks.</p>
                             </div>
                         </div>
 
@@ -355,9 +339,6 @@
     <section id="farmer-services-section" class="py-16 bg-white border-b border-slate-200/80">
         <div class="agri-container">
             <div class="max-w-3xl mb-12">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#007a51] bg-emerald-50 px-3.5 py-1 rounded-full border border-emerald-200">
-                    Farmer Enablement
-                </span>
                 <h2 class="text-2xl sm:text-4xl font-extrabold text-[#0c365b] tracking-tight mt-3 mb-2">
                     Integrated Farmer Services &amp; Agronomic Tools
                 </h2>
@@ -376,7 +357,7 @@
                             <div class="w-12 h-12 rounded-2xl bg-[#c2410c] text-white flex items-center justify-center">
                                 <x-icon name="microscope" class="w-6 h-6 text-white" />
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#c2410c] text-white">
+                            <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase bg-[#c2410c] text-white">
                                 Diagnostic
                             </span>
                         </div>
@@ -390,18 +371,18 @@
                             <x-icon name="microscope" class="w-3.5 h-3.5 text-white" />
                             <span>Book a Request &rarr;</span>
                         </a>
-                        <span class="text-[11px] font-bold text-slate-500">From ₹350</span>
+                        <span class="text-[12px] font-bold text-slate-500">From ₹350</span>
                     </div>
                 </div>
 
                 <!-- Service 2: Satellite Land Mapping -->
-                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between group hover:border-[#0c365b] transition-all">
+                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between group hover:border-[#0c365b] transition">
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <div class="w-12 h-12 rounded-2xl bg-[#0c365b] text-white flex items-center justify-center">
                                 <x-icon name="satellite" class="w-6 h-6 text-white" />
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-200 text-slate-700">
+                            <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase bg-slate-200 text-slate-700">
                                 Sentinel-2
                             </span>
                         </div>
@@ -419,13 +400,13 @@
                 </div>
 
                 <!-- Service 3: AI Crop Advisory & Scanner -->
-                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between group hover:border-[#0c365b] transition-all">
+                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between group hover:border-[#0c365b] transition">
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <div class="w-12 h-12 rounded-2xl bg-[#00875a] text-white flex items-center justify-center">
                                 <x-icon name="camera" class="w-6 h-6 text-white" />
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">
+                            <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase bg-emerald-100 text-emerald-800">
                                 AI Vision
                             </span>
                         </div>
@@ -443,13 +424,13 @@
                 </div>
 
                 <!-- Service 4: APMC Mandi Rates -->
-                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between group hover:border-[#0c365b] transition-all">
+                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between group hover:border-[#0c365b] transition">
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <div class="w-12 h-12 rounded-2xl bg-slate-700 text-white flex items-center justify-center">
                                 <x-icon name="trending-up" class="w-6 h-6 text-white" />
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-200 text-slate-700">
+                            <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase bg-slate-200 text-slate-700">
                                 Real-Time
                             </span>
                         </div>
@@ -467,13 +448,13 @@
                 </div>
 
                 <!-- Service 5: Hyper-Local Weather Advisory -->
-                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between group hover:border-[#0c365b] transition-all">
+                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between group hover:border-[#0c365b] transition">
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <div class="w-12 h-12 rounded-2xl bg-sky-700 text-white flex items-center justify-center">
                                 <x-icon name="cloud-sun" class="w-6 h-6 text-white" />
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-sky-100 text-sky-800">
+                            <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase bg-sky-100 text-sky-800">
                                 Telemetry
                             </span>
                         </div>
@@ -491,13 +472,13 @@
                 </div>
 
                 <!-- Service 6: Agri-Input Products Directory -->
-                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between group hover:border-[#0c365b] transition-all">
+                <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between group hover:border-[#0c365b] transition">
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <div class="w-12 h-12 rounded-2xl bg-indigo-700 text-white flex items-center justify-center">
                                 <x-icon name="box" class="w-6 h-6 text-white" />
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-indigo-100 text-indigo-800">
+                            <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase bg-indigo-100 text-indigo-800">
                                 Certified
                             </span>
                         </div>

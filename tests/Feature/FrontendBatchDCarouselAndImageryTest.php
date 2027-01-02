@@ -16,7 +16,7 @@ class FrontendBatchDCarouselAndImageryTest extends TestCase
         $html = $res->getContent();
 
         // Exactly 4 slides and 4 tabs
-        $this->assertSame(4, preg_match_all('/<article\b[^>]*data-slide-index="/', $html));
+        $this->assertSame(4, preg_match_all('/<div\b[^>]*data-slide-index="/', $html));
         $this->assertSame(4, preg_match_all('/<button\b[^>]*data-tab-index="/', $html));
 
         // Exact tab order

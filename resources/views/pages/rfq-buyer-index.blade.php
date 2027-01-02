@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Commercial RFQs</p>
-    <p class="text-[10.5px] text-slate-500 truncate tabular-nums">{{ number_format($stats['open']) }} open</p>
+    <p class="text-[12px] text-slate-500 truncate tabular-nums">{{ number_format($stats['open']) }} open</p>
 @endsection
 
 @section('dashboard-content')
@@ -42,10 +42,10 @@
             <tr class="hover:bg-[#f6f7f9] transition-colors">
                 <td class="px-4 py-2.5">
                     <div class="font-semibold text-[#0c365b]">{{ $rfq->title }}</div>
-                    <div class="text-[11px] text-slate-500 font-mono">#{{ $rfq->rfq_number }} &bull; {{ $rfq->delivery_district }}</div>
+                    <div class="text-[12px] text-slate-500 font-mono">#{{ $rfq->rfq_number }} &bull; {{ $rfq->delivery_district }}</div>
                 </td>
                 <td class="px-4 py-2.5">
-                    <span class="px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-slate-100 text-slate-700 capitalize">
+                    <span class="px-2 py-0.5 rounded-md text-[12px] font-semibold bg-slate-100 text-slate-700 capitalize">
                         {{ str_replace('_', ' ', $rfq->item_type) }}
                     </span>
                 </td>
@@ -56,12 +56,12 @@
                     {{ $rfq->target_delivery_date ? $rfq->target_delivery_date->format('M d, Y') : 'Open' }}
                 </td>
                 <td class="px-4 py-2.5 whitespace-nowrap">
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums {{ $rfq->quotations->count() > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
+                    <span class="px-2 py-0.5 rounded-full text-[12px] font-semibold tabular-nums {{ $rfq->quotations->count() > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
                         {{ $rfq->quotations->count() }} Quotes
                     </span>
                 </td>
                 <td class="px-4 py-2.5 whitespace-nowrap">
-                    <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold border {{ $rfq->getStatusBadgeClass() }}">
+                    <span class="px-2 py-0.5 rounded-full text-[12px] font-semibold border {{ $rfq->getStatusBadgeClass() }}">
                         {{ ucfirst(str_replace('_', ' ', $rfq->status)) }}
                     </span>
                 </td>

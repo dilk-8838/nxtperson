@@ -17,7 +17,7 @@
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs mb-8">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 mb-6">
                 <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Diagnostic Request Status</span>
+                    <span class="text-[12px] font-bold uppercase tracking-wider text-slate-500">Diagnostic Request Status</span>
                     <h1 class="text-2xl font-black text-[#0c365b]">{{ $soilTestRequest->request_number }}</h1>
                     <p class="text-xs text-slate-500 mt-0.5">Submitted on {{ $soilTestRequest->created_at->format('M d, Y h:i A') }}</p>
                 </div>
@@ -61,7 +61,7 @@
                             <div class="w-6 h-6 mx-auto mb-1 rounded-full @if($isDone) bg-emerald-700 text-white @else bg-slate-200 text-slate-600 @endif flex items-center justify-center text-xs font-bold">
                                 @if($isDone) <x-icon name="check-circle" class="w-4 h-4 inline-block" /> @else <x-icon name="clock" class="w-4 h-4 inline-block" /> @endif
                             </div>
-                            <span class="text-[11px] block">{{ $label }}</span>
+                            <span class="text-[12px] block">{{ $label }}</span>
                         </div>
                     @endforeach
                 </div>
@@ -70,7 +70,7 @@
             <!-- Request Details Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs border-t border-slate-100 pt-6">
                 <div class="space-y-3">
-                    <h4 class="font-bold text-slate-800 uppercase text-[11px]">Farm & Location Details</h4>
+                    <h4 class="font-bold text-slate-800 uppercase text-[12px]">Farm & Location Details</h4>
                     <div class="p-4 rounded-2xl bg-slate-50 space-y-2">
                         <div class="flex justify-between">
                             <span class="text-slate-500">Farmer Name:</span>
@@ -96,7 +96,7 @@
                 </div>
 
                 <div class="space-y-3">
-                    <h4 class="font-bold text-slate-800 uppercase text-[11px]">Testing Protocol & Schedule</h4>
+                    <h4 class="font-bold text-slate-800 uppercase text-[12px]">Testing Protocol & Schedule</h4>
                     <div class="p-4 rounded-2xl bg-slate-50 space-y-2">
                         <div class="flex justify-between">
                             <span class="text-slate-500">Diagnostic Package:</span>

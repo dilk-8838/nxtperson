@@ -21,7 +21,7 @@
     };
 @endphp
 
-<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-semibold ring-1 ring-inset whitespace-nowrap {{ $classes }}">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[12px] font-semibold ring-1 ring-inset whitespace-nowrap {{ $classes }}">
     @if($dot)
         <span class="w-1.5 h-1.5 rounded-full {{ $dotColor }} shrink-0"></span>
     @endif

@@ -23,7 +23,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Crops &amp; Prices</p>
-    <p class="text-[10.5px] text-slate-600 truncate">{{ $heading }}</p>
+    <p class="text-[12px] text-slate-600 truncate">{{ $heading }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -44,7 +44,7 @@
                 <div>
                     <label for="crop-{{ $field }}" class="block text-xs font-semibold text-slate-700 mb-1">{{ $label }}{{ $required ? ' *' : '' }}</label>
                     <input id="crop-{{ $field }}" type="text" name="{{ $field }}" value="{{ old($field, $crop->$field) }}" @required($required) @if($field === 'category') list="crop-categories" @endif class="{{ $inputClass }}">
-                    @if($hint)<p class="text-[11px] text-slate-600 mt-1">{{ $hint }}</p>@endif
+                    @if($hint)<p class="text-[12px] text-slate-600 mt-1">{{ $hint }}</p>@endif
                 </div>
             @endforeach
             <datalist id="crop-categories">@foreach($categories as $category)<option value="{{ $category }}"></option>@endforeach</datalist>
@@ -65,7 +65,7 @@
         <div>
             <label for="crop-pests" class="block text-xs font-semibold text-slate-700 mb-1">Common pests and diseases</label>
             <input id="crop-pests" type="text" name="pests" value="{{ old('pests', implode(', ', $crop->pests ?? [])) }}" maxlength="500" class="{{ $inputClass }}">
-            <p class="text-[11px] text-slate-600 mt-1">Separate them with commas.</p>
+            <p class="text-[12px] text-slate-600 mt-1">Separate them with commas.</p>
         </div>
         <div>
             <label for="crop-description" class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
@@ -76,7 +76,7 @@
             <div class="flex-1 basis-60">
                 <label for="crop-photo" class="block text-xs font-semibold text-slate-700 mb-1">{{ $isNew ? 'Photo' : 'Change the photo' }}</label>
                 <input id="crop-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="w-full text-xs">
-                <p class="text-[11px] text-slate-600 mt-1">JPG, PNG or WebP, up to 5 MB, at least 400 × 250 pixels.</p>
+                <p class="text-[12px] text-slate-600 mt-1">JPG, PNG or WebP, up to 5 MB, at least 400 × 250 pixels.</p>
             </div>
         </div>
         <label class="flex items-center gap-2 text-sm text-slate-800">

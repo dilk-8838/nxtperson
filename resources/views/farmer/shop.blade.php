@@ -41,12 +41,12 @@
     <div class="bg-white rounded-2xl p-3 sm:p-4 border border-stone-200/80 shadow-xs">
         <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs font-bold">
             <a href="{{ route('farmer.shop') }}" 
-               class="flex-shrink-0 px-3.5 py-2 rounded-xl transition-all {{ !request('category') ? 'bg-emerald-700 text-white shadow-xs' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
+               class="flex-shrink-0 px-3.5 py-2 rounded-xl transition {{ !request('category') ? 'bg-emerald-700 text-white shadow-xs' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
                 All Products
             </a>
             @foreach($categories as $cat)
                 <a href="{{ route('farmer.shop', ['category' => $cat->slug]) }}" 
-                   class="flex-shrink-0 px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 {{ request('category') === $cat->slug ? 'bg-emerald-700 text-white shadow-xs' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
+                   class="flex-shrink-0 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 {{ request('category') === $cat->slug ? 'bg-emerald-700 text-white shadow-xs' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
                     <x-icon :name="$cat->icon ?? 'box'" class="w-4 h-4 inline-block" />
                     <span>{{ $cat->name }}</span>
                 </a>
@@ -73,23 +73,23 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             @foreach($stores as $store)
-                <div class="p-4 bg-stone-50/70 border border-stone-200 rounded-2xl flex flex-col justify-between hover:border-emerald-400 hover:shadow-xs transition-all">
+                <div class="p-4 bg-stone-50/70 border border-stone-200 rounded-2xl flex flex-col justify-between hover:border-emerald-400 hover:shadow-xs transition">
                     <div>
                         <div class="flex items-center justify-between gap-1 mb-1">
-                            <span class="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full uppercase">
+                            <span class="text-[12px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full uppercase">
                                 {{ $store->district }}
                             </span>
-                            <span class="text-[9px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">
+                            <span class="text-[12px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">
                                 Demo Partner
                             </span>
                         </div>
                         <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1 leading-snug">
                             {{ $store->business_name }}
                         </h3>
-                        <p class="text-[11px] text-stone-500 mt-1 line-clamp-2">
+                        <p class="text-[12px] text-stone-500 mt-1 line-clamp-2">
                             <x-icon name="map-pin" class="w-4 h-4 inline-block" /> {{ $store->address }}
                         </p>
-                        <div class="text-[11px] text-stone-600 mt-2 font-medium">
+                        <div class="text-[12px] text-stone-600 mt-2 font-medium">
                             <x-icon name="phone" class="w-4 h-4 inline-block" /> {{ $store->phone }}
                         </div>
                     </div>
@@ -128,7 +128,7 @@
                     <div class="bg-white rounded-2xl p-3.5 border border-emerald-200/80 shadow-xs flex flex-col justify-between hover:border-emerald-400 transition-colors">
                         <div>
                             @if($product->brand_name)
-                            <span class="text-[9px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.5 rounded">
+                            <span class="text-[12px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.5 rounded">
                                 {{ $product->brand_name }}
                             </span>
                             @endif
@@ -137,7 +137,7 @@
                                     {{ $product->name }}
                                 </h3>
                             </a>
-                            <div class="text-[10px] text-stone-500 mt-0.5">
+                            <div class="text-[12px] text-stone-500 mt-0.5">
                                 Size: {{ $product->package_size ?? '1 Unit' }}
                             </div>
                         </div>
@@ -146,13 +146,13 @@
                                 <span class="text-xs sm:text-sm font-extrabold text-emerald-800">₹{{ number_format((float) $product->unit_price, 2) }}</span>
                                 <form action="{{ route('farmer.cart.add', $product) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition-all active:scale-95">
+                                    <button type="submit" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition active:scale-95">
                                         + Cart
                                     </button>
                                 </form>
                             @else
-                                <span class="text-[11px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
-                                <a href="{{ route('contact.index', ['product' => $product->name]) }}" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-slate-800 rounded-lg text-[11px] font-bold transition-colors">
+                                <span class="text-[12px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
+                                <a href="{{ route('contact.index', ['product' => $product->name]) }}" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-slate-800 rounded-lg text-[12px] font-bold transition-colors">
                                     {{ __('messages.farmer_app.product_enquiry') }}
                                 </a>
                             @endif
@@ -176,17 +176,17 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
             @forelse($products as $product)
-                <div class="border border-stone-200 rounded-2xl p-3.5 bg-stone-50/50 flex flex-col justify-between hover:border-emerald-400 hover:bg-white hover:shadow-xs transition-all duration-150">
+                <div class="border border-stone-200 rounded-2xl p-3.5 bg-stone-50/50 flex flex-col justify-between hover:border-emerald-400 hover:bg-white hover:shadow-xs transition duration-150">
                     <div>
                         <!-- Category / Brand Tag -->
                         <div class="flex items-center justify-between gap-1 mb-1">
                             @if($product->brand_name)
-                            <span class="text-[9px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.5 rounded truncate max-w-[100px]">
+                            <span class="text-[12px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.5 rounded truncate max-w-[100px]">
                                 {{ $product->brand_name }}
                             </span>
                             @endif
                             @if($product->is_available)
-                                <span class="text-[9px] text-emerald-700 font-bold">In Stock</span>
+                                <span class="text-[12px] text-emerald-700 font-bold">In Stock</span>
                             @endif
                         </div>
 
@@ -198,12 +198,12 @@
                         </a>
 
                         @if($product->active_ingredient)
-                            <div class="text-[10px] text-stone-500 mt-1 line-clamp-1 italic">
+                            <div class="text-[12px] text-stone-500 mt-1 line-clamp-1 italic">
                                 {{ $product->active_ingredient }}
                             </div>
                         @endif
 
-                        <div class="text-[10px] text-stone-500 mt-0.5">
+                        <div class="text-[12px] text-stone-500 mt-0.5">
                             Pkg: {{ $product->package_size ?? 'Standard' }}
                         </div>
                     </div>
@@ -215,21 +215,21 @@
                                 <span class="text-xs sm:text-sm font-extrabold text-emerald-800">
                                     ₹{{ number_format((float) $product->unit_price, 2) }}
                                 </span>
-                                <span class="text-[10px] text-stone-500 block -mt-1">MRP</span>
+                                <span class="text-[12px] text-stone-500 block -mt-1">MRP</span>
                             </div>
 
                             <form action="{{ route('farmer.cart.add', $product) }}" method="POST">
                                 @csrf
                                 <button type="submit" 
-                                        class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-bold rounded-xl text-xs transition-all flex items-center gap-1 shadow-2xs">
+                                        class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-bold rounded-xl text-xs transition flex items-center gap-1 shadow-2xs">
                                     <span><x-icon name="shopping-cart" class="w-4 h-4 inline-block" /></span>
                                     <span>Add</span>
                                 </button>
                             </form>
                         @else
-                            <span class="text-[11px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
+                            <span class="text-[12px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
                             <a href="{{ route('contact.index', ['product' => $product->name]) }}"
-                               class="px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-slate-800 font-bold rounded-xl text-[11px] transition-colors">
+                               class="px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-slate-800 font-bold rounded-xl text-[12px] transition-colors">
                                 {{ __('messages.farmer_app.product_enquiry') }}
                             </a>
                         @endif

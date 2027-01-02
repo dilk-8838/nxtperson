@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">{{ $rfq->rfq_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ $quotations->count() }} quotations</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ $quotations->count() }} quotations</p>
 @endsection
 
 @section('dashboard-content')
@@ -29,28 +29,28 @@
 
     {{-- RFQ Specs Summary Card --}}
     <div class="bg-white rounded-2xl border border-[#e3e5e8] shadow-xs p-5">
-        <h2 class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-3">Target Requirement Specifications</h2>
+        <h2 class="text-[12px] font-bold uppercase tracking-wider text-emerald-700 mb-3">Target Requirement Specifications</h2>
         <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
             <div class="bg-[#f8f9fb] p-3 rounded-xl border border-[#e3e5e8]">
-                <span class="text-[10.5px] text-slate-500 block">Requested Quantity</span>
+                <span class="text-[12px] text-slate-500 block">Requested Quantity</span>
                 <span class="text-sm font-bold text-[#0c365b] tabular-nums">{{ number_format((float)$rfq->quantity, 1) }} {{ $rfq->unit }}</span>
             </div>
             <div class="bg-[#f8f9fb] p-3 rounded-xl border border-[#e3e5e8]">
-                <span class="text-[10.5px] text-slate-500 block">Target Unit Price</span>
+                <span class="text-[12px] text-slate-500 block">Target Unit Price</span>
                 <span class="text-sm font-bold text-[#0c365b] tabular-nums">
                     {{ $rfq->target_price_per_unit ? '₹'.number_format((float)$rfq->target_price_per_unit, 2).' / '.$rfq->unit : 'Open / Unspecified' }}
                 </span>
             </div>
             <div class="bg-[#f8f9fb] p-3 rounded-xl border border-[#e3e5e8]">
-                <span class="text-[10.5px] text-slate-500 block">Delivery Location</span>
+                <span class="text-[12px] text-slate-500 block">Delivery Location</span>
                 <span class="text-sm font-semibold text-slate-800">{{ $rfq->delivery_district }}</span>
             </div>
             <div class="bg-[#f8f9fb] p-3 rounded-xl border border-[#e3e5e8]">
-                <span class="text-[10.5px] text-slate-500 block">Required By Date</span>
+                <span class="text-[12px] text-slate-500 block">Required By Date</span>
                 <span class="text-sm font-semibold text-slate-800 tabular-nums">{{ $rfq->target_delivery_date?->format('d M Y') ?? 'Flexible' }}</span>
             </div>
             <div class="bg-[#f8f9fb] p-3 rounded-xl border border-[#e3e5e8]">
-                <span class="text-[10.5px] text-slate-500 block">RFQ Status</span>
+                <span class="text-[12px] text-slate-500 block">RFQ Status</span>
                 <div class="mt-1"><x-dashboard.status-badge :label="ucfirst(str_replace('_', ' ', $rfq->status))" :status="$rfq->status" /></div>
             </div>
         </div>
@@ -101,7 +101,7 @@
                                     <td class="py-4 px-6">
                                         <div class="flex items-center gap-3">
                                             @if($index === 0 && $quote->status === 'pending')
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-900 border border-amber-500/30">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[12px] font-bold bg-amber-500/20 text-amber-900 border border-amber-500/30">
                                                     Best Value
                                                 </span>
                                             @endif

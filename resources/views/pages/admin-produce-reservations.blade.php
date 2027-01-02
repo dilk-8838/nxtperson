@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Buyer Reservations</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Allocation Ledger</p>
+    <p class="text-[12px] text-slate-500 truncate">Allocation Ledger</p>
 @endsection
 
 @section('dashboard-content')
@@ -33,7 +33,7 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-stone-100/70 text-stone-600 uppercase tracking-wider text-[10px] font-bold border-b border-stone-200">
+                    <thead class="bg-stone-100/70 text-stone-600 uppercase tracking-wider text-[12px] font-bold border-b border-stone-200">
                         <tr>
                             <th class="py-3 px-4">Reservation #</th>
                             <th class="py-3 px-4">Buyer Account</th>
@@ -49,7 +49,7 @@
                             <tr class="hover:bg-stone-50/70 transition-colors">
                                 <td class="py-3.5 px-4 font-mono font-bold text-stone-900">
                                     {{ $res->reservation_number }}
-                                    <span class="text-[10px] text-stone-500 block font-normal">{{ $res->created_at->format('M d, H:i') }}</span>
+                                    <span class="text-[12px] text-stone-500 block font-normal">{{ $res->created_at->format('M d, H:i') }}</span>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <strong class="text-stone-900 block">{{ $res->buyer->name ?? 'Demo Buyer' }}</strong>
@@ -59,18 +59,18 @@
                                     <a href="{{ route('admin.produce.show', $res->produce_lot_id) }}" class="font-bold text-emerald-800 hover:underline">
                                         {{ $res->lot->variety }}
                                     </a>
-                                    <span class="text-[11px] text-stone-500 block">Lot {{ $res->lot->lot_number }}</span>
+                                    <span class="text-[12px] text-stone-500 block">Lot {{ $res->lot->lot_number }}</span>
                                 </td>
                                 <td class="py-3.5 px-4 font-bold text-stone-900">
                                     {{ number_format((float)$res->quantity_kg, 1) }} kg
-                                    <span class="text-[10px] text-stone-500 font-normal block">({{ number_format((float)$res->quantity_kg / 100, 1) }} Qtl)</span>
+                                    <span class="text-[12px] text-stone-500 font-normal block">({{ number_format((float)$res->quantity_kg / 100, 1) }} Qtl)</span>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <strong class="text-emerald-800 font-black">₹{{ number_format((float)$res->total_price, 2) }}</strong>
-                                    <span class="text-[10px] text-stone-500 block">@ ₹{{ number_format((float)$res->price_per_kg, 2) }}/kg</span>
+                                    <span class="text-[12px] text-stone-500 block">@ ₹{{ number_format((float)$res->price_per_kg, 2) }}/kg</span>
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    <span class="px-2.5 py-0.5 rounded text-[10px] font-bold {{ $res->getStatusBadgeClass() }}">
+                                    <span class="px-2.5 py-0.5 rounded text-[12px] font-bold {{ $res->getStatusBadgeClass() }}">
                                         {{ ucfirst($res->status) }}
                                     </span>
                                 </td>
@@ -80,20 +80,20 @@
                                             <form action="{{ route('admin.produce.reservations.status', $res->id) }}" method="POST">
                                                 @csrf
                                                 <input type="hidden" name="status" value="fulfilled">
-                                                <button type="submit" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[11px] font-bold transition-colors">
+                                                <button type="submit" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[12px] font-bold transition-colors">
                                                     Fulfill
                                                 </button>
                                             </form>
                                             <form action="{{ route('admin.produce.reservations.status', $res->id) }}" method="POST" onsubmit="return confirm('Cancel this reservation and restore inventory?');">
                                                 @csrf
                                                 <input type="hidden" name="status" value="cancelled">
-                                                <button type="submit" class="px-2.5 py-1 bg-red-100 hover:bg-red-200 text-red-800 rounded-lg text-[11px] font-semibold transition-colors">
+                                                <button type="submit" class="px-2.5 py-1 bg-red-100 hover:bg-red-200 text-red-800 rounded-lg text-[12px] font-semibold transition-colors">
                                                     Cancel
                                                 </button>
                                             </form>
                                         </div>
                                     @else
-                                        <span class="text-stone-500 text-[11px] italic">Completed</span>
+                                        <span class="text-stone-500 text-[12px] italic">Completed</span>
                                     @endif
                                 </td>
                             </tr>

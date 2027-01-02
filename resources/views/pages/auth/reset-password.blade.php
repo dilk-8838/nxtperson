@@ -39,7 +39,7 @@
                                 <span class="pw-hide hidden"><x-icon name="eye-off" class="w-4 h-4" /></span>
                             </button>
                         </div>
-                        <p id="reset-pw-hint" class="text-[11px] text-slate-500 mt-1">Minimum 8 characters.</p>
+                        <p id="reset-pw-hint" class="text-[12px] text-slate-500 mt-1">Minimum 8 characters.</p>
                     </div>
                     <div>
                         <label for="password_confirmation" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Confirm Password</label>

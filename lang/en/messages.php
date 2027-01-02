@@ -32,7 +32,7 @@ return [
         'farmer' => 'Farmer',
         'sell_produce' => 'Sell Produce',
         'buy_produce' => 'Buy Produce',
-        'login' => 'Farmer / Demo Login',
+        'login' => 'Log in to NxTPerson',
     ],
 
     // Crops (8 mandatory crops)

@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $organization?->name ?? 'Gate Exits' }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Outgoing Passes</p>
+    <p class="text-[12px] text-slate-500 truncate">Outgoing Passes</p>
 @endsection
 
 @section('dashboard-content')
@@ -83,7 +83,7 @@
         <div class="bg-white backdrop-blur-md rounded-2xl border border-[#e3e5e8] overflow-hidden shadow-xl">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[10px] tracking-wider font-semibold border-b border-[#e3e5e8]">
+                    <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[12px] tracking-wider font-semibold border-b border-[#e3e5e8]">
                         <tr>
                             <th class="py-3.5 px-4">Exit Pass #</th>
                             <th class="py-3.5 px-4">Date & Time</th>
@@ -102,16 +102,16 @@
                                 <td class="py-3.5 px-4 font-mono font-bold text-amber-700">{{ $exit->exit_number }}</td>
                                 <td class="py-3.5 px-4 text-slate-700">
                                     <div>{{ $exit->exit_date_time->format('d M Y') }}</div>
-                                    <div class="text-[10px] text-slate-500">{{ $exit->exit_date_time->format('H:i A') }}</div>
+                                    <div class="text-[12px] text-slate-500">{{ $exit->exit_date_time->format('H:i A') }}</div>
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#f8f9fb] text-slate-700 border border-[#d6d9de]">
+                                    <span class="px-2 py-0.5 rounded text-[12px] font-bold uppercase bg-[#f8f9fb] text-slate-700 border border-[#d6d9de]">
                                         {{ str_replace('_', ' ', $exit->movement_type) }}
                                     </span>
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-800">
                                     <div class="font-mono font-bold">{{ $exit->vehicle_number ?? 'Manual' }}</div>
-                                    <div class="text-[10px] text-slate-500">{{ $exit->driver_name ?? 'Delivering Party' }}</div>
+                                    <div class="text-[12px] text-slate-500">{{ $exit->driver_name ?? 'Delivering Party' }}</div>
                                 </td>
                                 <td class="py-3.5 px-4 font-mono font-bold text-[#0c365b]">
                                     {{ number_format((float)$exit->dispatched_quantity, 1) }} {{ $exit->unit }}
@@ -131,7 +131,7 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-700">{{ $exit->authorizer_name }}</td>
                                 <td class="py-3.5 px-4">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $exit->getStatusBadgeClass() }}">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold border {{ $exit->getStatusBadgeClass() }}">
                                         {{ ucfirst($exit->status) }}
                                     </span>
                                 </td>
@@ -151,9 +151,9 @@
                                             </button>
                                         </form>
                                     @elseif($exit->handover_confirmed_at)
-                                        <span class="text-[10px] text-emerald-700 font-semibold block"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Handover Verified</span>
+                                        <span class="text-[12px] text-emerald-700 font-semibold block"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> Handover Verified</span>
                                     @else
-                                        <span class="text-[10px] text-slate-500">Completed</span>
+                                        <span class="text-[12px] text-slate-500">Completed</span>
                                     @endif
                                 </td>
                             </tr>

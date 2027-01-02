@@ -10,7 +10,7 @@
         <div class="min-w-0">
             <h2 class="text-[13px] font-semibold text-[#0c365b] truncate">{{ $title }}</h2>
             @if($subtitle)
-                <p class="text-[11px] text-slate-500 truncate">{{ $subtitle }}</p>
+                <p class="text-[12px] text-slate-500 truncate">{{ $subtitle }}</p>
             @endif
         </div>
         @isset($actions)

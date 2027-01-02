@@ -68,12 +68,12 @@
                             <option value="additional_owner" @selected(old('recovery_mode', 'additional_owner') === 'additional_owner')>Additional Owner Access (preserves existing legitimate owners)</option>
                             <option value="compromised_owner" @selected(old('recovery_mode') === 'compromised_owner')>Confirmed Compromised-Owner Recovery (revokes only the specified owner)</option>
                         </select>
-                        <p class="text-[11px] text-slate-500 mt-1">Recovery never auto-approves a pending or rejected organization, and never revokes all existing owners automatically.</p>
+                        <p class="text-[12px] text-slate-500 mt-1">Recovery never auto-approves a pending or rejected organization, and never revokes all existing owners automatically.</p>
                     </div>
                     <div id="compromised_owner_field" class="{{ old('recovery_mode') === 'compromised_owner' ? '' : 'hidden' }}">
                         <label for="org_compromised_email" class="block text-xs font-bold text-rose-800 uppercase tracking-wider mb-1">Compromised Owner Email (Only Account to Revoke)</label>
                         <input id="org_compromised_email" type="email" name="compromised_owner_email" value="{{ old('compromised_owner_email') }}" class="w-full rounded-xl border border-rose-300 bg-rose-50/40 px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30 focus-visible:border-rose-600" placeholder="compromised-owner@organization.com">
-                        <p class="text-[11px] text-rose-700 mt-1">Only this specifically named account's ownership and active sessions will be revoked upon administrator approval.</p>
+                        <p class="text-[12px] text-rose-700 mt-1">Only this specifically named account's ownership and active sessions will be revoked upon administrator approval.</p>
                     </div>
                     <div>
                         <label for="org_recovery_reason" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Reason for Recovery</label>
@@ -82,7 +82,7 @@
                     <div>
                         <label for="org_recovery_doc" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Board Resolution / Authorization Document</label>
                         <input id="org_recovery_doc" type="file" name="supporting_document" required accept=".pdf,.jpg,.jpeg,.png" aria-describedby="org_recovery_doc_hint" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-[#eaf1f8] file:text-[#0c365b] file:font-semibold file:cursor-pointer">
-                        <p id="org_recovery_doc_hint" class="text-[11px] text-slate-500 mt-1">Accepted formats: PDF, JPG, PNG up to 5MB.</p>
+                        <p id="org_recovery_doc_hint" class="text-[12px] text-slate-500 mt-1">Accepted formats: PDF, JPG, PNG up to 5MB.</p>
                     </div>
                     <button type="submit" class="w-full py-3 rounded-xl bg-[#0c365b] hover:bg-[#071f37] text-white font-bold text-sm shadow-sm transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/40">
                         Submit Recovery Request

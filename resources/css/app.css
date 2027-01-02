@@ -96,6 +96,29 @@ body {
 /* Ensure no elements overflow horizontally */
 /* In the base layer so that size classes such as h-9 on an image still win. */
 @layer base {
+    /* Long headings break into even lines; paragraphs do not end on a single word */
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    /* Small links stay easy to tap, and figures in tables line up */
+    a {
+        min-height: 1.5rem;
+        align-content: center;
+    }
+
+    a, button, input, select, summary {
+        touch-action: manipulation;
+    }
+
+    td {
+        font-variant-numeric: tabular-nums;
+    }
+
     img, svg, video, canvas, iframe {
         max-width: 100%;
         height: auto;
@@ -128,7 +151,7 @@ body {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 1.25rem;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: border-color 0.25s, box-shadow 0.25s;
 }
 
 .agri-card:hover {

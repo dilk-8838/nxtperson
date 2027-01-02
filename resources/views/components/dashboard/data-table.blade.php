@@ -15,7 +15,7 @@
                     <h2 class="text-[13px] font-semibold text-[#0c365b] tracking-[-0.01em]">{{ $title }}</h2>
                 @endif
                 @if($subtitle)
-                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $subtitle }}</p>
+                    <p class="text-[12px] text-slate-500 mt-0.5">{{ $subtitle }}</p>
                 @endif
             </div>
             @isset($toolbar)
@@ -24,14 +24,14 @@
         </div>
     @endif
 
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" tabindex="0" role="region" aria-label="{{ $title ?? 'Table' }}">
         <table class="w-full text-left border-collapse text-[12px]">
             @if(!empty($title))
                 <caption class="sr-only">{{ $title }}</caption>
             @endif
             @if(!empty($headers))
                 <thead>
-                    <tr class="bg-[#f9fafb] border-b border-[#e3e5e8] text-[10.5px] font-semibold uppercase tracking-[0.04em] text-slate-600">
+                    <tr class="bg-[#f9fafb] border-b border-[#e3e5e8] text-[12px] font-semibold uppercase tracking-[0.04em] text-slate-600">
                         @foreach($headers as $header)
                             <th scope="col" class="px-4 py-2 whitespace-nowrap">{{ $header }}</th>
                         @endforeach
@@ -53,7 +53,7 @@
     </div>
 
     @isset($footer)
-        <div class="px-4 py-2.5 border-t border-[#eceef1] bg-[#f9fafb]/80 flex items-center justify-between gap-2 text-[11px] text-slate-600">
+        <div class="px-4 py-2.5 border-t border-[#eceef1] bg-[#f9fafb]/80 flex items-center justify-between gap-2 text-[12px] text-slate-600">
             {{ $footer }}
         </div>
     @endisset

@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $return->return_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ str_replace('_', ' ', ucfirst($return->status)) }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ str_replace('_', ' ', ucfirst($return->status)) }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -34,7 +34,7 @@
         };
         $steps = ['Authorized', 'Physically Received', 'QA Inspected', 'Released / Posted'];
     @endphp
-    <ol aria-label="Return lifecycle progress" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11.5px]">
+    <ol aria-label="Return lifecycle progress" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12px]">
         @foreach($steps as $idx => $label)
             @php $num = $idx + 1; $done = $num <= $stepIdx; @endphp
             <li @class([
@@ -42,7 +42,7 @@
                 'bg-emerald-50 border-emerald-300 text-emerald-900' => $done,
                 'bg-white border-[#e3e5e8] text-slate-500' => ! $done,
             ])>
-                <span class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 tabular-nums {{ $done ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-600' }}">{{ $num }}</span>
+                <span class="w-5 h-5 rounded-full text-[12px] font-bold flex items-center justify-center shrink-0 tabular-nums {{ $done ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-600' }}">{{ $num }}</span>
                 <span class="truncate">{{ $label }}</span>
             </li>
         @endforeach
@@ -50,19 +50,19 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-[12px]">
         <div class="bg-white rounded-xl border border-[#e3e5e8] p-3.5">
-            <div class="text-[11px] font-medium text-slate-500">Item &amp; Lot</div>
-            <div class="font-semibold text-[#0c365b] mt-0.5">{{ $return->item_description }} <span class="font-mono text-[11px] text-slate-500">(Lot #{{ $return->produce_lot_id ?? 'N/A' }})</span></div>
+            <div class="text-[12px] font-medium text-slate-500">Item &amp; Lot</div>
+            <div class="font-semibold text-[#0c365b] mt-0.5">{{ $return->item_description }} <span class="font-mono text-[12px] text-slate-500">(Lot #{{ $return->produce_lot_id ?? 'N/A' }})</span></div>
         </div>
         <div class="bg-white rounded-xl border border-[#e3e5e8] p-3.5">
-            <div class="text-[11px] font-medium text-slate-500">Returned Quantity</div>
+            <div class="text-[12px] font-medium text-slate-500">Returned Quantity</div>
             <div class="font-bold font-mono tabular-nums text-[#0c365b] mt-0.5">{{ $return->returned_quantity }} {{ $return->unit }}</div>
         </div>
         <div class="bg-white rounded-xl border border-[#e3e5e8] p-3.5">
-            <div class="text-[11px] font-medium text-slate-500">Inspected Split</div>
+            <div class="text-[12px] font-medium text-slate-500">Inspected Split</div>
             <div class="font-semibold font-mono tabular-nums text-slate-800 mt-0.5">Acc: {{ $return->accepted_quantity }} | Rej: {{ $return->rejected_quantity }}</div>
         </div>
         <div class="bg-white rounded-xl border border-[#e3e5e8] p-3.5">
-            <div class="text-[11px] font-medium text-slate-500">Ledger Posted</div>
+            <div class="text-[12px] font-medium text-slate-500">Ledger Posted</div>
             <div class="font-semibold mt-0.5 {{ $return->posted_to_ledger ? 'text-emerald-700' : 'text-amber-700' }}">{{ $return->posted_to_ledger ? 'Posted' : 'Pending Quarantine Release' }}</div>
         </div>
     </div>
@@ -81,7 +81,7 @@
                 <h2 class="text-[13px] font-semibold text-[#0c365b]">Step 2: Receive Return Physically into Quarantine</h2>
                 <input type="hidden" name="idempotency_key" value="ret-rec-{{ $return->id }}">
                 <div>
-                    <label for="ret-quarantine-comp" class="block text-[11px] font-medium text-slate-700 mb-1">Quarantine Compartment</label>
+                    <label for="ret-quarantine-comp" class="block text-[12px] font-medium text-slate-700 mb-1">Quarantine Compartment</label>
                     <select id="ret-quarantine-comp" name="quarantine_compartment_id" required class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                         @foreach($return->warehouse->compartments->filter(fn ($c) => $c->is_quarantine_zone && ($c->status ?? 'active') === 'active') as $qcomp)
                             <option value="{{ $qcomp->id }}">{{ $qcomp->code }} — {{ $qcomp->name }}</option>
@@ -89,7 +89,7 @@
                     </select>
                 </div>
                 <div>
-                    <label for="ret-receipt-notes" class="block text-[11px] font-medium text-slate-700 mb-1">Receipt Condition Notes</label>
+                    <label for="ret-receipt-notes" class="block text-[12px] font-medium text-slate-700 mb-1">Receipt Condition Notes</label>
                     <input id="ret-receipt-notes" type="text" name="notes" placeholder="Receipt condition notes" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                 </div>
                 <button type="submit" class="h-9 px-4 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-white font-semibold cursor-pointer">Receive Into Quarantine</button>
@@ -102,16 +102,16 @@
                 <h2 class="text-[13px] font-semibold text-[#0c365b]">Step 3: QA Inspection (Total Returned: <span class="tabular-nums">{{ $return->returned_quantity }}</span> {{ $return->unit }})</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="ret-accepted-qty" class="block text-[11px] font-medium text-slate-700 mb-1">Accepted Quantity</label>
+                        <label for="ret-accepted-qty" class="block text-[12px] font-medium text-slate-700 mb-1">Accepted Quantity</label>
                         <input id="ret-accepted-qty" type="number" step="0.01" min="0" name="accepted_quantity" required placeholder="Accepted Qty" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 tabular-nums">
                     </div>
                     <div>
-                        <label for="ret-rejected-qty" class="block text-[11px] font-medium text-slate-700 mb-1">Rejected Quantity</label>
+                        <label for="ret-rejected-qty" class="block text-[12px] font-medium text-slate-700 mb-1">Rejected Quantity</label>
                         <input id="ret-rejected-qty" type="number" step="0.01" min="0" name="rejected_quantity" required placeholder="Rejected Qty" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 tabular-nums">
                     </div>
                 </div>
                 <div>
-                    <label for="ret-qa-notes" class="block text-[11px] font-medium text-slate-700 mb-1">QA Findings &amp; Moisture / Damage Notes</label>
+                    <label for="ret-qa-notes" class="block text-[12px] font-medium text-slate-700 mb-1">QA Findings &amp; Moisture / Damage Notes</label>
                     <input id="ret-qa-notes" type="text" name="inspection_notes" placeholder="QA findings & moisture/damage notes" class="w-full h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5">
                 </div>
                 <button type="submit" class="h-9 px-4 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold cursor-pointer">Record QA Inspection</button>
@@ -124,7 +124,7 @@
                 <h2 class="text-[13px] font-semibold text-emerald-950">Step 4: Authorize Final Ledger Release / Rejection Disposal</h2>
                 <input type="hidden" name="idempotency_key" value="ret-rel-{{ $return->id }}">
                 <div>
-                    <label for="ret-storage-comp" class="block text-[11px] font-medium text-emerald-900 mb-1">Storage Compartment (if Accepted &gt; 0)</label>
+                    <label for="ret-storage-comp" class="block text-[12px] font-medium text-emerald-900 mb-1">Storage Compartment (if Accepted &gt; 0)</label>
                     <select id="ret-storage-comp" name="storage_compartment_id" class="w-full h-9 rounded-lg border border-emerald-300 bg-white px-2.5">
                         <option value="">— Select Storage Compartment (if Accepted &gt; 0) —</option>
                         @foreach($return->warehouse->compartments->filter(fn ($c) => !$c->is_quarantine_zone && ($c->status ?? 'active') === 'active') as $scomp)
@@ -134,7 +134,7 @@
                 </div>
                 @if((float) $return->rejected_quantity > 0)
                     <div>
-                        <label for="ret-rejected-comp" class="block text-[11px] font-medium text-emerald-900 mb-1">Restricted Rejected / Quarantine Compartment</label>
+                        <label for="ret-rejected-comp" class="block text-[12px] font-medium text-emerald-900 mb-1">Restricted Rejected / Quarantine Compartment</label>
                         <select id="ret-rejected-comp" name="rejected_compartment_id" class="w-full h-9 rounded-lg border border-emerald-300 bg-white px-2.5">
                             <option value="">— Select Restricted Compartment (for Rejected Qty) —</option>
                             @foreach($return->warehouse->compartments->filter(fn ($c) => $c->is_quarantine_zone && ($c->status ?? 'active') === 'active') as $rcomp)

@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">Product Catalog</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Agri Input Formulations</p>
+    <p class="text-[12px] text-slate-500 truncate">Agri Input Formulations</p>
 @endsection
 
 @section('dashboard-content')
@@ -57,7 +57,7 @@
         <div class="bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 shadow-xs">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-stone-600">
-                    <thead class="bg-stone-50 text-stone-700 font-bold uppercase text-[10px] tracking-wider border-b border-stone-200">
+                    <thead class="bg-stone-50 text-stone-700 font-bold uppercase text-[12px] tracking-wider border-b border-stone-200">
                         <tr>
                             <th class="py-3 px-3">Product Name & Formulation</th>
                             <th class="py-3 px-3">Category</th>
@@ -74,13 +74,13 @@
                                     <div class="font-bold text-stone-900 text-xs sm:text-sm">
                                         {{ $prod->name }}
                                         @if($prod->is_featured)
-                                            <span class="ml-1 px-1.5 py-0.2 rounded text-[10px] bg-amber-100 text-amber-800 font-bold">Featured</span>
+                                            <span class="ml-1 px-1.5 py-0.2 rounded text-[12px] bg-amber-100 text-amber-800 font-bold">Featured</span>
                                         @endif
                                     </div>
-                                    <div class="text-[11px] text-stone-500 font-mono">{{ $prod->active_ingredient ?? 'Formulation' }}</div>
+                                    <div class="text-[12px] text-stone-500 font-mono">{{ $prod->active_ingredient ?? 'Formulation' }}</div>
                                 </td>
                                 <td class="py-3 px-3 whitespace-nowrap">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-800 capitalize">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-stone-100 text-stone-800 capitalize">
                                         {{ str_replace('-', ' ', $prod->category_slug) }}
                                     </span>
                                 </td>
@@ -93,7 +93,7 @@
                                 <td class="py-3 px-3">
                                     <div class="flex flex-wrap gap-1 max-w-xs">
                                         @foreach($prod->target_crops ?? [] as $tc)
-                                            <span class="text-[9px] px-1.5 py-0.2 rounded bg-stone-100 text-stone-600 capitalize">{{ $tc }}</span>
+                                            <span class="text-[12px] px-1.5 py-0.2 rounded bg-stone-100 text-stone-600 capitalize">{{ $tc }}</span>
                                         @endforeach
                                     </div>
                                 </td>

@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">{{ $rfq->rfq_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ ucfirst(str_replace('_', ' ', $rfq->status)) }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ ucfirst(str_replace('_', ' ', $rfq->status)) }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -51,25 +51,25 @@
             <!-- Parameters Grid -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 py-6 border-b border-stone-100 text-xs">
                 <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Target Quantity</span>
+                    <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Target Quantity</span>
                     <strong class="text-base font-black text-stone-900 mt-1 block">
                         {{ number_format((float)$rfq->quantity, 1) }} {{ $rfq->unit }}
                     </strong>
                 </div>
                 <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Target Unit Budget</span>
+                    <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Target Unit Budget</span>
                     <strong class="text-base font-black text-stone-900 mt-1 block">
                         {{ $rfq->target_price_per_unit ? '₹'.number_format((float)$rfq->target_price_per_unit, 2).' / '.$rfq->unit : 'Open to Quotes' }}
                     </strong>
                 </div>
                 <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Destination Location</span>
+                    <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Destination Location</span>
                     <strong class="text-base font-black text-stone-900 mt-1 block">
                         {{ $rfq->delivery_district }}
                     </strong>
                 </div>
                 <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                    <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Required Fulfilment Date</span>
+                    <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Required Fulfilment Date</span>
                     <strong class="text-base font-black text-stone-900 mt-1 block">
                         {{ $rfq->target_delivery_date ? $rfq->target_delivery_date->format('M d, Y') : 'Immediate' }}
                     </strong>
@@ -131,7 +131,7 @@
                             <div class="p-4 rounded-2xl border border-stone-200 text-xs flex flex-wrap items-center justify-between gap-3 hover:bg-stone-50 transition-colors">
                                 <div>
                                     <div class="font-bold text-[#0c365b]">{{ $quote->getSellerDisplayName() }}</div>
-                                    <div class="text-[11px] text-stone-500 font-mono">
+                                    <div class="text-[12px] text-stone-500 font-mono">
                                         Quote #{{ $quote->quotation_number }} • Valid until {{ $quote->valid_until->format('M d, Y') }}
                                     </div>
                                 </div>
@@ -140,11 +140,11 @@
                                         <div class="font-black text-stone-900 text-sm">
                                             ₹{{ number_format((float)$quote->total_amount, 2) }}
                                         </div>
-                                        <div class="text-[11px] text-stone-500">
+                                        <div class="text-[12px] text-stone-500">
                                             ₹{{ number_format((float)$quote->unit_price, 2) }} / {{ $quote->unit }}
                                         </div>
                                     </div>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $quote->getStatusBadgeClass() }}">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold border {{ $quote->getStatusBadgeClass() }}">
                                         {{ ucfirst($quote->status) }}
                                     </span>
                                     <div class="flex items-center gap-2">
@@ -154,7 +154,7 @@
                                         @if($quote->isPending() && ($rfq->buyer_id === $user->id || $user->isAdmin()))
                                             <form action="{{ route('quotations.reject', $quote->id) }}" method="POST" data-confirm="Decline Quotation #{{ $quote->quotation_number }}?" onsubmit="return confirm(this.dataset.confirm)">
                                                 @csrf
-                                                <button type="submit" class="text-rose-700 hover:text-rose-800 font-bold text-[11px]">
+                                                <button type="submit" class="text-rose-700 hover:text-rose-800 font-bold text-[12px]">
                                                     Decline
                                                 </button>
                                             </form>

@@ -32,7 +32,7 @@
                             <div>
                                 @if($item->product)
                                     @if($item->product->brand_name)
-                                    <span class="text-[9px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.2 rounded">
+                                    <span class="text-[12px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.2 rounded">
                                         {{ $item->product->brand_name }}
                                     </span>
                                     @endif
@@ -49,17 +49,17 @@
                                     @if($item->product && $item->product->hasAuthoritativePrice())
                                         ₹{{ number_format((float) $item->product->unit_price, 2) }} × {{ $item->quantity }}
                                         @if($line = $lineTotals[$item->id] ?? null)
-                                            <span class="text-[11px] text-stone-500">· HSN {{ $line['hsn'] }} · GST {{ $line['rate_bps'] / 100 }}%</span>
+                                            <span class="text-[12px] text-stone-500">· HSN {{ $line['hsn'] }} · GST {{ $line['rate_bps'] / 100 }}%</span>
                                         @else
-                                            <div class="text-[11px] font-bold text-amber-800 mt-0.5">{{ __('messages.farmer_app.gst_unclassified', ['product' => $item->product->name]) }}</div>
+                                            <div class="text-[12px] font-bold text-amber-800 mt-0.5">{{ __('messages.farmer_app.gst_unclassified', ['product' => $item->product->name]) }}</div>
                                         @endif
                                         @if(in_array($priceStatus, ['increased', 'decreased'], true) && $item->unit_price_snapshot_paise !== null)
-                                            <div class="text-[11px] font-bold {{ $priceStatus === 'increased' ? 'text-amber-800' : 'text-emerald-800' }} mt-0.5">
+                                            <div class="text-[12px] font-bold {{ $priceStatus === 'increased' ? 'text-amber-800' : 'text-emerald-800' }} mt-0.5">
                                                 {{ __($priceStatus === 'increased' ? 'messages.farmer_app.price_increased_notice' : 'messages.farmer_app.price_decreased_notice') }}
                                                 ({{ __('messages.farmer_app.previous_price_label') }}: ₹{{ number_format($item->unit_price_snapshot_paise / 100, 2) }} → {{ __('messages.farmer_app.current_price_label') }}: ₹{{ number_format((float) $item->product->unit_price, 2) }})
                                             </div>
                                         @elseif($priceStatus === 'missing_snapshot')
-                                            <div class="text-[11px] font-bold text-amber-800 mt-0.5">
+                                            <div class="text-[12px] font-bold text-amber-800 mt-0.5">
                                                 {{ __('messages.farmer_app.price_snapshot_missing_notice') }}
                                             </div>
                                         @endif
@@ -89,13 +89,13 @@
                                         @csrf
                                         @method('PUT')
                                         <input type="number" name="quantity" value="{{ $item->quantity }}" min="{{ $item->product->minimumOrderUnits() }}" step="1" required aria-label="Quantity" class="w-16 rounded-lg border border-stone-300 px-2 py-1 text-xs text-center">
-                                        <button type="submit" class="text-[11px] font-semibold text-emerald-800 hover:underline">Update</button>
+                                        <button type="submit" class="text-[12px] font-semibold text-emerald-800 hover:underline">Update</button>
                                     </form>
                                 @endif
                                 <form action="{{ route('farmer.cart.remove', $item) }}" method="POST" class="mt-1">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-[11px] text-red-500 hover:text-red-700 font-medium">
+                                    <button type="submit" class="text-[12px] text-red-500 hover:text-red-700 font-medium">
                                         Remove
                                     </button>
                                 </form>
@@ -141,20 +141,20 @@
                     @csrf
                     <input type="hidden" name="cart_confirmation_token" value="{{ $confirmationToken ?? '' }}">
                     @if(($requiresReconfirmation ?? false) && ! ($hasUnpricedItems ?? false))
-                        <label class="flex items-start gap-2 p-2.5 rounded-xl border border-amber-300 bg-amber-50 text-[11px] font-semibold text-amber-900 cursor-pointer">
+                        <label class="flex items-start gap-2 p-2.5 rounded-xl border border-amber-300 bg-amber-50 text-[12px] font-semibold text-amber-900 cursor-pointer">
                             <input type="checkbox" name="price_reconfirmation_accepted" value="1" required class="mt-0.5 rounded border-amber-400 text-emerald-700 focus:ring-emerald-600">
                             <span>{{ __('messages.farmer_app.confirm_price_changes_label') }} ({{ __('messages.farmer_app.revised_total_label') }}: ₹{{ number_format(($subtotalPaise + $taxPaise) / 100, 2) }})</span>
                         </label>
                     @endif
                     <div>
-                        <label class="block text-[11px] font-bold text-stone-700 mb-1">
+                        <label class="block text-[12px] font-bold text-stone-700 mb-1">
                             Farm Delivery / Pickup Address
                         </label>
                         <textarea aria-label="Farm Delivery / Pickup Address" name="delivery_address" rows="2" required class="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-500">{{ $user->farmerProfile->village ?? 'Gondal' }}, Taluka: {{ $user->farmerProfile->taluka ?? 'Gondal' }}, District: {{ $user->district ?? 'Rajkot' }} - {{ $user->farmerProfile->pincode ?? '360311' }}</textarea>
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-stone-700 mb-1">Payment Method</label>
+                        <label class="block text-[12px] font-bold text-stone-700 mb-1">Payment Method</label>
                         <div class="space-y-1.5">
                             <label class="flex items-center gap-2 p-2 border border-stone-200 rounded-xl text-xs font-semibold cursor-pointer has-checked:bg-emerald-50 has-checked:border-emerald-500">
                                 <input type="radio" name="payment_method" value="cash_on_delivery" checked>
@@ -167,7 +167,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" @if($hasUnpricedItems ?? false) disabled aria-disabled="true" @endif class="w-full py-3 {{ ($hasUnpricedItems ?? false) ? 'bg-stone-300 text-stone-600 cursor-not-allowed' : 'bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white shadow-md' }} font-extrabold text-xs sm:text-sm rounded-xl transition-all">
+                    <button type="submit" @if($hasUnpricedItems ?? false) disabled aria-disabled="true" @endif class="w-full py-3 {{ ($hasUnpricedItems ?? false) ? 'bg-stone-300 text-stone-600 cursor-not-allowed' : 'bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white shadow-md' }} font-extrabold text-xs sm:text-sm rounded-xl transition">
                         {{ __('messages.farmer_app.checkout') }}
                     </button>
                 </form>

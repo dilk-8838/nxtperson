@@ -109,7 +109,7 @@ return [
 
     'footer' => [
         'pill' => 'AI • Technology • Sustainability',
-        'summary_suffix' => 'Establishing an integrated ecosystem across IT & Technology Service, Agriculture & Agritech, and Packaging & Paper Products.',
+        'summary_suffix' => '— establishing an integrated ecosystem across IT & Technology Service, Agriculture & Agritech, and Packaging & Paper Products.',
         'philosophy_title' => 'Our Philosophy — People, Profit & Planet',
         'philosophy_desc' => 'We believe sustainable business success goes beyond financial growth to create meaningful social impact and environmental stewardship.',
         'social_aria' => 'Official :brand social media profiles',

@@ -13,7 +13,7 @@
             </span>
             @foreach($myCrops as $crop)
                 <a href="{{ route('farmer.crop-info', ['crop' => $crop->slug]) }}" 
-                   class="flex-shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all {{ $activeCrop->slug === $crop->slug ? 'bg-emerald-700 text-white shadow-xs' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
+                   class="flex-shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition {{ $activeCrop->slug === $crop->slug ? 'bg-emerald-700 text-white shadow-xs' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
                     <x-icon :name="$crop->icon ?? 'leaf'" class="w-4 h-4 inline-block shrink-0" />
                     <span>{{ $crop->localized_name }}</span>
                 </a>
@@ -39,10 +39,10 @@
                 </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2 mb-1">
-                        <span class="bg-emerald-900/80 text-emerald-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                        <span class="bg-emerald-900/80 text-emerald-200 text-[12px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                             {{ $activeCrop->category }}
                         </span>
-                        <span class="bg-white/15 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                        <span class="bg-white/15 text-white text-[12px] font-bold px-2.5 py-0.5 rounded-full">
                             {{ $activeCrop->season }} Season
                         </span>
                     </div>
@@ -58,7 +58,7 @@
             <!-- Quick Advisory CTA -->
             <div class="flex flex-wrap items-center gap-3">
                 <a href="{{ route('farmer.advisory') }}?crop={{ $activeCrop->slug }}" 
-                   class="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 active:scale-95 text-amber-950 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center gap-2">
+                   class="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 active:scale-95 text-amber-950 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center gap-2">
                     <x-icon name="microscope" class="w-4 h-4 inline-block text-amber-950" />
                     <span>Diagnose Crop Problem</span>
                 </a>
@@ -73,19 +73,19 @@
         <!-- Key Agronomic Parameters Bar -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5 pt-4 border-t border-white/15 text-xs">
             <div class="bg-white/10 rounded-xl p-2.5">
-                <span class="text-[10px] text-emerald-200 block uppercase font-bold">Optimal Climate</span>
+                <span class="text-[12px] text-emerald-200 block uppercase font-bold">Optimal Climate</span>
                 <span class="font-bold text-white">{{ $activeCrop->optimal_temp ?? '20°C - 35°C' }}</span>
             </div>
             <div class="bg-white/10 rounded-xl p-2.5">
-                <span class="text-[10px] text-emerald-200 block uppercase font-bold">Primary Market</span>
+                <span class="text-[12px] text-emerald-200 block uppercase font-bold">Primary Market</span>
                 <span class="font-bold text-white">{{ $activeCrop->mandi_yard ?? 'APMC Yard' }}</span>
             </div>
             <div class="bg-white/10 rounded-xl p-2.5">
-                <span class="text-[10px] text-emerald-200 block uppercase font-bold">Modal Benchmark</span>
+                <span class="text-[12px] text-emerald-200 block uppercase font-bold">Modal Benchmark</span>
                 <span class="font-bold text-white">{{ $activeCrop->mandi_price ?: (config('app.demo_mode', false) ? '₹7,150 / Qtl' : '--') }}</span>
             </div>
             <div class="bg-white/10 rounded-xl p-2.5">
-                <span class="text-[10px] text-emerald-200 block uppercase font-bold">Key Value Badge</span>
+                <span class="text-[12px] text-emerald-200 block uppercase font-bold">Key Value Badge</span>
                 <span class="font-bold text-white truncate block">{{ $activeCrop->badge ?? 'Commercial Grade' }}</span>
             </div>
         </div>
@@ -105,19 +105,19 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             @foreach($videos as $video)
-                <div class="border border-stone-200 rounded-2xl overflow-hidden bg-stone-50/60 group hover:border-emerald-400 hover:shadow-xs transition-all">
+                <div class="border border-stone-200 rounded-2xl overflow-hidden bg-stone-50/60 group hover:border-emerald-400 hover:shadow-xs transition">
                     <!-- Video Thumbnail Preview -->
                     <div class="relative aspect-video bg-emerald-950 flex items-center justify-center overflow-hidden">
                         <img src="{{ $video->thumbnail_url ?: '/images/advisor.png' }}" alt="{{ $video->localized_title }}" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-300">
                         <div class="absolute inset-0 bg-black/30 flex items-center justify-center">
-                            <div class="w-12 h-12 rounded-full bg-emerald-700/90 text-white flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-emerald-600 transition-all">
+                            <div class="w-12 h-12 rounded-full bg-emerald-700/90 text-white flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-emerald-600 transition">
                                 <svg class="w-6 h-6 fill-current pl-0.5" viewBox="0 0 24 24">
                                     <path d="M8 5v14l11-7z"></path>
                                 </svg>
                             </div>
                         </div>
                         @if($video->duration)
-                            <span class="absolute bottom-2 right-2 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                            <span class="absolute bottom-2 right-2 bg-black/75 text-white text-[12px] font-bold px-2 py-0.5 rounded">
                                 {{ $video->duration }}
                             </span>
                         @endif
@@ -125,14 +125,14 @@
 
                     <!-- Video Details -->
                     <div class="p-3.5">
-                        <span class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">
+                        <span class="text-[12px] font-bold text-emerald-800 uppercase tracking-wider">
                             {{ $video->source }}
                         </span>
                         <h3 class="text-xs sm:text-sm font-bold text-slate-900 mt-1 line-clamp-2 leading-snug">
                             {{ $video->localized_title }}
                         </h3>
                         @if($video->localized_description)
-                            <p class="text-[11px] text-stone-500 mt-1 line-clamp-2 leading-relaxed">
+                            <p class="text-[12px] text-stone-500 mt-1 line-clamp-2 leading-relaxed">
                                 {{ $video->localized_description }}
                             </p>
                         @endif
@@ -256,20 +256,20 @@
                     Mandi Benchmark Rates ({{ $activeCrop->localized_name }})
                 </h2>
             </div>
-            <span class="text-[11px] text-stone-500">APMC Market Intelligence</span>
+            <span class="text-[12px] text-stone-500">APMC Market Intelligence</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             @forelse($mandiPrices as $price)
                 <div class="p-3.5 bg-stone-50 rounded-2xl border border-stone-200/80 flex items-center justify-between">
                     <div>
-                        <div class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">
+                        <div class="text-[12px] font-bold text-emerald-800 uppercase tracking-wider">
                             {{ $price->yard_name }} • {{ $price->district }}
                         </div>
                         <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">
                             {{ $price->commodity_name }}
                         </div>
-                        <div class="text-[10px] text-stone-500 mt-0.5">
+                        <div class="text-[12px] text-stone-500 mt-0.5">
                             Min: ₹{{ number_format($price->min_price) }} | Max: ₹{{ number_format($price->max_price) }}
                         </div>
                     </div>
@@ -277,7 +277,7 @@
                         <div class="text-sm sm:text-base font-extrabold text-emerald-800">
                             ₹{{ number_format($price->modal_price) }}
                         </div>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded {{ str_starts_with($price->trend_percentage ?? '+', '+') ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800' }}">
+                        <span class="text-[12px] font-bold px-1.5 py-0.5 rounded {{ str_starts_with($price->trend_percentage ?? '+', '+') ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800' }}">
                             {{ $price->trend_percentage ?? '—' }}
                         </span>
                     </div>
@@ -309,7 +309,7 @@
                 <div class="border border-stone-200 rounded-2xl p-3 bg-stone-50/60 flex flex-col justify-between hover:border-emerald-400 transition-colors">
                     <div>
                         @if($product->brand_name)
-                        <span class="text-[9px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.5 rounded">
+                        <span class="text-[12px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-1.5 py-0.5 rounded">
                             {{ $product->brand_name }}
                         </span>
                         @endif
@@ -318,7 +318,7 @@
                                 {{ $product->name }}
                             </h3>
                         </a>
-                        <div class="text-[10px] text-stone-500 mt-0.5">
+                        <div class="text-[12px] text-stone-500 mt-0.5">
                             {{ $product->package_size ?? '1 Unit' }}
                         </div>
                     </div>
@@ -332,8 +332,8 @@
                                 </button>
                             </form>
                         @else
-                            <span class="text-[11px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
-                            <a href="{{ route('contact.index', ['product' => $product->name]) }}" class="px-2 py-1 bg-stone-100 text-slate-800 rounded-lg text-[10px] font-bold hover:bg-stone-200">
+                            <span class="text-[12px] font-bold text-amber-800">{{ __('messages.farmer_app.price_on_request') }}</span>
+                            <a href="{{ route('contact.index', ['product' => $product->name]) }}" class="px-2 py-1 bg-stone-100 text-slate-800 rounded-lg text-[12px] font-bold hover:bg-stone-200">
                                 {{ __('messages.farmer_app.product_enquiry') }}
                             </a>
                         @endif

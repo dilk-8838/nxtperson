@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">#{{ $lot->lot_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ $lot->getStatusLabel() }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ $lot->getStatusLabel() }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -81,37 +81,37 @@
             <!-- Quick Specs Row -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 text-xs">
                 <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/70">
-                    <span class="text-stone-500 block uppercase tracking-wider text-[10px] font-bold">Declared Batch</span>
+                    <span class="text-stone-500 block uppercase tracking-wider text-[12px] font-bold">Declared Batch</span>
                     <strong class="text-sm font-black text-stone-900 mt-0.5 block">
                         {{ number_format((float)$lot->quantity, 1) }} {{ ucfirst($lot->unit) }}
                     </strong>
-                    <span class="text-[11px] text-stone-500">({{ number_format((float)$lot->quantity_in_kg, 1) }} kg)</span>
+                    <span class="text-[12px] text-stone-500">({{ number_format((float)$lot->quantity_in_kg, 1) }} kg)</span>
                 </div>
 
                 <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/70">
-                    <span class="text-stone-500 block uppercase tracking-wider text-[10px] font-bold">Location</span>
+                    <span class="text-stone-500 block uppercase tracking-wider text-[12px] font-bold">Location</span>
                     <strong class="text-sm font-black text-stone-900 mt-0.5 block truncate">
                         {{ $lot->district }}, Gujarat
                     </strong>
-                    <span class="text-[11px] text-stone-500">PIN: {{ $lot->pincode }}</span>
+                    <span class="text-[12px] text-stone-500">PIN: {{ $lot->pincode }}</span>
                 </div>
 
                 <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/70">
-                    <span class="text-stone-500 block uppercase tracking-wider text-[10px] font-bold">Harvest Date</span>
+                    <span class="text-stone-500 block uppercase tracking-wider text-[12px] font-bold">Harvest Date</span>
                     <strong class="text-sm font-black text-stone-900 mt-0.5 block">
                         {{ $lot->harvest_date->format('M d, Y') }}
                     </strong>
-                    <span class="text-[11px] text-stone-500">{{ ucfirst($lot->farming_method) }}</span>
+                    <span class="text-[12px] text-stone-500">{{ ucfirst($lot->farming_method) }}</span>
                 </div>
 
                 <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/70">
-                    <span class="text-stone-500 block uppercase tracking-wider text-[10px] font-bold">Quality Grade</span>
+                    <span class="text-stone-500 block uppercase tracking-wider text-[12px] font-bold">Quality Grade</span>
                     <div class="flex items-center gap-1.5 mt-0.5">
                         <span class="px-2 py-0.5 rounded text-xs font-black {{ $lot->getGradeBadgeClass() }}">
                             Grade {{ $lot->approved_grade ?? 'Pending' }}
                         </span>
                     </div>
-                    <span class="text-[11px] text-stone-500">Automated Assessment</span>
+                    <span class="text-[12px] text-stone-500">Automated Assessment</span>
                 </div>
             </div>
         </div>
@@ -126,7 +126,7 @@
                         <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
                             <span><x-icon name="microscope" class="w-4 h-4 inline-block" /></span> AI Quality Grading Assessment
                         </h3>
-                        <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+                        <span class="text-[12px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-blue-100 text-blue-800">
                             {{ $latestAssessment->engine_version ?? (config('app.demo_mode', false) ? 'v1.0.0-sample' : 'v1.0.0') }}
                         </span>
                     </div>
@@ -149,7 +149,7 @@
 
                         <!-- Defect Analysis -->
                         <div class="mb-4">
-                            <span class="text-[11px] font-bold text-stone-600 uppercase tracking-wider block mb-2">Observed Defect & Quality Cues</span>
+                            <span class="text-[12px] font-bold text-stone-600 uppercase tracking-wider block mb-2">Observed Defect & Quality Cues</span>
                             @if(!empty($latestAssessment->observed_defects))
                                 <ul class="space-y-1.5 text-xs text-stone-700">
                                     @foreach($latestAssessment->observed_defects as $defect)
@@ -165,7 +165,7 @@
                         </div>
 
                         <!-- Verification Metadata -->
-                        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-[11px] text-stone-600 space-y-1">
+                        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-[12px] text-stone-600 space-y-1">
                             <div class="flex justify-between">
                                 <span class="text-stone-500">Confidence Metric:</span>
                                 <span class="font-semibold text-stone-900">{{ $latestAssessment->confidence_score }}</span>
@@ -184,7 +184,7 @@
                     @endif
                 </div>
 
-                <div class="mt-4 pt-3 border-t border-stone-100 text-[10px] text-stone-500">
+                <div class="mt-4 pt-3 border-t border-stone-100 text-[12px] text-stone-500">
                     Note: AI assessment is provisional guidance. Admin may review or override grade prior to purchase confirmation.
                 </div>
             </div>
@@ -196,7 +196,7 @@
                         <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
                             <span><x-icon name="bar-chart" class="w-4 h-4 inline-block" /></span> Indicative Benchmark Valuation
                         </h3>
-                        <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                        <span class="text-[12px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
                             APMC Linked
                         </span>
                     </div>
@@ -245,12 +245,12 @@
                     @endif
 
                     <!-- Calculation Explanation -->
-                    <p class="text-[11px] text-stone-500 leading-relaxed mt-3 bg-stone-50 p-2.5 rounded-xl border border-stone-100">
+                    <p class="text-[12px] text-stone-500 leading-relaxed mt-3 bg-stone-50 p-2.5 rounded-xl border border-stone-100">
                         {{ $pricing['calculation_explanation'] }}
                     </p>
                 </div>
 
-                <div class="mt-4 pt-3 border-t border-stone-100 text-[10px] text-stone-500">
+                <div class="mt-4 pt-3 border-t border-stone-100 text-[12px] text-stone-500">
                     Source: {{ $pricing['data_source'] }}.{{ config('app.demo_mode', false) ? ' Sample data for evaluation demonstration.' : '' }}
                 </div>
             </div>
@@ -272,7 +272,7 @@
                     <div class="relative group rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 aspect-square shadow-2xs">
                         <img src="{{ asset($img->image_path) }}" alt="Produce Photograph" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                         @if($img->is_primary)
-                            <span class="absolute top-2 left-2 bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
+                            <span class="absolute top-2 left-2 bg-emerald-700 text-white text-[12px] font-bold px-2 py-0.5 rounded-full shadow-xs">
                                 Primary Angle
                             </span>
                         @endif
@@ -310,7 +310,7 @@
                                     <div class="font-bold text-stone-800">
                                         {{ $res->buyer->name ?? 'Commercial Buyer' }}
                                     </div>
-                                    <div class="text-[11px] text-stone-500">
+                                    <div class="text-[12px] text-stone-500">
                                         Order #{{ $res->reservation_number }} • {{ $res->created_at->format('M d, Y') }}
                                     </div>
                                 </div>
@@ -318,7 +318,7 @@
                                     <div class="font-black text-emerald-700">
                                         {{ number_format((float)$res->quantity_kg, 1) }} kg
                                     </div>
-                                    <div class="text-[11px] font-semibold text-stone-600">
+                                    <div class="text-[12px] font-semibold text-stone-600">
                                         ₹{{ number_format((float)$res->total_price, 2) }}
                                     </div>
                                 </div>
@@ -351,7 +351,7 @@
                                     <div class="font-bold text-[#0c365b]">
                                         {{ $agg->fpoOrganization->name ?? 'FPO Organization' }}
                                     </div>
-                                    <div class="text-[11px] text-stone-500">
+                                    <div class="text-[12px] text-stone-500">
                                         Status: <span class="capitalize font-medium text-emerald-700">{{ $agg->status }}</span> • Pooled {{ $agg->created_at->format('M d, Y') }}
                                     </div>
                                 </div>
@@ -359,7 +359,7 @@
                                     <div class="font-black text-emerald-800">
                                         {{ number_format((float)$agg->committed_quantity_kg, 1) }} kg
                                     </div>
-                                    <span class="text-[10px] text-stone-500">Traceable Member Stock</span>
+                                    <span class="text-[12px] text-stone-500">Traceable Member Stock</span>
                                 </div>
                             </div>
                         @endforeach
@@ -401,8 +401,8 @@
                         <div class="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-xs font-bold mb-1.5 {{ $isCompleted ? 'bg-emerald-700 text-white' : 'bg-stone-200 text-stone-500' }}">
                             @if($isCompleted)<x-icon name="check-circle" class="w-4 h-4 inline-block" />@else{{ $idx + 1 }}@endif
                         </div>
-                        <div class="font-bold text-[11px] leading-tight">{{ $stg['label'] }}</div>
-                        <div class="text-[10px] text-stone-500 mt-1 leading-snug hidden sm:block">{{ $stg['desc'] }}</div>
+                        <div class="font-bold text-[12px] leading-tight">{{ $stg['label'] }}</div>
+                        <div class="text-[12px] text-stone-500 mt-1 leading-snug hidden sm:block">{{ $stg['desc'] }}</div>
                     </div>
                 @endforeach
             </div>

@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $org?->name ?? 'Reconciliation' }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Stock Ledger</p>
+    <p class="text-[12px] text-slate-500 truncate">Stock Ledger</p>
 @endsection
 
 @section('dashboard-content')
@@ -34,7 +34,7 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[10px] tracking-wider font-semibold border-b border-[#e3e5e8]">
+                    <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[12px] tracking-wider font-semibold border-b border-[#e3e5e8]">
                         <tr>
                             <th class="py-3 px-4">Gate Entry #</th>
                             <th class="py-3 px-4">Produce</th>
@@ -63,7 +63,7 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-800">
                                     <div class="font-semibold">{{ $entry->crop_name }}</div>
-                                    <div class="text-[10px] text-slate-500">{{ $entry->delivering_party_name }}</div>
+                                    <div class="text-[12px] text-slate-500">{{ $entry->delivering_party_name }}</div>
                                 </td>
                                 <td class="py-3.5 px-4 font-mono text-slate-700">
                                     {{ number_format((float)$entry->declared_quantity, 1) }} {{ $entry->declared_unit }}

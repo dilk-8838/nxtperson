@@ -30,9 +30,6 @@
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div class="lg:col-span-7 space-y-4">
-                    <span class="inline-block text-xs font-bold uppercase tracking-wider text-[#292524] bg-[#efe4d2] border border-[#d4bc99] px-3.5 py-1 rounded-full">
-                        Wholesale Packaging Catalogue
-                    </span>
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#292524] tracking-tight leading-[1.14]">
                         Packaging &amp; Paper Products
                     </h1>

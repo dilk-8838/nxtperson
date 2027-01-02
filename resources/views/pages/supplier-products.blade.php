@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $organization->name }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">Catalogue &amp; Inventory</p>
+    <p class="text-[12px] text-slate-500 truncate">Catalogue &amp; Inventory</p>
 @endsection
 
 @section('dashboard-content')
@@ -31,22 +31,22 @@
             <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
                 <span class="text-stone-500 text-xs font-bold uppercase tracking-wider block">Total SKUs</span>
                 <div class="text-2xl font-black text-[#0c365b] mt-1">{{ number_format($stats['total_products']) }}</div>
-                <span class="text-[11px] text-stone-500">Active catalog listings</span>
+                <span class="text-[12px] text-stone-500">Active catalog listings</span>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
                 <span class="text-stone-500 text-xs font-bold uppercase tracking-wider block">In Stock</span>
                 <div class="text-2xl font-black text-emerald-700 mt-1">{{ number_format($stats['in_stock']) }}</div>
-                <span class="text-[11px] text-emerald-700">Ready for procurement</span>
+                <span class="text-[12px] text-emerald-700">Ready for procurement</span>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
                 <span class="text-stone-500 text-xs font-bold uppercase tracking-wider block">Low / Out of Stock</span>
                 <div class="text-2xl font-black text-amber-700 mt-1">{{ number_format($stats['out_of_stock']) }}</div>
-                <span class="text-[11px] text-amber-700">Requires stock replenishment</span>
+                <span class="text-[12px] text-amber-700">Requires stock replenishment</span>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
                 <span class="text-stone-500 text-xs font-bold uppercase tracking-wider block">Total Inventory Value</span>
                 <div class="text-2xl font-black text-[#0c365b] mt-1">₹{{ number_format((float)$stats['total_stock_value'], 2) }}</div>
-                <span class="text-[11px] text-stone-500">Persisted valuation</span>
+                <span class="text-[12px] text-stone-500">Persisted valuation</span>
             </div>
         </div>
 
@@ -102,7 +102,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
-                            <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[10px]">
+                            <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[12px]">
                                 <th class="py-3.5 px-4">Product Details</th>
                                 <th class="py-3.5 px-4">Category</th>
                                 <th class="py-3.5 px-4">Unit Price</th>
@@ -117,18 +117,18 @@
                                 <tr class="hover:bg-stone-50/60 transition-colors">
                                     <td class="py-3 px-4">
                                         <div class="font-bold text-[#0c365b]">{{ $prod->name }}</div>
-                                        <div class="text-[11px] text-stone-500 font-mono">
+                                        <div class="text-[12px] text-stone-500 font-mono">
                                             {{ $prod->brand_name ?? $organization->name }} • Size: {{ $prod->package_size ?? $prod->unit }}
                                         </div>
                                     </td>
                                     <td class="py-3 px-4">
-                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700">
+                                        <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-stone-100 text-stone-700">
                                             {{ $prod->category->name ?? ucfirst($prod->category_slug) }}
                                         </span>
                                     </td>
                                     <td class="py-3 px-4 font-black text-stone-900">
                                         @if($prod->hasAuthoritativePrice())
-                                            ₹{{ number_format((float) $prod->unit_price, 2) }} <span class="font-normal text-[10px] text-stone-500">/ {{ $prod->unit }}</span>
+                                            ₹{{ number_format((float) $prod->unit_price, 2) }} <span class="font-normal text-[12px] text-stone-500">/ {{ $prod->unit }}</span>
                                         @else
                                             <span class="text-amber-800 font-bold text-xs">{{ __('messages.farmer_app.price_on_request') }}</span>
                                         @endif
@@ -143,11 +143,11 @@
                                     </td>
                                     <td class="py-3 px-4">
                                         @if($prod->isAvailable())
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                            <span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-emerald-100 text-emerald-800">
                                                 Active (In Stock)
                                             </span>
                                         @else
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-200 text-stone-700">
+                                            <span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-stone-200 text-stone-700">
                                                 Unavailable
                                             </span>
                                         @endif

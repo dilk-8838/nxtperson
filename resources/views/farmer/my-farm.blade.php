@@ -46,24 +46,24 @@
         <!-- Metric Counter Grid -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5 pt-4 border-t border-white/15 text-xs">
             <div class="bg-white/10 rounded-xl p-2.5">
-                <span class="text-[10px] text-emerald-200 uppercase font-bold block">Farmland Area</span>
+                <span class="text-[12px] text-emerald-200 uppercase font-bold block">Farmland Area</span>
                 <span class="text-sm font-extrabold text-white">{{ $profile->total_acreage }} Acres</span>
             </div>
             <div class="bg-white/10 rounded-xl p-2.5">
-                <span class="text-[10px] text-emerald-200 uppercase font-bold block">Selected Crops</span>
+                <span class="text-[12px] text-emerald-200 uppercase font-bold block">Selected Crops</span>
                 <span class="text-sm font-extrabold text-white">{{ count($profile->crops_cultivated ?? []) }} Crops</span>
             </div>
             <div class="bg-white/10 rounded-xl p-2.5">
-                <span class="text-[10px] text-emerald-200 uppercase font-bold block">Produce Listings</span>
+                <span class="text-[12px] text-emerald-200 uppercase font-bold block">Produce Listings</span>
                 <span class="text-sm font-extrabold text-white">{{ $lots->count() }} Lots</span>
             </div>
             <div class="bg-white/10 rounded-xl p-2.5">
-                <span class="text-[10px] text-emerald-200 uppercase font-bold block">Buyer Orders</span>
+                <span class="text-[12px] text-emerald-200 uppercase font-bold block">Buyer Orders</span>
                 <span class="text-sm font-extrabold text-white">{{ $reservations->count() }} Orders</span>
             </div>
             <div class="bg-white/10 rounded-xl p-2.5 col-span-2 sm:col-span-4 flex items-center justify-between">
                 <div>
-                    <span class="text-[10px] text-emerald-200 uppercase font-bold block">Verified Commercial Trust</span>
+                    <span class="text-[12px] text-emerald-200 uppercase font-bold block">Verified Commercial Trust</span>
                     <span class="text-xs text-emerald-100 font-semibold">
                         @if($farmerReputation['has_ratings'])
                             <x-icon name="star" class="w-4 h-4 inline-block" /> {{ number_format($farmerReputation['average_rating'], 1) }} / 5.0 ({{ $farmerReputation['total_reviews'] }} verified reviews)
@@ -73,7 +73,7 @@
                     </span>
                 </div>
                 @if($farmerReputation['has_ratings'])
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-400 text-emerald-950 font-bold text-[10px]">
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-400 text-emerald-950 font-bold text-[12px]">
                         Bayesian Score: {{ number_format($farmerReputation['bayesian_score'], 1) }}
                     </span>
                 @endif
@@ -94,27 +94,27 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
-                <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Farm Title</span>
+                <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Farm Title</span>
                 <span class="font-extrabold text-slate-900 mt-0.5 block">{{ $profile->farm_name }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
-                <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Soil Classification</span>
+                <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Soil Classification</span>
                 <span class="font-extrabold text-slate-900 mt-0.5 block">{{ $profile->soil_type ?? 'Not added yet' }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
-                <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Irrigation Infrastructure</span>
+                <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Irrigation Infrastructure</span>
                 <span class="font-extrabold text-slate-900 mt-0.5 block capitalize">{{ $profile->irrigation_type ?? 'Not added yet' }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
-                <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Estimated Harvest Window</span>
+                <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Estimated Harvest Window</span>
                 <span class="font-extrabold text-slate-900 mt-0.5 block">{{ $profile->expected_harvest_date ? $profile->expected_harvest_date->format('M Y') : 'Not added yet' }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
-                <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Survey / Khata Number</span>
+                <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Survey / Khata Number</span>
                 <span class="font-mono font-extrabold text-slate-900 mt-0.5 block">{{ $profile->survey_number ?? 'Not added yet' }}</span>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
-                <span class="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Kisan Credit Card (KCC)</span>
+                <span class="text-[12px] font-bold text-stone-500 uppercase tracking-wider block">Kisan Credit Card (KCC)</span>
                 <span class="font-mono font-extrabold text-slate-900 mt-0.5 block">{{ $profile->kisan_credit_card ?? 'Not added yet' }}</span>
             </div>
         </div>
@@ -144,14 +144,14 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="font-mono text-xs font-extrabold text-slate-900">{{ $lot->lot_number }}</span>
-                                <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.2 rounded-full capitalize">
+                                <span class="text-[12px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.2 rounded-full capitalize">
                                     {{ str_replace('_', ' ', $lot->status) }}
                                 </span>
                             </div>
                             <h3 class="text-xs sm:text-sm font-bold text-emerald-950 mt-0.5">
                                 {{ $lot->variety_name ?? $lot->crop->localized_name }} ({{ number_format($lot->quantity_in_kg) }} kg)
                             </h3>
-                            <div class="text-[11px] text-stone-500 mt-0.5">
+                            <div class="text-[12px] text-stone-500 mt-0.5">
                                 Asking: ₹{{ number_format($lot->expected_price_per_kg, 2) }}/kg • Available: {{ number_format($lot->available_quantity_in_kg) }} kg
                             </div>
                         </div>
@@ -212,16 +212,16 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="font-mono font-bold text-slate-900">{{ $order->po_number }}</span>
-                                <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.2 rounded text-[10px] uppercase">
+                                <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.2 rounded text-[12px] uppercase">
                                     {{ $order->status }}
                                 </span>
                             </div>
                             <span class="text-stone-700 block mt-0.5">{{ $order->item_description }} (Qty: {{ $order->quantity }})</span>
-                            <span class="text-[11px] text-stone-500">{{ $order->payment_terms }}</span>
+                            <span class="text-[12px] text-stone-500">{{ $order->payment_terms }}</span>
                         </div>
                         <div class="text-right">
                             <span class="text-sm font-extrabold text-emerald-800 block">₹{{ number_format($order->total_amount) }}</span>
-                            <span class="text-[10px] text-stone-500">{{ $order->created_at->format('M d, Y') }}</span>
+                            <span class="text-[12px] text-stone-500">{{ $order->created_at->format('M d, Y') }}</span>
                         </div>
                     </div>
                 @endforeach
@@ -251,7 +251,7 @@
             <div class="p-4 bg-stone-50 rounded-2xl border border-stone-200 flex flex-col justify-between">
                 <div>
                     <span class="text-xs font-bold text-stone-700 block mb-1">Crops Personalization</span>
-                    <p class="text-[11px] text-stone-500">Add or modify crops for tailored advisory and market alerts.</p>
+                    <p class="text-[12px] text-stone-500">Add or modify crops for tailored advisory and market alerts.</p>
                 </div>
                 <a href="{{ route('farmer.crops.select') }}" class="mt-2 text-xs font-bold text-emerald-700 hover:text-emerald-800">
                     Change Farm Crops →
@@ -261,7 +261,7 @@
             <div class="p-4 bg-stone-50 rounded-2xl border border-stone-200 flex flex-col justify-between">
                 <div>
                     <span class="text-xs font-bold text-stone-700 block mb-1">Demonstration Platform</span>
-                    <p class="text-[11px] text-stone-500">Visit full corporate website or switch stakeholder personas.</p>
+                    <p class="text-[12px] text-stone-500">Visit full corporate website or switch stakeholder personas.</p>
                 </div>
                 <a href="{{ route('home') }}" class="mt-2 text-xs font-bold text-emerald-700 hover:text-emerald-800">
                     Return to Home Site ↗

@@ -1,7 +1,7 @@
 @props(['items', 'currentRole', 'currentLocale', 'roleLabels'])
 
 <div id="mobile-drawer" 
-     class="hidden xl:hidden border-t border-stone-200 bg-white/98 backdrop-blur-xl px-4 py-5 shadow-2xl transition-all max-h-[85vh] overflow-y-auto"
+     class="hidden xl:hidden border-t border-stone-200 bg-white/98 backdrop-blur-xl px-4 py-5 shadow-2xl transition max-h-[85vh] overflow-y-auto"
      role="dialog"
      aria-modal="true"
      aria-label="{{ __('l3.mobile_nav.drawer_aria') }}">
@@ -15,7 +15,7 @@
                 <x-icon name="smartphone" class="w-5 h-5 text-orange-600" />
                 <div class="flex items-center gap-1.5">
                     <span>{{ __('l3.mobile_nav.download_app') }}</span>
-                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-200 text-orange-950 uppercase">{{ __('l3.mobile_nav.mobile_app_badge') }}</span>
+                    <span class="text-[12px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-200 text-orange-950 uppercase">{{ __('l3.mobile_nav.mobile_app_badge') }}</span>
                 </div>
             </div>
             <span class="text-orange-600 font-bold" aria-hidden="true">→</span>
@@ -181,7 +181,7 @@
                             @endif
                             <span>{{ $label }}</span>
                             @if(!empty($item['badge']) || !empty($item['badge_key']))
-                                <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                <span class="text-[12px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
                                     {{ (!empty($item['badge_key']) && \Illuminate\Support\Facades\Lang::has($item['badge_key'])) ? __($item['badge_key']) : ($item['badge'] ?? '') }}
                                 </span>
                             @endif
@@ -205,7 +205,7 @@
                                     : null;
                             @endphp
                             <div class="space-y-1">
-                                <div class="text-[10px] font-bold uppercase tracking-wider text-stone-500 px-2 pt-1 flex items-center gap-1.5">
+                                <div class="text-[12px] font-bold uppercase tracking-wider text-stone-500 px-2 pt-1 flex items-center gap-1.5">
                                     @if(!empty($col['icon']))
                                         <x-icon :name="$col['icon']" class="w-3 h-3 text-stone-500" />
                                     @endif
@@ -236,13 +236,13 @@
                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                 <span class="font-bold text-stone-800 leading-tight">{{ $linkLabel }}</span>
                                                 @if(!empty($link['badge']) || !empty($link['badge_key']))
-                                                    <span class="text-[8px] font-bold px-1 rounded bg-emerald-100 text-emerald-800">
+                                                    <span class="text-[12px] font-bold px-1 rounded bg-emerald-100 text-emerald-800">
                                                         {{ (!empty($link['badge_key']) && \Illuminate\Support\Facades\Lang::has($link['badge_key'])) ? __($link['badge_key']) : ($link['badge'] ?? '') }}
                                                     </span>
                                                 @endif
                                             </div>
                                             @if($linkDesc !== '')
-                                                <span class="text-[10px] text-stone-500 block leading-tight mt-0.5 line-clamp-1">{{ $linkDesc }}</span>
+                                                <span class="text-[12px] text-stone-500 block leading-tight mt-0.5 line-clamp-1">{{ $linkDesc }}</span>
                                             @endif
                                         </div>
                                     </a>

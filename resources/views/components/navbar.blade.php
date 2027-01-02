@@ -38,15 +38,15 @@
 
 <header id="main-header" class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
     <!-- Top Utility & Role Switcher Bar -->
-    <div class="bg-[#071f37] text-slate-200 text-[11px] sm:text-xs py-1.5 px-2.5 sm:px-4 border-b border-[#051627]">
+    <div class="bg-[#071f37] text-slate-200 text-xs py-1.5 px-2.5 sm:px-4 border-b border-[#051627]">
         <div class="w-full max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-4 xl:px-6 flex items-center justify-between gap-1.5 min-w-0">
             <div class="flex items-center gap-2 min-w-0 shrink">
                 @if($isDemoUiEnabled)
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#00875a]/20 text-[#34d399] border border-[#00875a]/40 font-semibold text-[10px] truncate">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#00875a]/20 text-[#34d399] border border-[#00875a]/40 font-semibold text-[12px] truncate">
                     <span class="h-1.5 w-1.5 rounded-full bg-[#34d399] animate-pulse shrink-0"></span>
                     <span class="truncate">{{ __('messages.simulated_tag') }}</span>
                 </span>
-                <span class="hidden md:inline text-slate-300 text-[11px] truncate">
+                <span class="hidden md:inline text-slate-300 text-[12px] truncate">
                     {{ __('messages.demo_banner') }}
                 </span>
                 @endif
@@ -57,8 +57,8 @@
                 <!-- Role Switcher Form -->
                 <form action="{{ route('demo.switch-role') }}" method="POST" class="hidden sm:flex items-center gap-1.5">
                     @csrf
-                    <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Persona:</span>
-                    <select name="role" onchange="this.form.submit()" class="bg-[#0c365b] text-white text-[11px] font-semibold rounded-lg border border-slate-600/60 py-0.5 px-2 focus:ring-1 focus:ring-[#34d399] cursor-pointer max-w-[150px] sm:max-w-none truncate" aria-label="Select Demo Persona">
+                    <span class="text-[12px] uppercase font-bold text-slate-500 tracking-wider">Persona:</span>
+                    <select name="role" onchange="this.form.submit()" class="bg-[#0c365b] text-white text-[12px] font-semibold rounded-lg border border-slate-600/60 py-0.5 px-2 focus:ring-1 focus:ring-[#34d399] cursor-pointer max-w-[150px] sm:max-w-none truncate" aria-label="Select Demo Persona">
                         <option value="farmer" {{ $currentRole === 'farmer' ? 'selected' : '' }}>Farmer (Suresh)</option>
                         <option value="supplier" {{ in_array($currentRole, ['supplier', 'distributor']) ? 'selected' : '' }}>Supplier (Kisan Seva)</option>
                         <option value="buyer" {{ $currentRole === 'buyer' ? 'selected' : '' }}>Buyer (Saurashtra Agro)</option>
@@ -71,7 +71,7 @@
                 @endif
 
                 <!-- Language Switcher -->
-                <div class="flex items-center gap-1 border-slate-700 sm:border-l sm:pl-2.5 text-[11px] shrink-0 font-medium">
+                <div class="flex items-center gap-1 border-slate-700 sm:border-l sm:pl-2.5 text-[12px] shrink-0 font-medium">
                     <a href="{{ route('locale.set', 'en') }}" class="px-1.5 py-0.5 rounded transition-colors {{ $currentLocale === 'en' ? 'bg-[#00875a] text-white font-bold' : 'text-slate-300 hover:text-white' }}">EN</a>
                     <span class="text-slate-600">|</span>
                     <a href="{{ route('locale.set', 'hi') }}" class="px-1.5 py-0.5 rounded transition-colors {{ $currentLocale === 'hi' ? 'bg-[#00875a] text-white font-bold' : 'text-slate-300 hover:text-white' }}">हिंदी</a>
@@ -112,7 +112,7 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                         </svg>
-                        <span id="notification-unread-badge" class="hidden absolute top-0.5 right-0.5 min-w-[14px] h-3.5 px-0.5 bg-red-600 text-white text-[9px] font-bold rounded-full items-center justify-center animate-pulse">0</span>
+                        <span id="notification-unread-badge" class="hidden absolute top-0.5 right-0.5 min-w-[14px] h-3.5 px-0.5 bg-red-600 text-white text-[12px] font-bold rounded-full items-center justify-center animate-pulse">0</span>
                         <span id="buyer-bell-btn" class="sr-only">Notifications</span>
                     </button>
 
@@ -125,11 +125,11 @@
                         <div class="p-3 bg-gradient-to-r from-[#0c365b] to-[#071f37] text-white flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="text-xs sm:text-sm font-bold">Notifications</span>
-                                <span id="dropdown-unread-pill" class="text-[10px] bg-[#00875a] text-white font-extrabold px-2 py-0.5 rounded-full hidden">0 Unread</span>
+                                <span id="dropdown-unread-pill" class="text-[12px] bg-[#00875a] text-white font-extrabold px-2 py-0.5 rounded-full hidden">0 Unread</span>
                             </div>
                             <button type="button" 
                                     id="dropdown-mark-all-btn" 
-                                    class="text-[11px] text-slate-300 hover:text-white underline font-semibold transition-colors cursor-pointer">
+                                    class="text-[12px] text-slate-300 hover:text-white underline font-semibold transition-colors cursor-pointer">
                                 Mark all as read
                             </button>
                         </div>
@@ -141,7 +141,7 @@
                                     <x-icon name="bell" class="w-8 h-8 text-slate-300" />
                                 </div>
                                 <p class="font-bold text-slate-700">No unread notifications</p>
-                                <p class="text-[11px] text-slate-500 mt-0.5">You're caught up with your updates.</p>
+                                <p class="text-[12px] text-slate-500 mt-0.5">You're caught up with your updates.</p>
                             </div>
                         </div>
 
@@ -159,7 +159,7 @@
                 <!-- Auth / Compact Account Dropdown -->
                 @if($authUser)
                     <details id="nav-account-dropdown" class="relative hidden md:block shrink-0 max-w-full">
-                        <summary class="list-none inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold rounded-full bg-slate-100 hover:bg-slate-200 text-[#0c365b] border border-slate-200 transition-all whitespace-nowrap cursor-pointer select-none focus:outline-hidden focus:ring-2 focus:ring-[#0c365b]">
+                        <summary class="list-none inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold rounded-full bg-slate-100 hover:bg-slate-200 text-[#0c365b] border border-slate-200 transition whitespace-nowrap cursor-pointer select-none focus:outline-hidden focus:ring-2 focus:ring-[#0c365b]">
                             <x-icon name="user" class="w-3.5 h-3.5 text-[#0c365b] shrink-0" />
                             <span class="max-w-[100px] xl:max-w-[120px] truncate">{{ $authUser->name }}</span>
                             <svg class="w-3 h-3 text-slate-500 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -169,7 +169,7 @@
                         <div class="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-2xl border border-slate-200/90 z-50 overflow-hidden py-1.5">
                             <div class="px-3.5 py-2 border-b border-slate-100">
                                 <p class="text-xs font-bold text-slate-900 truncate">{{ $authUser->name }}</p>
-                                <p class="text-[11px] font-semibold text-emerald-700">{{ $authUser->operationalRoleLabel() }}</p>
+                                <p class="text-[12px] font-semibold text-emerald-700">{{ $authUser->operationalRoleLabel() }}</p>
                             </div>
                             <a href="{{ $myDashboardUrl }}"
                                id="nav-my-dashboard-link"
@@ -218,12 +218,12 @@
                     @if(!request()->routeIs('home'))
                     <a href="{{ route('login') }}" 
                        id="nav-login-btn" 
-                       class="hidden md:inline-flex items-center justify-center h-9 px-3.5 text-xs font-semibold rounded-full border border-slate-300 text-[#0c365b] hover:bg-slate-50 hover:border-slate-400 transition-all whitespace-nowrap shrink-0">
+                       class="hidden md:inline-flex items-center justify-center h-9 px-3.5 text-xs font-semibold rounded-full border border-slate-300 text-[#0c365b] hover:bg-slate-50 hover:border-slate-400 transition whitespace-nowrap shrink-0">
                         Login
                     </a>
                     <a href="{{ route('register') }}" 
                        id="nav-register-btn" 
-                       class="hidden sm:inline-flex items-center justify-center h-9 px-3.5 text-xs font-semibold rounded-full border border-emerald-300 text-emerald-800 hover:bg-emerald-50 hover:border-emerald-500 transition-all whitespace-nowrap shrink-0">
+                       class="hidden sm:inline-flex items-center justify-center h-9 px-3.5 text-xs font-semibold rounded-full border border-emerald-300 text-emerald-800 hover:bg-emerald-50 hover:border-emerald-500 transition whitespace-nowrap shrink-0">
                         Register
                     </a>
                     @endif
@@ -233,7 +233,7 @@
                 @if(!request()->routeIs('home') || $authUser)
                 <a href="{{ $ctaRoute }}" 
                    id="header-primary-cta" 
-                   class="inline-flex items-center justify-center min-w-0 gap-1 sm:gap-1.5 h-9 px-2 sm:px-2.5 sm:px-3.5 text-xs font-bold rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white shadow-xs hover:shadow-md transition-all whitespace-nowrap sm:shrink-0 group">
+                   class="inline-flex items-center justify-center min-w-0 gap-1 sm:gap-1.5 h-9 px-2 sm:px-2.5 sm:px-3.5 text-xs font-bold rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white shadow-xs hover:shadow-md transition whitespace-nowrap sm:shrink-0 group">
                     <x-icon :name="$ctaIcon" class="w-3.5 h-3.5 shrink-0" />
                     <span class="truncate">{{ $ctaLabel }}</span>
                     <span aria-hidden="true" class="hidden sm:inline group-hover:translate-x-0.5 transition-transform">→</span>

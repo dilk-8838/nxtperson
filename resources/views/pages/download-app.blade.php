@@ -26,7 +26,7 @@
 
                     <h1 class="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.12]">
                         Your Agriculture Marketplace. <br class="hidden sm:inline">
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-300">
+                        <span class="text-emerald-300">
                             Now in Your Pocket.
                         </span>
                     </h1>
@@ -37,12 +37,12 @@
 
                     {{-- CTA Buttons --}}
                     <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
-                        <a href="#download-options" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#ff7a00] to-[#ea580c] hover:from-[#ea580c] hover:to-[#c2410c] text-white font-bold text-sm sm:text-base shadow-lg shadow-orange-950/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0">
+                        <a href="#download-options" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#ff7a00] to-[#ea580c] hover:from-[#ea580c] hover:to-[#c2410c] text-white font-bold text-sm sm:text-base shadow-lg shadow-orange-950/30 transition transform hover:-translate-y-0.5 active:translate-y-0">
                             <span><x-icon name="smartphone" class="w-4 h-4 inline-block" /></span>
                             <span>Download the App</span>
                         </a>
 
-                        <a href="#app-features" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/15 text-white border border-white/20 font-semibold text-sm sm:text-base backdrop-blur-xs transition-all">
+                        <a href="#app-features" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/15 text-white border border-white/20 font-semibold text-sm sm:text-base backdrop-blur-xs transition">
                             <span>Explore Features</span>
                             <span>↓</span>
                         </a>
@@ -88,7 +88,7 @@
                             <div class="relative rounded-[2.2rem] bg-stone-50 text-slate-900 overflow-hidden border border-slate-800 flex flex-col h-[560px] sm:h-[600px] select-none text-left">
                                 
                                 {{-- Phone Status Bar --}}
-                                <div class="pt-2 px-6 pb-2 flex justify-between items-center text-[10px] font-bold text-slate-700 bg-white border-b border-stone-200/60 z-20">
+                                <div class="pt-2 px-6 pb-2 flex justify-between items-center text-[12px] font-bold text-slate-700 bg-white border-b border-stone-200/60 z-20">
                                     <span>9:41</span>
                                     <div class="flex items-center gap-1.5 text-slate-600">
                                         <span>5G</span>
@@ -101,14 +101,14 @@
                                 <div class="p-3 bg-gradient-to-r from-[#071f37] to-[#0c365b] text-white flex items-center justify-between">
                                     <div class="flex items-center gap-1.5">
                                         <div class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center p-0.5 border border-white/20">
-                                            <img src="{{ asset('images/logo-mark.png') }}" alt="Logo" class="w-full h-full object-contain">
+                                            <img src="{{ asset('images/logo-mark.png') }}" alt="Logo" width="252" height="288" class="w-full h-full object-contain">
                                         </div>
                                         <div>
                                             <span class="block text-xs font-extrabold tracking-tight">NxTPerson</span>
-                                            <span class="text-[8px] text-emerald-300 font-semibold block -mt-0.5">Gujarat AgriTech</span>
+                                            <span class="text-[12px] text-emerald-300 font-semibold block -mt-0.5">Gujarat AgriTech</span>
                                         </div>
                                     </div>
-                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#00875a] text-white">Farmer Suresh</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-[#00875a] text-white">Farmer Suresh</span>
                                 </div>
 
                                 {{-- Screen Scrollable Body --}}
@@ -118,56 +118,56 @@
                                     <div class="grid grid-cols-3 gap-1.5 text-center">
                                         <div class="p-2 bg-white rounded-xl border border-stone-200/80 shadow-2xs">
                                             <span class="text-sm block"><x-icon name="camera" class="w-5 h-5 inline-block" /></span>
-                                            <span class="text-[9px] font-bold text-slate-800 block leading-tight">AI Grading</span>
+                                            <span class="text-[12px] font-bold text-slate-800 block leading-tight">AI Grading</span>
                                         </div>
                                         <div class="p-2 bg-white rounded-xl border border-stone-200/80 shadow-2xs">
                                             <span class="text-sm block"><x-icon name="trending-up" class="w-5 h-5 inline-block" /></span>
-                                            <span class="text-[9px] font-bold text-slate-800 block leading-tight">Mandi APMC</span>
+                                            <span class="text-[12px] font-bold text-slate-800 block leading-tight">Mandi APMC</span>
                                         </div>
                                         <div class="p-2 bg-white rounded-xl border border-stone-200/80 shadow-2xs">
                                             <span class="text-sm block"><x-icon name="microscope" class="w-5 h-5 inline-block" /></span>
-                                            <span class="text-[9px] font-bold text-slate-800 block leading-tight">Crop Care</span>
+                                            <span class="text-[12px] font-bold text-slate-800 block leading-tight">Crop Care</span>
                                         </div>
                                     </div>
 
                                     {{-- Live Mandi Rate Pill --}}
                                     <div class="p-2.5 rounded-xl bg-gradient-to-r from-emerald-950 to-teal-900 text-white text-xs shadow-xs flex items-center justify-between">
                                         <div>
-                                            <span class="text-[9px] text-emerald-300 uppercase font-bold block">APMC Gondal Benchmark</span>
+                                            <span class="text-[12px] text-emerald-300 uppercase font-bold block">APMC Gondal Benchmark</span>
                                             <span class="font-extrabold text-xs">Shankar-6 Cotton: ₹7,450/qtl</span>
                                         </div>
-                                        <span class="px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-300 font-mono text-[9px] font-bold">+2.4%</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-300 font-mono text-[12px] font-bold">+2.4%</span>
                                     </div>
 
                                     {{-- Mock Farm Produce Lot Card --}}
                                     <div class="p-2.5 bg-white rounded-xl border border-stone-200/90 shadow-xs space-y-1.5">
                                         <div class="flex items-center justify-between">
-                                            <span class="text-[9px] font-bold text-stone-500 uppercase">Produce Lot #1042</span>
-                                            <span class="px-1.5 py-0.2 rounded-full text-[8px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">Certified Grade A</span>
+                                            <span class="text-[12px] font-bold text-stone-500 uppercase">Produce Lot #1042</span>
+                                            <span class="px-1.5 py-0.2 rounded-full text-[12px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">Certified Grade A</span>
                                         </div>
                                         <div class="text-xs font-extrabold text-slate-900">Bt Cotton Shankar-6 (1,000 kg)</div>
-                                        <div class="text-[10px] text-stone-500 flex justify-between">
+                                        <div class="text-[12px] text-stone-500 flex justify-between">
                                             <span>Rajkot District</span>
                                             <span class="font-bold text-emerald-700">₹75.00 / kg</span>
                                         </div>
                                         <div class="w-full bg-stone-100 h-1.5 rounded-full overflow-hidden">
                                             <div class="bg-emerald-600 h-full w-4/5 rounded-full"></div>
                                         </div>
-                                        <span class="text-[8px] text-stone-500 block text-right">800 kg Reserved by Saurashtra Agro</span>
+                                        <span class="text-[12px] text-stone-500 block text-right">800 kg Reserved by Saurashtra Agro</span>
                                     </div>
 
                                     {{-- Mock Commercial Order Card --}}
                                     <div class="p-2.5 bg-white rounded-xl border border-stone-200/90 shadow-xs space-y-1">
-                                        <div class="flex items-center justify-between text-[10px]">
+                                        <div class="flex items-center justify-between text-[12px]">
                                             <span class="font-bold text-slate-800">PO #DELIVERED-8492</span>
                                             <span class="text-emerald-700 font-bold">Escrow Settled</span>
                                         </div>
-                                        <div class="text-[10px] text-stone-500">1,000 kg Cotton • Handover Complete</div>
+                                        <div class="text-[12px] text-stone-500">1,000 kg Cotton • Handover Complete</div>
                                     </div>
                                 </div>
 
                                 {{-- Mock Bottom Nav Dock --}}
-                                <div class="bg-white border-t border-stone-200 p-2 flex justify-around text-center text-[8px] font-bold text-stone-500">
+                                <div class="bg-white border-t border-stone-200 p-2 flex justify-around text-center text-[12px] font-bold text-stone-500">
                                     <div class="text-emerald-800">
                                         <span class="text-xs block"><x-icon name="crop" class="w-3.5 h-3.5 inline-block" /></span>
                                         <span>Home</span>
@@ -209,9 +209,6 @@
     <section id="download-options" class="py-16 sm:py-24 bg-stone-50/70 border-b border-stone-200">
         <div class="agri-container">
             <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200 inline-block mb-3">
-                    Multi-Platform Access
-                </span>
                 <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
                     Choose How You Want to Use NxTPerson
                 </h2>
@@ -223,13 +220,13 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
                 
                 {{-- OPTION 1: ANDROID --}}
-                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-sm flex flex-col justify-between hover:border-emerald-600/40 hover:shadow-md transition-all">
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-sm flex flex-col justify-between hover:border-emerald-600/40 hover:shadow-md transition">
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center text-2xl">
                                 <x-icon name="gear" class="w-4 h-4 inline-block" />
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">
+                            <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">
                                 Android
                             </span>
                         </div>
@@ -260,7 +257,7 @@
                         </div>
 
                         {{-- Status Banner / Distribution Note --}}
-                        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[12px] text-amber-900">
                             <strong>Distribution Status:</strong> {{ $config['android']['status_note'] }}
                         </div>
                     </div>
@@ -286,20 +283,20 @@
                             <span>Install Android Web App</span>
                         </button>
 
-                        <p class="text-[10px] text-center text-stone-500">
+                        <p class="text-[12px] text-center text-stone-500">
                             Works directly in Chrome, Brave, and Samsung Internet.
                         </p>
                     </div>
                 </div>
 
                 {{-- OPTION 2: IPHONE / IOS --}}
-                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-sm flex flex-col justify-between hover:border-emerald-600/40 hover:shadow-md transition-all">
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-sm flex flex-col justify-between hover:border-emerald-600/40 hover:shadow-md transition">
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-800 border border-slate-200 flex items-center justify-center text-2xl">
                                 <x-icon name="leaf" class="w-4 h-4 inline-block" />
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
+                            <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
                                 Apple iOS
                             </span>
                         </div>
@@ -324,7 +321,7 @@
                         </div>
 
                         {{-- Status Banner --}}
-                        <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-blue-900">
+                        <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[12px] text-blue-900">
                             <strong>Distribution Status:</strong> {{ $config['ios']['status_note'] }}
                         </div>
                     </div>
@@ -343,7 +340,7 @@
                             <span>View 3-Step iPhone Setup</span>
                         </button>
 
-                        <p class="text-[10px] text-center text-stone-500">
+                        <p class="text-[12px] text-center text-stone-500">
                             Instant home screen launch via Safari Share button.
                         </p>
                     </div>
@@ -352,7 +349,7 @@
                 {{-- OPTION 3: INSTANT WEB APP (PWA) --}}
                 <div class="bg-gradient-to-b from-white to-emerald-50/40 rounded-3xl p-6 sm:p-7 border-2 border-emerald-600/40 shadow-md flex flex-col justify-between relative overflow-hidden">
                     {{-- Highlight Badge --}}
-                    <div class="absolute -top-1 -right-1 bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-[9px] font-extrabold uppercase px-3 py-1 rounded-bl-xl shadow-xs">
+                    <div class="absolute -top-1 -right-1 bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-[12px] font-extrabold uppercase px-3 py-1 rounded-bl-xl shadow-xs">
                         Recommended
                     </div>
 
@@ -361,7 +358,7 @@
                             <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center text-2xl shadow-sm">
                                 <x-icon name="bolt" class="w-4 h-4 inline-block" />
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-200 text-emerald-950 border border-emerald-300">
+                            <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-emerald-200 text-emerald-950 border border-emerald-300">
                                 Instant PWA
                             </span>
                         </div>
@@ -386,7 +383,7 @@
                         </div>
 
                         {{-- Live detection badge --}}
-                        <div id="pwa-detection-box" class="p-2.5 rounded-xl bg-emerald-100/70 border border-emerald-300 text-[11px] text-emerald-950 flex items-center gap-2">
+                        <div id="pwa-detection-box" class="p-2.5 rounded-xl bg-emerald-100/70 border border-emerald-300 text-[12px] text-emerald-950 flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
                             <span id="pwa-detection-msg">Browser supports instant web installation.</span>
                         </div>
@@ -397,12 +394,12 @@
                         <button type="button" 
                                 id="pwa-install-btn" 
                                 onclick="triggerPwaInstall()" 
-                                class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-[#00875a] hover:bg-[#065f46] text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all cursor-pointer">
+                                class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-[#00875a] hover:bg-[#065f46] text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition cursor-pointer">
                             <span id="pwa-btn-icon"><x-icon name="bolt" class="w-4 h-4 inline-block" /></span>
                             <span id="pwa-btn-text">Install NxTPerson App Now</span>
                         </button>
 
-                        <p class="text-[10px] text-center text-stone-500">
+                        <p class="text-[12px] text-center text-stone-500">
                             Fast 1-click install. No storage consumption or APK warnings.
                         </p>
                     </div>
@@ -416,9 +413,6 @@
     <section id="app-features" class="py-16 sm:py-24 bg-white">
         <div class="agri-container">
             <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-orange-100 text-orange-900 border border-orange-200 inline-block mb-3">
-                    Unified Experience
-                </span>
                 <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
                     Everything You Need, One App
                 </h2>
@@ -429,13 +423,13 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
                 @foreach($features as $feat)
-                    <div class="p-6 rounded-3xl bg-stone-50 border border-stone-200/90 hover:bg-white hover:border-emerald-600/50 hover:shadow-md transition-all group flex flex-col justify-between">
+                    <div class="p-6 rounded-3xl bg-stone-50 border border-stone-200/90 hover:bg-white hover:border-emerald-600/50 hover:shadow-md transition group flex flex-col justify-between">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="p-2.5 rounded-2xl bg-white border border-stone-200 shadow-2xs group-hover:scale-110 transition-transform flex items-center justify-center">
                                     <x-icon :name="$feat['icon']" class="w-7 h-7 text-emerald-700" />
                                 </span>
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-stone-600 border border-stone-200 capitalize">
+                                <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-white text-stone-600 border border-stone-200 capitalize">
                                     {{ $feat['tag'] }}
                                 </span>
                             </div>
@@ -460,9 +454,6 @@
     <section id="how-to-install" class="py-16 sm:py-24 bg-stone-50/70 border-y border-stone-200">
         <div class="agri-container max-w-5xl">
             <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200 inline-block mb-3">
-                    Quick Setup
-                </span>
                 <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
                     How to Get Started in 3 Simple Steps
                 </h2>
@@ -472,13 +463,13 @@
 
                 {{-- Platform Switcher Tabs --}}
                 <div class="inline-flex items-center p-1 bg-stone-200/80 rounded-2xl mt-6 max-w-md w-full justify-center">
-                    <button type="button" onclick="switchPlatformTab('android')" id="tab-btn-android" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl transition-all bg-white text-emerald-950 shadow-xs cursor-pointer">
+                    <button type="button" onclick="switchPlatformTab('android')" id="tab-btn-android" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl transition bg-white text-emerald-950 shadow-xs cursor-pointer">
                         <x-icon name="gear" class="w-4 h-4 inline-block" /> Android
                     </button>
-                    <button type="button" onclick="switchPlatformTab('ios')" id="tab-btn-ios" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl transition-all text-stone-600 hover:text-slate-900 cursor-pointer">
+                    <button type="button" onclick="switchPlatformTab('ios')" id="tab-btn-ios" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl transition text-stone-600 hover:text-slate-900 cursor-pointer">
                         <x-icon name="leaf" class="w-4 h-4 inline-block" /> iPhone (iOS)
                     </button>
-                    <button type="button" onclick="switchPlatformTab('pwa')" id="tab-btn-pwa" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl transition-all text-stone-600 hover:text-slate-900 cursor-pointer">
+                    <button type="button" onclick="switchPlatformTab('pwa')" id="tab-btn-pwa" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl transition text-stone-600 hover:text-slate-900 cursor-pointer">
                         <x-icon name="gear" class="w-4 h-4 inline-block" /> Desktop PWA
                     </button>
                 </div>
@@ -598,17 +589,14 @@
                                 {!! $qrSvg !!}
                             </div>
                             <div class="mt-2 text-center">
-                                <span class="text-[10px] font-bold text-slate-800 uppercase tracking-wider block">Scan with Phone Camera</span>
-                                <span class="text-[9px] text-slate-500">Opens Download Page Instantly</span>
+                                <span class="text-[12px] font-bold text-slate-800 uppercase tracking-wider block">Scan with Phone Camera</span>
+                                <span class="text-[12px] text-slate-500">Opens Download Page Instantly</span>
                             </div>
                         </div>
                     </div>
 
                     {{-- Text & Direct Clickable Link Fallback --}}
                     <div class="md:col-span-7 space-y-4 text-center md:text-left">
-                        <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 inline-block">
-                            Instant Mobile Sync
-                        </span>
 
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
                             Get NxTPerson on Your Phone
@@ -620,7 +608,7 @@
 
                         {{-- Direct URL Fallback Card with Copy Link --}}
                         <div class="p-3.5 rounded-2xl bg-[#071f37]/80 border border-white/15 space-y-2">
-                            <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
+                            <span class="text-[12px] uppercase font-bold text-slate-500 tracking-wider block">
                                 Direct Destination Link:
                             </span>
                             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -654,9 +642,6 @@
     <section id="faq" class="py-16 sm:py-24 bg-white">
         <div class="agri-container max-w-3xl">
             <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200 inline-block mb-3">
-                    Answers &amp; Help
-                </span>
                 <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
                     Frequently Asked Questions
                 </h2>

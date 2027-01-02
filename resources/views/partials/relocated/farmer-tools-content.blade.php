@@ -5,8 +5,8 @@
     <div class="bg-[#eaf4e8]/55 py-8 border-b border-[#d4e4d0]">
         <div class="agri-container">
             <div class="bg-white rounded-xl border border-[#d4e4d0] p-4 sm:p-5">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center">
-                    <div class="lg:col-span-5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 border-b lg:border-b-0 lg:border-r border-[#d4e4d0] pb-4 lg:pb-0 lg:pr-6">
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 xl:gap-6 items-center">
+                    <div class="xl:col-span-5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 border-b xl:border-b-0 xl:border-r border-[#d4e4d0] pb-4 xl:pb-0 xl:pr-6">
                         <div class="flex items-center gap-3">
                             <div class="h-12 w-12 rounded-xl bg-[#eaf4e8] border border-[#b6d1b0] flex items-center justify-center shrink-0 text-[#15803d]">
                                 <x-icon name="cloud-sun" class="w-6 h-6" />
@@ -18,7 +18,7 @@
                                         {{ __('messages.weather.title') }}
                                     </span>
                                     @if(config('app.demo_mode', false) && ! app()->isProduction())
-                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                                    <span class="px-1.5 py-0.5 rounded text-[12px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
                                         {{ __('messages.simulated_tag') }}
                                     </span>
                                     @endif
@@ -39,28 +39,28 @@
                     </div>
 
                     @if($weatherSummary)
-                    <div class="lg:col-span-3 grid grid-cols-3 gap-2 text-center text-xs border-b lg:border-b-0 lg:border-r border-[#d4e4d0] pb-4 lg:pb-0 lg:pr-4">
+                    <div class="xl:col-span-3 grid grid-cols-3 gap-2 text-center text-xs border-b xl:border-b-0 xl:border-r border-[#d4e4d0] pb-4 xl:pb-0 xl:pr-4">
                         <div class="bg-[#fafcf7] py-1.5 px-2 rounded-lg border border-[#d4e4d0]">
-                            <span class="text-slate-500 text-[10px] block">Humidity</span>
+                            <span class="text-slate-500 text-[12px] block">Humidity</span>
                             <span class="font-bold text-slate-800 tabular-nums">{{ $weatherSummary['humidity'] }}%</span>
                         </div>
                         <div class="bg-[#fafcf7] py-1.5 px-2 rounded-lg border border-[#d4e4d0]">
-                            <span class="text-slate-500 text-[10px] block">Wind NW</span>
+                            <span class="text-slate-500 text-[12px] block">Wind NW</span>
                             <span class="font-bold text-slate-800 tabular-nums">{{ $weatherSummary['wind_speed'] }} km/h</span>
                         </div>
                         <div class="bg-[#fafcf7] py-1.5 px-2 rounded-lg border border-[#d4e4d0]">
-                            <span class="text-slate-500 text-[10px] block">Rain Chance</span>
+                            <span class="text-slate-500 text-[12px] block">Rain Chance</span>
                             <span class="font-bold text-slate-800 tabular-nums">{{ $weatherSummary['rainfall_prob'] }}%</span>
                         </div>
                     </div>
 
-                    <div class="lg:col-span-4 flex items-center justify-between gap-3">
-                        <div class="grid grid-cols-4 gap-1.5 flex-1 text-center">
+                    <div class="xl:col-span-4 flex items-center justify-between gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 flex-1 text-center">
                             @foreach($weatherSummary['next_forecast'] as $fc)
-                                <div class="p-1.5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0]">
-                                    <span class="text-[9px] text-slate-500 block leading-tight">{{ $fc['day'] }}</span>
+                                <div class="px-0.5 py-1.5 rounded-lg bg-[#fafcf7] border border-[#d4e4d0]">
+                                    <span class="text-[12px] text-slate-500 block leading-tight">{{ $fc['day'] }}</span>
                                     <x-icon :name="$fc['icon'] ?? 'cloud-sun'" class="w-4 h-4 mx-auto my-0.5 text-amber-700" />
-                                    <span class="text-[10px] font-bold text-slate-800 block tabular-nums">{{ $fc['temp'] }}</span>
+                                    <span class="text-[12px] font-bold text-slate-800 block tabular-nums">{{ $fc['temp'] }}</span>
                                 </div>
                             @endforeach
                         </div>
@@ -80,7 +80,7 @@
         <div class="agri-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <div class="lg:col-span-4 space-y-3">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-[12px] font-bold">
                         {{ __('messages.simulated_tag') }}
                     </span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-[#14532d] tracking-tight">
@@ -135,7 +135,7 @@
                         <div class="md:col-span-7 bg-white rounded-lg border border-[#d4e4d0] p-5 space-y-3">
                             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                                 <span class="text-xs font-bold text-slate-600 uppercase tracking-wide">Diagnosis Output</span>
-                                <span id="ai-status-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#eaf4e8] text-[#14532d]">
+                                <span id="ai-status-badge" class="px-2 py-0.5 rounded text-[12px] font-bold bg-[#eaf4e8] text-[#14532d]">
                                     Sample Demonstration Match
                                 </span>
                             </div>
@@ -153,11 +153,11 @@
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                                     <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                                        <span class="text-slate-500 font-semibold block text-[10px]">Recommended Bio-Intervention</span>
+                                        <span class="text-slate-500 font-semibold block text-[12px]">Recommended Bio-Intervention</span>
                                         <span id="ai-solution" class="font-bold text-slate-900 block mt-0.5">Pheromone traps (8/acre) + Neem Azadirachtin 10,000 ppm</span>
                                     </div>
                                     <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                                        <span class="text-slate-500 font-semibold block text-[10px]">Agronomist Escalation Status</span>
+                                        <span class="text-slate-500 font-semibold block text-[12px]">Agronomist Escalation Status</span>
                                         <span id="ai-escalation" class="font-bold text-[#15803d] block mt-0.5">Triage Level 1 · Routine Monitoring</span>
                                     </div>
                                 </div>
@@ -166,7 +166,7 @@
                                     <a href="{{ route('advisory.index') }}" class="font-bold text-[#14532d] hover:text-[#15803d] hover:underline">
                                         Open Full Advisory Ticket &amp; Photo Upload
                                     </a>
-                                    <span class="text-[10px] text-slate-500 font-mono">Model: NxtAgri-Vision-v2.4 (Simulated)</span>
+                                    <span class="text-[12px] text-slate-500 font-mono">Model: NxtAgri-Vision-v2.4 (Simulated)</span>
                                 </div>
                             </div>
                         </div>
@@ -182,7 +182,6 @@
         <div class="agri-container min-w-0 max-w-full">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
                 <div class="space-y-1">
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">Market Discovery</p>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-[#14532d] tracking-tight">
                         {{ __('messages.modules.mandi_title') }}
                     </h2>
@@ -270,14 +269,13 @@
                              class="w-full h-full object-cover">
                         <div class="absolute bottom-3 left-3 right-3 bg-white/95 px-3.5 py-2 rounded-lg border border-slate-200 flex items-center justify-between text-xs">
                             <span class="font-bold text-[#14532d]">Soil Classification &amp; Moisture Sampling</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#eaf4e8] text-[#14532d]">Expert Field Visit</span>
+                            <span class="text-[12px] font-bold px-2 py-0.5 rounded bg-[#eaf4e8] text-[#14532d]">Expert Field Visit</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="lg:col-span-6 space-y-5">
                     <div class="space-y-2">
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">Diagnostic Soil Health Testing</p>
                         <h3 class="text-2xl sm:text-3xl font-extrabold text-[#14532d] tracking-tight">
                             Know Your Soil — Expert On-Site Sampling
                         </h3>
@@ -328,7 +326,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-6 space-y-5">
                     @if(config('app.demo_mode', false))
-                    <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold">
+                    <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-[12px] font-bold">
                         {{ __('messages.simulated_tag') }} · Demonstration Telemetry
                     </span>
                     @endif
@@ -350,7 +348,7 @@
                                  decoding="async"
                                  class="w-full h-full object-cover">
                         </picture>
-                        <div class="absolute bottom-2.5 left-3 bg-slate-900/85 text-white text-[10px] px-2.5 py-1 rounded font-medium">
+                        <div class="absolute bottom-2.5 left-3 bg-slate-900/85 text-white text-[12px] px-2.5 py-1 rounded font-medium">
                             Canopy Vigour &amp; Soil Moisture Monitoring
                         </div>
                     </div>
@@ -358,15 +356,15 @@
                     <div class="grid grid-cols-3 gap-3 text-center text-xs">
                         <div class="p-3 rounded-lg bg-[#eaf4e8] border border-[#b6d1b0]">
                             <span class="text-[#14532d] font-extrabold text-xl tabular-nums">78%</span>
-                            <span class="text-slate-700 block text-[11px] font-semibold mt-0.5">Zone A · High</span>
+                            <span class="text-slate-700 block text-[12px] font-semibold mt-0.5">Zone A · High</span>
                         </div>
                         <div class="p-3 rounded-lg bg-amber-50 border border-amber-200">
                             <span class="text-amber-800 font-extrabold text-xl tabular-nums">14%</span>
-                            <span class="text-slate-700 block text-[11px] font-semibold mt-0.5">Zone B · Watch</span>
+                            <span class="text-slate-700 block text-[12px] font-semibold mt-0.5">Zone B · Watch</span>
                         </div>
                         <div class="p-3 rounded-lg bg-orange-50 border border-orange-200">
                             <span class="text-orange-800 font-extrabold text-xl tabular-nums">8%</span>
-                            <span class="text-slate-700 block text-[11px] font-semibold mt-0.5">Zone C · Deficit</span>
+                            <span class="text-slate-700 block text-[12px] font-semibold mt-0.5">Zone C · Deficit</span>
                         </div>
                     </div>
                 </div>
@@ -375,13 +373,13 @@
                     <div class="p-5 sm:p-6 rounded-xl bg-white border border-[#d4e4d0] space-y-4">
                         <div class="flex items-center justify-between pb-3 border-b border-slate-100 text-xs">
                             <span class="font-bold text-slate-900">Plot #GJ-RKT-402 (Cotton 4.5 Ha)</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+                            <span class="px-2 py-0.5 rounded text-[12px] font-semibold bg-amber-50 text-amber-900 border border-amber-200">
                                 Simulated Model
                             </span>
                         </div>
 
                         <div class="space-y-1.5">
-                            <div class="flex justify-between text-[11px] font-semibold text-slate-600 tabular-nums">
+                            <div class="flex justify-between text-[12px] font-semibold text-slate-600 tabular-nums">
                                 <span>Bare Soil (0.15)</span>
                                 <span>Moderate (0.50)</span>
                                 <span>Dense Vigour (0.85)</span>
@@ -391,8 +389,8 @@
 
                         <div class="aspect-video rounded-lg bg-[#eaf4e8]/55 border border-[#b6d1b0] p-4 flex flex-col justify-between">
                             <div class="flex justify-between items-start gap-2">
-                                <span class="text-[11px] px-2 py-0.5 rounded bg-white text-[#14532d] font-bold border border-[#b6d1b0]">Zone A: NDVI 0.74</span>
-                                <span class="text-[11px] px-2 py-0.5 rounded bg-white text-amber-800 font-bold border border-amber-300">Zone B: NDVI 0.48</span>
+                                <span class="text-[12px] px-2 py-0.5 rounded bg-white text-[#14532d] font-bold border border-[#b6d1b0]">Zone A: NDVI 0.74</span>
+                                <span class="text-[12px] px-2 py-0.5 rounded bg-white text-amber-800 font-bold border border-amber-300">Zone B: NDVI 0.48</span>
                             </div>
                             <div class="text-center">
                                 <span class="text-xs font-bold text-slate-800 bg-white/95 px-3 py-1 rounded-full border border-slate-300">
@@ -400,12 +398,12 @@
                                 </span>
                             </div>
                             <div class="flex justify-between items-end gap-2">
-                                <span class="text-[11px] text-slate-700 font-semibold bg-white px-2 py-0.5 rounded border border-slate-200">Moisture Index: 62%</span>
-                                <span class="text-[11px] px-2 py-0.5 rounded bg-white text-orange-800 font-bold border border-orange-300">Zone C: NDVI 0.28</span>
+                                <span class="text-[12px] text-slate-700 font-semibold bg-white px-2 py-0.5 rounded border border-slate-200">Moisture Index: 62%</span>
+                                <span class="text-[12px] px-2 py-0.5 rounded bg-white text-orange-800 font-bold border border-orange-300">Zone C: NDVI 0.28</span>
                             </div>
                         </div>
 
-                        <p class="text-[11px] text-slate-500 italic">
+                        <p class="text-[12px] text-slate-500 italic">
                             * Explicit Demonstration Notice: Satellite spectral reflectance and zonal polygons are simulated demonstration models.
                         </p>
                     </div>
@@ -415,7 +413,6 @@
             {{-- Compact Cadastral Land Mapping Strip --}}
             <div id="satellite-land-mapping-section" class="bg-white rounded-xl border border-[#d4e4d0] p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                 <div class="lg:col-span-7 space-y-2.5">
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#2563eb]">Orbital Geospatial Intelligence · Sentinel-2</p>
                     <h3 class="text-xl sm:text-2xl font-extrabold text-[#0c365b]">Satellite Land Mapping</h3>
                     <p class="text-sm text-slate-600 leading-relaxed">
                         Demarcate cadastral parcel boundaries with 10-meter multispectral radiometry (NDVI &amp; NDWI layers) to track vegetation health and water stress.
@@ -453,7 +450,6 @@
         <div class="agri-container">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">Tailored Agronomy</p>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-[#14532d] tracking-tight mt-1">
                         8 Essential Gujarat Crops
                     </h2>

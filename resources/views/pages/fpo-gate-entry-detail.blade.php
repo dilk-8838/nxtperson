@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate font-mono">{{ $entry->entry_number }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ $entry->getStatusLabel() }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ $entry->getStatusLabel() }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -88,7 +88,7 @@
                         <div class="text-xs font-bold {{ $isCurrent ? 'text-emerald-700' : ($isCompleted ? 'text-emerald-800' : 'text-slate-500') }}">
                             {{ $stage['label'] }}
                         </div>
-                        <div class="text-[10px] mt-0.5 font-medium {{ $isCurrent ? 'text-emerald-800' : ($isCompleted ? 'text-emerald-700' : 'text-slate-600') }}">
+                        <div class="text-[12px] mt-0.5 font-medium {{ $isCurrent ? 'text-emerald-800' : ($isCompleted ? 'text-emerald-700' : 'text-slate-600') }}">
                             @if($isCurrent)
                                 ● Active Stage
                             @elseif($isCompleted)
@@ -180,19 +180,19 @@
                         </dd>
                     </div>
                     @if($entry->acceptedWeightment && $entry->acceptedWeightment->discrepancy_flag)
-                        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] flex items-center justify-between">
+                        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[12px] flex items-center justify-between">
                             <span><x-icon name="info" class="w-4 h-4 inline-block" /> Discrepancy: {{ $entry->acceptedWeightment->discrepancy_percentage }}% variance</span>
                             @if($entry->acceptedWeightment->discrepancy_resolved)
-                                <span class="px-2 py-0.5 rounded bg-emerald-900 text-emerald-900 text-[10px] font-bold">Resolved</span>
+                                <span class="px-2 py-0.5 rounded bg-emerald-900 text-emerald-900 text-[12px] font-bold">Resolved</span>
                             @else
-                                <span class="px-2 py-0.5 rounded bg-rose-900 text-rose-900 text-[10px] font-bold">Action Required</span>
+                                <span class="px-2 py-0.5 rounded bg-rose-900 text-rose-900 text-[12px] font-bold">Action Required</span>
                             @endif
                         </div>
                     @endif
                     @if($entry->initial_condition)
                         <div class="pt-2 border-t border-[#e3e5e8]">
                             <dt class="text-slate-500 mb-1">Visual Observations:</dt>
-                            <dd class="text-slate-700 italic text-[11px] bg-[#f8f9fb]/50 p-2 rounded-lg border border-[#e3e5e8]">
+                            <dd class="text-slate-700 italic text-[12px] bg-[#f8f9fb]/50 p-2 rounded-lg border border-[#e3e5e8]">
                                 "{{ $entry->initial_condition }}"
                             </dd>
                         </div>
@@ -208,10 +208,10 @@
                 <dl class="space-y-3 text-xs">
                     @if($entry->sourceProduceLot)
                         <div class="p-3 rounded-xl bg-[#f8f9fb] border border-[#e3e5e8] space-y-1">
-                            <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold block">Linked Farmer Produce Lot</span>
+                            <span class="text-[12px] uppercase tracking-wider text-slate-500 font-bold block">Linked Farmer Produce Lot</span>
                             <div class="font-mono text-emerald-700 font-bold text-sm">#{{ $entry->sourceProduceLot->lot_number }}</div>
-                            <div class="text-[11px] text-slate-700">Farmer: {{ $entry->sourceProduceLot->farmer->name ?? 'Enrolled Member' }}</div>
-                            <div class="text-[11px] text-slate-500">Total Yield: {{ number_format((float)$entry->sourceProduceLot->quantity_in_kg, 1) }} kg &bull; Avail: {{ number_format((float)$entry->sourceProduceLot->available_quantity_kg, 1) }} kg</div>
+                            <div class="text-[12px] text-slate-700">Farmer: {{ $entry->sourceProduceLot->farmer->name ?? 'Enrolled Member' }}</div>
+                            <div class="text-[12px] text-slate-500">Total Yield: {{ number_format((float)$entry->sourceProduceLot->quantity_in_kg, 1) }} kg &bull; Avail: {{ number_format((float)$entry->sourceProduceLot->available_quantity_kg, 1) }} kg</div>
                         </div>
                     @else
                         <div class="p-3 rounded-xl bg-[#f8f9fb] border border-[#e3e5e8] text-slate-500 italic">
@@ -221,26 +221,26 @@
 
                     @if($entry->purchaseOrder)
                         <div class="p-3 rounded-xl bg-[#f8f9fb] border border-[#e3e5e8] space-y-1">
-                            <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold block">Related Purchase Order</span>
+                            <span class="text-[12px] uppercase tracking-wider text-slate-500 font-bold block">Related Purchase Order</span>
                             <div class="font-mono text-sky-700 font-bold text-sm">
                                 <a href="{{ route('orders.show', $entry->purchaseOrder->id) }}" class="hover:underline">
                                     #{{ $entry->purchaseOrder->po_number }}
                                 </a>
                             </div>
-                            <div class="text-[11px] text-slate-700">Buyer: {{ $entry->purchaseOrder->buyer->name ?? 'Institutional Buyer' }}</div>
-                            <div class="text-[11px] text-slate-500">Order Qty: {{ number_format((float)$entry->purchaseOrder->quantity, 1) }} {{ $entry->purchaseOrder->unit }} &bull; Status: {{ $entry->purchaseOrder->getStatusLabel() }}</div>
+                            <div class="text-[12px] text-slate-700">Buyer: {{ $entry->purchaseOrder->buyer->name ?? 'Institutional Buyer' }}</div>
+                            <div class="text-[12px] text-slate-500">Order Qty: {{ number_format((float)$entry->purchaseOrder->quantity, 1) }} {{ $entry->purchaseOrder->unit }} &bull; Status: {{ $entry->purchaseOrder->getStatusLabel() }}</div>
                         </div>
                     @endif
 
                     @if($entry->collectiveListing)
                         <div class="p-3 rounded-xl bg-[#f8f9fb] border border-[#e3e5e8] space-y-1">
-                            <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold block">FPO Collective Bulk Pool</span>
+                            <span class="text-[12px] uppercase tracking-wider text-slate-500 font-bold block">FPO Collective Bulk Pool</span>
                             <div class="font-mono text-teal-400 font-bold text-sm">
                                 <a href="{{ route('fpo.collective.show', $entry->collectiveListing->id) }}" class="hover:underline">
                                     #{{ $entry->collectiveListing->listing_number }}
                                 </a>
                             </div>
-                            <div class="text-[11px] text-slate-500">Pool Volume: {{ number_format((float)$entry->collectiveListing->total_aggregated_quantity_kg, 1) }} kg</div>
+                            <div class="text-[12px] text-slate-500">Pool Volume: {{ number_format((float)$entry->collectiveListing->total_aggregated_quantity_kg, 1) }} kg</div>
                         </div>
                     @endif
                 </dl>
@@ -259,7 +259,7 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[10px] tracking-wider font-semibold border-b border-[#e3e5e8]">
+                    <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[12px] tracking-wider font-semibold border-b border-[#e3e5e8]">
                         <tr>
                             <th class="py-3 px-4">Item Ref</th>
                             <th class="py-3 px-4">Produce & Variety</th>
@@ -278,7 +278,7 @@
                                 <td class="py-3 px-4 text-slate-800">
                                     <div class="font-semibold">{{ $item->crop_name }}</div>
                                     @if($item->variety)
-                                        <div class="text-[10px] text-slate-500">{{ $item->variety }}</div>
+                                        <div class="text-[12px] text-slate-500">{{ $item->variety }}</div>
                                     @endif
                                 </td>
                                 <td class="py-3 px-4 font-mono text-slate-700">{{ number_format((float)$item->declared_quantity, 1) }} {{ $item->declared_unit }}</td>
@@ -293,7 +293,7 @@
                                 </td>
                                 <td class="py-3 px-4">
                                     @if($item->assigned_grade)
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
+                                        <span class="px-2 py-0.5 rounded text-[12px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
                                             {{ $item->assigned_grade }}
                                         </span>
                                     @else
@@ -301,7 +301,7 @@
                                     @endif
                                 </td>
                                 <td class="py-3 px-4">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#f8f9fb] text-slate-700 border border-[#d6d9de]">
+                                    <span class="px-2 py-0.5 rounded text-[12px] font-bold uppercase tracking-wider bg-[#f8f9fb] text-slate-700 border border-[#d6d9de]">
                                         {{ str_replace('_', ' ', $item->status) }}
                                     </span>
                                 </td>
@@ -336,7 +336,7 @@
             @if($entry->weightments->count() > 0)
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[10px] tracking-wider font-semibold border-b border-[#e3e5e8]">
+                        <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[12px] tracking-wider font-semibold border-b border-[#e3e5e8]">
                             <tr>
                                 <th class="py-2.5 px-4">Seq</th>
                                 <th class="py-2.5 px-4">Slip / Reference</th>
@@ -360,16 +360,16 @@
                                     <td class="py-3 px-4 font-mono font-bold text-sky-800">{{ number_format((float)$wm->net_weight, 1) }} {{ $wm->unit }}</td>
                                     <td class="py-3 px-4">
                                         <span class="text-slate-700">{{ $wm->weighbridge_reference }}</span>
-                                        <span class="block text-[10px] text-slate-500 capitalize">({{ str_replace('_', ' ', $wm->measurement_method) }})</span>
+                                        <span class="block text-[12px] text-slate-500 capitalize">({{ str_replace('_', ' ', $wm->measurement_method) }})</span>
                                     </td>
                                     <td class="py-3 px-4 text-slate-700">{{ $wm->operator_name }}</td>
                                     <td class="py-3 px-4">
                                         @if($wm->discrepancy_flag)
-                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-800 border border-rose-300">
+                                            <span class="px-2 py-0.5 rounded text-[12px] font-bold bg-rose-50 text-rose-800 border border-rose-300">
                                                 {{ $wm->discrepancy_percentage }}% variance
                                             </span>
                                             @if($wm->discrepancy_resolved)
-                                                <span class="block text-[10px] text-emerald-700 mt-0.5">Resolved by {{ $wm->resolver->name ?? 'Officer' }}</span>
+                                                <span class="block text-[12px] text-emerald-700 mt-0.5">Resolved by {{ $wm->resolver->name ?? 'Officer' }}</span>
                                             @endif
                                         @else
                                             <span class="text-emerald-700 font-semibold"><x-icon name="check-circle" class="w-4 h-4 inline-block" /> In tolerance</span>
@@ -377,11 +377,11 @@
                                     </td>
                                     <td class="py-3 px-4">
                                         @if($wm->is_accepted)
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
+                                            <span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
                                                 Active / Accepted
                                             </span>
                                         @else
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white text-slate-500">
+                                            <span class="px-2 py-0.5 rounded-full text-[12px] font-medium bg-white text-slate-500">
                                                 Superseded
                                             </span>
                                         @endif
@@ -410,12 +410,12 @@
                         @csrf
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Gross Weight <span class="text-rose-700">*</span></label>
+                                <label class="block text-[12px] font-semibold text-slate-700 mb-1">Gross Weight <span class="text-rose-700">*</span></label>
                                 <input aria-label="Gross Weight" type="number" step="0.01" name="gross_weight" required placeholder="e.g. 5200"
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-emerald-500">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tare (Empty Vehicle) <span class="text-rose-700">*</span></label>
+                                <label class="block text-[12px] font-semibold text-slate-700 mb-1">Tare (Empty Vehicle) <span class="text-rose-700">*</span></label>
                                 <input aria-label="Tare (Empty Vehicle)" type="number" step="0.01" name="tare_weight" required placeholder="e.g. 2600"
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-emerald-500">
                             </div>
@@ -423,7 +423,7 @@
 
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Measurement Unit <span class="text-rose-700">*</span></label>
+                                <label class="block text-[12px] font-semibold text-slate-700 mb-1">Measurement Unit <span class="text-rose-700">*</span></label>
                                 <select aria-label="Measurement Unit" name="unit" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                                     <option value="kg">Kilograms (kg)</option>
                                     <option value="quintal">Quintals (qtl)</option>
@@ -431,7 +431,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Measurement Method <span class="text-rose-700">*</span></label>
+                                <label class="block text-[12px] font-semibold text-slate-700 mb-1">Measurement Method <span class="text-rose-700">*</span></label>
                                 <select aria-label="Measurement Method" name="measurement_method" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                                     <option value="manual">Authorized Manual Entry / Scale</option>
                                     <option value="automated_weighbridge">Automated Electronic Weighbridge</option>
@@ -441,12 +441,12 @@
 
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Operator Name <span class="text-rose-700">*</span></label>
+                                <label class="block text-[12px] font-semibold text-slate-700 mb-1">Operator Name <span class="text-rose-700">*</span></label>
                                 <input aria-label="Operator Name" type="text" name="operator_name" value="{{ $user->name }}" required
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Scale / Weighbridge ID</label>
+                                <label class="block text-[12px] font-semibold text-slate-700 mb-1">Scale / Weighbridge ID</label>
                                 <input aria-label="Scale / Weighbridge ID" type="text" name="weighbridge_reference" placeholder="e.g. WB-Gondal-01"
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                             </div>
@@ -467,11 +467,11 @@
                                 <h4 class="text-xs uppercase font-bold text-rose-800 tracking-wider">
                                     <x-icon name="info" class="w-4 h-4 inline-block" /> Authorize Weight Discrepancy Override
                                 </h4>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-300">
+                                <span class="px-2 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-300">
                                     Pending Independent Approval
                                 </span>
                             </div>
-                            <p class="text-[11px] text-slate-700">
+                            <p class="text-[12px] text-slate-700">
                                 Measured weight diverges from declared volume by {{ $entry->acceptedWeightment->discrepancy_percentage }}%. Independent two-person authorization is required before testing and approval.
                             </p>
                             @if((int) $entry->acceptedWeightment->created_by === (int) auth()->id())
@@ -500,19 +500,19 @@
                             <input type="hidden" name="original_weightment_id" value="{{ $entry->acceptedWeightment->id }}">
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">New Gross Weight <span class="text-rose-700">*</span></label>
+                                    <label class="block text-[12px] font-semibold text-slate-700 mb-1">New Gross Weight <span class="text-rose-700">*</span></label>
                                     <input aria-label="New Gross Weight" type="number" step="0.01" name="gross_weight" required placeholder="e.g. 5180"
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-emerald-500">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">New Tare Weight <span class="text-rose-700">*</span></label>
+                                    <label class="block text-[12px] font-semibold text-slate-700 mb-1">New Tare Weight <span class="text-rose-700">*</span></label>
                                     <input aria-label="New Tare Weight" type="number" step="0.01" name="tare_weight" required placeholder="e.g. 2600"
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono focus:border-emerald-500">
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Unit</label>
+                                    <label class="block text-[12px] font-semibold text-slate-700 mb-1">Unit</label>
                                     <select aria-label="Unit" name="unit" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                         <option value="kg">kg</option>
                                         <option value="quintal">quintal</option>
@@ -520,7 +520,7 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Method</label>
+                                    <label class="block text-[12px] font-semibold text-slate-700 mb-1">Method</label>
                                     <select aria-label="Method" name="measurement_method" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                         <option value="automated_weighbridge">Automated Weighbridge</option>
                                         <option value="manual">Manual Entry</option>
@@ -528,7 +528,7 @@
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Reweighment Reason <span class="text-rose-700">*</span></label>
+                                <label class="block text-[12px] font-semibold text-slate-700 mb-1">Reweighment Reason <span class="text-rose-700">*</span></label>
                                 <input aria-label="Reweighment Reason" type="text" name="reweighment_reason" required placeholder="e.g. Driver requested second scale verification..."
                                     class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500">
                             </div>
@@ -573,7 +573,7 @@
                         <div class="p-4 rounded-xl bg-[#f8f9fb] border border-[#e3e5e8] space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="font-mono font-bold text-emerald-700 text-xs">{{ $sample->sample_number }}</span>
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-white text-slate-700 border border-[#d6d9de]">
+                                <span class="px-2 py-0.5 rounded text-[12px] font-bold uppercase bg-white text-slate-700 border border-[#d6d9de]">
                                     {{ $sample->status }}
                                 </span>
                             </div>
@@ -586,12 +586,12 @@
                             {{-- Test Results under this sample --}}
                             @if($sample->qualityTests->count() > 0)
                                 <div class="mt-3 pt-3 border-t border-[#e3e5e8]">
-                                    <span class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Laboratory Test Parameters</span>
+                                    <span class="text-[12px] uppercase font-bold text-slate-500 block mb-1">Laboratory Test Parameters</span>
                                     <div class="space-y-1.5">
                                         @foreach($sample->qualityTests as $test)
                                             <div class="flex items-center justify-between text-xs p-1.5 rounded bg-white border border-[#d6d9de]/40">
                                                 <span class="text-slate-800">{{ $test->parameter_name }}: <span class="font-bold text-[#0c365b]">{{ $test->measured_value }} {{ $test->unit }}</span></span>
-                                                <span class="px-2 py-0.5 rounded text-[10px] font-bold border {{ $test->getOutcomeBadgeClass() }}">
+                                                <span class="px-2 py-0.5 rounded text-[12px] font-bold border {{ $test->getOutcomeBadgeClass() }}">
                                                     {{ strtoupper($test->outcome) }}
                                                 </span>
                                             </div>
@@ -613,12 +613,12 @@
                             @csrf
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Sample Quantity <span class="text-rose-700">*</span></label>
+                                    <label class="block text-[12px] font-semibold text-slate-700 mb-1">Sample Quantity <span class="text-rose-700">*</span></label>
                                     <input aria-label="Sample Quantity" type="number" step="0.05" name="sample_quantity" value="1.0" required
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Unit</label>
+                                    <label class="block text-[12px] font-semibold text-slate-700 mb-1">Unit</label>
                                     <select aria-label="Unit" name="sample_unit" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                         <option value="kg">kg</option>
                                         <option value="gm">grams</option>
@@ -627,12 +627,12 @@
                             </div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Sampling Method <span class="text-rose-700">*</span></label>
+                                    <label class="block text-[12px] font-semibold text-slate-700 mb-1">Sampling Method <span class="text-rose-700">*</span></label>
                                     <input aria-label="Sampling Method" type="text" name="sampling_method" value="Manual Composite Sampling (IS 4333)" required
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Container Seal #</label>
+                                    <label class="block text-[12px] font-semibold text-slate-700 mb-1">Container Seal #</label>
                                     <input aria-label="Container Seal #" type="text" name="container_seal_number" placeholder="e.g. SEAL-8492"
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono">
                                 </div>
@@ -653,7 +653,7 @@
                             <form method="POST" action="{{ route('fpo.tests.store', [$entry->id, $entry->samples->last()->id]) }}" class="space-y-3">
                                 @csrf
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Quality Test Type <span class="text-rose-700">*</span></label>
+                                    <label class="block text-[12px] font-semibold text-slate-700 mb-1">Quality Test Type <span class="text-rose-700">*</span></label>
                                     <select aria-label="Quality Test Type" name="test_type" id="testTypeSelect" required class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                         <option value="moisture">Moisture Content Test</option>
                                         <option value="foreign_matter">Foreign Matter / Inert Impurities</option>
@@ -665,12 +665,12 @@
 
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Parameter Name <span class="text-rose-700">*</span></label>
+                                        <label class="block text-[12px] font-semibold text-slate-700 mb-1">Parameter Name <span class="text-rose-700">*</span></label>
                                         <input aria-label="Parameter Name" type="text" name="parameter_name" id="paramNameInput" value="Moisture Content" required
                                             class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                     </div>
                                     <div>
-                                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Measured Result <span class="text-rose-700">*</span></label>
+                                        <label class="block text-[12px] font-semibold text-slate-700 mb-1">Measured Result <span class="text-rose-700">*</span></label>
                                         <input aria-label="Measured Result" type="number" step="0.01" name="measured_value" required placeholder="e.g. 10.5"
                                             class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900 font-mono">
                                     </div>
@@ -678,15 +678,15 @@
 
                                 <div class="grid grid-cols-3 gap-2">
                                     <div>
-                                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Unit</label>
+                                        <label class="block text-[12px] font-semibold text-slate-500 mb-1">Unit</label>
                                         <input aria-label="Unit" type="text" name="unit" value="%" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-2.5 py-1.5 text-xs text-slate-900">
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Max Threshold</label>
+                                        <label class="block text-[12px] font-semibold text-slate-500 mb-1">Max Threshold</label>
                                         <input aria-label="Max Threshold" type="number" step="0.01" name="max_acceptable_value" value="12.0" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono">
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Outcome <span class="text-rose-700">*</span></label>
+                                        <label class="block text-[12px] font-semibold text-slate-500 mb-1">Outcome <span class="text-rose-700">*</span></label>
                                         <select aria-label="Outcome" name="outcome" class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-2 py-1.5 text-xs text-slate-900">
                                             <option value="pass">Pass</option>
                                             <option value="fail">Fail</option>
@@ -696,7 +696,7 @@
                                 </div>
 
                                 <div>
-                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Lab Inspector Remarks</label>
+                                    <label class="block text-[12px] font-semibold text-slate-700 mb-1">Lab Inspector Remarks</label>
                                     <input aria-label="Lab Inspector Remarks" type="text" name="notes" placeholder="e.g. Digital moisture meter calibration verified..."
                                         class="w-full bg-[#f8f9fb] border border-[#d6d9de] rounded-lg px-3 py-1.5 text-xs text-slate-900">
                                 </div>
@@ -741,20 +741,20 @@
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                         <div>
-                            <span class="text-slate-500 block text-[11px]">Approver Name:</span>
+                            <span class="text-slate-500 block text-[12px]">Approver Name:</span>
                             <span class="font-bold text-[#0c365b]">{{ $entry->latestApproval->approver_name }}</span>
-                            <span class="block text-[10px] text-slate-500">{{ $entry->latestApproval->approver_role }}</span>
+                            <span class="block text-[12px] text-slate-500">{{ $entry->latestApproval->approver_role }}</span>
                         </div>
                         <div>
-                            <span class="text-slate-500 block text-[11px]">Assigned Grade:</span>
+                            <span class="text-slate-500 block text-[12px]">Assigned Grade:</span>
                             <span class="font-bold text-emerald-800 text-sm">{{ $entry->latestApproval->assigned_grade ?? 'Grade A' }}</span>
                         </div>
                         <div>
-                            <span class="text-slate-500 block text-[11px]">Accepted Quantity:</span>
+                            <span class="text-slate-500 block text-[12px]">Accepted Quantity:</span>
                             <span class="font-mono font-bold text-emerald-700 text-sm">{{ number_format((float)$entry->latestApproval->accepted_quantity, 1) }} kg</span>
                         </div>
                         <div>
-                            <span class="text-slate-500 block text-[11px]">Rejected Quantity:</span>
+                            <span class="text-slate-500 block text-[12px]">Rejected Quantity:</span>
                             <span class="font-mono font-bold text-rose-700 text-sm">{{ number_format((float)$entry->latestApproval->rejected_quantity, 1) }} kg</span>
                         </div>
                     </div>
@@ -765,8 +765,8 @@
                         </div>
                     @endif
 
-                    <div class="p-3 rounded-lg bg-slate-50 border border-[#e3e5e8] text-[11px] font-mono text-slate-700">
-                        <div class="text-[10px] uppercase font-bold text-slate-500 mb-0.5">Authenticated Digital Signature Record:</div>
+                    <div class="p-3 rounded-lg bg-slate-50 border border-[#e3e5e8] text-[12px] font-mono text-slate-700">
+                        <div class="text-[12px] uppercase font-bold text-slate-500 mb-0.5">Authenticated Digital Signature Record:</div>
                         {{ $entry->latestApproval->signature_attestation }}
                     </div>
                 </div>
@@ -872,7 +872,7 @@
             @if($entry->inventoryPostings->count() > 0)
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[10px] tracking-wider font-semibold border-b border-[#e3e5e8]">
+                        <thead class="bg-[#f8f9fb] text-slate-500 uppercase text-[12px] tracking-wider font-semibold border-b border-[#e3e5e8]">
                             <tr>
                                 <th class="py-2.5 px-4">Posting Ref</th>
                                 <th class="py-2.5 px-4">Quantity Posted</th>
@@ -904,14 +904,14 @@
                                     <td class="py-3 px-4 text-slate-700">{{ $posting->poster->name ?? 'FPO Staff' }}</td>
                                     <td class="py-3 px-4 text-slate-500">{{ $posting->posted_at->format('d M Y, h:i A') }}</td>
                                     <td class="py-3 px-4">
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase {{ $posting->status === 'posted' ? 'bg-emerald-900 text-emerald-900 border border-emerald-300' : 'bg-white text-rose-800 border border-rose-800' }}">
+                                        <span class="px-2 py-0.5 rounded text-[12px] font-bold uppercase {{ $posting->status === 'posted' ? 'bg-emerald-900 text-emerald-900 border border-emerald-300' : 'bg-white text-rose-800 border border-rose-800' }}">
                                             {{ $posting->status }}
                                         </span>
                                     </td>
                                     <td class="py-3 px-4 text-right">
                                         @if($posting->status === 'posted')
                                             <button type="button" onclick="document.getElementById('reversalModal-{{ $posting->id }}').classList.toggle('hidden')"
-                                                class="text-[11px] text-rose-700 hover:text-rose-800 font-semibold underline">
+                                                class="text-[12px] text-rose-700 hover:text-rose-800 font-semibold underline">
                                                 Revert &rarr;
                                             </button>
 
@@ -1000,7 +1000,7 @@
                             <div>
                                 <div class="flex items-center gap-2">
                                     <span class="font-mono font-bold text-amber-700">{{ $exit->exit_number }}</span>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-white text-slate-700 border border-[#d6d9de]">
+                                    <span class="px-2 py-0.5 rounded text-[12px] font-bold uppercase bg-white text-slate-700 border border-[#d6d9de]">
                                         {{ str_replace('_', ' ', $exit->movement_type) }}
                                     </span>
                                 </div>
@@ -1017,7 +1017,7 @@
                                         </button>
                                     </form>
                                 @else
-                                    <span class="text-slate-500 text-[11px]">Exited at {{ $exit->actual_exit_at?->format('d M, h:i A') }}</span>
+                                    <span class="text-slate-500 text-[12px]">Exited at {{ $exit->actual_exit_at?->format('d M, h:i A') }}</span>
                                 @endif
                             </div>
                         </div>
@@ -1042,18 +1042,18 @@
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <span class="font-mono font-bold text-rose-700">{{ $exc->exception_number }}</span>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold border {{ $exc->getSeverityBadgeClass() }}">
+                                    <span class="px-2 py-0.5 rounded text-[12px] font-bold border {{ $exc->getSeverityBadgeClass() }}">
                                         {{ strtoupper($exc->severity) }}
                                     </span>
                                 </div>
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold border {{ $exc->getStatusBadgeClass() }}">
+                                <span class="px-2 py-0.5 rounded text-[12px] font-bold border {{ $exc->getStatusBadgeClass() }}">
                                     {{ ucfirst($exc->status) }}
                                 </span>
                             </div>
                             <div class="font-semibold text-slate-800">{{ $exc->title }}</div>
-                            <div class="text-slate-500 text-[11px]">{{ $exc->description }}</div>
+                            <div class="text-slate-500 text-[12px]">{{ $exc->description }}</div>
                             @if($exc->status === 'resolved')
-                                <div class="mt-2 pt-2 border-t border-[#e3e5e8] text-[11px] text-emerald-700">
+                                <div class="mt-2 pt-2 border-t border-[#e3e5e8] text-[12px] text-emerald-700">
                                     <strong>Resolved:</strong> {{ $exc->resolution_action }} &bull; {{ $exc->resolution_reason }}
                                 </div>
                             @endif
@@ -1076,13 +1076,13 @@
                         <div class="space-y-0.5">
                             <div class="flex items-center gap-2">
                                 <span class="font-bold text-emerald-700 capitalize">{{ str_replace('_', ' ', $log->action) }}</span>
-                                <span class="text-slate-500 font-mono text-[10px]">[{{ $log->entity_type }} #{{ $log->entity_id }}]</span>
+                                <span class="text-slate-500 font-mono text-[12px]">[{{ $log->entity_type }} #{{ $log->entity_id }}]</span>
                             </div>
-                            <p class="text-slate-700 text-[11px]">{{ $log->reason }}</p>
+                            <p class="text-slate-700 text-[12px]">{{ $log->reason }}</p>
                         </div>
-                        <div class="text-right whitespace-nowrap text-[11px] text-slate-500">
+                        <div class="text-right whitespace-nowrap text-[12px] text-slate-500">
                             <div>{{ $log->actor_name }} ({{ $log->actor_role }})</div>
-                            <div class="text-[10px] text-slate-500">{{ $log->created_at->format('d M Y, h:i:s A') }}</div>
+                            <div class="text-[12px] text-slate-500">{{ $log->created_at->format('d M Y, h:i:s A') }}</div>
                         </div>
                     </div>
                 @endforeach

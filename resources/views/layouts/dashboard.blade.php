@@ -30,9 +30,9 @@
         </button>
         <div class="flex items-center gap-2 min-w-0">
             @if($dashOrgName)
-                <span class="hidden sm:inline text-[11px] font-medium text-slate-500 truncate max-w-[180px]">{{ $dashOrgName }}</span>
+                <span class="hidden sm:inline text-[12px] font-medium text-slate-500 truncate max-w-[180px]">{{ $dashOrgName }}</span>
             @endif
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide {{ $dashBadgeClasses }} truncate">
+            <span class="px-2 py-0.5 rounded-md text-[12px] font-semibold uppercase tracking-wide {{ $dashBadgeClasses }} truncate">
                 {{ $dashRoleLabel }}
             </span>
         </div>
@@ -50,7 +50,7 @@
             <div class="min-w-0 dash-sidebar-text flex-1">
                 <div class="flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
-                    <span class="text-[10px] font-bold uppercase tracking-[0.06em] text-slate-600 truncate">{{ $dashRoleLabel }}</span>
+                    <span class="text-[12px] font-bold uppercase tracking-[0.06em] text-slate-600 truncate">{{ $dashRoleLabel }}</span>
                 </div>
                 @hasSection('sidebar-context')
                     <div class="mt-2">@yield('sidebar-context')</div>
@@ -60,7 +60,7 @@
             </div>
             <button type="button"
                     id="dash-sidebar-collapse-btn"
-                    class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-md text-slate-500 hover:text-[#0c365b] hover:bg-white hover:shadow-[0_1px_2px_rgba(0,0,0,0.05)] border border-transparent hover:border-[#e3e5e8] transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30"
+                    class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-md text-slate-500 hover:text-[#0c365b] hover:bg-white hover:shadow-[0_1px_2px_rgba(0,0,0,0.05)] border border-transparent hover:border-[#e3e5e8] transition cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30"
                     title="Collapse or expand sidebar"
                     aria-label="Collapse or expand sidebar"
                     aria-expanded="true">
@@ -82,7 +82,7 @@
 
             @foreach($sidebarGroups as $group)
                 <div class="space-y-0.5">
-                    <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-600">
+                    <p class="dash-sidebar-text px-2.5 pb-1 text-[12px] font-semibold uppercase tracking-[0.07em] text-slate-600">
                         {{ $group['heading'] }}
                     </p>
                     @foreach($group['items'] as $navItem)
@@ -97,7 +97,7 @@
                                title="{{ $navItem['label'] }}"
                                @if($isCurrent && ! \Illuminate\Support\Facades\View::hasSection('sidebar-extra')) aria-current="page" @endif
                                @class([
-                                   'group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30',
+                                   'group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30',
                                    'bg-white text-[#0c365b] font-semibold shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#e3e5e8]' => $isCurrent,
                                    'text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]' => ! $isCurrent,
                                ])>

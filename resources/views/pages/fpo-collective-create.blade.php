@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $organization->name }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">New Aggregation Pool</p>
+    <p class="text-[12px] text-slate-500 truncate">New Aggregation Pool</p>
 @endsection
 
 @section('dashboard-content')
@@ -186,7 +186,7 @@
                                 <div class="flex items-center gap-3">
                                     <input type="hidden" name="contributions[{{ $index }}][produce_lot_id]" value="{{ $lot->id }}" disabled class="lot-id-input">
                                     <div>
-                                        <label class="block text-[11px] text-slate-500 mb-0.5">Quantity to Aggregate (kg)</label>
+                                        <label class="block text-[12px] text-slate-500 mb-0.5">Quantity to Aggregate (kg)</label>
                                         <div class="flex items-center gap-1.5">
                                             <input aria-label="Quantity to Aggregate (kg)" type="number" step="0.01" min="1" max="{{ (float)$lot->available_quantity_kg }}"
                                                 name="contributions[{{ $index }}][quantity_kg]"

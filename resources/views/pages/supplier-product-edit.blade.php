@@ -4,7 +4,7 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $product->name }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ $organization->name }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ $organization->name }}</p>
 @endsection
 
 @section('dashboard-content')
@@ -79,7 +79,7 @@
                         </label>
                         <input aria-label="Unit Price before GST (₹)" type="number" step="0.01" min="0.01" name="unit_price" value="{{ old('unit_price', $product->unit_price) }}"
                                class="w-full px-4 py-3 rounded-xl border border-stone-300 text-sm focus:ring-1 focus:ring-emerald-600">
-                        <p class="text-[11px] text-stone-500 mt-1">{{ __('messages.farmer_app.price_optional_hint') }}</p>
+                        <p class="text-[12px] text-stone-500 mt-1">{{ __('messages.farmer_app.price_optional_hint') }}</p>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
@@ -125,7 +125,7 @@
                     <a href="{{ route('supplier.products.index') }}" class="px-5 py-2.5 rounded-xl border border-stone-300 text-stone-700 font-bold text-xs hover:bg-stone-100">
                         Cancel
                     </a>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-xs shadow-md transition-all">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#00875a] hover:bg-[#00704a] text-white font-bold text-xs shadow-md transition">
                         Update Product
                     </button>
                 </div>

@@ -25,12 +25,12 @@
 
 @section('sidebar-context')
     <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $organization->name }}">{{ $organization->name }}</p>
-    <p class="text-[10.5px] text-slate-500 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
+    <p class="text-[12px] text-slate-500 truncate">{{ $organization->district }}, {{ $organization->state }}</p>
 @endsection
 
 @section('sidebar-extra')
     <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
-        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-500">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[12px] font-semibold uppercase tracking-[0.07em] text-slate-500">
             {{ $isDistributor ? 'Distribution Centre' : 'Supply Centre' }}
         </p>
         @foreach($tabs as $t)
@@ -39,7 +39,7 @@
                title="{{ $t['label'] }}"
                @if($isTabActive) aria-current="page" @endif
                @class([
-                   'group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30',
+                   'group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30',
                    'bg-white text-[#0c365b] font-semibold shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#e3e5e8]' => $isTabActive,
                    'text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]' => ! $isTabActive,
                ])>
@@ -129,19 +129,19 @@
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <a href="{{ $tabRoute('orders') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-[#0c365b]/30 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
-                <span class="text-[11px] font-medium text-slate-500">Total Orders</span>
+                <span class="text-[12px] font-medium text-slate-500">Total Orders</span>
                 <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mTotal['value'] ?? 0 }}</span>
             </a>
             <a href="{{ route($routeName, ['tab' => 'orders', 'status' => 'delivered']) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-emerald-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
-                <span class="text-[11px] font-medium text-slate-500">Completed</span>
+                <span class="text-[12px] font-medium text-slate-500">Completed</span>
                 <span class="text-[14px] font-bold text-emerald-700 tabular-nums">{{ $mDone['value'] ?? 0 }}</span>
             </a>
             <a href="{{ $tabRoute('commercial') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-rose-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
-                <span class="text-[11px] font-medium text-slate-500">Open Disputes</span>
+                <span class="text-[12px] font-medium text-slate-500">Open Disputes</span>
                 <span class="text-[14px] font-bold text-rose-700 tabular-nums">{{ $mIssues['value'] ?? 0 }}</span>
             </a>
             <a href="{{ $tabRoute('team') }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-[#0c365b]/30 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
-                <span class="text-[11px] font-medium text-slate-500">Active Team</span>
+                <span class="text-[12px] font-medium text-slate-500">Active Team</span>
                 <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mTeam['value'] ?? 0 }}</span>
             </a>
         </div>
@@ -163,7 +163,7 @@
                                     @php $offset += $pct; @endphp
                                 @endforeach
                             </svg>
-                            <div class="flex flex-wrap items-center gap-4 text-[11.5px]">
+                            <div class="flex flex-wrap items-center gap-4 text-[12px]">
                                 @foreach($dist as $seg)
                                     <div class="flex items-center gap-2">
                                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ $seg['color'] }}"></span>
@@ -215,12 +215,12 @@
                                 <span class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $po->po_number }}</span>
                                 <x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($po->status))" :status="$po->status" :dot="false" />
                             </div>
-                            <p class="text-[10.5px] text-slate-500 truncate">{{ $po->item_description }} • {{ $po->updated_at?->diffForHumans() }}</p>
+                            <p class="text-[12px] text-slate-500 truncate">{{ $po->item_description }} • {{ $po->updated_at?->diffForHumans() }}</p>
                         </div>
                     @endforeach
                 </x-dashboard.activity-feed>
 
-                <div class="bg-[#f8f9fb] border border-[#e3e5e8] rounded-xl px-4 py-3 text-[11px] text-slate-500 leading-relaxed space-y-1.5">
+                <div class="bg-[#f8f9fb] border border-[#e3e5e8] rounded-xl px-4 py-3 text-[12px] text-slate-500 leading-relaxed space-y-1.5">
                     @if($isDistributor)
                         <p><strong class="text-slate-700">Architecture Note:</strong> Distributor workspace reuses existing Supplier models, routes, and permissions. Org verification shown above does not represent an NxtPerson Verified Distributor contract. Territory management, reseller tiers, and commissions require separate owner approval.</p>
                     @endif
@@ -282,11 +282,11 @@
             </x-slot:toolbar>
             @foreach($orders as $po)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold text-[#0c365b]">{{ $po->po_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] font-semibold text-[#0c365b]">{{ $po->po_number }}</td>
                     <td class="px-4 py-2.5 text-slate-700">{{ $po->item_description }}</td>
                     <td class="px-4 py-2.5 tabular-nums text-slate-600">{{ $po->quantity }} {{ $po->unit }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($po->status))" :status="$po->status" /></td>
-                    <td class="px-4 py-2.5 text-[11px] text-slate-500 whitespace-nowrap">{{ $po->updated_at?->format('d M Y') }}</td>
+                    <td class="px-4 py-2.5 text-[12px] text-slate-500 whitespace-nowrap">{{ $po->updated_at?->format('d M Y') }}</td>
                 </tr>
             @endforeach
             @if($orders->hasPages())
@@ -300,7 +300,7 @@
         <x-dashboard.data-table title="Dispatches & Shipments" :headers="['Shipment #', 'PO #', 'Destination', 'Status', 'Action']" empty-title="No dispatches yet" empty-message="Shipments dispatched for your orders will appear here.">
             @foreach($shipments as $ship)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $ship->shipment_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-[#0c365b]">{{ $ship->shipment_number }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->purchaseOrder?->po_number ?? '—' }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->warehouse?->name ?? 'Direct' }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($ship->status))" :status="$ship->status" /></td>
@@ -325,9 +325,9 @@
             </x-slot:toolbar>
             @foreach($invoices as $inv)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $inv->invoice_number ?? ('#' . $inv->id) }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-[#0c365b]">{{ $inv->invoice_number ?? ('#' . $inv->id) }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="ucfirst($inv->status ?? 'issued')" :status="$inv->status ?? 'issued'" /></td>
-                    <td class="px-4 py-2.5 text-[11px] text-slate-500 whitespace-nowrap">{{ $inv->created_at?->format('d M Y') }}</td>
+                    <td class="px-4 py-2.5 text-[12px] text-slate-500 whitespace-nowrap">{{ $inv->created_at?->format('d M Y') }}</td>
                 </tr>
             @endforeach
             @if(method_exists($invoices, 'hasPages') && $invoices->hasPages())
@@ -338,7 +338,7 @@
         <x-dashboard.data-table title="Disputes" :headers="['Dispute #', 'PO #', 'Status', 'Level']" empty-title="No disputes" empty-message="No disputes have been raised on your orders." empty-icon="shield-check">
             @foreach($disputes as $d)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] text-[#0c365b]">{{ $d->dispute_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-[#0c365b]">{{ $d->dispute_number }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $d->purchaseOrder?->po_number ?? '—' }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($d->status))" :status="$d->status" /></td>
                     <td class="px-4 py-2.5 text-slate-600 tabular-nums">Level {{ $d->current_level }}</td>
@@ -374,12 +374,12 @@
                             <form action="{{ route('supplier.members.status', $member->id) }}" method="POST" class="inline">
                                 @csrf
                                 <input type="hidden" name="status" value="{{ $member->status === 'active' ? 'inactive' : 'active' }}">
-                                <button type="submit" class="text-[11.5px] font-semibold {{ $member->status === 'active' ? 'text-rose-700' : 'text-emerald-700' }} hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 rounded">
+                                <button type="submit" class="text-[12px] font-semibold {{ $member->status === 'active' ? 'text-rose-700' : 'text-emerald-700' }} hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30 rounded">
                                     {{ $member->status === 'active' ? 'Deactivate' : 'Reactivate' }}
                                 </button>
                             </form>
                         @else
-                            <span class="text-[11px] text-slate-500">Primary contact</span>
+                            <span class="text-[12px] text-slate-500">Primary contact</span>
                         @endif
                     </td>
                 </tr>
@@ -389,39 +389,39 @@
         <section class="bg-white border border-[#e3e5e8] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.03)] p-4 sm:p-5 space-y-4">
             <div>
                 <h2 class="text-[13px] font-semibold text-[#0c365b]">Assign Team Member</h2>
-                <p class="text-[11.5px] text-slate-500 mt-0.5">All fields are required. Existing inactive memberships must be reactivated above rather than re-added.</p>
+                <p class="text-[12px] text-slate-500 mt-0.5">All fields are required. Existing inactive memberships must be reactivated above rather than re-added.</p>
             </div>
             <form action="{{ route('supplier.members.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[12px]">
                 @csrf
                 <div class="space-y-1">
-                    <label for="member-name" class="block text-[11px] font-medium text-slate-700">Full Name</label>
+                    <label for="member-name" class="block text-[12px] font-medium text-slate-700">Full Name</label>
                     <input id="member-name" type="text" name="name" value="{{ old('name') }}" placeholder="Full Name" required
                            @error('name') aria-invalid="true" aria-describedby="member-name-error" @enderror
                            class="w-full h-9 rounded-lg border {{ $errors->has('name') ? 'border-rose-500' : 'border-[#d6d9de]' }} bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     @error('name')
-                        <p id="member-name-error" class="text-[11px] text-rose-700">{{ $message }}</p>
+                        <p id="member-name-error" class="text-[12px] text-rose-700">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="space-y-1">
-                    <label for="member-email" class="block text-[11px] font-medium text-slate-700">Work Email</label>
+                    <label for="member-email" class="block text-[12px] font-medium text-slate-700">Work Email</label>
                     <input id="member-email" type="email" name="email" value="{{ old('email') }}" placeholder="name@organization.com" required
                            @error('email') aria-invalid="true" aria-describedby="member-email-error" @enderror
                            class="w-full h-9 rounded-lg border {{ $errors->has('email') ? 'border-rose-500' : 'border-[#d6d9de]' }} bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     @error('email')
-                        <p id="member-email-error" class="text-[11px] text-rose-700">{{ $message }}</p>
+                        <p id="member-email-error" class="text-[12px] text-rose-700">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="space-y-1">
-                    <label for="member-phone" class="block text-[11px] font-medium text-slate-700">Phone Number</label>
+                    <label for="member-phone" class="block text-[12px] font-medium text-slate-700">Phone Number</label>
                     <input id="member-phone" type="tel" name="phone" value="{{ old('phone') }}" placeholder="10-digit mobile number" minlength="10" maxlength="20" required
                            @error('phone') aria-invalid="true" aria-describedby="member-phone-error" @enderror
                            class="w-full h-9 rounded-lg border {{ $errors->has('phone') ? 'border-rose-500' : 'border-[#d6d9de]' }} bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
                     @error('phone')
-                        <p id="member-phone-error" class="text-[11px] text-rose-700">{{ $message }}</p>
+                        <p id="member-phone-error" class="text-[12px] text-rose-700">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="space-y-1">
-                    <label for="member-role" class="block text-[11px] font-medium text-slate-700">Organization Role</label>
+                    <label for="member-role" class="block text-[12px] font-medium text-slate-700">Organization Role</label>
                     <select id="member-role" name="role_in_org" required
                             @error('role_in_org') aria-invalid="true" aria-describedby="member-role-error" @enderror
                             class="w-full h-9 rounded-lg border {{ $errors->has('role_in_org') ? 'border-rose-500' : 'border-[#d6d9de]' }} bg-white px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
@@ -430,7 +430,7 @@
                         <option value="operations" @selected(old('role_in_org') === 'operations')>Operations</option>
                     </select>
                     @error('role_in_org')
-                        <p id="member-role-error" class="text-[11px] text-rose-700">{{ $message }}</p>
+                        <p id="member-role-error" class="text-[12px] text-rose-700">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-1">

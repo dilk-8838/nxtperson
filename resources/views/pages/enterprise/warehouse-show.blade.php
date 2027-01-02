@@ -35,7 +35,7 @@
         <label for="wh-facility-switcher" class="sr-only">Switch Authorized Facility</label>
         <select id="wh-facility-switcher"
                 onchange="if (this.value) window.location.href = this.value;"
-                class="w-full rounded-lg border border-[#d6d9de] bg-white px-2 py-1.5 text-[11.5px] font-semibold text-[#0c365b] shadow-[0_1px_1px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
+                class="w-full rounded-lg border border-[#d6d9de] bg-white px-2 py-1.5 text-[12px] font-semibold text-[#0c365b] shadow-[0_1px_1px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-[#0c365b]/30">
             @foreach($authorizedWarehouses as $whOption)
                 <option value="{{ route('enterprise.warehouses.show', ['warehouse' => $whOption->id, 'tab' => $activeTab]) }}"
                         @selected((int) $whOption->id === (int) $warehouse->id)>
@@ -45,13 +45,13 @@
         </select>
     @else
         <p class="text-[12px] font-semibold text-[#0c365b] truncate" title="{{ $warehouse->name }}">{{ $warehouse->name }}</p>
-        <p class="text-[10.5px] font-mono text-slate-500 truncate">{{ $warehouse->code }}</p>
+        <p class="text-[12px] font-mono text-slate-500 truncate">{{ $warehouse->code }}</p>
     @endif
 @endsection
 
 @section('sidebar-extra')
     <div class="space-y-0.5 pb-2 border-b border-[#e3e5e8]/80">
-        <p class="dash-sidebar-text px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-500">
+        <p class="dash-sidebar-text px-2.5 pb-1 text-[12px] font-semibold uppercase tracking-[0.07em] text-slate-500">
             Warehouse Centre
         </p>
         @foreach($warehouseTabs as $whTab)
@@ -60,7 +60,7 @@
                title="{{ $whTab['label'] }}"
                @if($isTabActive) aria-current="page" @endif
                @class([
-                   'group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30',
+                   'group relative flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[12.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30',
                    'bg-white text-[#0c365b] font-semibold shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#e3e5e8]' => $isTabActive,
                    'text-slate-600 font-medium hover:bg-white/70 hover:text-[#0c365b]' => ! $isTabActive,
                ])>
@@ -186,19 +186,19 @@
         @endphp
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <a href="{{ route('enterprise.warehouses.show', ['warehouse' => $warehouse->id, 'tab' => 'inventory', 'status' => 'available']) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-emerald-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mAvailable['calculation'] ?? '' }}">
-                <span class="text-[11px] font-medium text-slate-500">Non-Quarantined Rows</span>
+                <span class="text-[12px] font-medium text-slate-500">Non-Quarantined Rows</span>
                 <span class="text-[14px] font-bold text-emerald-700 tabular-nums">{{ $mAvailable['value'] ?? 0 }}</span>
             </a>
             <a href="{{ route('enterprise.warehouses.show', ['warehouse' => $warehouse->id, 'tab' => 'inventory']) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-amber-300 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mReservations['calculation'] ?? '' }}">
-                <span class="text-[11px] font-medium text-slate-500">Linked Reservations</span>
+                <span class="text-[12px] font-medium text-slate-500">Linked Reservations</span>
                 <span class="text-[14px] font-bold text-amber-700 tabular-nums">{{ $mReservations['value'] ?? 0 }}</span>
             </a>
             <a href="{{ route('enterprise.warehouses.show', ['warehouse' => $warehouse->id, 'tab' => 'outbound']) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-[#0c365b]/30 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30" title="{{ $mOutbound['calculation'] ?? '' }}">
-                <span class="text-[11px] font-medium text-slate-500">Outbound POs</span>
+                <span class="text-[12px] font-medium text-slate-500">Outbound POs</span>
                 <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mOutbound['value'] ?? 0 }}</span>
             </a>
             <a href="{{ route('enterprise.warehouses.show', ['warehouse' => $warehouse->id, 'tab' => 'team']) }}" class="bg-white border border-[#e3e5e8] rounded-xl px-4 py-2.5 flex items-center justify-between hover:border-[#0c365b]/30 hover:bg-[#f9fafb] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c365b]/30">
-                <span class="text-[11px] font-medium text-slate-500">Active Staff</span>
+                <span class="text-[12px] font-medium text-slate-500">Active Staff</span>
                 <span class="text-[14px] font-bold text-[#0c365b] tabular-nums">{{ $mStaff['value'] ?? 0 }}</span>
             </a>
         </div>
@@ -222,7 +222,7 @@
                                     @php $offset += $pct; @endphp
                                 @endforeach
                             </svg>
-                            <div class="flex flex-wrap items-center gap-4 text-[11.5px]">
+                            <div class="flex flex-wrap items-center gap-4 text-[12px]">
                                 @foreach($lotDist as $seg)
                                     <div class="flex items-center gap-2">
                                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ $seg['color'] }}"></span>
@@ -246,14 +246,14 @@
                         <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#f9fafb]">
                             <div class="min-w-0">
                                 <p class="text-[12px] font-semibold text-[#0c365b] truncate">Shipment {{ $ship->shipment_number }}</p>
-                                <p class="text-[11px] text-slate-500 truncate">
+                                <p class="text-[12px] text-slate-500 truncate">
                                     PO {{ $ship->purchaseOrder?->po_number ?? '—' }}
                                     @if($ship->vehicle_number) • {{ $ship->vehicle_number }} @endif
                                 </p>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($ship->status))" :status="$ship->status" />
-                                <a href="{{ route('shipments.show', $ship->id) }}" class="text-[11.5px] font-semibold text-[#0c365b] hover:underline">Open</a>
+                                <a href="{{ route('shipments.show', $ship->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">Open</a>
                             </div>
                         </div>
                     @endforeach
@@ -261,14 +261,14 @@
                         <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#f9fafb]">
                             <div class="min-w-0">
                                 <p class="text-[12px] font-semibold text-[#0c365b] truncate">GRN {{ $grn->grn_number }}</p>
-                                <p class="text-[11px] text-slate-500 truncate">
+                                <p class="text-[12px] text-slate-500 truncate">
                                     PO {{ $grn->purchaseOrder?->po_number ?? '—' }}
                                     @if($grn->shipment) • Shipment {{ $grn->shipment->shipment_number }} @endif
                                 </p>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <x-dashboard.status-badge label="Draft" status="draft" />
-                                <a href="{{ route('grns.show', $grn->id) }}" class="text-[11.5px] font-semibold text-[#0c365b] hover:underline">Review</a>
+                                <a href="{{ route('grns.show', $grn->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">Review</a>
                             </div>
                         </div>
                     @endforeach
@@ -315,17 +315,17 @@
                     empty-message="GRN postings, transfers, shrinkage, and conversions will appear here in append-only order.">
                     <x-slot:actions>
                         <a href="{{ route('enterprise.warehouses.show', ['warehouse' => $warehouse->id, 'tab' => 'inventory']) }}#ledger-section"
-                           class="text-[11px] font-semibold text-[#0c365b] hover:underline">View all</a>
+                           class="text-[12px] font-semibold text-[#0c365b] hover:underline">View all</a>
                     </x-slot:actions>
                     @foreach($dashboard['recentLedger'] as $entry)
                         <div class="px-4 py-2.5 space-y-0.5">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11.5px] font-semibold text-[#0c365b] truncate">{{ $entry->commodity_name }}</span>
-                                <span class="text-[11px] font-bold tabular-nums {{ $entry->entry_type === 'debit' ? 'text-emerald-700' : 'text-rose-700' }}">
+                                <span class="text-[12px] font-semibold text-[#0c365b] truncate">{{ $entry->commodity_name }}</span>
+                                <span class="text-[12px] font-bold tabular-nums {{ $entry->entry_type === 'debit' ? 'text-emerald-700' : 'text-rose-700' }}">
                                     {{ $entry->entry_type === 'debit' ? '+' : '-' }}{{ number_format(\App\Models\InventoryLedgerEntry::fromMicroUnits((int) $entry->quantity_micro_units), 2) }} {{ $entry->canonical_unit }}
                                 </span>
                             </div>
-                            <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-500">
+                            <div class="flex items-center justify-between gap-2 text-[12px] text-slate-500">
                                 <span class="truncate">{{ str_replace('_', ' ', $entry->account_type) }}</span>
                                 <span class="shrink-0">{{ $entry->created_at?->diffForHumans() }}</span>
                             </div>
@@ -338,7 +338,7 @@
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-[13px] font-semibold text-[#0c365b]">Facility Profile</h2>
                         <a href="{{ route('enterprise.warehouses.show', ['warehouse' => $warehouse->id, 'tab' => 'facility']) }}"
-                           class="text-[11px] font-semibold text-[#0c365b] hover:underline">Details</a>
+                           class="text-[12px] font-semibold text-[#0c365b] hover:underline">Details</a>
                     </div>
                     <dl class="space-y-2 text-[12px]">
                         <div class="flex justify-between gap-2">
@@ -361,7 +361,7 @@
                 </section>
 
                 <!-- Scope Transparency Notice -->
-                <div class="bg-[#f8f9fb] border border-[#e3e5e8] rounded-xl px-4 py-3 text-[11px] text-slate-500 leading-relaxed">
+                <div class="bg-[#f8f9fb] border border-[#e3e5e8] rounded-xl px-4 py-3 text-[12px] text-slate-500 leading-relaxed">
                     <strong class="text-slate-700">Financial Metrics Scope:</strong> Inventory valuation and financial KPIs are excluded pending owner / CA approval (<span class="font-semibold">NOT CA APPROVED</span>).
                 </div>
             </div>
@@ -403,9 +403,9 @@
                 <tr class="hover:bg-[#f6f7f9] transition-colors">
                     <td class="px-4 py-2.5 font-medium text-[#0c365b]">
                         {{ $bal->commodity_name }}
-                        <span class="block text-[10.5px] font-normal text-slate-500">Grade: {{ $bal->assigned_grade ?: 'Standard' }}</span>
+                        <span class="block text-[12px] font-normal text-slate-500">Grade: {{ $bal->assigned_grade ?: 'Standard' }}</span>
                     </td>
-                    <td class="px-4 py-2.5 font-mono text-[11px] text-slate-600">{{ $bal->produceLot?->lot_number ?? ('#' . $bal->produce_lot_id) }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-slate-600">{{ $bal->produceLot?->lot_number ?? ('#' . $bal->produce_lot_id) }}</td>
                     <td class="px-4 py-2.5 text-slate-700">{{ $bal->compartment?->code ?? '—' }} <span class="text-slate-500">{{ $bal->compartment?->name ? '• ' . $bal->compartment->name : '' }}</span></td>
                     <td class="px-4 py-2.5 font-semibold text-[#0c365b] tabular-nums">{{ number_format($bal->balanceDecimal(), 4) }} <span class="font-normal text-slate-500">{{ $bal->canonical_unit }}</span></td>
                     <td class="px-4 py-2.5">
@@ -425,7 +425,7 @@
             <section id="transfer-stock" class="bg-white border border-[#e3e5e8] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.03)] p-4 space-y-3">
                 <div>
                     <h2 class="text-[13px] font-semibold text-[#0c365b]">Transfer Stock Between Compartments</h2>
-                    <p class="text-[11px] text-slate-500">Creates balanced debit/credit entries inside the append-only inventory ledger.</p>
+                    <p class="text-[12px] text-slate-500">Creates balanced debit/credit entries inside the append-only inventory ledger.</p>
                 </div>
                 <form action="{{ route('enterprise.warehouses.transfer', $warehouse->id) }}" method="POST" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-[12px]">
                     @csrf
@@ -460,17 +460,17 @@
                 empty-message="Inventory ledger records will appear here once GRNs or stock movements are posted.">
                 @foreach($paginatedLedger as $entry)
                     <tr class="hover:bg-[#f6f7f9] transition-colors">
-                        <td class="px-4 py-2 font-mono text-[11px] text-slate-600">{{ $entry->transaction_number }}</td>
+                        <td class="px-4 py-2 font-mono text-[12px] text-slate-600">{{ $entry->transaction_number }}</td>
                         <td class="px-4 py-2">
                             <x-dashboard.status-badge :label="ucfirst($entry->entry_type)" :status="$entry->entry_type === 'debit' ? 'active' : 'danger'" :dot="false" />
                         </td>
-                        <td class="px-4 py-2 text-[11px] text-slate-600">{{ str_replace('_', ' ', $entry->account_type) }}</td>
+                        <td class="px-4 py-2 text-[12px] text-slate-600">{{ str_replace('_', ' ', $entry->account_type) }}</td>
                         <td class="px-4 py-2 font-medium text-[#0c365b]">{{ $entry->commodity_name }}</td>
                         <td class="px-4 py-2 text-slate-600">{{ $entry->compartment?->code ?? '—' }}</td>
                         <td class="px-4 py-2 font-semibold tabular-nums {{ $entry->entry_type === 'debit' ? 'text-emerald-700' : 'text-rose-700' }}">
                             {{ number_format(\App\Models\InventoryLedgerEntry::fromMicroUnits((int) $entry->quantity_micro_units), 4) }} {{ $entry->canonical_unit }}
                         </td>
-                        <td class="px-4 py-2 text-[11px] text-slate-500 whitespace-nowrap">{{ $entry->created_at?->format('d M Y, H:i') }}</td>
+                        <td class="px-4 py-2 text-[12px] text-slate-500 whitespace-nowrap">{{ $entry->created_at?->format('d M Y, H:i') }}</td>
                     </tr>
                 @endforeach
                 @if($paginatedLedger->hasPages())
@@ -511,7 +511,7 @@
             </x-slot:toolbar>
             @foreach($paginatedShipments as $ship)
                 <tr class="hover:bg-[#f6f7f9] transition-colors">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold text-[#0c365b]">{{ $ship->shipment_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] font-semibold text-[#0c365b]">{{ $ship->shipment_number }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->purchaseOrder?->po_number ?? '—' }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $ship->vehicle_number ?: '—' }} <span class="text-slate-500">{{ $ship->transporter_name ? '• ' . $ship->transporter_name : '' }}</span></td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($ship->status))" :status="$ship->status" /></td>
@@ -534,7 +534,7 @@
             empty-message="GRNs created for shipments arriving at this warehouse will appear here.">
             @foreach($paginatedGrns as $grn)
                 <tr class="hover:bg-[#f6f7f9] transition-colors">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold text-[#0c365b]">{{ $grn->grn_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] font-semibold text-[#0c365b]">{{ $grn->grn_number }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $grn->purchaseOrder?->po_number ?? '—' }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $grn->shipment?->shipment_number ?? '—' }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="ucfirst($grn->status)" :status="$grn->status" /></td>
@@ -574,14 +574,14 @@
             </x-slot:toolbar>
             @foreach($paginatedOutbound as $po)
                 <tr class="hover:bg-[#f6f7f9] transition-colors">
-                    <td class="px-4 py-2.5 font-mono text-[11.5px] font-semibold text-[#0c365b]">{{ $po->po_number }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] font-semibold text-[#0c365b]">{{ $po->po_number }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge :label="str_replace('_', ' ', ucfirst($po->status))" :status="$po->status" /></td>
                     <td class="px-4 py-2.5 text-slate-600 tabular-nums">{{ $po->shipments->count() }}</td>
                     <td class="px-4 py-2.5">
                         @if($po->shipments->isNotEmpty())
                             <a href="{{ route('shipments.show', $po->shipments->first()->id) }}" class="text-[12px] font-semibold text-[#0c365b] hover:underline">View Shipment</a>
                         @else
-                            <span class="text-[11px] text-slate-500">No shipment yet</span>
+                            <span class="text-[12px] text-slate-500">No shipment yet</span>
                         @endif
                     </td>
                 </tr>
@@ -620,7 +620,7 @@
             @foreach($quarantinedBalances as $bal)
                 <tr class="hover:bg-[#f6f7f9]">
                     <td class="px-4 py-2.5 font-medium text-[#0c365b]">{{ $bal->commodity_name }} <span class="text-slate-500">({{ $bal->assigned_grade ?: 'Std' }})</span></td>
-                    <td class="px-4 py-2.5 font-mono text-[11px] text-slate-600">{{ $bal->produceLot?->lot_number ?? ('#' . $bal->produce_lot_id) }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[12px] text-slate-600">{{ $bal->produceLot?->lot_number ?? ('#' . $bal->produce_lot_id) }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ $bal->compartment?->code ?? '—' }}</td>
                     <td class="px-4 py-2.5 font-semibold text-amber-800 tabular-nums">{{ number_format($bal->balanceDecimal(), 4) }} {{ $bal->canonical_unit }}</td>
                     <td class="px-4 py-2.5"><x-dashboard.status-badge label="Quarantined" status="quarantine" /></td>
@@ -633,7 +633,7 @@
                 @if($quarantinedBalances->isNotEmpty())
                     <section class="bg-white border border-[#e3e5e8] rounded-xl p-4 space-y-3">
                         <h2 class="text-[13px] font-semibold text-[#0c365b]">Release Stock From Quarantine</h2>
-                        <p class="text-[11px] text-slate-500">Requires an independent QA Analyst recommendation distinct from the approving manager.</p>
+                        <p class="text-[12px] text-slate-500">Requires an independent QA Analyst recommendation distinct from the approving manager.</p>
                         <form action="{{ route('enterprise.warehouses.quarantine-release', $warehouse->id) }}" method="POST" class="space-y-2.5 text-[12px]">
                             @csrf
                             <input type="hidden" name="idempotency_key" value="wh-qr-{{ \Illuminate\Support\Str::uuid() }}">
@@ -699,11 +699,11 @@
             empty-message="Unit conversion transactions will appear here once posted.">
             @foreach($recentConversions as $conv)
                 <tr class="hover:bg-[#f6f7f9]">
-                    <td class="px-4 py-2 font-mono text-[11px] text-[#0c365b]">{{ $conv->conversion_number }}</td>
+                    <td class="px-4 py-2 font-mono text-[12px] text-[#0c365b]">{{ $conv->conversion_number }}</td>
                     <td class="px-4 py-2 tabular-nums">{{ number_format(\App\Models\InventoryLedgerEntry::fromMicroUnits((int) $conv->source_quantity_micro_units), 4) }} {{ $conv->source_unit }}</td>
                     <td class="px-4 py-2 tabular-nums font-semibold">{{ number_format(\App\Models\InventoryLedgerEntry::fromMicroUnits((int) $conv->destination_quantity_micro_units), 4) }} {{ $conv->destination_unit }}</td>
-                    <td class="px-4 py-2 font-mono text-[11px] text-slate-600">{{ $conv->conversion_ratio }}</td>
-                    <td class="px-4 py-2 text-[11px] text-slate-500">{{ $conv->created_at?->format('d M Y, H:i') }}</td>
+                    <td class="px-4 py-2 font-mono text-[12px] text-slate-600">{{ $conv->conversion_ratio }}</td>
+                    <td class="px-4 py-2 text-[12px] text-slate-500">{{ $conv->created_at?->format('d M Y, H:i') }}</td>
                 </tr>
             @endforeach
         </x-dashboard.data-table>
@@ -717,19 +717,19 @@
             <h2 class="text-[13px] font-semibold text-[#0c365b] mb-3">Facility Metadata & Capacity</h2>
             <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-[12px]">
                 <div>
-                    <dt class="text-[11px] text-slate-500">Address</dt>
+                    <dt class="text-[12px] text-slate-500">Address</dt>
                     <dd class="font-medium text-slate-800 mt-0.5">{{ $warehouse->address }}, {{ $warehouse->district }}, {{ $warehouse->state }} {{ $warehouse->pincode }}</dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] text-slate-500">Total Capacity</dt>
+                    <dt class="text-[12px] text-slate-500">Total Capacity</dt>
                     <dd class="font-semibold text-[#0c365b] mt-0.5 tabular-nums">{{ $warehouse->total_capacity_kg ? number_format((float) $warehouse->total_capacity_kg, 0) . ' kg' : 'Not configured' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] text-slate-500">Owner Organization</dt>
+                    <dt class="text-[12px] text-slate-500">Owner Organization</dt>
                     <dd class="font-medium text-slate-800 mt-0.5">{{ $ownerOrgName }}</dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] text-slate-500">Operator Organization</dt>
+                    <dt class="text-[12px] text-slate-500">Operator Organization</dt>
                     <dd class="font-medium text-slate-800 mt-0.5">{{ $operatorOrgName }}</dd>
                 </div>
             </dl>
@@ -758,7 +758,7 @@
             <section id="add-compartment" class="bg-white border border-[#e3e5e8] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.03)] p-4 space-y-3">
                 <div>
                     <h2 class="text-[13px] font-semibold text-[#0c365b]">Add Compartment / Quarantine Zone</h2>
-                    <p class="text-[11px] text-slate-500">Quarantine zones automatically isolate stock from ordinary commercial availability.</p>
+                    <p class="text-[12px] text-slate-500">Quarantine zones automatically isolate stock from ordinary commercial availability.</p>
                 </div>
                 <form action="{{ route('enterprise.compartments.store', $warehouse->id) }}" method="POST" class="space-y-3 text-[12px]">
                     @csrf
@@ -833,7 +833,7 @@
                                     <input type="hidden" name="status" value="inactive">
                                     <button type="submit"
                                             onclick="return confirm('Deactivate this staff member? Their historical records remain preserved.');"
-                                            class="text-[11.5px] font-semibold text-rose-700 hover:underline cursor-pointer">
+                                            class="text-[12px] font-semibold text-rose-700 hover:underline cursor-pointer">
                                         Deactivate
                                     </button>
                                 </form>
@@ -841,13 +841,13 @@
                                 <form action="{{ route('enterprise.staff.status', [$warehouse->id, $staff->id]) }}" method="POST" class="inline">
                                     @csrf
                                     <input type="hidden" name="status" value="active">
-                                    <button type="submit" class="text-[11.5px] font-semibold text-emerald-700 hover:underline cursor-pointer">
+                                    <button type="submit" class="text-[12px] font-semibold text-emerald-700 hover:underline cursor-pointer">
                                         Reactivate
                                     </button>
                                 </form>
                             @endif
                         @else
-                            <span class="text-[11px] text-slate-500">Read-only</span>
+                            <span class="text-[12px] text-slate-500">Read-only</span>
                         @endif
                     </td>
                 </tr>
@@ -858,7 +858,7 @@
             <section class="bg-white border border-[#e3e5e8] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.03)] p-4 space-y-3">
                 <div>
                     <h2 class="text-[13px] font-semibold text-[#0c365b]">Assign Warehouse Staff</h2>
-                    <p class="text-[11px] text-slate-500">Existing inactive memberships require explicit reactivation above.</p>
+                    <p class="text-[12px] text-slate-500">Existing inactive memberships require explicit reactivation above.</p>
                 </div>
                 <form action="{{ route('enterprise.staff.store', $warehouse->id) }}" method="POST" class="flex flex-col sm:flex-row gap-3 text-[12px]">
                     @csrf

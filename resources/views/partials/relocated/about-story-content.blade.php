@@ -3,9 +3,6 @@
     <div class="agri-container">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div class="lg:col-span-7 space-y-4">
-                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">
-                    {{ __('messages.about.eyebrow_story') }}
-                </p>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-[#14532d] tracking-tight leading-tight">
                     {{ __('messages.about.hero_title') }}
                 </h2>
@@ -32,15 +29,15 @@
                 @endif
                 <dl class="grid grid-cols-3 gap-4 border-b border-[#d4e4d0] pb-5">
                     <div>
-                        <dt class="text-[11px] font-semibold text-slate-500 leading-snug">{{ __('messages.about.stat_crops_label') }}</dt>
+                        <dt class="text-[12px] font-semibold text-slate-500 leading-snug">{{ __('messages.about.stat_crops_label') }}</dt>
                         <dd class="text-2xl font-extrabold text-[#14532d] tabular-nums mt-1">{{ __('messages.about.stat_crops_num') }}</dd>
                     </div>
                     <div>
-                        <dt class="text-[11px] font-semibold text-slate-500 leading-snug">{{ __('messages.about.stat_languages_label') }}</dt>
+                        <dt class="text-[12px] font-semibold text-slate-500 leading-snug">{{ __('messages.about.stat_languages_label') }}</dt>
                         <dd class="text-2xl font-extrabold text-[#14532d] tabular-nums mt-1">{{ __('messages.about.stat_languages_num') }}</dd>
                     </div>
                     <div>
-                        <dt class="text-[11px] font-semibold text-slate-500 leading-snug">{{ __('messages.about.stat_distributor_label') }}</dt>
+                        <dt class="text-[12px] font-semibold text-slate-500 leading-snug">{{ __('messages.about.stat_distributor_label') }}</dt>
                         <dd class="text-2xl font-extrabold text-[#14532d] tabular-nums mt-1">{{ __('messages.about.stat_distributor_num') }}</dd>
                     </div>
                 </dl>
