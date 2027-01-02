@@ -48,7 +48,7 @@
                     @foreach($board as $crop)
                         <li>
                             <a href="{{ route('crops.show', $crop->slug) }}" class="group flex items-center gap-3 py-2.5">
-                                <img src="{{ $crop->imageUrl() }}" alt="" width="44" height="44" class="h-11 w-11 shrink-0 rounded-md object-cover">
+                                <img src="{{ ! $crop->image_path && is_file(public_path($small = "images/crops/small/{$crop->slug}.webp")) ? asset($small) : $crop->imageUrl() }}" alt="" width="44" height="44" class="h-11 w-11 shrink-0 rounded-md object-cover">
                                 <span class="min-w-0 flex-1">
                                     <span class="block font-bold leading-snug text-[#14281b] group-hover:text-[#15803d]">{{ $crop->localized_name }}</span>
                                     <span class="block text-sm text-[#3f5a47]">{{ $crop->mandi_yard }}</span>
@@ -128,12 +128,24 @@
             @endforeach
         </ul>
     </div>
+    <div class="agri-container mt-12 grid gap-8 border-t border-[#d4e4d0] pt-12 lg:grid-cols-[2fr_3fr] lg:gap-20">
+        <h2 class="{{ $heading }}">{{ __('agri.trust.core') }}</h2>
+        <ul class="grid grid-cols-3 gap-4 sm:gap-8">
+            <li class="col-span-3 flex items-center gap-5 sm:col-span-1 sm:block">
+                <img src="{{ asset('images/team/dilkhush-labana.jpg') }}" alt="" width="260" height="260" loading="lazy" class="aspect-square w-32 shrink-0 rounded-full object-cover sm:w-full">
+                <div class="sm:mt-3">
+                    <p class="font-extrabold leading-snug text-[#14281b]">Dilkhush Labana</p>
+                    <p class="mt-1 text-sm"><a href="https://www.linkedin.com/in/dilkhushlabana13/" target="_blank" rel="noopener noreferrer" class="{{ $link }}">{{ __('agri.trust.linkedin') }}</a></p>
+                </div>
+            </li>
+        </ul>
+    </div>
     <div class="agri-container mt-16">
         <h2 class="text-xl font-extrabold text-[#14532d]">{{ __('agri.partners') }}</h2>
         {{-- The first five in config/brand.php are the agriculture partners; the others are on the partner page. --}}
         <ul class="mt-5 flex flex-wrap items-center gap-x-12 gap-y-6 border-y border-[#d4e4d0] py-6 lg:justify-between">
             @foreach(array_slice(config('brand.partners'), 0, 5) as $partner)
-                <li><img src="{{ asset('images/partners/'.$partner['logo']) }}" alt="{{ $partner['name'] }}" loading="lazy" class="h-16 w-auto max-w-36 shrink-0 object-contain"></li>
+                <li><img src="{{ asset('images/partners/'.$partner['logo']) }}" alt="{{ $partner['name'] }}" {!! getimagesize(public_path('images/partners/'.$partner['logo']))[3] !!} loading="lazy" class="h-16 w-auto max-w-36 shrink-0 object-contain"></li>
             @endforeach
         </ul>
     </div>

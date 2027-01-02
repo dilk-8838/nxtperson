@@ -77,6 +77,8 @@ return [
         'snehal-talati' => 'સ્થાપક અને CEO',
         'rajesh-talati' => 'સહ-સલાહકાર અને ડિરેક્ટર',
         'karan-bhatt' => 'ટેક્નોલોજી પાર્ટનર અને સહ-સ્થાપક',
+        'core' => 'કોર ટીમ',
+        'linkedin' => 'LinkedIn પ્રોફાઇલ',
     ],
     'partners' => 'અમારા કૃષિ ભાગીદારો',
     'other' => [

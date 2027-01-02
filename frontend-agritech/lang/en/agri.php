@@ -77,6 +77,8 @@ return [
         'snehal-talati' => 'Founder & CEO',
         'rajesh-talati' => 'Co-Advisor & Director',
         'karan-bhatt' => 'Technology Partner & Co-Founder',
+        'core' => 'Core team',
+        'linkedin' => 'LinkedIn profile',
     ],
     'partners' => 'Our agriculture partners',
     'other' => [
