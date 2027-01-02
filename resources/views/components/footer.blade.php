@@ -4,9 +4,9 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-700/60">
             <!-- Brand & Mission (2 cols on lg) -->
             <div class="lg:col-span-2 space-y-4">
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
                     <x-logo variant="light" size="lg" />
-                    <span class="ml-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#00875a]/20 text-[#34d399] border border-[#00875a]/40">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#00875a]/20 text-[#34d399] border border-[#00875a]/40">
                         {{ __('site.footer.pill') }}
                     </span>
                 </div>
@@ -128,11 +128,11 @@
                 <a href="{{ route('policies.index') }}" class="hover:text-emerald-400 transition-colors">{{ __('site.footer.policies_title') }}</a>
             </div>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-300">
-                <a href="{{ route('policies.show', 'terms-and-conditions') }}" class="hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_terms') }}</a>
-                <a href="{{ route('policies.show', 'privacy-policy') }}" class="hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_privacy') }}</a>
-                <a href="{{ route('policies.show', 'cancellation-policy') }}" class="hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_cancellation') }}</a>
-                <a href="{{ route('policies.show', 'shipping-delivery-policy') }}" class="hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_shipping') }}</a>
-                <a href="{{ route('policies.show', 'dispute-resolution-grievance-policy') }}" class="hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_dispute') }}</a>
+                <a href="{{ route('policies.show', 'terms-and-conditions') }}" class="py-1 hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_terms') }}</a>
+                <a href="{{ route('policies.show', 'privacy-policy') }}" class="py-1 hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_privacy') }}</a>
+                <a href="{{ route('policies.show', 'cancellation-policy') }}" class="py-1 hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_cancellation') }}</a>
+                <a href="{{ route('policies.show', 'shipping-delivery-policy') }}" class="py-1 hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_shipping') }}</a>
+                <a href="{{ route('policies.show', 'dispute-resolution-grievance-policy') }}" class="py-1 hover:text-emerald-400 transition-colors">{{ __('site.footer.policy_dispute') }}</a>
                 <a href="{{ route('policies.index') }}" class="text-emerald-400 font-semibold hover:underline">{{ __('site.footer.policy_all') }}</a>
             </div>
         </div>

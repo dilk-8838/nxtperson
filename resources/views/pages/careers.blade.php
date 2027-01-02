@@ -152,17 +152,17 @@
                 </div>
                 <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-6 border-t lg:border-t-0 lg:border-l border-white/15 pt-6 lg:pt-0 lg:pl-10 text-sm">
                     <div class="space-y-1">
-                        <div class="text-[#86efac] font-extrabold">{{ __('pages.careers.step_1') }}</div>
+                        <span class="h-11 w-11 mb-2 rounded-xl bg-white/10 text-[#86efac] flex items-center justify-center"><x-icon name="file-text" class="nxi-plain w-5 h-5" /></span>
                         <div class="font-bold text-white">{{ __('pages.careers.step_1_t') }}</div>
                         <p class="text-slate-300 text-xs leading-relaxed">{{ __('pages.careers.step_1_d') }}</p>
                     </div>
                     <div class="space-y-1">
-                        <div class="text-[#86efac] font-extrabold">{{ __('pages.careers.step_2') }}</div>
+                        <span class="h-11 w-11 mb-2 rounded-xl bg-white/10 text-[#86efac] flex items-center justify-center"><x-icon name="search" class="nxi-plain w-5 h-5" /></span>
                         <div class="font-bold text-white">{{ __('pages.careers.step_2_t') }}</div>
                         <p class="text-slate-300 text-xs leading-relaxed">{{ __('pages.careers.step_2_d') }}</p>
                     </div>
                     <div class="space-y-1">
-                        <div class="text-[#86efac] font-extrabold">{{ __('pages.careers.step_3') }}</div>
+                        <span class="h-11 w-11 mb-2 rounded-xl bg-white/10 text-[#86efac] flex items-center justify-center"><x-icon name="message" class="nxi-plain w-5 h-5" /></span>
                         <div class="font-bold text-white">{{ __('pages.careers.step_3_t') }}</div>
                         <p class="text-slate-300 text-xs leading-relaxed">{{ __('pages.careers.step_3_d') }}</p>
                     </div>

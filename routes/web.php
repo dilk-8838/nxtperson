@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\DistributorLookupApiController;
+use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommercialPaymentController;
 use App\Http\Controllers\DemoAuthController;
@@ -289,6 +290,7 @@ Route::post('/careers/enquiry', [CorporateEnquiryController::class, 'storeCareer
     ->middleware('throttle:20,1,careers-enquiry')
     ->name('careers.enquiry');
 
+Route::post('/assistant', [AssistantController::class, 'reply'])->middleware('throttle:20,1,assistant')->name('assistant.reply');
 Route::get('/contact', function () {
     return view('pages.contact');
 })->name('contact.index');

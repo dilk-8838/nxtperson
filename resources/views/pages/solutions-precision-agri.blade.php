@@ -94,7 +94,7 @@
                                 <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-bold text-[10px]">Planned Hardware</span>
                             </div>
                         </div>
-                        <p class="text-[11px] text-stone-500 italic text-center pt-2">
+                        <p class="text-[11px] text-stone-600 italic text-center pt-2">
                             * Note: The live demonstration presents simulated satellite telemetry and seeded micro-weather; physical on-ground sensor installations are planned for 2026-27 pilots.
                         </p>
                     </div>

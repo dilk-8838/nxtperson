@@ -291,7 +291,7 @@
                 <div class="pt-2">
                     <form action="{{ route('admin.produce.reject', $lot->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to reject this produce lot?');" class="flex items-center gap-2">
                         @csrf
-                        <input aria-label="Rejection reason..." type="text" name="rejection_reason" placeholder="Rejection reason..." required class="flex-1 bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900">
+                        <input aria-label="Rejection reason..." type="text" name="rejection_reason" placeholder="Rejection reason..." required class="flex-1 min-w-0 bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900">
                         <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-colors shrink-0">
                             Reject Lot
                         </button>

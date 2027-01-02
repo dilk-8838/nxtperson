@@ -34,7 +34,7 @@
                 <div class="w-14 h-14 rounded-xl bg-[#0c365b] text-white flex items-center justify-center text-lg font-bold shrink-0">
                     {{ strtoupper(substr($user->name, 0, 2)) }}
                 </div>
-                <div>
+                <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <h1 class="text-lg sm:text-xl font-bold text-[#0c365b] tracking-tight">
                             {{ $user->name }}
@@ -64,7 +64,7 @@
                             </span>
                         @endif
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-500">
+                    <p class="text-xs sm:text-sm text-slate-500 break-words">
                         {{ $user->email }} • {{ $user->phone }} • {{ $user->district ?? 'Gujarat' }}, {{ $user->state ?? 'Gujarat' }}
                     </p>
                 </div>
@@ -175,7 +175,7 @@
 
                     <!-- Core User Credentials -->
                     <div>
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">1. Personal & Contact Details</h3>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">Personal & Contact Details</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="name" class="block text-xs font-bold text-slate-700 uppercase mb-1">Full Legal Name</label>
@@ -221,7 +221,7 @@
                     <!-- Role-Specific Fields -->
                     @if($user->isFarmer())
                         <div class="pt-4 border-t border-slate-100">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">2. Farm Holding & Cultivation Specifications</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">Farm Holding & Cultivation Specifications</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label for="farm_name" class="block text-xs font-bold text-slate-700 uppercase mb-1">Farm / Holding Name</label>
@@ -274,7 +274,7 @@
                         </div>
                     @elseif($user->isSupplier())
                         <div class="pt-4 border-t border-slate-100">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">2. Supplier Enterprise & Licensing</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">Supplier Enterprise & Licensing</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label for="business_name" class="block text-xs font-bold text-slate-700 uppercase mb-1">Enterprise Name</label>
@@ -308,7 +308,7 @@
                         </div>
                     @elseif($user->isBuyer())
                         <div class="pt-4 border-t border-slate-100">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">2. Buyer Procurement Enterprise Details</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">Buyer Procurement Enterprise Details</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label for="company_name" class="block text-xs font-bold text-slate-700 uppercase mb-1">Company / Firm Name</label>
@@ -342,7 +342,7 @@
                         </div>
                     @elseif($user->isFpo())
                         <div class="pt-4 border-t border-slate-100">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">2. FPO / Cooperative Legal Registration</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">FPO / Cooperative Legal Registration</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label for="fpo_name" class="block text-xs font-bold text-slate-700 uppercase mb-1">FPO Full Legal Name</label>

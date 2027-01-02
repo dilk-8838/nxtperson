@@ -25,7 +25,7 @@
     </x-dashboard.page-header>
 
         <!-- Metric Badges -->
-        <div class="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
                 <div class="text-[11px] font-semibold text-stone-500 uppercase tracking-wide">Total Dispatched</div>
                 <div class="text-2xl font-extrabold text-stone-900 mt-1">{{ $notifications->total() }}</div>

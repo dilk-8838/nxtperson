@@ -12,12 +12,12 @@
         title="Request for Quotations (RFQs)"
         context="Track issued procurement tenders, inspect seller quotations, and compare offers"
         :breadcrumbs="[
-            ['label' => 'Buyer Dashboard', 'url' => route('buyer.dashboard')],
+            ['label' => 'Dashboard', 'url' => auth()->user()->authorizedDashboardUrl()],
             ['label' => 'RFQs'],
         ]">
         <x-slot:actions>
-            <a href="{{ route('buyer.dashboard') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
-                Buyer Dashboard
+            <a href="{{ auth()->user()->authorizedDashboardUrl() }}" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#d6d9de] bg-white hover:bg-[#f6f7f9] text-[12px] font-semibold text-slate-700">
+                Dashboard
             </a>
             <a href="{{ route('rfqs.create') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#0c365b] hover:bg-[#092946] text-[12px] font-semibold text-white">
                 + Issue New RFQ

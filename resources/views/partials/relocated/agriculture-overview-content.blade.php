@@ -146,13 +146,13 @@
             <!-- Phase 1 -->
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs">
                 <div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-100">
-                    <span class="text-xs font-black uppercase tracking-wider text-[#007a51]">Phase 1: Registration & Assessment</span>
+                    <span class="text-xs font-black uppercase tracking-wider text-[#007a51]">Registration & Assessment</span>
                     <span class="text-xs text-slate-500">Pre-Sowing & Baseline</span>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="font-bold text-slate-900 text-sm">Stage 1: Farmer Registration</span>
+                            <span class="font-bold text-slate-900 text-sm inline-flex items-center gap-2.5 min-w-0"><span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="users" class="w-5 h-5" /></span>Farmer Registration</span>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Available</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
@@ -162,7 +162,7 @@
 
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="font-bold text-slate-900 text-sm">Stage 2: Farm Assessment</span>
+                            <span class="font-bold text-slate-900 text-sm inline-flex items-center gap-2.5 min-w-0"><span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="map-pin" class="w-5 h-5" /></span>Farm Assessment</span>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800">Weather &amp; Advisory</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
@@ -175,13 +175,13 @@
             <!-- Phase 2 -->
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs">
                 <div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-100">
-                    <span class="text-xs font-black uppercase tracking-wider text-[#0c365b]">Phase 2: Precision Farming & Digital Services</span>
+                    <span class="text-xs font-black uppercase tracking-wider text-[#0c365b]">Precision Farming & Digital Services</span>
                     <span class="text-xs text-slate-500">Growing Season Management</span>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="font-bold text-slate-900 text-sm">Stage 3: Precision Agriculture</span>
+                            <span class="font-bold text-slate-900 text-sm inline-flex items-center gap-2.5 min-w-0"><span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="cloud-sun" class="w-5 h-5" /></span>Precision Agriculture</span>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Available</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
@@ -191,7 +191,7 @@
 
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="font-bold text-slate-900 text-sm">Stage 4: Digital Advisory</span>
+                            <span class="font-bold text-slate-900 text-sm inline-flex items-center gap-2.5 min-w-0"><span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="microscope" class="w-5 h-5" /></span>Digital Advisory</span>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Available</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
@@ -204,14 +204,14 @@
             <!-- Phase 3 -->
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs">
                 <div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-100">
-                    <span class="text-xs font-black uppercase tracking-wider text-purple-700">Phase 3: Market & Finance Access</span>
+                    <span class="text-xs font-black uppercase tracking-wider text-purple-700">Market & Finance Access</span>
                     <span class="text-xs text-slate-500">Harvest, Sourcing & Trade</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-bold text-slate-900 text-xs">Stage 5: Quality Assessment</span>
-                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">Phased Rollout</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="font-bold text-slate-900 text-xs inline-flex items-center gap-2.5 min-w-0"><span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="camera" class="w-5 h-5" /></span>Quality Assessment</span>
+                            <span class="text-[10px] whitespace-nowrap font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">Phased Rollout</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Farm-gate optical produce inspection and QR grade certificate issuance.
@@ -219,9 +219,9 @@
                     </div>
 
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-bold text-slate-900 text-xs">Stage 6: Marketplace Access</span>
-                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Inputs Available</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="font-bold text-slate-900 text-xs inline-flex items-center gap-2.5 min-w-0"><span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="shopping-cart" class="w-5 h-5" /></span>Marketplace Access</span>
+                            <span class="text-[10px] whitespace-nowrap font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Inputs Available</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Input discovery is available today; expanded produce listing and FPO bulk trade continue rolling out in phases.
@@ -229,9 +229,9 @@
                     </div>
 
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-bold text-slate-900 text-xs">Stage 7: Logistics & Finance</span>
-                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Phased Rollout</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="font-bold text-slate-900 text-xs inline-flex items-center gap-2.5 min-w-0"><span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="truck" class="w-5 h-5" /></span>Logistics & Finance</span>
+                            <span class="text-[10px] whitespace-nowrap font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Phased Rollout</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Cold storage booking, freight dispatch, and digital trade escrow settlement.
@@ -239,9 +239,9 @@
                     </div>
 
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-bold text-slate-900 text-xs">Stage 8: Institutional Offtake</span>
-                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Phased Rollout</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="font-bold text-slate-900 text-xs inline-flex items-center gap-2.5 min-w-0"><span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="building" class="w-5 h-5" /></span>Institutional Offtake</span>
+                            <span class="text-[10px] whitespace-nowrap font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Phased Rollout</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Direct buyer contracts for food processors, spinning mills, and export corridors.

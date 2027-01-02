@@ -49,14 +49,16 @@
                     <h2 class="text-[14px] font-semibold text-[#0c365b]">Your Buyer Organizations ({{ $buyerOrgs->count() }})</h2>
                     <p class="text-[11.5px] text-slate-500 mt-0.5">Corporate procurement entities linked to your account.</p>
                 </div>
+                @if(auth()->user()->hasRole('buyer'))
                 <a href="{{ route('buyer.dashboard') }}" class="text-[11.5px] font-semibold text-[#0c365b] hover:underline whitespace-nowrap shrink-0">Open Buyer Dashboard</a>
+                @endif
             </div>
 
             <div class="space-y-2.5">
                 @forelse($buyerOrgs as $org)
                     <article class="p-3.5 rounded-lg bg-[#f8f9fb] border border-[#e3e5e8] flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <a href="{{ route('buyer.dashboard', ['org' => $org->id]) }}" class="font-semibold text-[13px] text-[#0c365b] hover:underline truncate block">
+                            <a @if(auth()->user()->hasRole('buyer')) href="{{ route('buyer.dashboard', ['org' => $org->id]) }}" @endif class="font-semibold text-[13px] text-[#0c365b] hover:underline truncate block">
                                 {{ $org->name }}
                             </a>
                             <p class="text-[11px] text-slate-500 mt-0.5">

@@ -98,8 +98,8 @@
                 @endforeach
             </nav>
 
-            <!-- Region 3: Right-Side Action Controls (never shrinks, never overlaps nav) -->
-            <div class="flex items-center gap-2 shrink-0">
+            <!-- Region 3: Right-Side Action Controls (a long button label shortens on small phones, never overlaps nav) -->
+            <div class="flex items-center gap-1 sm:gap-2 min-w-0 sm:shrink-0">
                 <!-- Multi-Role Notification Bell & Dropdown Menu -->
                 <div class="relative hidden sm:inline-block" id="notification-dropdown-container">
                     <button type="button" 
@@ -233,7 +233,7 @@
                 @if(!request()->routeIs('home') || $authUser)
                 <a href="{{ $ctaRoute }}" 
                    id="header-primary-cta" 
-                   class="inline-flex items-center justify-center min-w-0 gap-1 sm:gap-1.5 h-9 px-2 sm:px-2.5 sm:px-3.5 text-xs font-bold rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white shadow-xs hover:shadow-md transition-all whitespace-nowrap shrink-0 group">
+                   class="inline-flex items-center justify-center min-w-0 gap-1 sm:gap-1.5 h-9 px-2 sm:px-2.5 sm:px-3.5 text-xs font-bold rounded-full bg-[#0c365b] hover:bg-[#071f37] text-white shadow-xs hover:shadow-md transition-all whitespace-nowrap sm:shrink-0 group">
                     <x-icon :name="$ctaIcon" class="w-3.5 h-3.5 shrink-0" />
                     <span class="truncate">{{ $ctaLabel }}</span>
                     <span aria-hidden="true" class="hidden sm:inline group-hover:translate-x-0.5 transition-transform">→</span>

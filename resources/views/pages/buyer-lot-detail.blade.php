@@ -219,7 +219,7 @@
                                     Express Trade Interest / Inquiry
                                 </label>
                                 <div class="flex gap-2">
-                                    <input type="text" name="notes" id="interest_notes" placeholder="Ask question or state procurement intent..." class="flex-1 bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                                    <input type="text" name="notes" id="interest_notes" placeholder="Ask question or state procurement intent..." class="flex-1 min-w-0 bg-stone-50 border border-stone-300 rounded-xl py-2 px-3 text-xs text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white">
                                     <button type="submit" class="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-xl text-xs transition-colors whitespace-nowrap shadow-xs cursor-pointer">
                                         Send Inquiry
                                     </button>

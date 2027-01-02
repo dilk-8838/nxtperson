@@ -62,7 +62,7 @@
                 {{-- Step 1: Crop & Variety --}}
                 <fieldset class="p-6 space-y-4">
                     <legend class="text-base font-extrabold text-[#0c365b] flex items-center gap-2.5">
-                        <span class="h-6 w-6 rounded-full bg-[#14532d] text-white inline-flex items-center justify-center text-xs tabular-nums">1</span>
+                        <span class="h-8 w-8 rounded-full bg-[#14532d] text-white inline-flex items-center justify-center shrink-0"><x-icon name="crop" class="nxi-plain w-4 h-4" /></span>
                         <span>Crop &amp; Variety Details</span>
                     </legend>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -89,7 +89,7 @@
                 {{-- Step 2: Quantity, Pricing & Harvest --}}
                 <fieldset class="p-6 space-y-4">
                     <legend class="text-base font-extrabold text-[#0c365b] flex items-center gap-2.5">
-                        <span class="h-6 w-6 rounded-full bg-[#14532d] text-white inline-flex items-center justify-center text-xs tabular-nums">2</span>
+                        <span class="h-8 w-8 rounded-full bg-[#14532d] text-white inline-flex items-center justify-center shrink-0"><x-icon name="scale" class="nxi-plain w-4 h-4" /></span>
                         <span>Quantity, Pricing &amp; Harvest Date</span>
                     </legend>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -131,7 +131,7 @@
                 {{-- Step 3: Gujarat Location --}}
                 <fieldset class="p-6 space-y-4">
                     <legend class="text-base font-extrabold text-[#0c365b] flex items-center gap-2.5">
-                        <span class="h-6 w-6 rounded-full bg-[#14532d] text-white inline-flex items-center justify-center text-xs tabular-nums">3</span>
+                        <span class="h-8 w-8 rounded-full bg-[#14532d] text-white inline-flex items-center justify-center shrink-0"><x-icon name="map-pin" class="nxi-plain w-4 h-4" /></span>
                         <span>Produce Location</span>
                     </legend>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -158,7 +158,7 @@
                 {{-- Step 4: Accessible Multi-Photo Upload --}}
                 <fieldset class="p-6 space-y-3">
                     <legend class="text-base font-extrabold text-[#0c365b] flex items-center gap-2.5">
-                        <span class="h-6 w-6 rounded-full bg-[#14532d] text-white inline-flex items-center justify-center text-xs tabular-nums">4</span>
+                        <span class="h-8 w-8 rounded-full bg-[#14532d] text-white inline-flex items-center justify-center shrink-0"><x-icon name="camera" class="nxi-plain w-4 h-4" /></span>
                         <span>Upload Produce Photographs (1 to 5 Images) <span class="text-rose-700">*</span></span>
                     </legend>
                     <p class="text-xs text-slate-600">Natural lighting photos (top, side, cross-section). Max 10 MB per file (JPG, PNG, WEBP).</p>
@@ -176,7 +176,7 @@
                 {{-- Step 5: Notes & Submit --}}
                 <fieldset class="p-6 space-y-5 bg-[#fafcf7]/60">
                     <legend class="text-base font-extrabold text-[#0c365b] flex items-center gap-2.5">
-                        <span class="h-6 w-6 rounded-full bg-[#14532d] text-white inline-flex items-center justify-center text-xs tabular-nums">5</span>
+                        <span class="h-8 w-8 rounded-full bg-[#14532d] text-white inline-flex items-center justify-center shrink-0"><x-icon name="file-text" class="nxi-plain w-4 h-4" /></span>
                         <span>Harvest Notes &amp; Submission</span>
                     </legend>
                     <div>

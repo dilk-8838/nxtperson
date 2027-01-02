@@ -128,14 +128,14 @@
                 @else
                     <div class="space-y-3">
                         @foreach($rfq->quotations as $quote)
-                            <div class="p-4 rounded-2xl border border-stone-200 text-xs flex items-center justify-between hover:bg-stone-50 transition-colors">
+                            <div class="p-4 rounded-2xl border border-stone-200 text-xs flex flex-wrap items-center justify-between gap-3 hover:bg-stone-50 transition-colors">
                                 <div>
                                     <div class="font-bold text-[#0c365b]">{{ $quote->getSellerDisplayName() }}</div>
                                     <div class="text-[11px] text-stone-500 font-mono">
                                         Quote #{{ $quote->quotation_number }} • Valid until {{ $quote->valid_until->format('M d, Y') }}
                                     </div>
                                 </div>
-                                <div class="text-right flex items-center gap-4">
+                                <div class="text-right flex flex-wrap items-center gap-x-4 gap-y-1">
                                     <div>
                                         <div class="font-black text-stone-900 text-sm">
                                             ₹{{ number_format((float)$quote->total_amount, 2) }}

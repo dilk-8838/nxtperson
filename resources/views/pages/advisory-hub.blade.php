@@ -69,7 +69,7 @@
                     {{-- STEP 01: TARGET CROP --}}
                     <fieldset class="p-6 sm:p-7 space-y-4">
                         <div class="flex items-start gap-3">
-                            <span class="h-7 w-7 rounded-full bg-[#14532d] text-white text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">01</span>
+                            <span class="h-9 w-9 rounded-full bg-[#14532d] text-white flex items-center justify-center shrink-0"><x-icon name="crop" class="nxi-plain w-4 h-4" /></span>
                             <div>
                                 <legend class="text-base font-extrabold text-[#0c365b]">Select Target Gujarat Crop <span class="text-rose-700">*</span></legend>
                                 <p class="text-xs text-slate-500 mt-0.5">Choose the crop showing symptoms.</p>
@@ -92,7 +92,7 @@
                     {{-- STEP 02: SYMPTOM PATTERN & DESCRIPTION --}}
                     <fieldset class="p-6 sm:p-7 space-y-4">
                         <div class="flex items-start gap-3">
-                            <span class="h-7 w-7 rounded-full bg-[#14532d] text-white text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">02</span>
+                            <span class="h-9 w-9 rounded-full bg-[#14532d] text-white flex items-center justify-center shrink-0"><x-icon name="microscope" class="nxi-plain w-4 h-4" /></span>
                             <div>
                                 <legend class="text-base font-extrabold text-[#0c365b]">Describe Observed Symptoms <span class="text-rose-700">*</span></legend>
                                 <p class="text-xs text-slate-500 mt-0.5">Pick an optional symptom pattern, then describe what you see in the field.</p>
@@ -130,7 +130,7 @@
                     {{-- STEP 03: KEYBOARD-ACCESSIBLE FIELD PHOTO UPLOAD --}}
                     <fieldset class="p-6 sm:p-7 space-y-4">
                         <div class="flex items-start gap-3">
-                            <span class="h-7 w-7 rounded-full bg-[#14532d] text-white text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">03</span>
+                            <span class="h-9 w-9 rounded-full bg-[#14532d] text-white flex items-center justify-center shrink-0"><x-icon name="camera" class="nxi-plain w-4 h-4" /></span>
                             <div>
                                 <legend class="text-base font-extrabold text-[#0c365b]">Field Photo Evidence (Optional)</legend>
                                 <p class="text-xs text-slate-500 mt-0.5">JPEG, PNG, or WEBP up to 10 MB. Daylight close-ups work best.</p>
@@ -157,7 +157,7 @@
                     {{-- STEP 04: CONTACT & SUBMIT --}}
                     <fieldset class="p-6 sm:p-7 space-y-5 bg-[#fafcf7]/60">
                         <div class="flex items-start gap-3">
-                            <span class="h-7 w-7 rounded-full bg-[#14532d] text-white text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">04</span>
+                            <span class="h-9 w-9 rounded-full bg-[#14532d] text-white flex items-center justify-center shrink-0"><x-icon name="users" class="nxi-plain w-4 h-4" /></span>
                             <div>
                                 <legend class="text-base font-extrabold text-[#0c365b]">Farmer Details &amp; Submit</legend>
                                 <p class="text-xs text-slate-500 mt-0.5">Optional contact details for ticket tracking and follow-up.</p>

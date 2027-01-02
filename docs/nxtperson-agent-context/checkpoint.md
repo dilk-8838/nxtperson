@@ -1,4 +1,15 @@
-# Current checkpoint: 1 January 2027 (`K38-ADMIN`: main admin, technical admin, crops and prices)
+# Current checkpoint: 2 January 2027 (`K38-CHAT`: chat assistant, no more numbered lists, screen-width fixes)
+**After pulling: `npm run build` and `php artisan config:clear`. No migration. Full suite: `700/700` PHPUnit. Production: `NO-GO`.**
+
+- **Chat assistant (client request):** `<x-chat-assistant>` on every page except the admin portal, in English, Hindi and Gujarati. `App\Services\ChatAssistant` gives ready answers from `lang/{locale}/assistant.php`; with `AI_CHAT_URL`, `AI_CHAT_KEY` and `AI_CHAT_MODEL` set, an AI service writes them instead. It sees only the conversation and the public answers, never accounts or orders. Nothing is stored on the server. `AI_CHAT_DAILY_LIMIT` caps the bill. When the AI fails, the ready answers continue.
+- **Numbering removed (client request):** "01 / 02 / 03", "Step 1", "Stage 1" and "Vertical 01" labels on the public pages became icons. Do not add numbered labels again.
+- **Screen widths:** every public page and every logged-in page was measured in Chromium, Firefox and WebKit. Fixed: header buttons on small phones, the footer label, long dropdown text in Safari, the profile email, order totals, quotation rows, product and notification cards.
+- **Dead links:** "Buyer Dashboard" links are shown only to buyers; others get their own dashboard.
+- **Open:** the client chooses the AI service and supplies its key; the privacy policy must mention it; a native speaker should check the Hindi and Gujarati answers.
+
+---
+
+# Earlier on 1 January 2027 (`K38-ADMIN`: main admin, technical admin, crops and prices)
 **After pulling: `php artisan migrate`, `npm run build`, `php artisan config:clear`, then once `php artisan admin:setup`.**
 
 - **Two admin levels (owner decision):** Snehal Talati is the main admin and runs the website; Dilkhush Labana is the technical admin, for repairs. `admin:setup` creates both and prints one-time links where they choose their own passwords. Only the main admin adds or removes administrators, on `/admin/administrators`.

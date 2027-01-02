@@ -100,6 +100,11 @@ body {
         max-width: 100%;
         height: auto;
     }
+
+    /* Safari lets a long selected option spill out and widen the page */
+    select {
+        contain: paint;
+    }
 }
 
 /* Glassmorphism subtle surface */

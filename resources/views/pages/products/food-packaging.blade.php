@@ -70,7 +70,7 @@
                     <div class="lg:col-span-8 p-6 sm:p-8 space-y-5">
                         <div class="flex items-center justify-between pb-3 border-b border-[#efe4d2] flex-wrap gap-2">
                             <div>
-                                <h2 class="text-2xl font-extrabold text-[#292524]">1. Bagasse Products</h2>
+                                <h2 class="text-2xl font-extrabold text-[#292524]">Bagasse Products</h2>
                                 <p class="text-xs text-[#5c534a]">Sugarcane-fibre tableware formats for takeaway and commercial meal service</p>
                             </div>
                             <span class="px-3 py-1 rounded-full bg-[#efe4d2] text-[#292524] border border-[#d4bc99] font-bold text-xs">Sugarcane Fibre</span>
@@ -110,7 +110,7 @@
                     <div class="lg:col-span-8 p-6 sm:p-8 space-y-5">
                         <div class="flex items-center justify-between pb-3 border-b border-[#efe4d2] flex-wrap gap-2">
                             <div>
-                                <h2 class="text-2xl font-extrabold text-[#292524]">2. Paper Products</h2>
+                                <h2 class="text-2xl font-extrabold text-[#292524]">Paper Products</h2>
                                 <p class="text-xs text-[#5c534a]">Takeaway cups, wrapping sheets, bowls, and table napkins</p>
                             </div>
                             <span class="px-3 py-1 rounded-full bg-[#efe4d2] text-[#292524] border border-[#d4bc99] font-bold text-xs">Paper Range</span>
@@ -154,7 +154,7 @@
                     <div class="lg:col-span-8 p-6 sm:p-8 space-y-5">
                         <div class="flex items-center justify-between pb-3 border-b border-[#efe4d2] flex-wrap gap-2">
                             <div>
-                                <h2 class="text-2xl font-extrabold text-[#292524]">3. Aluminium Foil Products</h2>
+                                <h2 class="text-2xl font-extrabold text-[#292524]">Aluminium Foil Products</h2>
                                 <p class="text-xs text-[#5c534a]">Containers, rolls, and laminated plates suited for catering delivery</p>
                             </div>
                             <span class="px-3 py-1 rounded-full bg-[#efe4d2] text-[#292524] border border-[#d4bc99] font-bold text-xs">Foil Range</span>
@@ -194,7 +194,7 @@
                     <div class="lg:col-span-8 p-6 sm:p-8 space-y-5">
                         <div class="flex items-center justify-between pb-3 border-b border-[#efe4d2] flex-wrap gap-2">
                             <div>
-                                <h2 class="text-2xl font-extrabold text-[#292524]">4. Commercial Disposables</h2>
+                                <h2 class="text-2xl font-extrabold text-[#292524]">Commercial Disposables</h2>
                                 <p class="text-xs text-[#5c534a]">Rigid delivery containers, cups, cutlery, and stretch films</p>
                             </div>
                             <span class="px-3 py-1 rounded-full bg-[#efe4d2] text-[#292524] border border-[#d4bc99] font-bold text-xs">Commercial Range</span>

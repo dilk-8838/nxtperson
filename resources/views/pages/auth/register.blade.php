@@ -91,7 +91,7 @@
                 <!-- Section 1: Personal & Account Credentials -->
                 <div>
                     <h3 class="text-base font-bold text-[#0c365b] pb-2 border-b border-slate-200 mb-4 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-[#0c365b]/10 text-[#0c365b] inline-flex items-center justify-center text-xs">1</span>
+                        <span class="w-8 h-8 rounded-full bg-[#0c365b]/10 text-[#0c365b] inline-flex items-center justify-center shrink-0"><x-icon name="users" class="nxi-plain w-4 h-4" /></span>
                         <span>Personal Credentials</span>
                     </h3>
 
@@ -176,7 +176,7 @@
                 <!-- Farmer Fields -->
                 <div id="fields-farmer" class="role-specific-section">
                     <h3 class="text-base font-bold text-[#0c365b] pb-2 border-b border-slate-200 mb-4 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-[#00875a]/10 text-[#007a51] inline-flex items-center justify-center text-xs">2</span>
+                        <span class="w-8 h-8 rounded-full bg-[#00875a]/10 text-[#007a51] inline-flex items-center justify-center shrink-0"><x-icon name="crop" class="nxi-plain w-4 h-4" /></span>
                         <span>Farm Land & Crop Specifications</span>
                     </h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
@@ -239,7 +239,7 @@
                 <!-- Supplier Fields -->
                 <div id="fields-supplier" class="role-specific-section hidden">
                     <h3 class="text-base font-bold text-[#0c365b] pb-2 border-b border-slate-200 mb-4 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-amber-500/10 text-amber-700 inline-flex items-center justify-center text-xs">2</span>
+                        <span class="w-8 h-8 rounded-full bg-amber-500/10 text-amber-700 inline-flex items-center justify-center shrink-0"><x-icon name="store" class="nxi-plain w-4 h-4" /></span>
                         <span>Supplier Organization & Trade Licensing</span>
                     </h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
@@ -292,7 +292,7 @@
                 <!-- Buyer Fields -->
                 <div id="fields-buyer" class="role-specific-section hidden">
                     <h3 class="text-base font-bold text-[#0c365b] pb-2 border-b border-slate-200 mb-4 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-blue-500/10 text-blue-600 inline-flex items-center justify-center text-xs">2</span>
+                        <span class="w-8 h-8 rounded-full bg-blue-500/10 text-blue-600 inline-flex items-center justify-center shrink-0"><x-icon name="shopping-cart" class="nxi-plain w-4 h-4" /></span>
                         <span>Procurement Company Details</span>
                     </h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
@@ -359,7 +359,7 @@
                 <!-- FPO Fields -->
                 <div id="fields-fpo" class="role-specific-section hidden">
                     <h3 class="text-base font-bold text-[#0c365b] pb-2 border-b border-slate-200 mb-4 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-teal-500/10 text-teal-600 inline-flex items-center justify-center text-xs">2</span>
+                        <span class="w-8 h-8 rounded-full bg-teal-500/10 text-teal-600 inline-flex items-center justify-center shrink-0"><x-icon name="landmark" class="nxi-plain w-4 h-4" /></span>
                         <span>FPO / Cooperative Society Registration</span>
                     </h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">

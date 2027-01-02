@@ -11,7 +11,6 @@
             @foreach(['people' => 'users', 'profit' => 'bar-chart', 'planet' => 'globe'] as $pillar => $icon)
                 <li class="flex items-center gap-4 rounded-2xl border border-slate-100 border-l-4 border-l-[#15803d] bg-white p-4 shadow-sm">
                     <x-icon-badge :name="$icon" />
-                    <span class="self-start flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#15803d] text-xs font-extrabold text-white tabular-nums">0{{ $loop->iteration }}</span>
                     <div class="min-w-0 space-y-1">
                         <h3 class="text-base font-extrabold text-[#0c365b]">{{ __("extra.about.pillar_{$pillar}_t") }}</h3>
                         <p class="text-sm text-slate-600 leading-relaxed">{{ __("extra.about.pillar_{$pillar}_d") }}</p>

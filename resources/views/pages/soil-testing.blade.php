@@ -77,9 +77,9 @@
         {{-- COMPACT SECTION JUMP RAIL --}}
         <nav aria-label="Soil testing sections" class="my-6 bg-white border border-[#d4e4d0] rounded-xl px-4 py-3">
             <ul class="flex items-center gap-6 overflow-x-auto text-xs sm:text-sm font-semibold text-[#3f5a47] whitespace-nowrap">
-                <li><a href="#lifecycle-section" class="hover:text-[#14532d] transition-colors">1. How Testing Works</a></li>
-                <li><a href="#packages-section" class="hover:text-[#14532d] transition-colors">2. Testing Packages</a></li>
-                <li><a href="#requests-section" class="hover:text-[#14532d] transition-colors">3. Your Requests ({{ $myRequests->count() }})</a></li>
+                <li><a href="#lifecycle-section" class="hover:text-[#14532d] transition-colors">How Testing Works</a></li>
+                <li><a href="#packages-section" class="hover:text-[#14532d] transition-colors">Testing Packages</a></li>
+                <li><a href="#requests-section" class="hover:text-[#14532d] transition-colors">Your Requests ({{ $myRequests->count() }})</a></li>
             </ul>
         </nav>
 
@@ -94,31 +94,31 @@
             <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x divide-[#d4e4d0] lg:border-t lg:border-[#d4e4d0] lg:pt-6">
                 <li class="lg:pr-6 space-y-2 relative">
                     <div class="flex items-center gap-3">
-                        <span class="w-8 h-8 rounded-full bg-[#0c365b] text-white font-extrabold flex items-center justify-center text-xs tabular-nums shrink-0">01</span>
+                        <span class="w-10 h-10 rounded-full bg-[#0c365b] text-white flex items-center justify-center shrink-0 ring-4 ring-[#eaf4e8]"><x-icon name="calendar" class="nxi-plain w-5 h-5" /></span>
                         <h3 class="text-base font-extrabold text-[#0c365b]">Book Online Request</h3>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-11">Submit your farm acreage, location, and preferred inspection date in under 2 minutes.</p>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-13">Submit your farm acreage, location, and preferred inspection date in under 2 minutes.</p>
                 </li>
                 <li class="lg:px-6 space-y-2 relative">
                     <div class="flex items-center gap-3">
-                        <span class="w-8 h-8 rounded-full bg-[#15803d] text-white font-extrabold flex items-center justify-center text-xs tabular-nums shrink-0">02</span>
+                        <span class="w-10 h-10 rounded-full bg-[#15803d] text-white flex items-center justify-center shrink-0 ring-4 ring-[#eaf4e8]"><x-icon name="map-pin" class="nxi-plain w-5 h-5" /></span>
                         <h3 class="text-base font-extrabold text-[#0c365b]">Field Sample Collection</h3>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-11">Certified agronomist visits your land to collect GPS-logged core samples across multiple points.</p>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-13">Certified agronomist visits your land to collect GPS-logged core samples across multiple points.</p>
                 </li>
                 <li class="lg:px-6 space-y-2 relative">
                     <div class="flex items-center gap-3">
-                        <span class="w-8 h-8 rounded-full bg-[#b0511a] text-white font-extrabold flex items-center justify-center text-xs tabular-nums shrink-0">03</span>
+                        <span class="w-10 h-10 rounded-full bg-[#b0511a] text-white flex items-center justify-center shrink-0 ring-4 ring-[#eaf4e8]"><x-icon name="microscope" class="nxi-plain w-5 h-5" /></span>
                         <h3 class="text-base font-extrabold text-[#0c365b]">Laboratory Testing</h3>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-11">NABL-accredited diagnostic analysis for N-P-K, pH, EC, Zinc, Iron, and Organic Carbon content.</p>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-13">NABL-accredited diagnostic analysis for N-P-K, pH, EC, Zinc, Iron, and Organic Carbon content.</p>
                 </li>
                 <li class="lg:pl-6 space-y-2 relative">
                     <div class="flex items-center gap-3">
-                        <span class="w-8 h-8 rounded-full bg-[#14532d] text-white font-extrabold flex items-center justify-center text-xs tabular-nums shrink-0">04</span>
+                        <span class="w-10 h-10 rounded-full bg-[#14532d] text-white flex items-center justify-center shrink-0 ring-4 ring-[#eaf4e8]"><x-icon name="file-text" class="nxi-plain w-5 h-5" /></span>
                         <h3 class="text-base font-extrabold text-[#0c365b]">Digital Report &amp; Advisory</h3>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-11">Receive instant digital Soil Health Card with custom crop nutrient dosage guidance.</p>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed pl-13">Receive instant digital Soil Health Card with custom crop nutrient dosage guidance.</p>
                 </li>
             </ol>
         </section>
@@ -351,7 +351,7 @@
             @endif
 
             <fieldset class="space-y-3">
-                <legend class="text-xs font-extrabold uppercase tracking-wider text-[#14532d] pb-1.5 border-b border-[#d4e4d0] w-full">1. Farmer &amp; Parcel</legend>
+                <legend class="text-xs font-extrabold uppercase tracking-wider text-[#14532d] pb-1.5 border-b border-[#d4e4d0] w-full">Farmer &amp; Parcel</legend>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="input-farmer_name" class="block text-xs font-bold text-slate-700 mb-1">Farmer Name *</label>
@@ -385,7 +385,7 @@
             </fieldset>
 
             <fieldset class="space-y-3">
-                <legend class="text-xs font-extrabold uppercase tracking-wider text-[#14532d] pb-1.5 border-b border-[#d4e4d0] w-full">2. Farm Location &amp; Area</legend>
+                <legend class="text-xs font-extrabold uppercase tracking-wider text-[#14532d] pb-1.5 border-b border-[#d4e4d0] w-full">Farm Location &amp; Area</legend>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="input-farm_name" class="block text-xs font-bold text-slate-700 mb-1">Farm / Land Name *</label>
@@ -416,7 +416,7 @@
             </fieldset>
 
             <fieldset class="space-y-3">
-                <legend class="text-xs font-extrabold uppercase tracking-wider text-[#14532d] pb-1.5 border-b border-[#d4e4d0] w-full">3. Test Package &amp; Field Notes</legend>
+                <legend class="text-xs font-extrabold uppercase tracking-wider text-[#14532d] pb-1.5 border-b border-[#d4e4d0] w-full">Test Package &amp; Field Notes</legend>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="input-testing_package" class="block text-xs font-bold text-slate-700 mb-1">Testing Package *</label>

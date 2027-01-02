@@ -35,12 +35,12 @@
             <!-- Full Request Lifecycle Timeline -->
             @php
                 $stages = [
-                    'submitted' => '1. Request Submitted',
-                    'under_review' => '2. Under Review',
-                    'scheduled' => '3. Scheduled Visit',
-                    'sample_collection' => '4. Core Sampling',
-                    'testing_in_progress' => '5. Lab Analysis',
-                    'report_available' => '6. Report Available',
+                    'submitted' => 'Request Submitted',
+                    'under_review' => 'Under Review',
+                    'scheduled' => 'Scheduled Visit',
+                    'sample_collection' => 'Core Sampling',
+                    'testing_in_progress' => 'Lab Analysis',
+                    'report_available' => 'Report Available',
                 ];
                 $allKeys = array_keys($stages);
                 $currentIndex = array_search($soilTestRequest->status, $allKeys);
@@ -59,7 +59,7 @@
                         @endphp
                         <div class="p-2.5 rounded-2xl border @if($isDone) bg-emerald-50 border-emerald-300 text-emerald-950 font-bold @else bg-slate-50 border-slate-200 text-slate-500 @endif">
                             <div class="w-6 h-6 mx-auto mb-1 rounded-full @if($isDone) bg-emerald-700 text-white @else bg-slate-200 text-slate-600 @endif flex items-center justify-center text-xs font-bold">
-                                @if($isDone) <x-icon name="check-circle" class="w-4 h-4 inline-block" /> @else {{ $stepIdx + 1 }} @endif
+                                @if($isDone) <x-icon name="check-circle" class="w-4 h-4 inline-block" /> @else <x-icon name="clock" class="w-4 h-4 inline-block" /> @endif
                             </div>
                             <span class="text-[11px] block">{{ $label }}</span>
                         </div>

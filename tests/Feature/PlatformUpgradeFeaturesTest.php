@@ -121,12 +121,12 @@ class PlatformUpgradeFeaturesTest extends TestCase
         $detailResponse->assertOk();
         $detailResponse->assertSee($request->request_number);
         $detailResponse->assertSee('Govindbhai Patel');
-        $detailResponse->assertSee('1. Request Submitted');
-        $detailResponse->assertSee('2. Under Review');
-        $detailResponse->assertSee('3. Scheduled Visit');
-        $detailResponse->assertSee('4. Core Sampling');
-        $detailResponse->assertSee('5. Lab Analysis');
-        $detailResponse->assertSee('6. Report Available');
+        $detailResponse->assertSee('Request Submitted');
+        $detailResponse->assertSee('Under Review');
+        $detailResponse->assertSee('Scheduled Visit');
+        $detailResponse->assertSee('Core Sampling');
+        $detailResponse->assertSee('Lab Analysis');
+        $detailResponse->assertSee('Report Available');
 
         $this->assertNoEmojis($detailResponse->getContent());
     }

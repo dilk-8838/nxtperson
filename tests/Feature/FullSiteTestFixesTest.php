@@ -193,6 +193,17 @@ class FullSiteTestFixesTest extends TestCase
         }
     }
 
+    public function test_only_buyers_get_links_to_the_buyer_dashboard(): void
+    {
+        foreach (['farmer', 'supplier', 'admin', 'buyer'] as $role) {
+            $user = User::factory()->create(['role' => $role, 'status' => 'active']);
+            foreach (['/enterprise', '/rfqs', '/solutions'] as $page) {
+                $found = str_contains($this->actingAs($user)->get($page)->assertOk()->getContent(), 'href="'.route('buyer.dashboard').'"');
+                $this->assertSame($role === 'buyer', $found, $role.' '.$page);
+            }
+        }
+    }
+
     private function lot(string $status, array $with = []): ProduceLot
     {
         return ProduceLot::create($with + [

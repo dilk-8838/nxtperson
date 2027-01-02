@@ -214,8 +214,8 @@
                 <!-- Navigation CTAs -->
                 <div class="bg-stone-900 text-stone-200 rounded-3xl p-6 shadow-md space-y-3">
                     <h3 class="font-bold text-white text-sm">Where would you like to go next?</h3>
-                    <a href="{{ route('dashboard') }}" class="block text-center w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors">
-                        Return to Farmer Dashboard
+                    <a href="{{ auth()->user()?->authorizedDashboardUrl() ?? route('dashboard') }}" class="block text-center w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors">
+                        Return to Dashboard
                     </a>
                     <a href="{{ route('advisory.index') }}" class="block text-center w-full py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs transition-colors">
                         Submit Another Advisory Ticket

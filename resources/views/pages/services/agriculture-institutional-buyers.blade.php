@@ -67,21 +67,21 @@
     <nav aria-label="Procurement lifecycle steps" class="bg-white border-b border-[#d4e4d0]">
         <div class="agri-container py-4">
             <ol class="flex items-center gap-2 overflow-x-auto text-xs font-semibold whitespace-nowrap pb-1">
-                <li><button type="button" data-jump-panel="panel-01" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#eff6ff] text-[#0c365b] border border-[#bfdbfe] hover:bg-[#dbeafe] cursor-pointer"><span class="tabular-nums font-extrabold mr-1">01</span>Source</button></li>
+                <li><button type="button" data-jump-panel="panel-01" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#eff6ff] text-[#0c365b] border border-[#bfdbfe] hover:bg-[#dbeafe] cursor-pointer"><x-icon name="users" class="nxi-plain w-3.5 h-3.5 inline-block mr-1.5" />Source</button></li>
                 <li aria-hidden="true" class="text-slate-300">→</li>
-                <li><button type="button" data-jump-panel="panel-02" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><span class="tabular-nums font-extrabold mr-1">02</span>RFQ</button></li>
+                <li><button type="button" data-jump-panel="panel-02" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><x-icon name="file-text" class="nxi-plain w-3.5 h-3.5 inline-block mr-1.5" />RFQ</button></li>
                 <li aria-hidden="true" class="text-slate-300">→</li>
-                <li><button type="button" data-jump-panel="panel-03" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><span class="tabular-nums font-extrabold mr-1">03</span>Purchase Order</button></li>
+                <li><button type="button" data-jump-panel="panel-03" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><x-icon name="briefcase" class="nxi-plain w-3.5 h-3.5 inline-block mr-1.5" />Purchase Order</button></li>
                 <li aria-hidden="true" class="text-slate-300">→</li>
-                <li><button type="button" data-jump-panel="panel-04" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><span class="tabular-nums font-extrabold mr-1">04</span>GRN</button></li>
+                <li><button type="button" data-jump-panel="panel-04" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><x-icon name="check-circle" class="nxi-plain w-3.5 h-3.5 inline-block mr-1.5" />GRN</button></li>
                 <li aria-hidden="true" class="text-slate-300">→</li>
-                <li><button type="button" data-jump-panel="panel-05" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><span class="tabular-nums font-extrabold mr-1">05</span>Inventory</button></li>
+                <li><button type="button" data-jump-panel="panel-05" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><x-icon name="package" class="nxi-plain w-3.5 h-3.5 inline-block mr-1.5" />Inventory</button></li>
                 <li aria-hidden="true" class="text-slate-300">→</li>
-                <li><a href="#logistics-tracking-panel" class="px-3 py-1.5 rounded-md bg-[#0c365b] text-white border border-[#0c365b] inline-block"><span class="tabular-nums font-extrabold mr-1">06</span>Logistics</a></li>
+                <li><a href="#logistics-tracking-panel" class="px-3 py-1.5 rounded-md bg-[#0c365b] text-white border border-[#0c365b] inline-block"><x-icon name="truck" class="nxi-plain w-3.5 h-3.5 inline-block mr-1.5" />Logistics</a></li>
                 <li aria-hidden="true" class="text-slate-300">→</li>
-                <li><button type="button" data-jump-panel="panel-07" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><span class="tabular-nums font-extrabold mr-1">07</span>Invoice &amp; Pay</button></li>
+                <li><button type="button" data-jump-panel="panel-07" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><x-icon name="credit-card" class="nxi-plain w-3.5 h-3.5 inline-block mr-1.5" />Invoice &amp; Pay</button></li>
                 <li aria-hidden="true" class="text-slate-300">→</li>
-                <li><button type="button" data-jump-panel="panel-08" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><span class="tabular-nums font-extrabold mr-1">08</span>QA Traceability</button></li>
+                <li><button type="button" data-jump-panel="panel-08" class="lifecycle-jump px-3 py-1.5 rounded-md bg-[#fafcf7] text-slate-700 border border-[#d4e4d0] hover:border-[#15803d] cursor-pointer"><x-icon name="shield-check" class="nxi-plain w-3.5 h-3.5 inline-block mr-1.5" />QA Traceability</button></li>
             </ol>
         </div>
     </nav>
@@ -104,7 +104,7 @@
                                 class="procurement-tab w-full text-left p-3 rounded-lg text-xs sm:text-sm font-bold transition-colors flex items-center justify-between cursor-pointer bg-blue-50 text-[#0c365b] border border-blue-200"
                                 data-target="panel-01" role="tab" aria-selected="true">
                             <span class="flex items-center gap-2.5 min-w-0">
-                                <span class="h-6 w-6 rounded bg-blue-100 text-blue-800 flex items-center justify-center text-xs font-extrabold tabular-nums shrink-0">01</span>
+                                <span class="tab-icon h-8 w-8 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center shrink-0"><x-icon name="users" class="w-4 h-4" /></span>
                                 <span class="truncate">Supplier Discovery &amp; Sourcing</span>
                             </span>
                             <span class="tab-indicator text-blue-600 font-bold" aria-hidden="true">●</span>
@@ -114,7 +114,7 @@
                                 class="procurement-tab w-full text-left p-3 rounded-lg text-xs sm:text-sm font-bold transition-colors flex items-center justify-between cursor-pointer text-slate-700 hover:bg-[#eaf4e8]/45 border border-transparent"
                                 data-target="panel-02" role="tab" aria-selected="false">
                             <span class="flex items-center gap-2.5 min-w-0">
-                                <span class="h-6 w-6 rounded bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-extrabold tabular-nums shrink-0">02</span>
+                                <span class="tab-icon h-8 w-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0"><x-icon name="file-text" class="w-4 h-4" /></span>
                                 <span class="truncate">RFQ &amp; Quotation Management</span>
                             </span>
                             <span class="tab-indicator text-slate-300" aria-hidden="true">○</span>
@@ -124,7 +124,7 @@
                                 class="procurement-tab w-full text-left p-3 rounded-lg text-xs sm:text-sm font-bold transition-colors flex items-center justify-between cursor-pointer text-slate-700 hover:bg-[#eaf4e8]/45 border border-transparent"
                                 data-target="panel-03" role="tab" aria-selected="false">
                             <span class="flex items-center gap-2.5 min-w-0">
-                                <span class="h-6 w-6 rounded bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-extrabold tabular-nums shrink-0">03</span>
+                                <span class="tab-icon h-8 w-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0"><x-icon name="briefcase" class="w-4 h-4" /></span>
                                 <span class="truncate">Purchase Order Management</span>
                             </span>
                             <span class="tab-indicator text-slate-300" aria-hidden="true">○</span>
@@ -134,7 +134,7 @@
                                 class="procurement-tab w-full text-left p-3 rounded-lg text-xs sm:text-sm font-bold transition-colors flex items-center justify-between cursor-pointer text-slate-700 hover:bg-[#eaf4e8]/45 border border-transparent"
                                 data-target="panel-04" role="tab" aria-selected="false">
                             <span class="flex items-center gap-2.5 min-w-0">
-                                <span class="h-6 w-6 rounded bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-extrabold tabular-nums shrink-0">04</span>
+                                <span class="tab-icon h-8 w-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0"><x-icon name="check-circle" class="w-4 h-4" /></span>
                                 <span class="truncate">Goods Receipt &amp; Verification (GRN)</span>
                             </span>
                             <span class="tab-indicator text-slate-300" aria-hidden="true">○</span>
@@ -144,7 +144,7 @@
                                 class="procurement-tab w-full text-left p-3 rounded-lg text-xs sm:text-sm font-bold transition-colors flex items-center justify-between cursor-pointer text-slate-700 hover:bg-[#eaf4e8]/45 border border-transparent"
                                 data-target="panel-05" role="tab" aria-selected="false">
                             <span class="flex items-center gap-2.5 min-w-0">
-                                <span class="h-6 w-6 rounded bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-extrabold tabular-nums shrink-0">05</span>
+                                <span class="tab-icon h-8 w-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0"><x-icon name="package" class="w-4 h-4" /></span>
                                 <span class="truncate">Inventory &amp; Stock Management</span>
                             </span>
                             <span class="tab-indicator text-slate-300" aria-hidden="true">○</span>
@@ -154,7 +154,7 @@
                                 class="procurement-tab w-full text-left p-3 rounded-lg text-xs sm:text-sm font-bold transition-colors flex items-center justify-between cursor-pointer text-slate-700 hover:bg-[#eaf4e8]/45 border border-transparent"
                                 data-target="panel-07" role="tab" aria-selected="false">
                             <span class="flex items-center gap-2.5 min-w-0">
-                                <span class="h-6 w-6 rounded bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-extrabold tabular-nums shrink-0">07</span>
+                                <span class="tab-icon h-8 w-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0"><x-icon name="credit-card" class="w-4 h-4" /></span>
                                 <span class="truncate">Invoice &amp; Payment Management</span>
                             </span>
                             <span class="tab-indicator text-slate-300" aria-hidden="true">○</span>
@@ -164,7 +164,7 @@
                                 class="procurement-tab w-full text-left p-3 rounded-lg text-xs sm:text-sm font-bold transition-colors flex items-center justify-between cursor-pointer text-slate-700 hover:bg-[#eaf4e8]/45 border border-transparent"
                                 data-target="panel-08" role="tab" aria-selected="false">
                             <span class="flex items-center gap-2.5 min-w-0">
-                                <span class="h-6 w-6 rounded bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-extrabold tabular-nums shrink-0">08</span>
+                                <span class="tab-icon h-8 w-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0"><x-icon name="shield-check" class="w-4 h-4" /></span>
                                 <span class="truncate">Quality Assurance &amp; Traceability</span>
                             </span>
                             <span class="tab-indicator text-slate-300" aria-hidden="true">○</span>
@@ -183,9 +183,7 @@
                     <div id="logistics-tracking-panel" class="bg-[#0c365b] rounded-xl p-6 sm:p-7 text-white border border-slate-700 space-y-5">
                         <div class="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-white/15">
                             <div class="flex items-center gap-3">
-                                <span class="h-8 w-8 rounded-lg bg-[#15803d] text-white flex items-center justify-center font-extrabold text-xs tabular-nums">
-                                    06
-                                </span>
+                                <span class="h-10 w-10 rounded-lg bg-[#15803d] text-white flex items-center justify-center shrink-0"><x-icon name="truck" class="nxi-plain w-5 h-5" /></span>
                                 <div>
                                     <h2 class="text-base sm:text-lg font-extrabold text-white">Logistics &amp; Shipment Tracking</h2>
                                     <span class="text-[11px] text-[#86efac] font-semibold">Supply Chain Visibility &amp; Coordination</span>
@@ -203,22 +201,18 @@
                         <ol class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                             <li class="relative pt-4 border-t-2 border-[#22c55e]">
                                 <span class="absolute -top-1.5 left-0 h-2.5 w-2.5 rounded-full bg-[#22c55e]"></span>
-                                <span class="text-[10px] uppercase tracking-wider text-slate-300 block tabular-nums">Stage 1</span>
                                 <strong class="text-xs sm:text-sm text-white">Dispatch Status</strong>
                             </li>
                             <li class="relative pt-4 border-t-2 border-[#86efac]/60">
                                 <span class="absolute -top-1.5 left-0 h-2.5 w-2.5 rounded-full bg-[#86efac]"></span>
-                                <span class="text-[10px] uppercase tracking-wider text-slate-300 block tabular-nums">Stage 2</span>
                                 <strong class="text-xs sm:text-sm text-white">Vehicle Movement</strong>
                             </li>
                             <li class="relative pt-4 border-t-2 border-blue-400/60">
                                 <span class="absolute -top-1.5 left-0 h-2.5 w-2.5 rounded-full bg-blue-300"></span>
-                                <span class="text-[10px] uppercase tracking-wider text-slate-300 block tabular-nums">Stage 3</span>
                                 <strong class="text-xs sm:text-sm text-white">Estimated Delivery</strong>
                             </li>
                             <li class="relative pt-4 border-t-2 border-amber-400/60">
                                 <span class="absolute -top-1.5 left-0 h-2.5 w-2.5 rounded-full bg-amber-300"></span>
-                                <span class="text-[10px] uppercase tracking-wider text-slate-300 block tabular-nums">Stage 4</span>
                                 <strong class="text-xs sm:text-sm text-white">Proof of Delivery</strong>
                             </li>
                         </ol>
@@ -231,8 +225,8 @@
                         <div id="panel-01" role="tabpanel" aria-labelledby="tab-01" class="procurement-panel space-y-6">
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                                 <div class="md:col-span-6 space-y-3">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-[#2563eb] tabular-nums">Step 01 of 08</span>
-                                    <h3 class="text-xl font-extrabold text-[#0c365b]">01. Supplier Discovery &amp; Sourcing</h3>
+                                    <span class="h-11 w-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><x-icon name="users" class="w-5 h-5" /></span>
+                                    <h3 class="text-xl font-extrabold text-[#0c365b]">Supplier Discovery &amp; Sourcing</h3>
                                     <p class="text-xs font-semibold text-slate-500">Verified Aggregators, FPOs &amp; Primary Producer Clusters</p>
                                     <p class="text-sm text-slate-700 leading-relaxed">
                                         Discover and connect with verified farmers, FPOs, aggregators, processors, and commodity suppliers based on quantity, quality specifications, location, and procurement requirements.
@@ -253,8 +247,8 @@
                         <div id="panel-02" role="tabpanel" aria-labelledby="tab-02" class="procurement-panel hidden space-y-6">
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                                 <div class="md:col-span-6 space-y-3">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-[#2563eb] tabular-nums">Step 02 of 08</span>
-                                    <h3 class="text-xl font-extrabold text-[#0c365b]">02. RFQ &amp; Quotation Management</h3>
+                                    <span class="h-11 w-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><x-icon name="file-text" class="w-5 h-5" /></span>
+                                    <h3 class="text-xl font-extrabold text-[#0c365b]">RFQ &amp; Quotation Management</h3>
                                     <p class="text-xs font-semibold text-slate-500">Multi-Supplier Request for Quotations &amp; Bid Evaluation</p>
                                     <p class="text-sm text-slate-700 leading-relaxed">
                                         Create and share RFQs with multiple suppliers. Receive, compare, and evaluate quotations based on pricing, quality, quantity, delivery timelines, and commercial terms.
@@ -275,8 +269,8 @@
                         <div id="panel-03" role="tabpanel" aria-labelledby="tab-03" class="procurement-panel hidden space-y-6">
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                                 <div class="md:col-span-6 space-y-3">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-[#2563eb] tabular-nums">Step 03 of 08</span>
-                                    <h3 class="text-xl font-extrabold text-[#0c365b]">03. Purchase Order Management</h3>
+                                    <span class="h-11 w-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><x-icon name="briefcase" class="w-5 h-5" /></span>
+                                    <h3 class="text-xl font-extrabold text-[#0c365b]">Purchase Order Management</h3>
                                     <p class="text-xs font-semibold text-slate-500">Digital Approval Workflows &amp; Centralized PO Tracking</p>
                                     <p class="text-sm text-slate-700 leading-relaxed">
                                         Generate, approve, and manage Purchase Orders digitally. Track order status, supplier commitments, quantities, pricing, delivery schedules, and procurement history.
@@ -297,8 +291,8 @@
                         <div id="panel-04" role="tabpanel" aria-labelledby="tab-04" class="procurement-panel hidden space-y-6">
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                                 <div class="md:col-span-6 space-y-3">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-[#2563eb] tabular-nums">Step 04 of 08</span>
-                                    <h3 class="text-xl font-extrabold text-[#0c365b]">04. Goods Receipt &amp; Quality Verification (GRN)</h3>
+                                    <span class="h-11 w-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><x-icon name="check-circle" class="w-5 h-5" /></span>
+                                    <h3 class="text-xl font-extrabold text-[#0c365b]">Goods Receipt &amp; Quality Verification (GRN)</h3>
                                     <p class="text-xs font-semibold text-slate-500">Digital Gate Entries, Weightment &amp; Quality Inwarding</p>
                                     <p class="text-sm text-slate-700 leading-relaxed">
                                         Record incoming goods against purchase orders through digital GRNs. Verify received quantities, inspect quality, document shortages or damages, and maintain traceable receiving records.
@@ -319,8 +313,8 @@
                         <div id="panel-05" role="tabpanel" aria-labelledby="tab-05" class="procurement-panel hidden space-y-6">
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                                 <div class="md:col-span-6 space-y-3">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-[#2563eb] tabular-nums">Step 05 of 08</span>
-                                    <h3 class="text-xl font-extrabold text-[#0c365b]">05. Inventory &amp; Stock Management</h3>
+                                    <span class="h-11 w-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><x-icon name="package" class="w-5 h-5" /></span>
+                                    <h3 class="text-xl font-extrabold text-[#0c365b]">Inventory &amp; Stock Management</h3>
                                     <p class="text-xs font-semibold text-slate-500">Warehouse Bin Mapping, Batch Aging &amp; Waste Reduction</p>
                                     <p class="text-sm text-slate-700 leading-relaxed">
                                         Monitor stock levels, incoming and outgoing materials, batch details, storage locations, and inventory movements to improve planning and minimise wastage.
@@ -341,8 +335,8 @@
                         <div id="panel-07" role="tabpanel" aria-labelledby="tab-07" class="procurement-panel hidden space-y-6">
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                                 <div class="md:col-span-6 space-y-3">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-[#2563eb] tabular-nums">Step 07 of 08</span>
-                                    <h3 class="text-xl font-extrabold text-[#0c365b]">07. Invoice &amp; Payment Management</h3>
+                                    <span class="h-11 w-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><x-icon name="credit-card" class="w-5 h-5" /></span>
+                                    <h3 class="text-xl font-extrabold text-[#0c365b]">Invoice &amp; Payment Management</h3>
                                     <p class="text-xs font-semibold text-slate-500">3-Way Matching, Reconciliation &amp; Transparent Settlements</p>
                                     <p class="text-sm text-slate-700 leading-relaxed">
                                         Manage supplier invoices, payment schedules, outstanding balances, and transaction records to maintain transparent financial records throughout procurement.
@@ -363,8 +357,8 @@
                         <div id="panel-08" role="tabpanel" aria-labelledby="tab-08" class="procurement-panel hidden space-y-6">
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                                 <div class="md:col-span-6 space-y-3">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-[#2563eb] tabular-nums">Step 08 of 08</span>
-                                    <h3 class="text-xl font-extrabold text-[#0c365b]">08. Quality Assurance &amp; Traceability</h3>
+                                    <span class="h-11 w-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><x-icon name="shield-check" class="w-5 h-5" /></span>
+                                    <h3 class="text-xl font-extrabold text-[#0c365b]">Quality Assurance &amp; Traceability</h3>
                                     <p class="text-xs font-semibold text-slate-500">Farm-to-Fork QR Audits, Assaying &amp; Grading Transparency</p>
                                     <p class="text-sm text-slate-700 leading-relaxed">
                                         Access digital quality assessment reports, assay results, grading details, and audit certificates while tracking commodity batches from source to delivery.
@@ -491,7 +485,7 @@
                     ind.classList.toggle('font-bold', isActive);
                     ind.classList.toggle('text-slate-300', !isActive);
                 }
-                const num = t.querySelector('.tabular-nums');
+                const num = t.querySelector('.tab-icon');
                 if (num) {
                     num.classList.toggle('bg-blue-100', isActive);
                     num.classList.toggle('text-blue-800', isActive);

@@ -863,7 +863,7 @@
                 <form action="{{ route('enterprise.staff.store', $warehouse->id) }}" method="POST" class="flex flex-col sm:flex-row gap-3 text-[12px]">
                     @csrf
                     <label for="wh-staff-email" class="sr-only">Staff User Email</label>
-                    <input id="wh-staff-email" type="email" name="email" placeholder="Staff User Email" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 flex-1">
+                    <input id="wh-staff-email" type="email" name="email" placeholder="Staff User Email" required class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 flex-1 min-w-0">
                     <label for="wh-staff-role" class="sr-only">Facility Role</label>
                     <select id="wh-staff-role" name="role_in_facility" class="h-9 rounded-lg border border-[#d6d9de] bg-white px-2.5 sm:w-52">
                         @foreach(\App\Models\WarehouseStaffMembership::ALLOWED_ROLES as $role)

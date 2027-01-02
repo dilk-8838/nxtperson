@@ -146,7 +146,7 @@
                 </div>
             </div>
 
-            <ol class="flex md:grid md:grid-cols-7 gap-2.5 overflow-x-auto snap-x pb-1">
+            <ol tabindex="0" class="flex md:grid md:grid-cols-7 gap-2.5 overflow-x-auto snap-x pb-1">
                 @foreach($hourlySpray as $hs)
                     <li class="snap-start shrink-0 w-28 md:w-auto p-3 rounded-lg border text-center {{ $hs['color'] === 'emerald' ? 'bg-[#eaf4e8]/55 border-[#b6d1b0] text-[#14532d]' : ($hs['color'] === 'amber' ? 'bg-amber-50 border-amber-200 text-amber-950' : 'bg-rose-50 border-rose-200 text-rose-950') }}">
                         <div class="font-bold text-xs tabular-nums">{{ $hs['time'] }}</div>

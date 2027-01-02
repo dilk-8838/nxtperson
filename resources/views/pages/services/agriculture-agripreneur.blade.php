@@ -63,25 +63,25 @@
                     <ol class="divide-y divide-[#d4e4d0] text-sm">
                         <li>
                             <a href="#stage-intake" class="py-3 flex items-center justify-between gap-3 hover:text-[#15803d] transition-colors">
-                                <span class="font-bold text-[#14532d]"><span class="tabular-nums text-[#15803d] mr-2">01</span>Sourcing &amp; Intake</span>
+                                <span class="font-bold text-[#14532d] inline-flex items-center gap-2.5"><span class="h-8 w-8 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="truck" class="w-4 h-4" /></span>Sourcing &amp; Intake</span>
                                 <span class="text-xs text-slate-500">Farm &amp; FPO Lots</span>
                             </a>
                         </li>
                         <li>
                             <a href="#stage-quality" class="py-3 flex items-center justify-between gap-3 hover:text-[#15803d] transition-colors">
-                                <span class="font-bold text-[#14532d]"><span class="tabular-nums text-[#15803d] mr-2">02–04</span>Testing, AI &amp; Grading</span>
+                                <span class="font-bold text-[#14532d] inline-flex items-center gap-2.5"><span class="h-8 w-8 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="microscope" class="w-4 h-4" /></span>Testing, AI &amp; Grading</span>
                                 <span class="text-xs text-slate-500">Quality Pipeline</span>
                             </a>
                         </li>
                         <li>
                             <a href="#stage-audit" class="py-3 flex items-center justify-between gap-3 hover:text-[#15803d] transition-colors">
-                                <span class="font-bold text-[#14532d]"><span class="tabular-nums text-[#15803d] mr-2">05</span>Audit &amp; Certification</span>
+                                <span class="font-bold text-[#14532d] inline-flex items-center gap-2.5"><span class="h-8 w-8 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="shield-check" class="w-4 h-4" /></span>Audit &amp; Certification</span>
                                 <span class="text-xs text-slate-500">Traceable Reports</span>
                             </a>
                         </li>
                         <li>
                             <a href="#stage-market" class="py-3 flex items-center justify-between gap-3 hover:text-[#15803d] transition-colors">
-                                <span class="font-bold text-[#14532d]"><span class="tabular-nums text-[#15803d] mr-2">06</span>B2B Market Linkages</span>
+                                <span class="font-bold text-[#14532d] inline-flex items-center gap-2.5"><span class="h-8 w-8 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="shopping-cart" class="w-4 h-4" /></span>B2B Market Linkages</span>
                                 <span class="text-xs text-slate-500">Institutional Exit</span>
                             </a>
                         </li>
@@ -97,19 +97,19 @@
             <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#d4e4d0] py-6">
                 <div class="px-4 py-2 space-y-1">
                     <h2 class="text-sm font-extrabold text-[#14532d]">FPOs</h2>
-                    <p class="text-xs text-slate-600">Member lot aggregation, quality records &amp; buyer readiness (Steps 01–06)</p>
+                    <p class="text-xs text-slate-600">Member lot aggregation, quality records &amp; buyer readiness</p>
                 </div>
                 <div class="px-4 py-2 space-y-1">
                     <h2 class="text-sm font-extrabold text-[#14532d]">APMC Yards</h2>
-                    <p class="text-xs text-slate-600">Assaying, defect screening &amp; standardized grading (Steps 02–05)</p>
+                    <p class="text-xs text-slate-600">Assaying, defect screening &amp; standardized grading</p>
                 </div>
                 <div class="px-4 py-2 space-y-1">
                     <h2 class="text-sm font-extrabold text-[#14532d]">Aggregators</h2>
-                    <p class="text-xs text-slate-600">Multi-cluster sourcing, sorting &amp; batch certification (Steps 01–05)</p>
+                    <p class="text-xs text-slate-600">Multi-cluster sourcing, sorting &amp; batch certification</p>
                 </div>
                 <div class="px-4 py-2 space-y-1">
                     <h2 class="text-sm font-extrabold text-[#14532d]">Traders</h2>
-                    <p class="text-xs text-slate-600">Quality-verified procurement &amp; B2B trade linkage (Steps 05–06)</p>
+                    <p class="text-xs text-slate-600">Quality-verified procurement &amp; B2B trade linkage</p>
                 </div>
             </div>
         </div>
@@ -126,10 +126,10 @@
                         <span class="h-10 w-10 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0">
                             <x-icon name="truck" class="w-5 h-5" />
                         </span>
-                        <span class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d] tabular-nums">Stage 01 · Intake</span>
+                        <span class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d] tabular-nums">Intake</span>
                     </div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
-                        01. Agricultural Sourcing
+                        Agricultural Sourcing
                     </h2>
                     <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
                         Connect with farmers, FPOs, aggregators, and suppliers to source agricultural commodities based on buyer requirements, quantity, location, and quality specifications.
@@ -154,7 +154,7 @@
             <div id="stage-quality" class="space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                     <div>
-                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">Stage 02 · Processing &amp; Standardization</p>
+                        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d]">Processing &amp; Standardization</p>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
                             From Raw Lot to Standardized Grade
                         </h2>
@@ -166,10 +166,10 @@
                     {{-- 02. Assay & Scientific Testing --}}
                     <article class="p-6 sm:p-8 space-y-4">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-md tabular-nums">Step 02</span>
-                            <x-icon name="microscope" class="w-5 h-5 text-teal-700" />
+                            <span class="h-11 w-11 rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center"><x-icon name="microscope" class="w-5 h-5" /></span>
+                            <x-icon name="arrow-right" class="hidden lg:block w-5 h-5 text-slate-300" />
                         </div>
-                        <h3 class="text-xl font-extrabold text-[#0c365b]">02. Assay &amp; Scientific Testing</h3>
+                        <h3 class="text-xl font-extrabold text-[#0c365b]">Assay &amp; Scientific Testing</h3>
                         <p class="text-sm text-slate-600 leading-relaxed">
                             Facilitate laboratory and field-based testing to evaluate essential quality parameters such as moisture, purity, foreign matter, and other crop-specific specifications.
                         </p>
@@ -178,10 +178,10 @@
                     {{-- 03. AI-Powered Quality Assessment --}}
                     <article class="p-6 sm:p-8 space-y-4 bg-[#fafcf7]">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#14532d] bg-[#eaf4e8] border border-[#b6d1b0] px-2.5 py-1 rounded-md tabular-nums">Step 03</span>
-                            <x-icon name="camera" class="w-5 h-5 text-[#15803d]" />
+                            <span class="h-11 w-11 rounded-xl bg-[#eaf4e8] text-[#14532d] flex items-center justify-center"><x-icon name="camera" class="w-5 h-5" /></span>
+                            <x-icon name="arrow-right" class="hidden lg:block w-5 h-5 text-slate-300" />
                         </div>
-                        <h3 class="text-xl font-extrabold text-[#0c365b]">03. AI-Powered Quality Assessment</h3>
+                        <h3 class="text-xl font-extrabold text-[#0c365b]">AI-Powered Quality Assessment</h3>
                         <p class="text-sm text-slate-600 leading-relaxed">
                             Leverage computer vision and AI technology to inspect agricultural produce, identify visible defects, assess physical characteristics, and support consistent quality evaluation.
                         </p>
@@ -190,10 +190,9 @@
                     {{-- 04. Automated Sorting & Grading --}}
                     <article class="p-6 sm:p-8 space-y-4">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#0c365b] bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md tabular-nums">Step 04</span>
-                            <x-icon name="layers" class="w-5 h-5 text-[#0c365b]" />
+                            <span class="h-11 w-11 rounded-xl bg-blue-50 text-[#0c365b] flex items-center justify-center"><x-icon name="layers" class="w-5 h-5" /></span>
                         </div>
-                        <h3 class="text-xl font-extrabold text-[#0c365b]">04. Automated Sorting &amp; Grading</h3>
+                        <h3 class="text-xl font-extrabold text-[#0c365b]">Automated Sorting &amp; Grading</h3>
                         <p class="text-sm text-slate-600 leading-relaxed">
                             Classify agricultural commodities into standardised quality grades based on defined parameters. Improve consistency, minimise manual inspection dependency, and enhance market readiness.
                         </p>
@@ -208,10 +207,10 @@
                         <span class="h-10 w-10 rounded-lg bg-[#eaf4e8] text-[#14532d] flex items-center justify-center shrink-0">
                             <x-icon name="shield-check" class="w-5 h-5" />
                         </span>
-                        <span class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d] tabular-nums">Stage 03 · Audit Gate</span>
+                        <span class="text-xs font-bold uppercase tracking-[0.14em] text-[#15803d] tabular-nums">Audit Gate</span>
                     </div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0c365b] tracking-tight">
-                        05. Quality Audit &amp; Certification
+                        Quality Audit &amp; Certification
                     </h2>
                     <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
                         Generate digital quality assessment reports and audit documentation with traceable inspection records. Support buyer confidence through transparent quality information and applicable testing standards.
@@ -243,10 +242,10 @@
                 <div class="lg:col-span-8 space-y-3">
                     <div class="flex items-center gap-3 text-[#86efac]">
                         <x-icon name="shopping-cart" class="w-5 h-5" />
-                        <span class="text-xs font-bold uppercase tracking-[0.14em] tabular-nums">Stage 04 · Commercial Exit</span>
+                        <span class="text-xs font-bold uppercase tracking-[0.14em] tabular-nums">Commercial Exit</span>
                     </div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                        06. B2B Marketplace &amp; Market Linkages
+                        B2B Marketplace &amp; Market Linkages
                     </h2>
                     <p class="text-sm sm:text-base text-[#dcfce7]/90 leading-relaxed max-w-2xl">
                         Connect quality-assessed agricultural produce with institutional buyers, processors, traders, and exporters. Facilitate transparent transactions, sourcing opportunities, and wider market access.

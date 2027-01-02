@@ -57,21 +57,33 @@
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Planned Prototype</span>
                         </div>
                         <div class="space-y-3 text-xs">
-                            <div class="p-3 rounded-xl bg-white border border-stone-200">
-                                <span class="text-stone-500 font-semibold block text-[10px]">Step 1: Farm-Gate Image Acquisition</span>
-                                <span class="font-bold text-stone-900 block mt-0.5">High-resolution multi-angle camera scan of harvested lots</span>
+                            <div class="p-3 rounded-xl bg-white border border-stone-200 flex items-center gap-3">
+                                <span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="camera" class="w-5 h-5" /></span>
+                                <div>
+                                    <span class="text-stone-500 font-semibold block text-[11px]">Farm-Gate Image Acquisition</span>
+                                    <span class="font-bold text-stone-900 block mt-0.5">High-resolution multi-angle camera scan of harvested lots</span>
+                                </div>
                             </div>
-                            <div class="p-3 rounded-xl bg-white border border-stone-200">
-                                <span class="text-stone-500 font-semibold block text-[10px]">Step 2: AI Neural Network Assessment</span>
-                                <span class="font-bold text-stone-900 block mt-0.5">Size distribution, color uniformity, surface blemishes & moisture</span>
+                            <div class="p-3 rounded-xl bg-white border border-stone-200 flex items-center gap-3">
+                                <span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="cpu" class="w-5 h-5" /></span>
+                                <div>
+                                    <span class="text-stone-500 font-semibold block text-[11px]">AI Neural Network Assessment</span>
+                                    <span class="font-bold text-stone-900 block mt-0.5">Size distribution, color uniformity, surface blemishes & moisture</span>
+                                </div>
                             </div>
-                            <div class="p-3 rounded-xl bg-white border border-stone-200">
-                                <span class="text-stone-500 font-semibold block text-[10px]">Step 3: Instant Grade Classification</span>
-                                <span class="font-bold text-stone-900 block mt-0.5">Tier A (Premium Retail/Export), Tier B (APMC/Standard), Tier C (Processing)</span>
+                            <div class="p-3 rounded-xl bg-white border border-stone-200 flex items-center gap-3">
+                                <span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="layers" class="w-5 h-5" /></span>
+                                <div>
+                                    <span class="text-stone-500 font-semibold block text-[11px]">Instant Grade Classification</span>
+                                    <span class="font-bold text-stone-900 block mt-0.5">Tier A (Premium Retail/Export), Tier B (APMC/Standard), Tier C (Processing)</span>
+                                </div>
                             </div>
-                            <div class="p-3 rounded-xl bg-white border border-stone-200">
-                                <span class="text-stone-500 font-semibold block text-[10px]">Step 4: QR-Code Traceability</span>
-                                <span class="font-bold text-stone-900 block mt-0.5">Tamper-evident digital batch certificate linked to mandi pricing</span>
+                            <div class="p-3 rounded-xl bg-white border border-stone-200 flex items-center gap-3">
+                                <span class="h-9 w-9 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center shrink-0"><x-icon name="verified" class="w-5 h-5" /></span>
+                                <div>
+                                    <span class="text-stone-500 font-semibold block text-[11px]">QR-Code Traceability</span>
+                                    <span class="font-bold text-stone-900 block mt-0.5">Tamper-evident digital batch certificate linked to mandi pricing</span>
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -81,13 +81,13 @@
                         </p>
                         <dl class="space-y-3 pt-2 border-t border-white/15 text-sm">
                             <div>
-                                <dt class="text-xs text-slate-500">Email</dt>
+                                <dt class="text-xs text-slate-300">Email</dt>
                                 <dd class="font-bold text-white mt-0.5">
                                     <a href="mailto:info@nxtperson.com" class="hover:text-[#86efac] transition-colors">info@nxtperson.com</a>
                                 </dd>
                             </div>
                             <div>
-                                <dt class="text-xs text-slate-500">Company</dt>
+                                <dt class="text-xs text-slate-300">Company</dt>
                                 <dd class="font-semibold text-slate-100 mt-0.5">NxTPerson Private Limited</dd>
                             </div>
                         </dl>

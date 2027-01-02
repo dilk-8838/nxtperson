@@ -181,7 +181,7 @@
                                 <x-icon name="microscope" class="w-5 h-5" />
                             </div>
                             <div class="space-y-1">
-                                <h4 class="text-lg font-extrabold text-[#0c365b]">01. Soil Testing</h4>
+                                <h4 class="text-lg font-extrabold text-[#0c365b]">Soil Testing</h4>
                                 <p class="text-sm text-slate-600 leading-relaxed max-w-xl">
                                     Understand your soil health through scientific testing. Get insights into nutrients, pH levels, and deficiencies with balanced fertilizer recommendations.
                                 </p>
@@ -199,7 +199,7 @@
                                 <x-icon name="map-pin" class="w-5 h-5" />
                             </div>
                             <div class="space-y-1">
-                                <h4 class="text-lg font-extrabold text-[#0c365b]">02. Farm Tagging</h4>
+                                <h4 class="text-lg font-extrabold text-[#0c365b]">Farm Tagging</h4>
                                 <p class="text-sm text-slate-600 leading-relaxed max-w-xl">
                                     Digitally map and tag your farmland to create a unique farm identity, maintain parcel records, and enable traceability and data-driven planning.
                                 </p>
@@ -217,7 +217,7 @@
                                 <x-icon name="cloud-sun" class="w-5 h-5" />
                             </div>
                             <div class="space-y-1">
-                                <h4 class="text-lg font-extrabold text-[#0c365b]">03. Weather Alerts</h4>
+                                <h4 class="text-lg font-extrabold text-[#0c365b]">Weather Alerts</h4>
                                 <p class="text-sm text-slate-600 leading-relaxed max-w-xl">
                                     Location-based weather forecasts and alerts for rainfall, temperature, and storms so you can schedule spraying and irrigation safely.
                                 </p>
@@ -247,7 +247,7 @@
                                 <x-icon name="store" class="w-5 h-5" />
                             </div>
                             <div class="space-y-1">
-                                <h4 class="text-lg font-extrabold text-[#0c365b]">04. Access to Quality Inputs</h4>
+                                <h4 class="text-lg font-extrabold text-[#0c365b]">Access to Quality Inputs</h4>
                                 <p class="text-sm text-slate-600 leading-relaxed max-w-xl">
                                     Access quality seeds, fertilizers, pesticides, and other agricultural inputs through a connected supplier network with transparent comparison.
                                 </p>
@@ -265,7 +265,7 @@
                                 <x-icon name="leaf" class="w-5 h-5" />
                             </div>
                             <div class="space-y-1">
-                                <h4 class="text-lg font-extrabold text-[#0c365b]">05. Agri Advisor</h4>
+                                <h4 class="text-lg font-extrabold text-[#0c365b]">Agri Advisor</h4>
                                 <p class="text-sm text-slate-600 leading-relaxed max-w-xl">
                                     Expert agricultural guidance and crop-specific recommendations for pest and disease management, nutrient scheduling, and yield care.
                                 </p>
@@ -283,7 +283,7 @@
                                 <x-icon name="cpu" class="w-5 h-5" />
                             </div>
                             <div class="space-y-1">
-                                <h4 class="text-lg font-extrabold text-[#0c365b]">06. Resource Management Services</h4>
+                                <h4 class="text-lg font-extrabold text-[#0c365b]">Resource Management Services</h4>
                                 <p class="text-sm text-slate-600 leading-relaxed max-w-xl">
                                     Optimise water, labour, machinery, and farming resources through efficient planning to minimise operational wastage and cultivation cost.
                                 </p>
@@ -313,7 +313,7 @@
                                 <div class="h-10 w-10 rounded-lg bg-[#eaf4e8] text-[#14532d] flex items-center justify-center">
                                     <x-icon name="shield-check" class="w-5 h-5" />
                                 </div>
-                                <h4 class="text-lg font-extrabold text-[#0c365b]">07. Crop Insurance</h4>
+                                <h4 class="text-lg font-extrabold text-[#0c365b]">Crop Insurance</h4>
                                 <p class="text-sm text-slate-600 leading-relaxed">
                                     Access crop insurance information, enrolment guidance, and claim-related support to protect farming investments against eligible losses.
                                 </p>
@@ -329,7 +329,7 @@
                                 <div class="h-10 w-10 rounded-lg bg-[#eaf4e8] text-[#15803d] flex items-center justify-center">
                                     <x-icon name="leaf" class="w-5 h-5" />
                                 </div>
-                                <h4 class="text-lg font-extrabold text-[#0c365b]">08. Carbon Credit</h4>
+                                <h4 class="text-lg font-extrabold text-[#0c365b]">Carbon Credit</h4>
                                 <p class="text-sm text-slate-600 leading-relaxed">
                                     Explore carbon credit programmes through improved soil management and resource efficiency, with eligibility and monitoring guidance.
                                 </p>
@@ -348,7 +348,7 @@
                                 <x-icon name="trending-up" class="nxi-plain w-5 h-5" />
                             </div>
                             <div class="space-y-1">
-                                <h4 class="text-lg sm:text-xl font-extrabold text-white">09. Mandi Rates & Market Linkages</h4>
+                                <h4 class="text-lg sm:text-xl font-extrabold text-white">Mandi Rates & Market Linkages</h4>
                                 <p class="text-sm text-[#dcfce7]/90 leading-relaxed max-w-xl">
                                     Access updated APMC mandi prices and connect with FPOs, traders, institutional buyers, and exporters for transparent price discovery.
                                 </p>

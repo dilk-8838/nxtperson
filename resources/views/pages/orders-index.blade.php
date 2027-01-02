@@ -31,7 +31,7 @@
         </x-slot:actions>
     </x-dashboard.page-header>
 
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         <x-dashboard.kpi-card label="Total Orders" :value="number_format($stats['total'])" subtitle="All registered contracts" icon="file-text" tone="default" />
         <x-dashboard.kpi-card label="Active Fulfilment" :value="number_format($stats['active'])" subtitle="In processing or in transit" icon="package" tone="emerald" />
         <x-dashboard.kpi-card label="Completed / Delivered" :value="number_format($stats['delivered'])" subtitle="Successfully verified" icon="check-circle" tone="blue" />

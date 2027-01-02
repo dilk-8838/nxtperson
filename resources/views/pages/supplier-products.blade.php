@@ -27,7 +27,7 @@
     </x-dashboard.page-header>
 
         <!-- KPI Grid -->
-        <div class="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
             <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
                 <span class="text-stone-500 text-xs font-bold uppercase tracking-wider block">Total SKUs</span>
                 <div class="text-2xl font-black text-[#0c365b] mt-1">{{ number_format($stats['total_products']) }}</div>

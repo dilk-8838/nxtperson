@@ -89,9 +89,9 @@ class TaskK4ClientFeedbackTest extends TestCase
         $content = $response->getContent();
         $verticalsPos = strpos($content, 'id="verticals"');
         $this->assertNotFalse($verticalsPos);
-        $vIt = strpos($content, 'Vertical 01 · Technology', $verticalsPos);
-        $vAgri = strpos($content, 'Vertical 02 · Agritech', $verticalsPos);
-        $vPack = strpos($content, 'Vertical 03 · Packaging', $verticalsPos);
+        $vIt = strpos($content, '">Technology<', $verticalsPos);
+        $vAgri = strpos($content, '">Agritech<', $verticalsPos);
+        $vPack = strpos($content, '">Packaging<', $verticalsPos);
         $this->assertNotFalse($vIt);
         $this->assertNotFalse($vAgri);
         $this->assertNotFalse($vPack);
@@ -112,7 +112,7 @@ class TaskK4ClientFeedbackTest extends TestCase
 
         $response->assertOk();
         $response->assertDontSee('Where Our Technology Fits');
-        $response->assertSee('Vertical 01 — IT &amp; Technology Service', false);
+        $response->assertSee('<span>IT &amp; Technology Service</span>', false);
         $response->assertSee('Target Sectors');
         $response->assertSee('Education');
         $response->assertSee('Healthcare');

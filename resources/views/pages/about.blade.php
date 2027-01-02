@@ -394,21 +394,21 @@
 
                     <ol class="divide-y divide-slate-200 border-y border-slate-200">
                         <li class="py-5 flex gap-4">
-                            <span class="text-lg font-extrabold text-[#007a51] tabular-nums shrink-0">01</span>
+                            <span class="h-10 w-10 rounded-xl bg-[#eaf4e8] text-[#007a51] flex items-center justify-center shrink-0"><x-icon name="users" class="w-5 h-5" /></span>
                             <div class="space-y-1">
                                 <h3 class="text-base font-extrabold text-[#0c365b]">{{ __('extra.about.pillar_people_t') }}</h3>
                                 <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.pillar_people_d') }}</p>
                             </div>
                         </li>
                         <li class="py-5 flex gap-4">
-                            <span class="text-lg font-extrabold text-[#2563eb] tabular-nums shrink-0">02</span>
+                            <span class="h-10 w-10 rounded-xl bg-[#eaf4e8] text-[#2563eb] flex items-center justify-center shrink-0"><x-icon name="bar-chart" class="w-5 h-5" /></span>
                             <div class="space-y-1">
                                 <h3 class="text-base font-extrabold text-[#0c365b]">{{ __('extra.about.pillar_profit_t') }}</h3>
                                 <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.pillar_profit_d') }}</p>
                             </div>
                         </li>
                         <li class="py-5 flex gap-4">
-                            <span class="text-lg font-extrabold text-[#14532d] tabular-nums shrink-0">03</span>
+                            <span class="h-10 w-10 rounded-xl bg-[#eaf4e8] text-[#14532d] flex items-center justify-center shrink-0"><x-icon name="globe" class="w-5 h-5" /></span>
                             <div class="space-y-1">
                                 <h3 class="text-base font-extrabold text-[#0c365b]">{{ __('extra.about.pillar_planet_t') }}</h3>
                                 <p class="text-sm text-slate-600 leading-relaxed">{{ __('extra.about.pillar_planet_d') }}</p>

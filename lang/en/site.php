@@ -55,7 +55,7 @@ return [
     ],
 
     'home' => [
-        'v1_badge' => 'Vertical 01',
+        'v1_badge' => 'Technology',
         'v1_caption' => 'Enterprise Software & Security',
         'v1_title' => 'IT & Technology Service',
         'v1_desc' => 'Empowering startups and enterprises through practical technology: IT consulting, custom supply chain ERP, web development, cloud hosting, design, and hardware integration.',
@@ -65,7 +65,7 @@ return [
         'v1_cta' => 'Explore IT Solutions',
         'v1_alt' => 'Enterprise IT infrastructure and glass server architecture',
 
-        'v2_badge' => 'Vertical 02',
+        'v2_badge' => 'Agritech',
         'v2_caption' => 'Farm-Gate to Institutional Markets',
         'v2_title' => 'Agriculture & Agritech',
         'v2_desc' => 'From seed to market, empowering farmers, FPOs, agripreneurs, and institutional buyers with digital trade, precision agronomy, soil testing, and quality grading.',
@@ -75,7 +75,7 @@ return [
         'v2_cta' => 'Explore Agriculture Services',
         'v2_alt' => 'Indian agricultural farmland representing NxTPerson Agriculture and Agritech',
 
-        'v3_badge' => 'Vertical 03',
+        'v3_badge' => 'Packaging',
         'v3_caption' => 'Takeaway & Commercial Supplies',
         'v3_title' => 'Packaging & Paper Products',
         'v3_desc' => 'Commercial packaging and disposable solutions: sugarcane-fibre bagasse tableware, paper cups and wraps, aluminium foil containers, and takeaway essentials.',

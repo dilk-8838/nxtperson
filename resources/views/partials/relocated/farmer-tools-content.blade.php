@@ -200,7 +200,7 @@
             </div>
 
             <div class="bg-white rounded-xl border border-[#d4e4d0] overflow-hidden">
-                <div class="overflow-x-auto w-full max-w-full">
+                <div tabindex="0" class="overflow-x-auto w-full max-w-full">
                     <table class="w-full text-left border-collapse text-sm min-w-[600px]">
                         <thead>
                             <tr class="bg-[#eaf4e8]/60 border-b border-[#d4e4d0] text-xs font-bold text-[#14532d] uppercase tracking-wider">

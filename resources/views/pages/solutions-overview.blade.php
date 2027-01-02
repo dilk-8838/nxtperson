@@ -66,7 +66,6 @@
                     <div class="w-12 h-12 mx-auto rounded-2xl bg-white/20 flex items-center justify-center text-white">
                         <x-icon name="shopping-cart" class="nxi-plain w-6 h-6" />
                     </div>
-                    <span class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Layer 1</span>
                     <h3 class="text-lg font-black">Marketplace Layer</h3>
                     <p class="text-xs text-slate-200">Catalog discovery, supplier matchmaking, RFQs, negotiation & trading</p>
                 </div>
@@ -76,7 +75,6 @@
                     <div class="w-12 h-12 mx-auto rounded-2xl bg-white/20 flex items-center justify-center text-white">
                         <x-icon name="truck" class="nxi-plain w-6 h-6" />
                     </div>
-                    <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">Layer 2</span>
                     <h3 class="text-lg font-black">Procurement Operations</h3>
                     <p class="text-xs text-slate-200">Purchase orders, optical QA, weighbridge audits, logistics & fulfillment</p>
                 </div>
@@ -86,7 +84,6 @@
                     <div class="w-12 h-12 mx-auto rounded-2xl bg-white/20 flex items-center justify-center text-white">
                         <x-icon name="satellite" class="nxi-plain w-6 h-6" />
                     </div>
-                    <span class="text-[10px] font-black uppercase tracking-wider text-purple-300">Layer 3</span>
                     <h3 class="text-lg font-black">Intelligence Layer</h3>
                     <p class="text-xs text-slate-200">AI diagnostics, Sentinel-2 land mapping, soil telemetry & price forecasting</p>
                 </div>
@@ -104,7 +101,7 @@
                     <div class="max-w-2xl space-y-4">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900">
                             <x-icon name="shopping-cart" class="w-4 h-4 text-blue-700" />
-                            <span>Platform Layer 1</span>
+                            <span>Platform Layer</span>
                         </div>
                         <h2 class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight">
                             Marketplace Layer
@@ -185,7 +182,7 @@
                     <div class="max-w-2xl space-y-4">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">
                             <x-icon name="truck" class="w-4 h-4 text-amber-700" />
-                            <span>Platform Layer 2</span>
+                            <span>Platform Layer</span>
                         </div>
                         <h2 class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight">
                             Procurement Operations Layer
@@ -234,9 +231,11 @@
                                 <span>Quality Grading Blueprint</span>
                                 <span>&rarr;</span>
                             </a>
+                            @if(! auth()->check() || auth()->user()->hasRole('buyer'))
                             <a href="{{ route('buyer.dashboard') }}" class="px-5 py-2.5 bg-white border border-slate-300 hover:border-[#0c365b] text-slate-800 font-bold rounded-xl text-xs transition">
                                 Buyer Operations Dashboard
                             </a>
+                            @endif
                         </div>
                     </div>
 
@@ -266,7 +265,7 @@
                     <div class="max-w-2xl space-y-4">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-900">
                             <x-icon name="satellite" class="w-4 h-4 text-purple-700" />
-                            <span>Platform Layer 3</span>
+                            <span>Platform Layer</span>
                         </div>
                         <h2 class="text-2xl sm:text-3xl font-black text-[#0c365b] tracking-tight">
                             Intelligence Layer
